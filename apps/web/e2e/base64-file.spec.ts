@@ -31,6 +31,7 @@ test("a Base64 file round trip preserves bytes, filename and editor state", asyn
   const contents = await readFile(path);
   expect(contents.toString()).toBe(bytes.toString("base64"));
   await page.goto("/en/tools/encoding/base64-decode");
+  await expect(inputEditor(page)).toBeVisible();
   await page.getByRole("tab", { name: "Decode to a file" }).click();
   await page.getByLabel("Choose or drop a Base64 file").setInputFiles({
     name: encoded.suggestedFilename(),
@@ -54,6 +55,7 @@ test("Base64URL file mode defaults to URL-safe and allows an empty file", async 
   page,
 }) => {
   await page.goto("/en/tools/encoding/base64url-encode");
+  await expect(inputEditor(page)).toBeVisible();
   await page.getByRole("tab", { name: "Encode a file" }).click();
   await expect(page.getByRole("checkbox", { name: /URL-safe/ })).toBeChecked();
   const file = page.getByLabel("Choose or drop the original file");
@@ -73,6 +75,7 @@ test("Base64URL file mode defaults to URL-safe and allows an empty file", async 
     page.getByRole("button", { name: "Download", exact: true })
   ).toBeVisible();
   await page.goto("/en/tools/encoding/base64url-decode");
+  await expect(inputEditor(page)).toBeVisible();
   await page.getByRole("tab", { name: "Decode to a file" }).click();
   await page.getByLabel("Base64 text").fill("_w");
   await expect(page.getByRole("status")).toContainText("1 byte");
@@ -97,6 +100,7 @@ test("a pending Base64 file read cannot replace pasted text or restore a stale d
     };
   });
   await page.goto("/en/tools/encoding/base64-decode");
+  await expect(inputEditor(page)).toBeVisible();
   await page.getByRole("tab", { name: "Decode to a file" }).click();
   await page.getByLabel("Choose or drop a Base64 file").setInputFiles({
     name: "slow.b64",
@@ -115,6 +119,7 @@ test("a pending Base64 file read cannot replace pasted text or restore a stale d
   await expect(source).toHaveValue("/w==");
   await expect(page.getByText("ff", { exact: true })).toBeVisible();
   await page.goto("/en/tools/encoding/base64-encode");
+  await expect(inputEditor(page)).toBeVisible();
   await page.getByRole("tab", { name: "Encode a file" }).click();
   const file = page.getByLabel("Choose or drop the original file");
   await file.setInputFiles({
