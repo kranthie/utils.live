@@ -99,3 +99,16 @@ test("a generator can run immediately with defaults", async ({ page }) => {
   await page.getByRole("button", { name: /^Generate.*Enter$/ }).click();
   expect(await getOutputText(page)).toMatch(/^[0-9A-Za-z]{27}$/);
 });
+
+test("regex tester explains anchors beside the pattern field", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/regex/regex-tester");
+  const pattern = page.getByRole("textbox", { name: /^Pattern\*?$/ });
+  await expect(pattern).toHaveAccessibleDescription(
+    /JavaScript.*\\A.*\\Z.*\\z.*\^.*\$/
+  );
+  await pattern.fill("^abc$");
+  await typeInputAndWaitForOutput(page, "abc");
+  expect(await getOutputText(page)).toContain('Match 1: "abc" (position 0-3)');
+});

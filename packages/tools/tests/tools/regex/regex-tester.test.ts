@@ -21,6 +21,28 @@ describe("Regex Tester", () => {
     }
   });
 
+  it.each([
+    [String.raw`\Aabc`, "g", "^abc"],
+    [String.raw`abc\Z`, "g", "abc$"],
+    [String.raw`abc\z`, "g", "abc$"],
+    [String.raw`abc\s*\Z`, "gs", String.raw`abc\s*$`],
+  ])(
+    "explains the JavaScript alternative to %s with flags %s",
+    async (pattern, flags, alternative) => {
+      for (const [source, matches] of [
+        [pattern, []],
+        [alternative, ["abc"]],
+      ] as const) {
+        const result = await executeTool(
+          regexTester,
+          { input: "abc" },
+          { pattern: source, flags }
+        );
+        expect(result).toMatchObject({ success: true, data: { matches } });
+      }
+    }
+  );
+
   it("should report no matches", async () => {
     const result = await executeTool(
       regexTester,
