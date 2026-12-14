@@ -247,6 +247,7 @@ export function StandardToolLayout({
           mobileStatus={mobileStatus}
         >
           <InputPanel
+            sourceDiagnostics={current?.validation?.sourceDiagnostics}
             value={input}
             onChange={handleInputChange}
             language={structuredInput ? "json" : ui.inputLanguage}

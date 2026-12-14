@@ -2,6 +2,8 @@
 
 import { useCallback, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import type { editor } from "monaco-editor";
+import type { SourceDiagnostic } from "@/lib/tools/standard-result";
 import { Upload, FileText, Trash2, AlertCircle, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -22,6 +24,7 @@ const CodeEditor = dynamic(
 );
 
 interface InputPanelProps {
+  sourceDiagnostics?: SourceDiagnostic[] | undefined;
   /**
    * Current input value
    */
@@ -88,9 +91,12 @@ export function InputPanel({
   sampleData,
   onLoadSample,
   fileAsDataUrl = false,
+  sourceDiagnostics,
   className,
 }: InputPanelProps): React.ReactElement {
   const t = useTranslations("editor.input");
+  const [inputEditor, setInputEditor] =
+    useState<editor.IStandaloneCodeEditor | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFile, setUploadedFile] = useState<{
     name: string;
@@ -309,9 +315,34 @@ export function InputPanel({
         </div>
       </div>
 
+      {sourceDiagnostics && sourceDiagnostics.length > 0 && (
+        <ul className="border-border max-h-28 shrink-0 overflow-y-auto border-b px-3 py-1">
+          {sourceDiagnostics.map(({ line, column, message }, index) => (
+            <li key={index}>
+              <button
+                type="button"
+                disabled={!inputEditor}
+                className="text-destructive hover:bg-muted w-full rounded px-1 py-1.5 text-left text-sm underline underline-offset-2"
+                onClick={() => {
+                  const position = { lineNumber: line, column };
+                  inputEditor?.setPosition(position);
+                  inputEditor?.revealPositionInCenterIfOutsideViewport(
+                    position
+                  );
+                  inputEditor?.focus();
+                }}
+              >
+                {t("goToProblem", { line, column, message })}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {/* Editor */}
       <div className="editor-content">
         <CodeEditor
+          onMount={setInputEditor}
           value={value}
           onChange={onChange}
           language={language}

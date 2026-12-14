@@ -249,6 +249,7 @@
   },
   "editor": {
     "input": {
+      "goToProblem": "{line} 行 {column} 列に移動 — {message}",
       "title": "入力",
       "loadSampleAriaLabel": "サンプルデータを読み込む",
       "sampleButton": "サンプル",

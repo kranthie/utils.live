@@ -50,6 +50,7 @@
     "jmespath": "0.16.0",
     "js-yaml": "4.3.3",
     "json5": "2.2.3",
+    "jsonc-parser": "3.3.1",
     "marked": "17.0.0",
     "papaparse": "5.4.0",
     "qrcode": "1.5.4",

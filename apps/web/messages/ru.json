@@ -249,6 +249,7 @@
   },
   "editor": {
     "input": {
+      "goToProblem": "Перейти к строке {line}, столбцу {column} — {message}",
       "title": "Входные данные",
       "loadSampleAriaLabel": "Загрузить пример данных",
       "sampleButton": "Пример",

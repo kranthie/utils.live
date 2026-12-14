@@ -249,6 +249,7 @@
   },
   "editor": {
     "input": {
+      "goToProblem": "转到第 {line} 行第 {column} 列 — {message}",
       "title": "输入",
       "loadSampleAriaLabel": "加载示例数据",
       "sampleButton": "示例",

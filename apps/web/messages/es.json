@@ -249,6 +249,7 @@
   },
   "editor": {
     "input": {
+      "goToProblem": "Ir a la línea {line}, columna {column} — {message}",
       "title": "Entrada",
       "loadSampleAriaLabel": "Cargar datos de ejemplo",
       "sampleButton": "Ejemplo",
