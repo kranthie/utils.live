@@ -164,6 +164,7 @@
     "shell": {
       "jsonPathLabel": "Chemin de requête",
       "jsonPathHelp": "Sélectionnez une valeur avec $, .name ou [0]. Placez les clés contenant des signes de ponctuation entre guillemets, comme [\"a.b\"]. Le téléchargement conserve le texte JSON sélectionné.",
+      "exportRowsAsCsv": "Exporter ces lignes au format CSV",
       "jsonPathRoot": "Racine (pointeur vide)",
       "metadataAppearance": "Vérifiez l’orientation et les couleurs dans l’aperçu.",
       "metadataRemoved": "{bytes, number} octets supprimés · {sections}",

@@ -1,4 +1,7 @@
 import { beforeEach, expect, it } from "vitest";
+// Load the real catalog during collection. The migration assertions exercise
+// storage and schema filtering independently of the test runner's cold module load.
+import "@utils-live/tools";
 import {
   migrateLegacyPreferences,
   readPreferences,

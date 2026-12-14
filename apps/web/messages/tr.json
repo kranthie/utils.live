@@ -164,6 +164,7 @@
     "shell": {
       "jsonPathLabel": "Sorgu yolu",
       "jsonPathHelp": "$, .name veya [0] ile tek bir değer seçin. Noktalama işareti içeren anahtarları [\"a.b\"] gibi tırnak içine alın. İndirilen dosya seçilen JSON metnini korur.",
+      "exportRowsAsCsv": "Bu satırları CSV olarak dışa aktar",
       "jsonPathRoot": "Kök (boş işaretçi)",
       "metadataAppearance": "Ön izlemede yönü ve renkleri kontrol edin.",
       "metadataRemoved": "{bytes, number} bayt kaldırıldı · {sections}",

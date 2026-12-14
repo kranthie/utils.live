@@ -164,6 +164,7 @@
     "shell": {
       "jsonPathLabel": "クエリパス",
       "jsonPathHelp": "$、.name、[0] で値を 1 つ選択します。記号を含むキーは [\"a.b\"] のように引用符で囲みます。選択した JSON テキストをそのままダウンロードできます。",
+      "exportRowsAsCsv": "これらの行を CSV としてエクスポート",
       "jsonPathRoot": "ルート（空のポインター）",
       "metadataAppearance": "プレビューで向きと色を確認してください。",
       "metadataRemoved": "{bytes, number} バイトを削除 · {sections}",

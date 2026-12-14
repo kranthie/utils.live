@@ -164,6 +164,7 @@
     "shell": {
       "jsonPathLabel": "查詢路徑",
       "jsonPathHelp": "使用 $、.name 或 [0] 選取單一值。含標點的鍵請加引號，例如 [\"a.b\"]。下載時保留所選 JSON 的原始文字。",
+      "exportRowsAsCsv": "將這些資料列匯出為 CSV",
       "jsonPathRoot": "根節點（空指標）",
       "metadataAppearance": "請在預覽中檢查方向和色彩。",
       "metadataRemoved": "已移除 {bytes, number} 位元組 · {sections}",

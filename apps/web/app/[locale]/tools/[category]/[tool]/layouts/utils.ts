@@ -140,6 +140,7 @@ export function getFileExtension(lang: string): string {
 }
 
 const downloadMimeTypes = {
+  csv: "text/csv;charset=utf-8",
   json: "application/json",
   ics: "text/calendar;charset=utf-8",
   vcf: "text/vcard;charset=utf-8",

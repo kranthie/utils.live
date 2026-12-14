@@ -164,6 +164,7 @@
     "shell": {
       "jsonPathLabel": "Query path",
       "jsonPathHelp": "Select one value with $, .name or [0]. Quote keys containing punctuation, like [\"a.b\"]. Downloads preserve the selected JSON text.",
+      "exportRowsAsCsv": "Export these rows as CSV",
       "jsonPathRoot": "Root (empty pointer)",
       "metadataAppearance": "Check the preview for changes in orientation or color.",
       "metadataRemoved": "Removed {bytes, number} bytes · {sections}",
