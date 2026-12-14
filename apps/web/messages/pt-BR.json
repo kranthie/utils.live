@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Modo Base64",
+      "text": "Texto",
+      "encodeFile": "Codificar arquivo",
+      "decodeFile": "Decodificar para arquivo",
+      "sourceFile": "Selecione ou solte o arquivo original",
+      "encodedFile": "Selecione ou solte um arquivo Base64",
+      "encodedText": "Texto Base64",
+      "urlSafe": "Alfabeto seguro para URLs (Base64url)",
+      "limit": "Tamanho máximo do arquivo binário: {count, number} bytes.",
+      "invalid": "Base64 inválido. Verifique o alfabeto e o preenchimento.",
+      "preview": "Prévia de Base64",
+      "filename": "Nome do arquivo de saída",
+      "decodedFile": "Arquivo decodificado"
+    },
     "charsetFile": {
       "modeLabel": "Modo de entrada para detecção de codificação",
       "pastedText": "Texto colado",
@@ -955,19 +970,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Codificador Base64",
-        "description": "Codificador online gratuito de Base64 — converta texto para formato Base64 instantaneamente no seu navegador. Nenhum dado é armazenado. Suporta texto UTF-8, codificação URL-safe opcional e manipula caracteres multi-byte."
+        "description": "Codifique texto UTF-8 ou os bytes originais de um arquivo local em Base64. Copie o resultado ou baixe um arquivo .b64."
       },
       "base64-decode": {
         "name": "Decodificador Base64",
-        "description": "Decodificador online gratuito de Base64 — converta strings codificadas em Base64 de volta para texto simples instantaneamente no seu navegador. Nenhum dado é armazenado. Suporta Base64 padrão e URL-safe, manipula preenchimento e decodifica caracteres UTF-8 multi-byte."
+        "description": "Decodifique Base64 como texto UTF-8 ou baixe os bytes originais. Cole um valor codificado ou abra um arquivo .b64."
       },
       "base64url-encode": {
         "name": "Codificador Base64URL",
-        "description": "Codificador online gratuito de Base64URL — codifique texto para formato Base64 seguro para URL instantaneamente no seu navegador. Nenhum dado é armazenado. Produz saída RFC 4648 com -_ em vez de +/ e sem preenchimento, ideal para JWTs e parâmetros de URL."
+        "description": "Codifique texto UTF-8 ou os bytes originais de um arquivo local em Base64URL. Copie o resultado ou baixe um arquivo .b64."
       },
       "base64url-decode": {
         "name": "Decodificador Base64URL",
-        "description": "Decodificador online gratuito de Base64URL — decodifique strings codificadas em Base64 seguro para URL de volta para texto instantaneamente no seu navegador. Nenhum dado é armazenado. Manipula formato RFC 4648 com caracteres -_ e preenchimento ausente."
+        "description": "Decodifique Base64URL como texto UTF-8 ou baixe os bytes originais. Cole um valor codificado ou abra um arquivo .b64."
       },
       "base32-encode-decode": {
         "name": "Codificador/Decodificador Base32",

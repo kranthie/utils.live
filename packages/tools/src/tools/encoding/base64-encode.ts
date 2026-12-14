@@ -1,3 +1,5 @@
+import { bytesToBase64 } from "../../core/base64-bytes";
+export { bytesToBase64 } from "../../core/base64-bytes";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -27,17 +29,6 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 /**
- * Converts bytes to base64 string.
- * Exported for testing purposes.
- */
-export function bytesToBase64(bytes: Uint8Array): string {
-  if (typeof Buffer !== "undefined") {
-    return Buffer.from(bytes).toString("base64");
-  }
-  return btoa(String.fromCharCode(...bytes));
-}
-
-/**
  * Encodes a string to Base64.
  * Works in both browser and Node.js environments.
  */
@@ -45,24 +36,9 @@ function execute(input: Input, options?: Options): Output {
   const urlSafe = options?.urlSafe ?? false;
 
   try {
-    // Use TextEncoder for proper UTF-8 handling
-    const encoder = new TextEncoder();
-    const bytes = encoder.encode(input.input);
-
-    // Convert to base64
-    const base64 = bytesToBase64(bytes);
-
-    // Apply URL-safe encoding if requested
-    if (urlSafe) {
-      return {
-        output: base64
-          .replace(/\+/g, "-")
-          .replace(/\//g, "_")
-          .replace(/=+$/, ""),
-      };
-    }
-
-    return { output: base64 };
+    return {
+      output: bytesToBase64(new TextEncoder().encode(input.input), urlSafe),
+    };
   } catch (err) {
     const errorMessage =
       err instanceof Error ? err.message : "Failed to encode to Base64";
@@ -82,7 +58,7 @@ export const base64Encode = defineTool({
     id: "encoding/base64-encode",
     name: "Base64 Encode",
     description:
-      "Free online Base64 encoder — convert text to Base64 format instantly in your browser. No data is stored. Supports UTF-8 text, optional URL-safe encoding, and handles multi-byte characters.",
+      "Encode UTF-8 text or the original bytes of a local file as Base64. Copy the result or download a .b64 file.",
     category: "encoding",
     subgroup: "Base64",
     tier: ToolTier.CLIENT,

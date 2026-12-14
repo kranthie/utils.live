@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64 modu",
+      "text": "Metin",
+      "encodeFile": "Dosya kodla",
+      "decodeFile": "Dosyaya çöz",
+      "sourceFile": "Kaynak dosyayı seçin veya buraya bırakın",
+      "encodedFile": "Bir Base64 dosyasını seçin veya buraya bırakın",
+      "encodedText": "Base64 metni",
+      "urlSafe": "URL uyumlu alfabe (Base64url)",
+      "limit": "İkili dosya boyutu sınırı: {count, number} bayt.",
+      "invalid": "Geçersiz Base64. Alfabeyi ve dolgu karakterlerini kontrol edin.",
+      "preview": "Base64 önizlemesi",
+      "filename": "Çıktı dosyasının adı",
+      "decodedFile": "Kodu çözülen dosya"
+    },
     "charsetFile": {
       "modeLabel": "Kodlama tespiti için giriş biçimi",
       "pastedText": "Yapıştırılan metin",
@@ -955,19 +970,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 Kodla",
-        "description": "Ücretsiz çevrimiçi Base64 kodlayıcısı — metni Base64 formatına tarayıcınızda anında dönüştürün. Veri saklanmaz. UTF-8 metni, isteğe bağlı URL-safe kodlamayı destekler ve çok baytlı karakterleri işler."
+        "description": "UTF-8 metnini veya yerel bir dosyanın özgün baytlarını Base64 biçiminde kodlayın. Sonucu kopyalayın veya .b64 dosyası olarak indirin."
       },
       "base64-decode": {
         "name": "Base64 Kodu Çöz",
-        "description": "Ücretsiz çevrimiçi Base64 kod çözücüsü — Base64 kodlanmış dizgeleri tarayıcınızda anında düz metne geri dönüştürün. Veri saklanmaz. Standart ve URL-safe Base64'ü destekler, padding'i işler ve UTF-8 çok baytlı karakterleri çözer."
+        "description": "Base64 verisini UTF-8 metnine dönüştürün veya özgün ikili veriyi indirin. Kodlanmış değeri yapıştırın veya bir .b64 dosyası açın."
       },
       "base64url-encode": {
         "name": "Base64URL Kodla",
-        "description": "Ücretsiz çevrimiçi Base64URL kodlayıcısı — metni URL-safe Base64 formatına tarayıcınızda anında kodla. Veri saklanmaz. RFC 4648 çıktısı üretir; +/ yerine -_ ve padding'siz, JWT'ler ve URL parametreleri için ideal."
+        "description": "UTF-8 metnini veya yerel bir dosyanın özgün baytlarını Base64URL biçiminde kodlayın. Sonucu kopyalayın veya .b64 dosyası olarak indirin."
       },
       "base64url-decode": {
         "name": "Base64URL Kodu Çöz",
-        "description": "Ücretsiz çevrimiçi Base64URL kod çözücüsü — URL-safe Base64 kodlanmış dizgeleri tarayıcınızda anında metne geri çöz. Veri saklanmaz. RFC 4648 formatını -_ karakterleri ve eksik padding'le işler."
+        "description": "Base64URL verisini UTF-8 metnine dönüştürün veya özgün ikili veriyi indirin. Kodlanmış değeri yapıştırın veya bir .b64 dosyası açın."
       },
       "base32-encode-decode": {
         "name": "Base32 Kodla/Kodu Çöz",

@@ -1,3 +1,5 @@
+import { base64ToBytes } from "../../core/base64-bytes";
+export { base64ToBytes } from "../../core/base64-bytes";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -27,22 +29,6 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 /**
- * Decodes base64 string to bytes.
- * Exported for testing purposes.
- */
-export function base64ToBytes(base64: string): Uint8Array {
-  if (typeof Buffer !== "undefined") {
-    return new Uint8Array(Buffer.from(base64, "base64"));
-  }
-  const binaryString = atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
-  return bytes;
-}
-
-/**
  * Decodes a Base64 string to text.
  * Works in both browser and Node.js environments.
  */
@@ -50,30 +36,10 @@ function execute(input: Input, options?: Options): Output {
   const urlSafe = options?.urlSafe ?? false;
 
   try {
-    let base64 = input.input;
-
-    // Convert from URL-safe if needed
-    if (urlSafe) {
-      base64 = base64.replace(/-/g, "+").replace(/_/g, "/");
-      // Add padding if needed
-      while (base64.length % 4) {
-        base64 += "=";
-      }
-    }
-
-    // Validate base64 format
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
-      throw new Error("Invalid Base64 string");
-    }
-
-    // Decode from base64
-    const bytes = base64ToBytes(base64);
-
-    // Decode UTF-8
-    const decoder = new TextDecoder();
-    const output = decoder.decode(bytes);
-
-    return { output };
+    const value = urlSafe
+      ? input.input.replace(/-/g, "+").replace(/_/g, "/")
+      : input.input;
+    return { output: new TextDecoder().decode(base64ToBytes(value)) };
   } catch (err) {
     const errorMessage =
       err instanceof Error ? err.message : "Invalid Base64 format";
@@ -93,7 +59,7 @@ export const base64Decode = defineTool({
     id: "encoding/base64-decode",
     name: "Base64 Decode",
     description:
-      "Free online Base64 decoder — convert Base64 encoded strings back to plain text instantly in your browser. No data is stored. Supports standard and URL-safe Base64, handles padding, and decodes UTF-8 multi-byte characters.",
+      "Decode Base64 as UTF-8 text or download the original binary bytes. Paste an encoded value or open a .b64 file.",
     category: "encoding",
     subgroup: "Base64",
     tier: ToolTier.CLIENT,

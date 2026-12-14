@@ -1,3 +1,4 @@
+import { bytesToBase64 } from "../../core/base64-bytes";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -17,20 +18,9 @@ type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
   try {
-    const encoder = new TextEncoder();
-    const bytes = encoder.encode(input.input);
-    let base64: string;
-    if (typeof Buffer !== "undefined") {
-      base64 = Buffer.from(bytes).toString("base64");
-    } else {
-      base64 = btoa(String.fromCharCode(...bytes));
-    }
-    // Convert to URL-safe: replace +/ with -_, remove padding
-    const urlSafe = base64
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "");
-    return { output: urlSafe };
+    return {
+      output: bytesToBase64(new TextEncoder().encode(input.input), true),
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to encode";
     throw createToolError({
@@ -45,7 +35,7 @@ export const base64urlEncode = defineTool({
     id: "encoding/base64url-encode",
     name: "Base64URL Encode",
     description:
-      "Free online Base64URL encoder — encode text to URL-safe Base64 format instantly in your browser. No data is stored. Produces RFC 4648 output with -_ instead of +/ and no padding, ideal for JWTs and URL parameters.",
+      "Encode UTF-8 text or the original bytes of a local file as Base64URL. Copy the result or download a .b64 file.",
     category: "encoding",
     subgroup: "Base Encoding",
     tier: ToolTier.CLIENT,

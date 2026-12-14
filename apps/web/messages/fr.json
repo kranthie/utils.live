@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Mode Base64",
+      "text": "Texte",
+      "encodeFile": "Encoder un fichier",
+      "decodeFile": "Décoder vers un fichier",
+      "sourceFile": "Choisissez ou déposez le fichier source",
+      "encodedFile": "Choisissez ou déposez un fichier Base64",
+      "encodedText": "Texte Base64",
+      "urlSafe": "Alphabet compatible avec les URL (Base64url)",
+      "limit": "Taille maximale du fichier binaire : {count, number} octets.",
+      "invalid": "Base64 non valide. Vérifiez l’alphabet et les caractères de remplissage.",
+      "preview": "Aperçu Base64",
+      "filename": "Nom du fichier de sortie",
+      "decodedFile": "Fichier décodé"
+    },
     "charsetFile": {
       "modeLabel": "Mode de saisie pour la détection de l’encodage",
       "pastedText": "Texte collé",
@@ -955,19 +970,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Encodage Base64",
-        "description": "Codeur Base64 gratuit en ligne — convertissez le texte au format Base64 instantanément dans votre navigateur. Aucune donnée n'est stockée. Supporte le texte UTF-8, l'encodage sécurisé pour les URL en option et gère les caractères multi-octets."
+        "description": "Encodez du texte UTF-8 ou les octets d’un fichier local en Base64. Copiez le résultat ou téléchargez un fichier .b64."
       },
       "base64-decode": {
         "name": "Décodage Base64",
-        "description": "Décodeur Base64 gratuit en ligne — convertissez les chaînes encodées en Base64 en texte brut instantanément dans votre navigateur. Aucune donnée n'est stockée. Supporte Base64 standard et sécurisé pour les URL, gère le remplissage et décode les caractères UTF-8 multi-octets."
+        "description": "Décodez une valeur Base64 en texte UTF-8 ou téléchargez les octets d’origine. Collez la valeur encodée ou ouvrez un fichier .b64."
       },
       "base64url-encode": {
         "name": "Encodage Base64URL",
-        "description": "Codeur Base64URL gratuit en ligne — encodez le texte au format Base64 sécurisé pour les URL instantanément dans votre navigateur. Aucune donnée n'est stockée. Produit une sortie RFC 4648 avec -_ au lieu de +/ et sans remplissage, idéal pour les JWT et les paramètres d'URL."
+        "description": "Encodez du texte UTF-8 ou les octets d’un fichier local en Base64URL. Copiez le résultat ou téléchargez un fichier .b64."
       },
       "base64url-decode": {
         "name": "Décodage Base64URL",
-        "description": "Décodeur Base64URL gratuit en ligne — décodez les chaînes encodées en Base64 sécurisé pour les URL en texte instantanément dans votre navigateur. Aucune donnée n'est stockée. Gère le format RFC 4648 avec des caractères -_ et remplissage manquant."
+        "description": "Décodez une valeur Base64URL en texte UTF-8 ou téléchargez les octets d’origine. Collez la valeur encodée ou ouvrez un fichier .b64."
       },
       "base32-encode-decode": {
         "name": "Encodage/Décodage Base32",

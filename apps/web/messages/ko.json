@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64 모드",
+      "text": "텍스트",
+      "encodeFile": "파일 인코딩",
+      "decodeFile": "파일로 디코딩",
+      "sourceFile": "원본 파일을 선택하거나 여기에 놓으세요",
+      "encodedFile": "Base64 파일을 선택하거나 여기에 놓으세요",
+      "encodedText": "Base64 텍스트",
+      "urlSafe": "URL에 안전한 문자 집합(Base64url)",
+      "limit": "바이너리 파일 크기 제한: {count, number}바이트.",
+      "invalid": "잘못된 Base64입니다. 문자 집합과 패딩을 확인하세요.",
+      "preview": "Base64 미리보기",
+      "filename": "출력 파일 이름",
+      "decodedFile": "디코딩된 파일"
+    },
     "charsetFile": {
       "modeLabel": "인코딩 감지 입력 방식",
       "pastedText": "붙여넣은 텍스트",
@@ -955,19 +970,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 인코딩",
-        "description": "무료 온라인 Base64 인코더 — 텍스트를 Base64 형식으로 즉시 변환하세요. 데이터는 저장되지 않습니다. UTF-8 텍스트, 선택적 URL 안전 인코딩, 멀티바이트 문자를 지원합니다."
+        "description": "UTF-8 텍스트나 로컬 파일의 원본 바이트를 Base64 형식으로 인코딩합니다. 결과를 복사하거나 .b64 파일로 다운로드할 수 있습니다."
       },
       "base64-decode": {
         "name": "Base64 디코딩",
-        "description": "무료 온라인 Base64 디코더 — Base64로 인코딩된 문자열을 일반 텍스트로 즉시 변환하세요. 데이터는 저장되지 않습니다. 표준 및 URL 안전 Base64, 패딩, UTF-8 멀티바이트 문자 디코딩을 지원합니다."
+        "description": "Base64 값을 UTF-8 텍스트로 디코딩하거나 원본 바이너리 데이터를 다운로드합니다. 인코딩된 값을 붙여넣거나 .b64 파일을 여세요."
       },
       "base64url-encode": {
         "name": "Base64URL 인코딩",
-        "description": "무료 온라인 Base64URL 인코더 — 텍스트를 URL 안전 Base64 형식으로 즉시 인코딩하세요. 데이터는 저장되지 않습니다. RFC 4648 출력으로 +/ 대신 -_를 사용하고 패딩이 없으며, JWT와 URL 파라미터에 이상적입니다."
+        "description": "UTF-8 텍스트나 로컬 파일의 원본 바이트를 Base64URL 형식으로 인코딩합니다. 결과를 복사하거나 .b64 파일로 다운로드할 수 있습니다."
       },
       "base64url-decode": {
         "name": "Base64URL 디코딩",
-        "description": "무료 온라인 Base64URL 디코더 — URL 안전 Base64로 인코딩된 문자열을 텍스트로 즉시 디코딩하세요. 데이터는 저장되지 않습니다. RFC 4648 형식으로 -_ 문자와 누락된 패딩을 처리합니다."
+        "description": "Base64URL 값을 UTF-8 텍스트로 디코딩하거나 원본 바이너리 데이터를 다운로드합니다. 인코딩된 값을 붙여넣거나 .b64 파일을 여세요."
       },
       "base32-encode-decode": {
         "name": "Base32 인코딩/디코딩",

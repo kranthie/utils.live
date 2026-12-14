@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64-Modus",
+      "text": "Text",
+      "encodeFile": "Datei kodieren",
+      "decodeFile": "Als Datei dekodieren",
+      "sourceFile": "Originaldatei auswählen oder hier ablegen",
+      "encodedFile": "Base64-Datei auswählen oder hier ablegen",
+      "encodedText": "Base64-Text",
+      "urlSafe": "URL-sicheres Alphabet (Base64url)",
+      "limit": "Maximale Binärdateigröße: {count, number} Byte.",
+      "invalid": "Ungültiges Base64. Alphabet und Auffüllzeichen prüfen.",
+      "preview": "Base64-Vorschau",
+      "filename": "Ausgabedateiname",
+      "decodedFile": "Dekodierte Datei"
+    },
     "charsetFile": {
       "modeLabel": "Eingabemodus zur Kodierungserkennung",
       "pastedText": "Eingefügter Text",
@@ -955,19 +970,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 Codieren",
-        "description": "Kostenloser Online-Base64-Encoder — konvertieren Sie Text sofort im Browser in Base64-Format. Keine Datenspeicherung. Unterstützt UTF-8-Text, optionale URL-sichere Codierung und verarbeitet Mehrbyte-Zeichen."
+        "description": "UTF-8-Text oder die Originalbytes einer lokalen Datei als Base64 kodieren. Das Ergebnis kopieren oder als .b64-Datei herunterladen."
       },
       "base64-decode": {
         "name": "Base64 Decodieren",
-        "description": "Kostenloser Online-Base64-Decoder — konvertieren Sie Base64-codierte Strings sofort im Browser zurück in Klartext. Keine Datenspeicherung. Unterstützt Standard- und URL-sichere Base64, verarbeitet Padding und decodiert UTF-8-Mehrbyte-Zeichen."
+        "description": "Base64 als UTF-8-Text dekodieren oder die ursprünglichen Binärdaten herunterladen. Einen kodierten Wert einfügen oder eine .b64-Datei öffnen."
       },
       "base64url-encode": {
         "name": "Base64URL Codieren",
-        "description": "Kostenloser Online-Base64URL-Encoder — codieren Sie Text sofort im Browser in URL-sicheres Base64-Format. Keine Datenspeicherung. Erzeugt RFC-4648-Ausgabe mit -_ statt +/ und ohne Padding, ideal für JWTs und URL-Parameter."
+        "description": "UTF-8-Text oder die Originalbytes einer lokalen Datei als Base64URL kodieren. Das Ergebnis kopieren oder als .b64-Datei herunterladen."
       },
       "base64url-decode": {
         "name": "Base64URL Decodieren",
-        "description": "Kostenloser Online-Base64URL-Decoder — decodieren Sie URL-sichere Base64-codierte Strings sofort im Browser zurück in Text. Keine Datenspeicherung. Verarbeitet RFC-4648-Format mit -_ Zeichen und fehlendem Padding."
+        "description": "Base64URL als UTF-8-Text dekodieren oder die ursprünglichen Binärdaten herunterladen. Einen kodierten Wert einfügen oder eine .b64-Datei öffnen."
       },
       "base32-encode-decode": {
         "name": "Base32 Codieren/Decodieren",
