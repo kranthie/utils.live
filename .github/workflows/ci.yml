@@ -55,7 +55,8 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    # Match the OS supported by the pinned Playwright Chromium build.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
