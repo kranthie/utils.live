@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
+import { extractJsonErrorPosition } from "../../core/errors";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
@@ -8,6 +9,8 @@ const inputSchema = z.object({
 const outputSchema = z.object({
   output: z.string().describe("Validation result"),
   isValid: z.boolean(),
+  line: z.number().optional(),
+  column: z.number().optional(),
   errors: z.array(z.string()).optional(),
 });
 
@@ -60,7 +63,12 @@ export const jsonValidator = defineTool({
       return { output: `Valid JSON (${type})`, isValid: true };
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Unknown parse error";
-      return { output: `Invalid JSON: ${msg}`, isValid: false, errors: [msg] };
+      return {
+        output: `Invalid JSON: ${msg}`,
+        isValid: false,
+        errors: [msg],
+        ...extractJsonErrorPosition(msg, input.input),
+      };
     }
   },
 });

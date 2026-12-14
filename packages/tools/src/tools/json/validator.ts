@@ -58,7 +58,7 @@ function execute(input: Input): Output {
   } catch (err) {
     const errorMessage =
       err instanceof Error ? err.message : "Invalid JSON format";
-    const position = extractJsonErrorPosition(errorMessage);
+    const position = extractJsonErrorPosition(errorMessage, input.input);
 
     return {
       valid: false,

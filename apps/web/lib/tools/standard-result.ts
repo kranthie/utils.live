@@ -1,6 +1,13 @@
+export interface SourceDiagnostic {
+  message: string;
+  line: number;
+  column: number;
+}
+
 export interface ValidationOutcome {
   valid: boolean;
   diagnostic?: string;
+  sourceDiagnostics?: SourceDiagnostic[];
 }
 
 export function getValidationOutcome(
@@ -36,5 +43,32 @@ export function presentStandardResult(data: Record<string, unknown>): {
   else if (data.output !== undefined) output = JSON.stringify(data.output);
   else if (typeof data.markdown === "string") output = data.markdown;
   else output = JSON.stringify(data, null, 2);
-  return { output, validation: getValidationOutcome(data) };
+  const validation = getValidationOutcome(data);
+  if (validation && !validation.valid) {
+    const locations: unknown[] = Array.isArray(data.sourceDiagnostics)
+      ? data.sourceDiagnostics
+      : [
+          {
+            message: validation.diagnostic,
+            line: data.line,
+            column: data.column,
+          },
+        ];
+    validation.sourceDiagnostics = locations.filter(
+      (value): value is SourceDiagnostic => {
+        if (!value || typeof value !== "object") return false;
+        const { message, line, column } = value as Partial<SourceDiagnostic>;
+        return (
+          typeof message === "string" &&
+          typeof line === "number" &&
+          Number.isSafeInteger(line) &&
+          line > 0 &&
+          typeof column === "number" &&
+          Number.isSafeInteger(column) &&
+          column > 0
+        );
+      }
+    );
+  }
+  return { output, validation };
 }

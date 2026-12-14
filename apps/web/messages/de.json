@@ -249,6 +249,7 @@
   },
   "editor": {
     "input": {
+      "goToProblem": "Zu Zeile {line}, Spalte {column} springen – {message}",
       "title": "Eingabe",
       "loadSampleAriaLabel": "Beispieldaten laden",
       "sampleButton": "Beispiel",

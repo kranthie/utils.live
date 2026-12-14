@@ -373,6 +373,9 @@ importers:
       json5:
         specifier: 2.2.3
         version: 2.2.3
+      jsonc-parser:
+        specifier: 3.3.1
+        version: 3.3.1
       marked:
         specifier: 17.0.0
         version: 17.0.0
@@ -6833,6 +6836,12 @@ packages:
       }
     engines: { node: ">=6" }
     hasBin: true
+
+  jsonc-parser@3.3.1:
+    resolution:
+      {
+        integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==,
+      }
 
   jsqr@1.4.0:
     resolution:
@@ -13600,6 +13609,8 @@ snapshots:
       minimist: 1.2.8
 
   json5@2.2.3: {}
+
+  jsonc-parser@3.3.1: {}
 
   jsqr@1.4.0: {}
 

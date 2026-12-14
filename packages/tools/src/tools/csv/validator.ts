@@ -1,5 +1,6 @@
 import { z } from "zod";
 import Papa from "papaparse";
+import { csvDiagnosticSchema, locateCsvIssues } from "./source-diagnostics";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -8,6 +9,7 @@ const inputSchema = z.object({
 });
 
 const outputSchema = z.object({
+  sourceDiagnostics: z.array(csvDiagnosticSchema).optional(),
   valid: z.boolean().describe("Whether the CSV is valid"),
   errors: z
     .array(
@@ -58,6 +60,15 @@ function execute(input: Input, options?: Options): Output {
   const parseResult = Papa.parse(input.input, parseConfig);
   const rows = parseResult.data as string[][];
 
+  const issues = parseResult.errors.map((err) => ({
+    message: err.message,
+    index: err.index,
+  }));
+  const widthIssues: {
+    message: string;
+    row: number;
+    expectedColumns: number;
+  }[] = [];
   const errors = parseResult.errors.map((err) => ({
     type: err.type,
     code: err.code,
@@ -77,16 +88,27 @@ function execute(input: Input, options?: Options): Output {
       .filter((r) => r.cols !== columnCount);
 
     for (const r of inconsistentRows.slice(0, 5)) {
+      const message = `Row ${r.index + 1} has ${r.cols} columns, expected ${columnCount}`;
+      widthIssues.push({ message, row: r.index, expectedColumns: columnCount });
       errors.push({
         type: "FieldMismatch",
-        code: "TooFewFields",
-        message: `Row ${r.index + 1} has ${r.cols} columns, expected ${columnCount}`,
+        code: r.cols < columnCount ? "TooFewFields" : "TooManyFields",
+        message,
         row: r.index,
       });
     }
   }
 
+  const sourceDiagnostics = locateCsvIssues(
+    input.input,
+    input.input,
+    0,
+    parseResult.meta,
+    [...issues, ...widthIssues],
+    true
+  );
   return {
+    ...(sourceDiagnostics.length ? { sourceDiagnostics } : {}),
     valid: errors.length === 0,
     errors,
     rowCount: Math.max(0, rowCount),

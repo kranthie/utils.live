@@ -249,6 +249,7 @@
   },
   "editor": {
     "input": {
+      "goToProblem": "{line}. satıra, {column}. sütuna git — {message}",
       "title": "Giriş",
       "loadSampleAriaLabel": "Örnek verileri yükle",
       "sampleButton": "Örnek",

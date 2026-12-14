@@ -2,6 +2,10 @@ import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import Papa from "papaparse";
+import {
+  csvDiagnosticSchema,
+  locateCsvIssues,
+} from "../csv/source-diagnostics";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to validate"),
@@ -9,6 +13,7 @@ const inputSchema = z.object({
 const outputSchema = z.object({
   output: z.string().describe("Validation result"),
   isValid: z.boolean(),
+  sourceDiagnostics: z.array(csvDiagnosticSchema).optional(),
   errors: z.array(z.string()).optional(),
 });
 
@@ -59,6 +64,15 @@ export const csvValidator = defineTool({
     });
 
     const errors: string[] = [];
+    const issues = result.errors.map((err) => ({
+      message: err.message,
+      index: err.index,
+    }));
+    const widthIssues: {
+      message: string;
+      row: number;
+      expectedColumns: number;
+    }[] = [];
 
     // Collect parse errors from PapaParse
     for (const err of result.errors) {
@@ -76,9 +90,14 @@ export const csvValidator = defineTool({
           continue;
         }
         if (row.length !== firstRowCols) {
-          errors.push(
-            `Row ${i + 1}: Expected ${firstRowCols} columns, got ${row.length}`
-          );
+          const message = `Row ${i + 1}: Expected ${firstRowCols} columns, got ${row.length}`;
+          errors.push(message);
+          if (widthIssues.length < 5)
+            widthIssues.push({
+              message,
+              row: i,
+              expectedColumns: firstRowCols,
+            });
         }
       }
 
@@ -88,7 +107,16 @@ export const csvValidator = defineTool({
           !(row.length === 1 && row[0] === "" && idx === data.length - 1)
       ).length;
 
+      const sourceDiagnostics = locateCsvIssues(
+        input.input,
+        text,
+        input.input.length - input.input.trimStart().length,
+        result.meta,
+        [...issues, ...widthIssues],
+        false
+      );
       return {
+        ...(sourceDiagnostics.length ? { sourceDiagnostics } : {}),
         output: isValid
           ? `Valid CSV (${rowCount} rows, ${firstRowCols} columns)`
           : `CSV issues:\n${errors.map((e) => `  - ${e}`).join("\n")}`,

@@ -1,3 +1,4 @@
+import { visit } from "jsonc-parser";
 import { ToolExecutionError } from "../types/error";
 
 /**
@@ -32,31 +33,58 @@ export function createToolError(
   return new ToolExecutionError(options);
 }
 
-/**
- * Extracts line and column from a JSON parse error message.
- *
- * @param errorMessage - The error message from JSON.parse
- * @returns Line and column if found, undefined otherwise
- */
+/** Convert UTF-16 offsets to one-based editor coordinates, counting CRLF once. */
+export function sourcePosition(
+  source: string,
+  offset: number
+): { line: number; column: number } {
+  let line = 1;
+  let start = 0;
+  for (let i = 0; i < offset; i++) {
+    if (source[i] === "\r") {
+      if (source[i + 1] === "\n" && i + 1 < offset) i++;
+    } else if (source[i] !== "\n") continue;
+    line++;
+    start = i + 1;
+  }
+  return { line, column: offset - start + 1 };
+}
+
 export function extractJsonErrorPosition(
-  errorMessage: string
+  errorMessage: string,
+  source?: string
 ): { line: number; column: number } | undefined {
-  // Common patterns:
-  // "at position 42"
-  // "at line 1 column 5"
-  const positionMatch = errorMessage.match(/at position (\d+)/i);
-  if (positionMatch?.[1] !== undefined) {
-    // Position is character offset, convert to line 1
-    return { line: 1, column: parseInt(positionMatch[1], 10) + 1 };
-  }
+  const coordinates = /line (\d+) column (\d+)\)?(?: of the JSON data)?$/i.exec(
+    errorMessage
+  );
+  if (coordinates)
+    return { line: Number(coordinates[1]), column: Number(coordinates[2]) };
 
-  const lineColumnMatch = errorMessage.match(/line (\d+) column (\d+)/i);
-  if (lineColumnMatch?.[1] !== undefined && lineColumnMatch[2] !== undefined) {
-    return {
-      line: parseInt(lineColumnMatch[1], 10),
-      column: parseInt(lineColumnMatch[2], 10),
-    };
+  const offset = /at position (\d+)$/i.exec(errorMessage);
+  if (offset) {
+    const index = Number(offset[1]);
+    if (source === undefined) return { line: 1, column: index + 1 };
+    if (index <= source.length) return sourcePosition(source, index);
   }
+  if (source === undefined) return;
 
-  return undefined;
+  // Some engines omit offsets entirely. Use the first strict JSON syntax
+  // diagnostic without matching token text (which may appear several times).
+  let position: { line: number; column: number } | undefined;
+  const found = new Error("Located JSON error");
+  try {
+    visit(
+      source,
+      {
+        onError(_error, _offset, _length, line, character) {
+          position = { line: line + 1, column: character + 1 };
+          throw found;
+        },
+      },
+      { disallowComments: true, allowTrailingComma: false }
+    );
+  } catch (err) {
+    if (err !== found) return;
+  }
+  return position;
 }
