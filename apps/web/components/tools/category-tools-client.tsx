@@ -4,10 +4,12 @@ import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { ToolCardMedium } from "./tool-card-medium";
+import { searchTools } from "@/lib/tool-search";
 import { cn } from "@/lib/utils";
 import type { ToolTierValue } from "@utils-live/tools/constants";
 
 interface ToolData {
+  keywords: string[];
   id: string;
   name: string;
   description: string;
@@ -47,12 +49,9 @@ export function CategoryToolsClient({
     if (activeSubgroup) {
       result = result.filter((t) => t.subgroup === activeSubgroup);
     }
-    if (search) {
-      const q = search.toLowerCase();
-      result = result.filter(
-        (t) =>
-          t.name.toLowerCase().includes(q) ||
-          t.description.toLowerCase().includes(q)
+    if (search.trim()) {
+      return searchTools(result, search, { limit: result.length }).map(
+        (match) => match.tool
       );
     }
     return result;

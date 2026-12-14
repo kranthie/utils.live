@@ -79,6 +79,7 @@ export default async function AllToolsPage({
     const toolMsg = toolMetaMessages?.[cat ?? ""]?.[slug ?? ""];
     return {
       id: tool.id,
+      keywords: tool.keywords,
       name: toolMsg?.name ?? tool.name,
       description: toolMsg?.description ?? tool.description,
       category: tool.category,

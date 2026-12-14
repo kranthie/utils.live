@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "常用任务",
+      "tasks": {
+        "jsonField": "提取 JSON 字段",
+        "photoMetadata": "移除照片元数据",
+        "cronRun": "查看下次 cron 运行时间"
+      },
       "openSourceBadge": "免费开源",
       "headline": "开发者工具，即时可用",
       "subheadline": "JSON 格式化、编码、转换、哈希生成器等工具。完全在浏览器中运行的免费工具。",

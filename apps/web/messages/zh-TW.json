@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "常用工作",
+      "tasks": {
+        "jsonField": "擷取 JSON 欄位",
+        "photoMetadata": "移除相片中繼資料",
+        "cronRun": "查看下次 cron 執行時間"
+      },
       "openSourceBadge": "免費且開源",
       "headline": "開發者工具，立即可用",
       "subheadline": "JSON 格式化工具、編碼器、轉換器、雜湊產生器等。完全在瀏覽器中執行的免費工具。",

@@ -32,6 +32,7 @@ export interface ToolPageData {
  */
 export interface ToolCardData {
   id: string;
+  keywords: string[];
   name: string;
   description: string;
   category: string;
@@ -208,6 +209,7 @@ function toolToCardData(tool: Tool): ToolCardData {
   const slug = parts[1] ?? tool.meta.id;
   return {
     id: tool.meta.id,
+    keywords: tool.meta.keywords,
     name: tool.meta.name,
     description: tool.meta.description,
     category: tool.meta.category,

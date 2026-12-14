@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "Common tasks",
+      "tasks": {
+        "jsonField": "Extract a field from JSON",
+        "photoMetadata": "Remove photo metadata",
+        "cronRun": "Find the next cron run"
+      },
       "openSourceBadge": "Free & Open Source",
       "headline": "Developer utilities, instantly",
       "subheadline": "JSON formatters, encoders, converters, hash generators, and more. Free tools that run entirely in your browser.",

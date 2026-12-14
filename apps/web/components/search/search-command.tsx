@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { Search, Clock, Star, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LucideIcon } from "@/components/shared/lucide-icon";
 import {
   CommandDialog,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -16,7 +15,7 @@ import {
 } from "@/components/ui/command";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useLocalStorage } from "@/hooks/use-local-storage";
-import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
+import { reportPaletteOutcome } from "@/lib/search-outcome";
 import { searchTools } from "@/lib/tool-search";
 
 interface Tool {
@@ -87,30 +86,36 @@ export function SearchCommand({
   const router = useRouter();
   const t = useTranslations("tools.search");
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query, 150);
+  const searchTerm = query.trim();
+  const debouncedQuery = useDebounce(searchTerm, 150);
+  const hasCurrentResults = Boolean(
+    debouncedQuery && debouncedQuery === searchTerm
+  );
   const [recentTools, setRecentTools] = useLocalStorage<string[]>(
     "utils.live:recent-tools",
     []
   );
 
-  // Register global keyboard shortcut
-  useKeyboardShortcut(["meta", "k"], (): void => {
-    onOpenChange(true);
-  });
-
-  // Escape to close
-  useKeyboardShortcut(
-    ["Escape"],
-    (): void => {
-      if (open) onOpenChange(false);
+  // One mounted palette is one search session. An early dismissal can precede
+  // the debounced results, so classify the actual final input when it closes.
+  const finalSearch = useRef<{ query: string; tools: Tool[] } | null>(null);
+  useEffect(
+    () => () => {
+      const last = finalSearch.current;
+      if (last) {
+        finalSearch.current = null;
+        reportPaletteOutcome(
+          searchTools(last.tools, last.query, { limit: 1 }).length > 0
+        );
+      }
     },
-    { enabled: open }
+    []
   );
 
   const searchResults = useMemo(() => {
-    if (!debouncedQuery) return [];
+    if (!hasCurrentResults) return [];
     return searchTools(tools, debouncedQuery, { limit: 10 });
-  }, [tools, debouncedQuery]);
+  }, [tools, debouncedQuery, hasCurrentResults]);
 
   const recentToolObjects = useMemo(() => {
     return recentTools
@@ -136,7 +141,6 @@ export function SearchCommand({
       onSelect?.(tool);
       router.push(`/tools/${tool.id}`);
       onOpenChange(false);
-      setQuery("");
     },
     [router, onOpenChange, onSelect, setRecentTools]
   );
@@ -146,43 +150,37 @@ export function SearchCommand({
       onCategorySelect?.(category);
       router.push(`/tools/${category.id}`);
       onOpenChange(false);
-      setQuery("");
     },
     [router, onOpenChange, onCategorySelect]
-  );
-
-  // Reset query when dialog closes
-  const handleOpenChange = useCallback(
-    (newOpen: boolean) => {
-      if (!newOpen) {
-        setQuery("");
-      }
-      onOpenChange(newOpen);
-    },
-    [onOpenChange]
   );
 
   return (
     <CommandDialog
       open={open}
-      onOpenChange={handleOpenChange}
+      shouldFilter={false}
+      onOpenChange={onOpenChange}
       dialogTitle={t("dialogTitle")}
       dialogDescription={t("dialogDescription")}
     >
       <CommandInput
         placeholder={t("placeholder")}
         value={query}
-        onValueChange={setQuery}
+        onValueChange={(value) => {
+          finalSearch.current = value.trim() ? { query: value, tools } : null;
+          setQuery(value);
+        }}
       />
       <span className="sr-only" aria-live="polite" aria-atomic="true">
-        {debouncedQuery && searchResults.length === 0
+        {hasCurrentResults && searchResults.length === 0
           ? t("noResultsFound")
-          : debouncedQuery && searchResults.length > 0
+          : hasCurrentResults && searchResults.length > 0
             ? t("resultsFound", { count: searchResults.length })
             : ""}
       </span>
       <CommandList>
-        <CommandEmpty>{t("noToolsFound")}</CommandEmpty>
+        {hasCurrentResults && searchResults.length === 0 && (
+          <div className="py-6 text-center text-sm">{t("noToolsFound")}</div>
+        )}
 
         {/* Search Results */}
         {searchResults.length > 0 && (
@@ -207,7 +205,7 @@ export function SearchCommand({
         )}
 
         {/* Recent Tools (when no query) */}
-        {!query && recentToolObjects.length > 0 && (
+        {!searchTerm && recentToolObjects.length > 0 && (
           <CommandGroup heading={t("recent")}>
             {recentToolObjects.map((tool) => (
               <CommandItem
@@ -224,7 +222,7 @@ export function SearchCommand({
         )}
 
         {/* Popular Tools (when no query) */}
-        {!query && popularToolObjects.length > 0 && (
+        {!searchTerm && popularToolObjects.length > 0 && (
           <>
             {recentToolObjects.length > 0 && <CommandSeparator />}
             <CommandGroup heading={t("popular")}>
@@ -249,7 +247,7 @@ export function SearchCommand({
         )}
 
         {/* Categories (when no query) */}
-        {!query && categories.length > 0 && (
+        {!searchTerm && categories.length > 0 && (
           <>
             <CommandSeparator />
             <CommandGroup heading={t("categories")}>

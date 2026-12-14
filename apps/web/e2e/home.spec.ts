@@ -37,3 +37,22 @@ test.describe("Home Page", () => {
     ).toBeVisible();
   });
 });
+
+test("homepage task links open the intended tools on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/en");
+  const tasks = page.getByRole("navigation", { name: "Common tasks" });
+  for (const [name, destination] of [
+    ["Extract a field from JSON", "/en/tools/json/path-query"],
+    ["Remove photo metadata", "/en/tools/image/exif-remover"],
+    ["Find the next cron run", "/en/tools/datetime/cron-next-runs"],
+  ] as const) {
+    const link = tasks.getByRole("link", { name });
+    await expect(link).toBeInViewport();
+    await expect(link).toHaveAttribute("href", destination);
+  }
+  await tasks.getByRole("link", { name: "Extract a field from JSON" }).click();
+  await expect(page.getByRole("textbox", { name: "Query path" })).toBeVisible();
+});

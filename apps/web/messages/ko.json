@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "자주 하는 작업",
+      "tasks": {
+        "jsonField": "JSON에서 필드 추출",
+        "photoMetadata": "사진 메타데이터 삭제",
+        "cronRun": "다음 cron 실행 시간 확인"
+      },
       "openSourceBadge": "무료 & 오픈소스",
       "headline": "개발자 유틸리티, 즉시 사용 가능",
       "subheadline": "JSON 포매터, 인코더, 컨버터, 해시 생성기 등. 브라우저에서 완전히 실행되는 무료 도구들.",

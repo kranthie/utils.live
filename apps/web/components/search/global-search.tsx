@@ -37,7 +37,7 @@ export function GlobalSearch({
     () => false
   );
 
-  if (!mounted) {
+  if (!mounted || !isSearchOpen) {
     return null;
   }
 
