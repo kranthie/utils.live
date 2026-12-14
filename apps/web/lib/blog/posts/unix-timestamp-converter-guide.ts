@@ -9,7 +9,10 @@ export const unixTimestampConverterGuide: BlogPost = {
   readingTimeMinutes: 8,
   category: "DateTime",
   ctaTools: [
-    { name: "Unix Timestamp Converter", href: "/tools/datetime/unix-timestamp" },
+    {
+      name: "Unix Timestamp Converter",
+      href: "/tools/datetime/unix-timestamp",
+    },
   ],
   content: `## What Is a Unix Timestamp?
 
@@ -29,7 +32,7 @@ The original Unix systems used 32-bit signed integers for timestamps. A 32-bit s
 
 ---
 
-## Seconds vs Milliseconds vs Microseconds
+## Seconds, milliseconds, microseconds and nanoseconds
 
 Unix timestamps come in several granularities, and confusing them is a common source of bugs:
 
@@ -37,10 +40,10 @@ Unix timestamps come in several granularities, and confusing them is a common so
 |------|--------------------------|---------|
 | Seconds | \`1711756800\` | Unix shell, most C APIs, databases |
 | Milliseconds | \`1711756800000\` | JavaScript \`Date.now()\`, Java, many REST APIs |
-| Microseconds | \`1711756800000000\` | High-resolution timers, Python \`time.time_ns()\` |
+| Microseconds | \`1711756800000000\` | High-resolution timers, Python \`time.time_ns() // 1000\` |
 | Nanoseconds | \`1711756800000000000\` | Linux \`CLOCK_REALTIME\`, Go \`time.UnixNano()\` |
 
-The most common confusion is between seconds and milliseconds. A timestamp of \`1711756800\` is 13 digits as milliseconds vs 10 digits as seconds. As a rough rule: if your timestamp is 10 digits, it is in seconds; if it is 13 digits, it is in milliseconds.
+Modern dates typically have 10 digits in seconds and 13 in milliseconds. The same value can represent different instants depending on the unit. The converter shows the unit it inferred. When an API or log specifies a unit, select it in **Input Unit** to interpret the value exactly.
 
 \`\`\`javascript
 // JavaScript always works in milliseconds
