@@ -823,19 +823,73 @@ describe("UPC-E Generator", () => {
     expect(upcEGenerator.meta.category).toBe("diagram");
   });
 
-  it("should generate UPC-E barcode from 6 digits", async () => {
-    const result = await executeTool(upcEGenerator, {
-      digits: "123456",
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect((result.data as Record<string, unknown>).output).toContain("<svg");
+  it.each([
+    // Each final digit selects how the eleven UPC-A data digits are reconstructed.
+    ["123450", "01234505", "012000003455"],
+    ["123451", "01234514", "012100003454"],
+    ["123452", "01234523", "012200003453"],
+    ["123453", "01234531", "012300000451"],
+    ["123454", "01234543", "012340000053"],
+    ["123455", "01234558", "012345000058"],
+    ["123456", "01234565", "012345000065"],
+    ["123457", "01234572", "012345000072"],
+    ["123458", "01234589", "012345000089"],
+    ["123459", "01234596", "012345000096"],
+    ["0425261", "04252614", "042100005264"],
+    ["12345670", "12345670", "123456000070"],
+  ])(
+    "expands %s to the complete UPC-E and UPC-A",
+    async (digits, upce, upca) => {
+      const result = await executeTool(upcEGenerator, { digits });
+      if (!result.success) throw new Error(result.error.message);
+      expect(result.data).toMatchObject({
+        upce,
+        upca,
+        checkDigit: Number(upce.charAt(7)),
+      });
+      expect((result.data as { output: string }).output).toContain(
+        `>${upce}</text>`
+      );
     }
-  });
+  );
 
-  it("should fail with wrong digit count", async () => {
-    const result = await executeTool(upcEGenerator, { digits: "12" });
-    expect(result.success).toBe(false);
+  it.each([
+    // Independent module rows from ZXing-C++ 2.3.0's UPC-E writer, without quiet zones.
+    ["05096893", "101011100101001110001011010111101101110010111010101"],
+    ["12345670", "101001001101111010100011011100100001010010001010101"],
+    ["01234505", "101011001100100110111101001110101110010001101010101"],
+    ["01234589", "101011001100100110111101001110101100010001001010101"],
+  ])(
+    "encodes the reference module sequence for %s",
+    async (digits, expected) => {
+      const result = await executeTool(upcEGenerator, {
+        digits,
+        showText: false,
+      });
+      if (!result.success) throw new Error(result.error.message);
+      const svg = (result.data as { output: string }).output;
+      expect(svg).not.toContain("<text");
+      // The first 9 two-pixel modules are the left quiet zone.
+      const row = Array<string>(51).fill("0");
+      for (const rect of svg.matchAll(/<rect x="(\d+)" y="5" width="2"/g)) {
+        row[(Number(rect[1]) - 18) / 2] = "1";
+      }
+      expect(row.join("")).toBe(expected);
+    }
+  );
+
+  it.each([
+    ["12", "6, 7, or 8 digits"],
+    ["12345a", "6, 7, or 8 digits"],
+    ["2425261", "number system 0 or 1"],
+    ["04252610", "Expected 4, got 0"],
+    ["121453", "third digit"],
+    ["123054", "fourth digit"],
+    ["123405", "fifth digit"],
+  ])("rejects invalid %s with a recovery hint", async (digits, reason) => {
+    const result = await executeTool(upcEGenerator, { digits });
+    if (result.success) throw new Error("Accepted invalid UPC-E");
+    expect(result.error.message).toContain(reason);
   });
 });
 

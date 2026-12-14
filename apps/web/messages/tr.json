@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "Kontrol basamağı",
       "factorNumber": "Bu sayıyı çarpanlarına ayır",
       "filterRows": "Bu satırları filtrele",
       "convertRows": "Filtrelenen satırları JSON’a dönüştür",

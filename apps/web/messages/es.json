@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "Dígito de control",
       "factorNumber": "Factorizar este número",
       "filterRows": "Filtrar estas filas",
       "convertRows": "Convertir las filas filtradas a JSON",

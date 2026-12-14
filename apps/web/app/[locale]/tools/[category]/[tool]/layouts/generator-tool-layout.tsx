@@ -7,6 +7,7 @@ import { ToolLayout } from "@/components/tools/tool-layout";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { GeneratorOptionsPanel } from "@/components/tools/generator-options-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
+import { presentStandardResult } from "@/lib/tools/standard-result";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { getToolDownload } from "./utils";
@@ -31,6 +32,15 @@ interface GeneratorToolLayoutProps {
   }) => void;
 }
 
+interface GeneratedArtifact {
+  output: string;
+  barcode?: { upce: string; upca: string; checkDigit: number };
+}
+
+function getOutputText(data: GeneratedArtifact): string {
+  return data.output;
+}
+
 export function GeneratorToolLayout({
   tool,
   ui,
@@ -47,7 +57,10 @@ export function GeneratorToolLayout({
   const isMobile = useIsMobile();
 
   const executeFormBasedTool = useCallback(
-    async (inputText: string, opts?: Record<string, unknown>) => {
+    async (
+      inputText: string,
+      opts?: Record<string, unknown>
+    ): Promise<GeneratedArtifact> => {
       let structuredInput: Record<string, unknown>;
       try {
         structuredInput = JSON.parse(inputText) as Record<string, unknown>;
@@ -70,17 +83,31 @@ export function GeneratorToolLayout({
       }
 
       const data = result.data as Record<string, unknown>;
-      if (typeof data.output === "string") return data.output;
-      if (data.output !== undefined) return JSON.stringify(data.output);
-      if (typeof data.markdown === "string") return data.markdown;
-      return JSON.stringify(data, null, 2);
+      const { output } = presentStandardResult(data);
+      if (
+        tool.id === "diagram/upc-e-generator" &&
+        typeof data.upce === "string" &&
+        typeof data.upca === "string" &&
+        typeof data.checkDigit === "number"
+      ) {
+        return {
+          output,
+          barcode: {
+            upce: data.upce,
+            upca: data.upca,
+            checkDigit: data.checkDigit,
+          },
+        };
+      }
+      return { output };
     },
     [tool.id]
   );
 
   const { result, isExecuting, execute, reset } = useToolExecution(
     tool.id,
-    executeFormBasedTool
+    executeFormBasedTool,
+    { getOutputText }
   );
 
   // Helper to build structured input from generator form values
@@ -140,47 +167,75 @@ export function GeneratorToolLayout({
     return getToolDownload(tool.name, ui);
   }, [tool.name, ui, result]);
 
+  const currentResult =
+    tool.id === "diagram/upc-e-generator" &&
+    result?.sourceInput !== JSON.stringify(buildStructuredInput())
+      ? null
+      : result;
+  const barcode = currentResult?.data?.barcode;
+
   return (
-    <div
-      className={cn(
-        "h-[calc(100vh-380px)] max-h-[700px] min-h-[400px]",
-        isMobile && "h-[50vh] max-h-[500px] min-h-[300px]"
-      )}
-    >
-      <ToolLayout
-        tool={{
-          id: tool.id,
-          name: tool.name,
-          description: tool.description,
-          icon: tool.icon ?? "🔧",
-          tier: tool.tier,
-        }}
-        inputLabel={t("configureLabel")}
-        outputLabel={t("outputLabel")}
+    <>
+      <div
+        className={cn(
+          "h-[calc(100vh-380px)] max-h-[700px] min-h-[400px]",
+          isMobile && "h-[50vh] max-h-[500px] min-h-[300px]"
+        )}
       >
-        <GeneratorOptionsPanel
-          inputSchema={inputSchemaFormatted}
-          optionsSchema={optionsSchemaFormatted}
-          inputValues={generatorInputValues}
-          optionValues={options}
-          onInputChange={onGeneratorInputChange}
-          onOptionChange={onOptionsChange}
-          onExecute={handleFormBasedExecute}
-          isExecuting={isExecuting}
-          toolName={tool.name}
-        />
-        <OutputPanel
-          result={result}
-          rendererType={ui.outputRenderer}
-          language={ui.outputLanguage ?? ui.inputLanguage}
-          isLoading={isExecuting}
-          isAutoMode={false}
-          htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
-          downloadFilename={download.filename}
-          downloadMimeType={download.mimeType}
-          onCopy={onCopy}
-        />
-      </ToolLayout>
-    </div>
+        <ToolLayout
+          tool={{
+            id: tool.id,
+            name: tool.name,
+            description: tool.description,
+            icon: tool.icon ?? "🔧",
+            tier: tool.tier,
+          }}
+          inputLabel={t("configureLabel")}
+          outputLabel={t("outputLabel")}
+        >
+          <GeneratorOptionsPanel
+            inputSchema={inputSchemaFormatted}
+            optionsSchema={optionsSchemaFormatted}
+            inputValues={generatorInputValues}
+            optionValues={options}
+            onInputChange={onGeneratorInputChange}
+            onOptionChange={onOptionsChange}
+            onExecute={handleFormBasedExecute}
+            isExecuting={isExecuting}
+            toolName={tool.name}
+          />
+          <OutputPanel
+            result={
+              currentResult && {
+                ...currentResult,
+                data: currentResult.data?.output,
+              }
+            }
+            rendererType={ui.outputRenderer}
+            language={ui.outputLanguage ?? ui.inputLanguage}
+            isLoading={isExecuting}
+            isAutoMode={false}
+            htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
+            downloadFilename={download.filename}
+            downloadMimeType={download.mimeType}
+            onCopy={onCopy}
+          />
+        </ToolLayout>
+      </div>
+      {barcode && (
+        <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {[
+            ["UPC-E", barcode.upce],
+            ["UPC-A", barcode.upca],
+            [t("checkDigit"), String(barcode.checkDigit)],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-mono select-all">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </>
   );
 }

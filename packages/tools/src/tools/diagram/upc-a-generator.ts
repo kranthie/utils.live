@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { upcACheckDigit, UPC_ODD_PATTERNS } from "./upc-encoding";
 
 const inputSchema = z.object({
   digits: z
@@ -25,18 +26,6 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-const L_CODES = [
-  "0001101",
-  "0011001",
-  "0010011",
-  "0111101",
-  "0100011",
-  "0110001",
-  "0101111",
-  "0111011",
-  "0110111",
-  "0001011",
-];
 const R_CODES = [
   "1110010",
   "1100110",
@@ -50,22 +39,13 @@ const R_CODES = [
   "1110100",
 ];
 
-function calculateCheckDigit(digits: string): number {
-  let sum = 0;
-  for (let i = 0; i < 11; i++) {
-    const d = parseInt(digits.charAt(i), 10);
-    sum += i % 2 === 0 ? d * 3 : d;
-  }
-  return (10 - (sum % 10)) % 10;
-}
-
 function execute(input: Input): Output {
   let digits = input.digits;
 
   if (digits.length === 11) {
-    digits = digits + calculateCheckDigit(digits).toString();
+    digits = digits + upcACheckDigit(digits).toString();
   } else if (digits.length === 12) {
-    const expected = calculateCheckDigit(digits.substring(0, 11));
+    const expected = upcACheckDigit(digits.substring(0, 11));
     if (parseInt(digits.charAt(11), 10) !== expected) {
       throw new Error(
         `Invalid check digit. Expected ${expected}, got ${digits.charAt(11)}`
@@ -75,7 +55,7 @@ function execute(input: Input): Output {
 
   let bars = "101";
   for (let i = 0; i < 6; i++) {
-    bars += L_CODES[parseInt(digits.charAt(i), 10)] ?? "";
+    bars += UPC_ODD_PATTERNS[parseInt(digits.charAt(i), 10)] ?? "";
   }
   bars += "01010";
   for (let i = 6; i < 12; i++) {

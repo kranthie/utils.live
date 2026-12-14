@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "チェックディジット",
       "factorNumber": "この数を素因数分解",
       "filterRows": "この行を絞り込む",
       "convertRows": "絞り込んだ行を JSON に変換",

@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "檢查碼",
       "factorNumber": "分解這個數",
       "filterRows": "篩選這些列",
       "convertRows": "將篩選後的列轉換為 JSON",
