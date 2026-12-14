@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -72,7 +73,7 @@ export const pixelate = defineTool({
       {
         title: "Pixelate an Image",
         description: "Apply a pixelation effect with 10px block size",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Pixelated image as data URL",
       },
     ],

@@ -5,6 +5,8 @@ import { useState, useCallback, useRef, useEffect } from "react";
 interface ToolResult<T> {
   success: boolean;
   data?: T;
+  sourceInput?: string;
+  sourceOptions?: Record<string, unknown> | undefined;
   error?: {
     code: string;
     message: string;
@@ -133,6 +135,8 @@ export function useToolExecution<T = unknown>(
         const toolResult: ToolResult<T> = {
           success: true,
           data,
+          sourceInput: input,
+          sourceOptions: toolOptions,
           metadata: {
             executionTime,
             inputSize: new TextEncoder().encode(input).length,

@@ -18,9 +18,9 @@ const outputSchema = z.object({
 const optionsSchema = z.object({
   filter: z
     .string()
-    .default("age > 0")
+    .default("")
     .describe(
-      "Filter expression (e.g., 'age > 30', 'name == \"John\"', 'city contains York')"
+      "Leave blank to keep all rows, or enter a condition such as age > 30 or city contains York. Headerless column indexes start at zero."
     ),
   header: z.boolean().default(true).describe("First row is header"),
   delimiter: z.string().max(1).default(",").describe("Column delimiter"),
@@ -30,103 +30,89 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-/**
- * Parses and evaluates a simple filter expression.
- */
-function evaluateFilter(row: Record<string, unknown>, filter: string): boolean {
-  // Parse simple expressions: column op value
-  // Supports: ==, !=, >, <, >=, <=, contains, startsWith, endsWith
+function makeFilter(
+  filter: string,
+  headers: string[] | undefined
+): (row: string[]) => boolean {
+  const expression = filter.trim();
+  if (!expression) return () => true;
+  const match =
+    expression.match(/^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/) ??
+    expression.match(/^(.+?)\s+(contains|startsWith|endsWith)\s+(.+)$/i);
+  if (!match)
+    throw new Error("Invalid filter. Use a condition such as age > 30.");
 
-  const patterns = [
-    /^(\w+)\s*(==|!=|>=|<=|>|<)\s*(.+)$/,
-    /^(\w+)\s+(contains|startsWith|endsWith)\s+(.+)$/i,
-  ];
+  const column = match[1]!.trim().replace(/^"(.*)"$/, "$1");
+  const operator = match[2]!.toLowerCase();
+  const rawValue = match[3]!;
+  const index = headers ? headers.indexOf(column) : Number(column);
+  if (!Number.isInteger(index) || index < 0)
+    throw new Error(`Unknown filter column: ${column}`);
+  if (headers && headers.lastIndexOf(column) !== index)
+    throw new Error(`Ambiguous filter column: ${column}`);
+  const literal = rawValue.trim();
+  const quoted =
+    literal.length >= 2 &&
+    (literal[0] === '"' || literal[0] === "'") &&
+    literal.at(-1) === literal[0];
+  const value = quoted ? literal.slice(1, -1) : literal;
+  return (row) => {
+    const cell = row[index];
+    if (cell === undefined) return false;
 
-  let match: RegExpMatchArray | null = null;
-  for (const pattern of patterns) {
-    match = filter.trim().match(pattern);
-    if (match) break;
-  }
-
-  if (!match) {
-    return true; // Invalid filter, include all
-  }
-
-  const column = match[1] ?? "";
-  const operator = match[2] ?? "";
-  const rawValue = match[3] ?? "";
-
-  const cellValue = row[column];
-
-  // Parse value (handle quotes)
-  let value: string | number = rawValue.trim();
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    value = value.slice(1, -1);
-  } else if (!isNaN(Number(value))) {
-    value = Number(value);
-  }
-
-  const cellStr =
-    cellValue == null
-      ? ""
-      : typeof cellValue === "object"
-        ? JSON.stringify(cellValue)
-        : String(cellValue as string | number | boolean);
-  const cellNum = Number(cellValue);
-  const valNum = typeof value === "number" ? value : Number(value);
-
-  switch (operator.toLowerCase()) {
-    case "==":
-      return cellValue == value || cellStr === String(value);
-    case "!=":
-      return cellValue != value && cellStr !== String(value);
-    case ">":
-      return !isNaN(cellNum) && !isNaN(valNum) && cellNum > valNum;
-    case "<":
-      return !isNaN(cellNum) && !isNaN(valNum) && cellNum < valNum;
-    case ">=":
-      return !isNaN(cellNum) && !isNaN(valNum) && cellNum >= valNum;
-    case "<=":
-      return !isNaN(cellNum) && !isNaN(valNum) && cellNum <= valNum;
-    case "contains":
-      return cellStr.toLowerCase().includes(String(value).toLowerCase());
-    case "startswith":
-      return cellStr.toLowerCase().startsWith(String(value).toLowerCase());
-    case "endswith":
-      return cellStr.toLowerCase().endsWith(String(value).toLowerCase());
-    default:
-      return true;
-  }
+    // Use exact comparisons for integer identifiers beyond the Number range.
+    const integers = /^[+-]?\d+$/.test(cell) && /^[+-]?\d+$/.test(value);
+    const left = integers ? BigInt(cell) : Number(cell);
+    const right = integers ? BigInt(value) : Number(value);
+    const numeric =
+      !quoted &&
+      cell.trim() !== "" &&
+      value !== "" &&
+      !Number.isNaN(left) &&
+      !Number.isNaN(right);
+    switch (operator) {
+      case "==":
+        return numeric ? left === right : cell === value;
+      case "!=":
+        return numeric ? left !== right : cell !== value;
+      case ">":
+        return cell.trim() !== "" && left > right;
+      case "<":
+        return cell.trim() !== "" && left < right;
+      case ">=":
+        return cell.trim() !== "" && left >= right;
+      case "<=":
+        return cell.trim() !== "" && left <= right;
+      case "contains":
+        return cell.toLowerCase().includes(value.toLowerCase());
+      case "startswith":
+        return cell.toLowerCase().startsWith(value.toLowerCase());
+      default:
+        return cell.toLowerCase().endsWith(value.toLowerCase());
+    }
+  };
 }
 
 /**
  * Filters CSV rows based on expression.
  */
 function execute(input: Input, options?: Options): Output {
-  const filter = options?.filter ?? "age > 0";
+  const filter = options?.filter ?? "";
   const header = options?.header ?? true;
   const delimiter = options?.delimiter ?? ",";
 
   try {
-    const parseConfig: Papa.ParseConfig = {
-      header,
-      dynamicTyping: true,
+    const parsed = Papa.parse<string[]>(input.input, {
+      delimiter,
       skipEmptyLines: true,
-      delimiter,
-    };
-
-    const parseResult = Papa.parse(input.input, parseConfig);
-    const data = parseResult.data as Record<string, unknown>[];
-
-    const originalCount = data.length;
-    const filtered = data.filter((row) => evaluateFilter(row, filter));
-
-    const output = Papa.unparse(filtered, {
-      delimiter,
-      header,
+    });
+    if (parsed.errors.length) throw new Error(parsed.errors[0]!.message);
+    const rows = parsed.data;
+    const headers = header ? rows.shift() : undefined;
+    const originalCount = rows.length;
+    const filtered = rows.filter(makeFilter(filter, headers));
+    const output = Papa.unparse(headers ? [headers, ...filtered] : filtered, {
+      delimiter: parsed.meta.delimiter,
     });
 
     return {
@@ -137,7 +123,7 @@ function execute(input: Input, options?: Options): Output {
   } catch (err) {
     throw createToolError({
       code: CSV_PARSE_ERROR,
-      message: `Invalid CSV: ${err instanceof Error ? err.message : "Parse error"}`,
+      message: `CSV filter: ${err instanceof Error ? err.message : "Parse error"}`,
     });
   }
 }

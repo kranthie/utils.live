@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -88,8 +89,9 @@ export const thumbnailGenerator = defineTool({
     examples: [
       {
         title: "Generate Thumbnail",
-        description: "Generate a 150x150 thumbnail from an image",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        description: "Fit the test card into a 48 × 32 thumbnail.",
+        input: { input: samplePng },
+        options: { maxWidth: 48, maxHeight: 32 },
         output: "Thumbnail image as data URL",
       },
     ],

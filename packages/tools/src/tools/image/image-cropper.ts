@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -16,8 +17,8 @@ const inputSchema = z.object({
 const optionsSchema = z.object({
   x: z.number().min(0).default(0).describe("Crop X offset"),
   y: z.number().min(0).default(0).describe("Crop Y offset"),
-  width: z.number().min(1).describe("Crop width"),
-  height: z.number().min(1).describe("Crop height"),
+  width: z.number().min(1).default(100).describe("Crop width"),
+  height: z.number().min(1).default(100).describe("Crop height"),
 });
 const outputSchema = z.object({
   output: z.string().describe("Cropped image as data URL"),
@@ -63,9 +64,10 @@ export const imageCropper = defineTool({
     examples: [
       {
         title: "Crop Region",
-        description: "Crop a 200x200 region from position (50, 50)",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (cropped image data URL)",
+        description: "Crop the gold 24 × 32 rectangle from the test card.",
+        input: samplePng,
+        options: { x: 12, y: 16, width: 24, height: 32 },
+        output: "A solid gold 24 × 32 PNG.",
       },
     ],
   },

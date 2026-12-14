@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "Разложить число на множители",
+      "filterRows": "Отфильтровать строки",
+      "convertRows": "Преобразовать выбранные строки в JSON",
       "options": "Опции",
       "optionsCount": "({count})",
       "resetToDefaults": "Сбросить на значения по умолчанию",

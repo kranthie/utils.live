@@ -221,19 +221,16 @@ Jane;25;Los Angeles`;
       }
     });
 
-    it("should include all rows with invalid filter", async () => {
+    it("should report an invalid filter", async () => {
       const result = await executeTool(
         csvFilter,
         { input: basicCsv },
         { filter: "invalid filter syntax" }
       );
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect((result.data as Record<string, unknown>).filteredCount).toBe(
-          (result.data as Record<string, unknown>).originalCount
-        );
-      }
+      expect(result.success).toBe(false);
+      if (!result.success)
+        expect(result.error.message).toContain("Invalid filter");
     });
 
     it("should return empty result when no rows match", async () => {
@@ -341,18 +338,16 @@ Jane,"456 Oak Ave",25`;
       }
     });
 
-    it("should handle column not found", async () => {
+    it("should report an unknown column", async () => {
       const result = await executeTool(
         csvFilter,
         { input: `name,age\nJohn,30` },
         { filter: "nonexistent > 10" }
       );
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        // Column not found, filter comparison fails, row not included
-        expect((result.data as Record<string, unknown>).filteredCount).toBe(0);
-      }
+      expect(result.success).toBe(false);
+      if (!result.success)
+        expect(result.error.message).toContain("Unknown filter column");
     });
 
     it("should handle NaN in numeric comparison", async () => {
@@ -425,5 +420,63 @@ Bob,4.2`;
         expect((result.data as Record<string, unknown>).filteredCount).toBe(2);
       }
     });
+  });
+});
+
+describe("transferable CSV output", () => {
+  it("preserves exact cells and joins matching multiline records using the selected dialect", async () => {
+    const data =
+      'id;serial;note\n0007;9007199254740993;" x;\ny "\n0008;9007199254740992;skip';
+    const result = await executeTool(
+      csvFilter,
+      { input: data },
+      { filter: "serial > 9007199254740992", delimiter: ";" }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        output: 'id;serial;note\r\n0007;9007199254740993;" x;\ny "',
+        originalCount: 2,
+        filteredCount: 1,
+      },
+    });
+  });
+  it("uses literal comparison for quoted IDs and retains column names when no rows match", async () => {
+    const result = await executeTool(
+      csvFilter,
+      { input: "id,value\n007,hello" },
+      { filter: 'id == "7"' }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: { output: "id,value", filteredCount: 0 },
+    });
+  });
+  it("reports invalid CSV before emitting rows", async () => {
+    const result = await executeTool(
+      csvFilter,
+      { input: 'id,label\n1,"unfinished' },
+      { filter: "" }
+    );
+    expect(result.success).toBe(false);
+  });
+});
+
+it("supports a quoted or unquoted multiword column and a neutral initial filter", async () => {
+  const input = "Customer ID,name\n0007,Jane\n0008,Bill";
+  for (const column of ['"Customer ID"', "Customer ID"]) {
+    const result = await executeTool(
+      csvFilter,
+      { input },
+      { filter: column + ' == "0007"' }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: { output: "Customer ID,name\r\n0007,Jane" },
+    });
+  }
+  expect(await executeTool(csvFilter, { input })).toMatchObject({
+    success: true,
+    data: { filteredCount: 2 },
   });
 });

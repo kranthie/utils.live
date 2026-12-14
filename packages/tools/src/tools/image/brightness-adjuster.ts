@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -65,8 +66,9 @@ export const brightnessAdjuster = defineTool({
       {
         title: "Brighten Photo",
         description: "Increase brightness of a dark image by 50%",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (brightened image data URL)",
+        input: samplePng,
+        options: { brightness: 50 },
+        output: "A PNG with brighter color bands.",
       },
     ],
   },

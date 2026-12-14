@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -71,8 +72,8 @@ export const duotone = defineTool({
         title: "Navy and Orange Duotone",
         description:
           "Apply a duotone effect with navy shadows and orange highlights",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (duotone image data URL)",
+        input: samplePng,
+        output: "A two-tone PNG with navy shadows and orange highlights.",
       },
     ],
   },

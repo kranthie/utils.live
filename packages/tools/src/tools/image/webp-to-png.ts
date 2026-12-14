@@ -1,3 +1,4 @@
+import { sampleWebp } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -46,8 +47,8 @@ export const webpToPng = defineTool({
         title: "Convert WebP to PNG",
         description:
           "Convert a WebP image to PNG format for broader compatibility",
-        input: { input: "data:image/webp;base64,UklGRh4A..." },
-        output: "data:image/png;base64,...",
+        input: { input: sampleWebp },
+        output: "A 96 × 64 PNG decoded from the WebP test card.",
       },
     ],
   },

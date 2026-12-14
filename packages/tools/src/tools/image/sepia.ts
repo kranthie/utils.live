@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -62,7 +63,7 @@ export const sepia = defineTool({
       {
         title: "Apply Sepia Tone",
         description: "Apply a vintage sepia tone filter to an image",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Sepia-toned image as data URL",
       },
     ],

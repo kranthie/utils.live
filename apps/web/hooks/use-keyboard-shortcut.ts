@@ -69,7 +69,6 @@ export function useKeyboardShortcut(
 
       // Check if all required modifiers are pressed
       const modifiersMatch =
-        modifiers.includes("meta") === (event.metaKey || event.ctrlKey) &&
         modifiers.includes("alt") === event.altKey &&
         modifiers.includes("shift") === event.shiftKey;
 

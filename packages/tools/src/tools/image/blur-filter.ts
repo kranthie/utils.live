@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -62,8 +63,8 @@ export const blurFilter = defineTool({
       {
         title: "Gaussian Blur",
         description: "Apply a 5px blur to a photo",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (blurred image data URL)",
+        input: samplePng,
+        output: "A PNG with softened edges between color bands.",
       },
     ],
   },

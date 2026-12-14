@@ -67,6 +67,8 @@ interface InputPanelProps {
    * When provided, shows a "Sample" button in the toolbar.
    */
   sampleData?: string;
+  onLoadSample?: (() => void) | undefined;
+  fileAsDataUrl?: boolean;
   /**
    * Additional CSS classes
    */
@@ -84,6 +86,8 @@ export function InputPanel({
   onFileUpload,
   disabled = false,
   sampleData,
+  onLoadSample,
+  fileAsDataUrl = false,
   className,
 }: InputPanelProps): React.ReactElement {
   const t = useTranslations("editor.input");
@@ -103,11 +107,12 @@ export function InputPanel({
 
   const handleLoadSample = useCallback(() => {
     if (sampleData) {
-      onChange(sampleData);
+      if (onLoadSample) onLoadSample();
+      else onChange(sampleData);
       setUploadedFile(null);
       setUploadError(null);
     }
-  }, [sampleData, onChange]);
+  }, [sampleData, onChange, onLoadSample]);
 
   const validateFile = useCallback(
     (file: File): string | null => {
@@ -148,7 +153,20 @@ export function InputPanel({
       }
 
       try {
-        const content = await file.text();
+        const content = fileAsDataUrl
+          ? await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () =>
+                typeof reader.result === "string"
+                  ? resolve(reader.result)
+                  : reject(new Error("Unexpected file contents"));
+              reader.onerror = () =>
+                reject(
+                  new Error(reader.error?.message ?? "Unable to read file")
+                );
+              reader.readAsDataURL(file);
+            })
+          : await file.text();
         onChange(content);
         setUploadedFile({ name: file.name, size: file.size });
         onFileUpload?.(content, file.name);
@@ -157,7 +175,7 @@ export function InputPanel({
         console.error("Failed to read file:", err);
       }
     },
-    [validateFile, onChange, onFileUpload, t]
+    [validateFile, onChange, onFileUpload, fileAsDataUrl, t]
   );
 
   const handleFileChange = useCallback(

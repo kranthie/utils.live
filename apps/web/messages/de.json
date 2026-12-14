@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "Diese Zahl faktorisieren",
+      "filterRows": "Diese Zeilen filtern",
+      "convertRows": "Gefilterte Zeilen in JSON umwandeln",
       "options": "Optionen",
       "optionsCount": "({count})",
       "resetToDefaults": "Auf Standard zurücksetzen",

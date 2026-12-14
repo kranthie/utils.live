@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -136,10 +137,11 @@ export const dominantColors = defineTool({
     examples: [
       {
         title: "Extract Palette",
-        description: "Find the 5 most dominant colors in a photo",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
+        description:
+          "List the colors and their relative coverage in the test card.",
+        input: samplePng,
         output:
-          "Dominant Colors\n===============\n\nImage: 200x150px\n\n1. #3366cc  RGB(48, 96, 208)  35.2%\n2. #ffffff  RGB(255, 255, 255)  22.1%\n3. #112233  RGB(16, 32, 48)  18.5%",
+          "Dominant Colors\n===============\n\nImage: 96x64px\n\n1. #80c0b0  RGB(128, 192, 176)  50.0%\n2. #204060  RGB(32, 64, 96)  37.5%\n3. #e0b050  RGB(224, 176, 80)  12.5%",
       },
     ],
   },

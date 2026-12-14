@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -65,8 +66,9 @@ export const contrastAdjuster = defineTool({
       {
         title: "Increase Contrast",
         description: "Boost image contrast by 50%",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (contrast-adjusted image data URL)",
+        input: samplePng,
+        options: { contrast: 50 },
+        output: "A PNG with increased contrast between color bands.",
       },
     ],
   },

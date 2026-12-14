@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -91,7 +92,7 @@ export const imageSplitter = defineTool({
       {
         title: "Split Image into 2x2 Grid",
         description: "Split an image into 4 equal tiles in a 2x2 grid",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "4 tile images as data URLs",
       },
     ],

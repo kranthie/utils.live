@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -52,8 +53,8 @@ export const grayscale = defineTool({
       {
         title: "Black and White Photo",
         description: "Convert a color photo to grayscale",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (grayscale image data URL)",
+        input: samplePng,
+        output: "A grayscale PNG of the three-color card.",
       },
     ],
   },

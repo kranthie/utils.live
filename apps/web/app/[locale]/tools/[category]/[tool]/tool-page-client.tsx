@@ -25,6 +25,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ToolDocumentation } from "@/components/tools/tool-documentation";
+import { takeToolHandoff } from "@/lib/tools/tool-handoff";
 import { RelatedTools } from "@/components/tools/related-tools";
 import {
   Popover,
@@ -38,6 +39,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
+import { readPreferences, savePreferences } from "@/lib/tools/tool-preferences";
 import { useAnalytics } from "@/hooks/use-analytics";
 import type { ToolCardData } from "@/lib/tools/get-tool";
 import { cn } from "@/lib/utils";
@@ -97,14 +99,20 @@ export function ToolPageClient({
     seq: number;
   }>({ value: "", seq: 0 });
 
-  // Storage keys (must be declared before callbacks that reference them)
-  const optionsStorageKey = useMemo(
-    () => `utils.live:tool-options:${tool.id}`,
-    [tool.id]
+  const handleOptionsChange = useCallback(
+    (newOptions: Record<string, unknown>) => {
+      setOptions(newOptions);
+      savePreferences(tool.id, "options", newOptions, optionsSchema);
+    },
+    [tool.id, optionsSchema]
   );
-  const inputStorageKey = useMemo(
-    () => `utils.live:tool-input-values:${tool.id}`,
-    [tool.id]
+
+  const handleGeneratorInputChange = useCallback(
+    (newValues: Record<string, unknown>) => {
+      setGeneratorInputValues(newValues);
+      savePreferences(tool.id, "inputs", newValues, inputSchema);
+    },
+    [tool.id, inputSchema]
   );
 
   // Pending generator example: when set, a useEffect applies values and triggers execution
@@ -120,15 +128,7 @@ export function ToolPageClient({
       options?: Record<string, unknown>;
     }) => {
       if (example.options) {
-        setOptions(example.options);
-        try {
-          localStorage.setItem(
-            optionsStorageKey,
-            JSON.stringify(example.options)
-          );
-        } catch {
-          // localStorage unavailable - ignore
-        }
+        handleOptionsChange(example.options);
       }
 
       // Generator tools: load values into form fields via state
@@ -147,12 +147,7 @@ export function ToolPageClient({
           )?.[0];
           values = firstStringKey ? { [firstStringKey]: example.input } : {};
         }
-        setGeneratorInputValues(values);
-        try {
-          localStorage.setItem(inputStorageKey, JSON.stringify(values));
-        } catch {
-          // localStorage unavailable - ignore
-        }
+        handleGeneratorInputChange(values);
         setPendingGeneratorExample((prev) => ({ values, seq: prev.seq + 1 }));
         toast.success(t("exampleLoaded"));
         return;
@@ -167,8 +162,8 @@ export function ToolPageClient({
       toast.success(t("exampleLoaded"));
     },
     [
-      optionsStorageKey,
-      inputStorageKey,
+      handleOptionsChange,
+      handleGeneratorInputChange,
       variant,
       inputSchema,
       structuredInput,
@@ -212,110 +207,42 @@ export function ToolPageClient({
     });
   }, [pendingGeneratorExample]);
 
-  // Coerce saved option values to match JSON Schema types.
-  // Needed because older versions may have stored numbers as strings.
-  const coerceOptions = useCallback(
-    (raw: Record<string, unknown>): Record<string, unknown> => {
-      const props = (
-        optionsSchema as { properties?: Record<string, { type?: string }> }
-      ).properties;
-      if (!props) return raw;
-      const coerced = { ...raw };
-      for (const [key, value] of Object.entries(coerced)) {
-        const fieldType = props[key]?.type;
-        if (
-          (fieldType === "number" || fieldType === "integer") &&
-          typeof value === "string"
-        ) {
-          const num = Number(value);
-          if (!isNaN(num)) coerced[key] = num;
-        } else if (fieldType === "boolean" && typeof value === "string") {
-          coerced[key] = value === "true";
-        }
-      }
-      return coerced;
-    },
-    [optionsSchema]
-  );
-
-  // Load saved options from localStorage on mount
+  const hydratedTool = useRef<string | null>(null);
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(optionsStorageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Record<string, unknown>;
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- initializing from localStorage
-        setOptions(coerceOptions(parsed));
-      }
-    } catch {
-      // localStorage unavailable or corrupted data - ignore
+    if (hydratedTool.current === tool.id) return;
+    hydratedTool.current = tool.id;
+    const transfer = takeToolHandoff(tool.id, window.location.hash);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initialize controls from the transfer or saved preferences
+    setOptions(
+      transfer?.options ?? readPreferences(tool.id, "options", optionsSchema)
+    );
+    if (transfer) {
+      setExampleInput((prev) => ({ value: transfer.input, seq: prev.seq + 1 }));
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + window.location.search
+      );
     }
-    if (variant === "generator") {
-      try {
-        const savedInputs = localStorage.getItem(inputStorageKey);
-        if (savedInputs) {
-          const parsed = JSON.parse(savedInputs) as Record<string, unknown>;
-          setGeneratorInputValues(parsed);
-        }
-      } catch {
-        // localStorage unavailable or corrupted data - ignore
-      }
-    }
-  }, [optionsStorageKey, inputStorageKey, variant, coerceOptions]);
-
-  // Persist options to localStorage
-  const handleOptionsChange = useCallback(
-    (newOptions: Record<string, unknown>) => {
-      setOptions(newOptions);
-      try {
-        localStorage.setItem(optionsStorageKey, JSON.stringify(newOptions));
-      } catch {
-        // localStorage unavailable or full - ignore
-      }
-    },
-    [optionsStorageKey]
-  );
-
-  // Persist generator input values to localStorage
-  const handleGeneratorInputChange = useCallback(
-    (newValues: Record<string, unknown>) => {
-      setGeneratorInputValues(newValues);
-      try {
-        localStorage.setItem(inputStorageKey, JSON.stringify(newValues));
-      } catch {
-        // localStorage unavailable or full - ignore
-      }
-    },
-    [inputStorageKey]
-  );
+    setGeneratorInputValues(
+      variant === "generator"
+        ? readPreferences(tool.id, "inputs", inputSchema)
+        : {}
+    );
+  }, [tool.id, optionsSchema, inputSchema, variant]);
 
   // Reset options to defaults with undo support
   const handleResetOptions = useCallback(() => {
     const previousOptions = options;
-    setOptions({});
-    try {
-      localStorage.removeItem(optionsStorageKey);
-    } catch {
-      // localStorage unavailable - ignore
-    }
+    handleOptionsChange({});
     toast(t("resetToDefaults"), {
       action: {
         label: t("undoLabel"),
-        onClick: () => {
-          setOptions(previousOptions);
-          try {
-            localStorage.setItem(
-              optionsStorageKey,
-              JSON.stringify(previousOptions)
-            );
-          } catch {
-            // localStorage unavailable - ignore
-          }
-        },
+        onClick: () => handleOptionsChange(previousOptions),
       },
       duration: 5000,
     });
-  }, [options, optionsStorageKey, t]);
+  }, [options, handleOptionsChange, t]);
 
   // Analytics tracking
   const { trackExecute, trackCopy } = useAnalytics(tool.id, tool.category);
@@ -335,9 +262,9 @@ export function ToolPageClient({
     { preventDefault: true }
   );
 
-  // Keyboard shortcut: Escape to clear
+  // Keep plain Escape available to dismiss editors, menus and dialogs.
   useKeyboardShortcut(
-    ["Escape"],
+    ["alt", "shift", "Backspace"],
     () => {
       resetFnRef.current();
     },
@@ -545,7 +472,7 @@ export function ToolPageClient({
                   {t("shortcutClear")}
                 </span>
                 <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-                  Esc
+                  Alt+Shift+Backspace
                 </kbd>
               </li>
             </ul>
@@ -590,6 +517,11 @@ export function ToolPageClient({
           exampleInput={exampleInput.value}
           exampleInputSeq={exampleInput.seq}
           sampleData={sampleInput}
+          onLoadSample={
+            examples[0]?.options
+              ? () => handleLoadExample(examples[0]!)
+              : undefined
+          }
           onCopy={trackCopy}
           onExecuteReady={handleExecuteReady}
         />

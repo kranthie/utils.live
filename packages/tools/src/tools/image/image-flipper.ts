@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -65,9 +66,8 @@ export const imageFlipper = defineTool({
       {
         title: "Mirror Image",
         description: "Flip an image horizontally to create a mirror effect",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output:
-          "data:image/png;base64,... (horizontally flipped image data URL)",
+        input: samplePng,
+        output: "A PNG with the gold rectangle mirrored to the right.",
       },
     ],
   },

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import {
+  Download,
   ZoomIn,
   ZoomOut,
   RotateCw,
@@ -12,7 +13,6 @@ import {
   FlipVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DownloadButton } from "@/components/shared/download-button";
 import { cn } from "@/lib/utils";
 
 interface ImagePreviewProps {
@@ -209,11 +209,15 @@ export function ImagePreview({
             <Button variant="ghost" size="sm" onClick={handleReset}>
               Reset
             </Button>
-            <DownloadButton
-              content={src}
-              filename={`${fileName}.${getFileExtension()}`}
-              size="sm"
-            />
+            <Button asChild variant="outline" size="sm">
+              <a
+                href={src}
+                download={`${fileName}.${getFileExtension()}`}
+                aria-label="Download"
+              >
+                <Download size={14} />
+              </a>
+            </Button>
             <Button
               variant="ghost"
               size="sm"

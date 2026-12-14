@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -14,8 +15,18 @@ const inputSchema = z.object({
   input: z.string().describe("Image data as base64 or data URL"),
 });
 const optionsSchema = z.object({
-  width: z.number().min(1).max(8192).describe("Target width in pixels"),
-  height: z.number().min(1).max(8192).describe("Target height in pixels"),
+  width: z
+    .number()
+    .min(1)
+    .max(8192)
+    .default(100)
+    .describe("Target width in pixels"),
+  height: z
+    .number()
+    .min(1)
+    .max(8192)
+    .default(100)
+    .describe("Target height in pixels"),
   maintainAspectRatio: z
     .boolean()
     .default(true)
@@ -71,11 +82,11 @@ export const imageResizer = defineTool({
     keywords: ["image", "resize", "scale", "dimensions"],
     examples: [
       {
-        title: "Resize for Social Media",
-        description:
-          "Resize an image to 800x600 while maintaining aspect ratio",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (resized image data URL)",
+        title: "Resize a Test Card",
+        description: "Resize the 96 × 64 test card to 48 × 32.",
+        input: samplePng,
+        options: { width: 48, height: 32, maintainAspectRatio: true },
+        output: "A 48 × 32 PNG of the test card.",
       },
     ],
   },

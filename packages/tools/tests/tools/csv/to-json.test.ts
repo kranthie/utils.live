@@ -447,3 +447,18 @@ B,-50.5`;
 John,30,New York
 Jane,25,Los Angeles`;
 });
+
+it("supports a lossless text conversion from the CSV filter", async () => {
+  const result = await executeTool(
+    csvToJson,
+    { input: 'id;serial; note \n0007;9007199254740993;" 2024-01-01 "' },
+    { delimiter: ";", dynamicTyping: false, trimValues: false, indent: 0 }
+  );
+  expect(result).toMatchObject({
+    success: true,
+    data: {
+      output:
+        '[{"id":"0007","serial":"9007199254740993"," note ":" 2024-01-01 "}]',
+    },
+  });
+});

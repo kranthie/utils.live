@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -110,7 +111,7 @@ export const sharpenFilter = defineTool({
       {
         title: "Sharpen Image",
         description: "Apply sharpening filter to enhance image details",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Sharpened image as data URL",
       },
     ],

@@ -232,13 +232,20 @@ export function OutputPanel({
     return JSON.stringify(result.data, null, 2);
   }, [result]);
 
+  const imageSource =
+    typeof result?.data === "string"
+      ? result.data
+      : (result?.data as ImageOutput | undefined)?.src;
+  const hasImage =
+    rendererType === "image" && !!imageSource?.startsWith("data:image/");
+
   // Check if output is copyable/downloadable based on renderer type
   const canCopyDownload = useMemo(() => {
     if (!result?.success || !result.data) return false;
     // Images have their own download mechanism
-    if (rendererType === "image") return false;
+    if (hasImage) return false;
     return true;
-  }, [result, rendererType]);
+  }, [result, hasImage]);
 
   // UX-021: Accessible status announcements for screen readers
   const statusAnnouncement = useMemo(() => {
@@ -421,6 +428,10 @@ export function OutputPanel({
         );
 
       case "image": {
+        if (!hasImage)
+          return (
+            <CodeEditor value={outputValue} language="plaintext" readOnly />
+          );
         const imageData = result.data as ImageOutput | string;
         const src = typeof imageData === "string" ? imageData : imageData.src;
         const alt = typeof imageData === "string" ? "Output" : imageData.alt;
