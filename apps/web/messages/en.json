@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Press {shortcut} to switch Tab between indentation and moving focus.",
+      "inputLabel": "Editor input. {hint}"
+    },
     "input": {
       "goToProblem": "Go to line {line}, column {column} — {message}",
       "title": "Input",

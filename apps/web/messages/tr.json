@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Tab tuşunun işlevini girinti ve odak taşıma arasında değiştirmek için {shortcut} tuşlarına basın.",
+      "inputLabel": "Düzenleyici girişi. {hint}"
+    },
     "input": {
       "goToProblem": "{line}. satıra, {column}. sütuna git — {message}",
       "title": "Giriş",

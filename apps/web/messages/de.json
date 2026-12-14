@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Mit {shortcut} wechseln Sie zwischen Einrücken und Fokuswechsel mit der Tabulatortaste.",
+      "inputLabel": "Editoreingabe. {hint}"
+    },
     "input": {
       "goToProblem": "Zu Zeile {line}, Spalte {column} springen – {message}",
       "title": "Eingabe",

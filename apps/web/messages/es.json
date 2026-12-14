@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Pulsa {shortcut} para alternar entre sangrar con Tab y mover el foco.",
+      "inputLabel": "Entrada del editor. {hint}"
+    },
     "input": {
       "goToProblem": "Ir a la línea {line}, columna {column} — {message}",
       "title": "Entrada",

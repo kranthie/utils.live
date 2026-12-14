@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useCallback, useMemo } from "react";
+import { useRef, useCallback, useMemo, useState } from "react";
 import Editor, { type OnMount, type OnChange } from "@monaco-editor/react";
 import type { editor } from "monaco-editor";
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -89,6 +90,9 @@ export function CodeEditor({
   onMount,
 }: CodeEditorProps): React.ReactElement {
   const { resolvedTheme } = useTheme();
+  const t = useTranslations("editor.keyboard");
+  const [shortcut, setShortcut] = useState("Ctrl+M");
+  const tabHint = t("tabHint", { shortcut });
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
 
   const handleEditorDidMount: OnMount = useCallback(
@@ -97,6 +101,9 @@ export function CodeEditor({
       monaco: MonacoInstance
     ): void => {
       editorRef.current = editorInstance;
+      if (/Macintosh|Mac OS X/i.test(navigator.userAgent)) {
+        setShortcut("Control+Shift+M");
+      }
 
       // Configure editor
       editorInstance.updateOptions({
@@ -145,6 +152,9 @@ export function CodeEditor({
   const editorOptions = useMemo(
     () => ({
       readOnly,
+      // A read-only result has no indentation operation to perform.
+      tabFocusMode: readOnly,
+      ...(!readOnly && { ariaLabel: t("inputLabel", { hint: tabHint }) }),
       lineNumbers: lineNumbers ? ("on" as const) : ("off" as const),
       minimap: { enabled: minimap },
       wordWrap,
@@ -168,33 +178,43 @@ export function CodeEditor({
       hideCursorInOverviewRuler: true,
       overviewRulerBorder: false,
     }),
-    [readOnly, lineNumbers, minimap, wordWrap, fontSize, tabSize]
+    [readOnly, lineNumbers, minimap, wordWrap, fontSize, tabSize, t, tabHint]
   );
 
   return (
     <div
-      className={cn("monaco-editor-container", className)}
+      className={cn(
+        "monaco-editor-container group/editor flex flex-col",
+        className
+      )}
       style={{ minHeight }}
       role="region"
       aria-label={placeholder ?? `${language} code editor`}
       aria-roledescription="code editor"
     >
-      <Editor
-        value={value}
-        language={language}
-        theme={resolvedTheme === "dark" ? "vs-dark" : "vs"}
-        onChange={handleChange}
-        onMount={handleEditorDidMount}
-        options={editorOptions}
-        loading={
-          <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-2 p-4">
-            <Skeleton className="h-full min-h-[200px] w-full" />
-            <span className="text-muted-foreground text-sm">
-              Loading editor...
-            </span>
-          </div>
-        }
-      />
+      <div className="min-h-0 flex-1">
+        <Editor
+          value={value}
+          language={language}
+          theme={resolvedTheme === "dark" ? "vs-dark" : "vs"}
+          onChange={handleChange}
+          onMount={handleEditorDidMount}
+          options={editorOptions}
+          loading={
+            <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-2 p-4">
+              <Skeleton className="h-full min-h-[200px] w-full" />
+              <span className="text-muted-foreground text-sm">
+                Loading editor...
+              </span>
+            </div>
+          }
+        />
+      </div>
+      {!readOnly && (
+        <p className="text-muted-foreground border-border hidden shrink-0 border-t px-3 py-1 text-xs group-focus-within/editor:block">
+          {tabHint}
+        </p>
+      )}
     </div>
   );
 }
