@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { Resvg } from "@resvg/resvg-js";
@@ -11,22 +12,24 @@ async function readDownload(
 ): Promise<{ name: string; buffer: Buffer }> {
   // Capture the original Blob type, including charset parameters. Browsers
   // may drop those parameters when a blob URL is fetched again.
-  await page.evaluate(() => {
+  const types = await page.evaluateHandle(() => {
+    const typesByUrl = new Map<string, string>();
     const createObjectURL = URL.createObjectURL.bind(URL);
     URL.createObjectURL = (object) => {
-      if (object instanceof Blob)
-        document.body.dataset.downloadType = object.type;
-      return createObjectURL(object);
+      const url = createObjectURL(object);
+      if (object instanceof Blob) typesByUrl.set(url, object.type);
+      return url;
     };
+    return typesByUrl;
   });
   const downloaded = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const file = await downloaded;
   expect(file.suggestedFilename().split(".").pop()).toBe(extension);
-  await expect(page.locator("body")).toHaveAttribute(
-    "data-download-type",
+  expect(await types.evaluate((map, url) => map.get(url), file.url())).toBe(
     mimeType
   );
+  await types.dispose();
   const path = await file.path();
   if (!path) throw new Error("Missing output download");
   return { name: file.suggestedFilename(), buffer: await readFile(path) };
@@ -79,7 +82,7 @@ for (const { tool, extension, mimeType, fields } of [
     const file = await readDownload(page, extension, mimeType);
 
     await page.goto(`/en/tools/datetime/${tool}-parser`);
-    await expect(page.locator(".monaco-editor").first()).toBeVisible();
+    await expect(inputEditor(page)).toBeVisible();
     await page
       .locator('input[type="file"]')
       .setInputFiles({ ...file, mimeType });

@@ -111,17 +111,13 @@ function execute(input: Input, options?: Options): Output {
     [];
 
   if (flags.includes("g")) {
-    let m: RegExpExecArray | null;
-    while ((m = regex.exec(text)) !== null) {
+    for (const m of text.matchAll(regex)) {
       matches.push(m[0]);
       matchPositions.push({
         start: m.index,
         end: m.index + m[0].length,
         match: m[0],
       });
-      if (m[0].length === 0) {
-        regex.lastIndex++;
-      }
     }
   } else {
     const m = regex.exec(text);
@@ -176,7 +172,7 @@ export const regexTester = defineTool({
     id: "regex/regex-tester",
     name: "Regex Tester",
     description:
-      "Free online regex tester — test regular expressions with live match highlighting and position tracking instantly in your browser. No data is stored. Shows match positions and visual highlighting of matched text.",
+      "Test JavaScript regex matches, positions and capture groups. Run reusable test cases in your browser, export them as JSON or explicitly save a suite on this device.",
     category: "regex",
     subgroup: "Regex Tools",
     tier: ToolTier.CLIENT,

@@ -245,6 +245,45 @@
     "options": {
       "title": "选项",
       "noConfigurable": "此工具没有可配置的选项。"
+    },
+    "regexSuite": {
+      "modes": "测试模式",
+      "single": "单条输入",
+      "suite": "测试集",
+      "semantics": "JavaScript 检查每条输入的首个匹配，即使使用 g 标志也是如此。取消勾选“预期匹配”可测试不匹配的情况。要检查捕获组，请按组顺序输入 JSON 数组。未匹配的组用 null 表示，留空则跳过捕获组检查。",
+      "pattern": "测试集模式",
+      "flags": "测试集标志",
+      "case": "用例 {n}",
+      "input": "测试输入",
+      "expectMatch": "预期匹配",
+      "remove": "移除用例",
+      "captures": "预期捕获组（可选）",
+      "pass": "通过",
+      "fail": "失败",
+      "actual": "匹配起始索引 {index}",
+      "actualCaptures": "捕获组（{n}）",
+      "noMatch": "无匹配",
+      "run": "运行用例",
+      "add": "添加用例",
+      "storageHint": "此设备可以保存一个测试集及其输入，直到被替换或删除。使用 JSON 文件可保存其他测试集或与同事分享。",
+      "save": "保存到此设备",
+      "reopen": "打开已保存的测试集",
+      "delete": "删除已保存的测试集",
+      "export": "导出 JSON",
+      "import": "导入 JSON",
+      "invalidCaptures": "用例 {n} 的预期捕获组必须是由字符串或 null 组成的 JSON 数组。",
+      "tooLarge": "测试集大小不能超过 1 MiB。",
+      "saved": "测试集已保存到此设备。",
+      "storageError": "浏览器存储不可用。你仍可导出 JSON 文件。",
+      "running": "正在运行用例…",
+      "invalidPattern": "无效的 JavaScript 正则模式或标志。{reason}",
+      "summary": "通过 {passed} 个，共 {total} 个。",
+      "timeout": "运行超过两秒。请简化正则模式或缩短输入后重试。",
+      "workerError": "浏览器无法运行测试。请重试。",
+      "opened": "已打开测试集。",
+      "invalidFile": "请选择有效的版本 1 JavaScript 正则测试集 JSON 文件，其中应包含 1–50 个用例。",
+      "missing": "此设备上没有已保存的测试集。",
+      "deleted": "已删除保存的测试集。"
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "正则表达式测试器",
-        "description": "免费在线正则表达式测试器——在浏览器中即时测试正则表达式，具有实时匹配突出显示和位置跟踪。无数据存储。显示匹配位置和匹配文本的可视化突出显示。"
+        "description": "检查 JavaScript 正则表达式的匹配结果、位置及捕获组。在浏览器中重复运行测试用例，将其导出为 JSON，或选择将测试集保存在此设备上。"
       },
       "regex-explainer": {
         "name": "正则表达式解释器",

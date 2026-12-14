@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import type { Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 
@@ -7,7 +8,7 @@ async function typeInputAndWaitForOutput(
   page: Page,
   text: string
 ): Promise<void> {
-  const editor = page.locator(".monaco-editor").first();
+  const editor = inputEditor(page);
   await editor.locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText(text);
@@ -144,7 +145,7 @@ test("prime factorization explains the divisions and rejects partial integers", 
   await page.goto("/en/tools/math/prime-factorization");
   await typeInputAndWaitForOutput(page, "84");
   expect(await getOutputText(page)).toContain("84 ÷ 2 = 42");
-  const editor = page.locator(".monaco-editor").first();
+  const editor = inputEditor(page);
   await editor.locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText("17.5");
@@ -182,14 +183,12 @@ test("CSV handoff carries rows and preserves leading zeroes", async ({
   page,
 }) => {
   await page.goto("/en/tools/csv/viewer");
-  await expect(page.locator(".monaco-editor").first()).toBeVisible();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "input.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("id,name\n001,Ada\n002,Eli"),
-    });
+  await expect(inputEditor(page)).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "input.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("id,name\n001,Ada\n002,Eli"),
+  });
   await page.getByRole("button", { name: "Filter these rows" }).click();
   await expect(page).toHaveURL(/\/tools\/csv\/filter\/?$/);
   await page

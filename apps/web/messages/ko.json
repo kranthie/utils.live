@@ -245,6 +245,45 @@
     "options": {
       "title": "옵션",
       "noConfigurable": "이 도구에는 구성 가능한 옵션이 없습니다."
+    },
+    "regexSuite": {
+      "modes": "테스트 모드",
+      "single": "단일 입력",
+      "suite": "테스트 모음",
+      "semantics": "JavaScript는 각 입력의 g 플래그가 있어도 첫 번째 일치만 검사합니다. 일치하지 않는 경우를 테스트하려면 ‘일치 예상’을 해제하세요. 캡처를 검사하려면 그룹 순서대로 JSON 배열을 입력하세요. 일치하지 않는 그룹은 null로 표시하고 캡처 검사를 생략하려면 필드를 비워 두세요.",
+      "pattern": "테스트 패턴",
+      "flags": "테스트 플래그",
+      "case": "사례 {n}",
+      "input": "테스트 입력",
+      "expectMatch": "일치 예상",
+      "remove": "사례 삭제",
+      "captures": "예상 캡처(선택 사항)",
+      "pass": "통과",
+      "fail": "실패",
+      "actual": "인덱스 {index}에서 일치",
+      "actualCaptures": "캡처({n})",
+      "noMatch": "일치 없음",
+      "run": "테스트 실행",
+      "add": "사례 추가",
+      "storageHint": "이 기기에 입력을 포함한 테스트 모음 하나를 교체하거나 삭제할 때까지 저장합니다. 다른 모음을 보관하거나 공유하려면 JSON 파일을 사용하세요.",
+      "save": "이 기기에 저장",
+      "reopen": "저장된 모음 열기",
+      "delete": "저장된 모음 삭제",
+      "export": "JSON 내보내기",
+      "import": "JSON 가져오기",
+      "invalidCaptures": "사례 {n}의 예상 캡처에는 문자열이나 null로 이루어진 JSON 배열이 필요합니다.",
+      "tooLarge": "테스트 모음은 1 MiB 이하여야 합니다.",
+      "saved": "이 기기에 저장했습니다.",
+      "storageError": "브라우저 저장소를 사용할 수 없습니다. JSON 파일로 내보낼 수 있습니다.",
+      "running": "테스트 실행 중…",
+      "invalidPattern": "잘못된 JavaScript 패턴 또는 플래그입니다. {reason}",
+      "summary": "{total}개 중 {passed}개 통과.",
+      "timeout": "실행 시간이 2초를 초과했습니다. 패턴을 단순화하거나 입력을 줄인 후 다시 시도하세요.",
+      "workerError": "브라우저에서 테스트를 실행할 수 없습니다. 다시 시도하세요.",
+      "opened": "테스트 모음을 열었습니다.",
+      "invalidFile": "사례가 1~50개인 유효한 버전 1 JavaScript 정규식 테스트 모음 JSON 파일을 선택하세요.",
+      "missing": "이 기기에 저장된 테스트 모음이 없습니다.",
+      "deleted": "저장된 테스트 모음을 삭제했습니다."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Regex Tester",
-        "description": "무료 온라인 정규식 테스터 — 정규식을 실시간 일치 강조표시 및 위치 추적과 함께 브라우저에서 즉시 테스트합니다. 데이터는 저장되지 않습니다. 일치 위치 및 일치된 텍스트의 시각적 강조표시를 표시합니다."
+        "description": "JavaScript 정규식의 일치, 위치, 캡처 그룹을 검사하세요. 브라우저에서 테스트 사례를 다시 실행하고 JSON으로 내보내거나 이 기기에 저장할 수 있습니다."
       },
       "regex-explainer": {
         "name": "Regex Explainer",

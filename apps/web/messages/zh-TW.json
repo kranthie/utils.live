@@ -245,6 +245,45 @@
     "options": {
       "title": "選項",
       "noConfigurable": "此工具沒有可配置的選項。"
+    },
+    "regexSuite": {
+      "modes": "測試模式",
+      "single": "單筆輸入",
+      "suite": "測試集",
+      "semantics": "JavaScript 會檢查每筆輸入的第一個相符結果，即使使用 g 旗標也是如此。取消勾選「預期相符」即可測試不相符的情況。若要檢查擷取群組，請依群組順序輸入 JSON 陣列。未相符的群組以 null 表示，留白則略過群組檢查。",
+      "pattern": "測試集模式",
+      "flags": "測試集旗標",
+      "case": "案例 {n}",
+      "input": "測試輸入",
+      "expectMatch": "預期相符",
+      "remove": "移除案例",
+      "captures": "預期擷取群組（選填）",
+      "pass": "通過",
+      "fail": "失敗",
+      "actual": "相符起始索引 {index}",
+      "actualCaptures": "擷取群組（{n}）",
+      "noMatch": "無相符結果",
+      "run": "執行案例",
+      "add": "新增案例",
+      "storageHint": "此裝置可儲存一個測試集及其輸入，直到被取代或刪除。若要保存其他測試集或與同事分享，請使用 JSON 檔案。",
+      "save": "儲存到此裝置",
+      "reopen": "開啟已儲存的測試集",
+      "delete": "刪除已儲存的測試集",
+      "export": "匯出 JSON",
+      "import": "匯入 JSON",
+      "invalidCaptures": "案例 {n} 的預期擷取群組必須是由字串或 null 組成的 JSON 陣列。",
+      "tooLarge": "測試集大小上限為 1 MiB。",
+      "saved": "測試集已儲存到此裝置。",
+      "storageError": "無法使用瀏覽器儲存空間，仍可匯出 JSON 檔案。",
+      "running": "正在執行案例…",
+      "invalidPattern": "JavaScript 正規表示式或旗標無效。{reason}",
+      "summary": "通過 {passed} 個，共 {total} 個。",
+      "timeout": "執行時間超過兩秒。請簡化模式或縮短輸入後再試一次。",
+      "workerError": "瀏覽器無法執行測試，請再試一次。",
+      "opened": "已開啟測試集。",
+      "invalidFile": "請選擇有效的版本 1 JavaScript 正規表示式測試集 JSON 檔案，內含 1–50 個案例。",
+      "missing": "此裝置上沒有已儲存的測試集。",
+      "deleted": "已刪除儲存的測試集。"
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "正規表達式測試器",
-        "description": "免費線上正規表達式測試器 — 在瀏覽器中即時測試正規表達式，具有即時匹配反白顯示和位置追蹤。不儲存任何資料。顯示匹配位置和匹配文字的視覺反白顯示。"
+        "description": "檢查 JavaScript 正規表示式的相符結果、位置及擷取群組。在瀏覽器中重複執行測試案例，匯出為 JSON，或選擇將測試集儲存在此裝置上。"
       },
       "regex-explainer": {
         "name": "正規表達式解釋器",

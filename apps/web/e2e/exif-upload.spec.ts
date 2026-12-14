@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { sampleJpeg } from "../../../packages/tools/src/tools/image/sample-images";
@@ -6,7 +7,7 @@ test("reads metadata from an uploaded JPEG and downloads the report", async ({
   page,
 }) => {
   await page.goto("/en/tools/image/exif-reader");
-  await expect(page.locator(".monaco-editor").first()).toBeVisible();
+  await expect(inputEditor(page)).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({
     name: "sample-card.jpg",
     mimeType: "image/jpeg",

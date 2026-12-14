@@ -245,6 +245,45 @@
     "options": {
       "title": "Options",
       "noConfigurable": "No configurable options for this tool."
+    },
+    "regexSuite": {
+      "modes": "Testing mode",
+      "single": "Single input",
+      "suite": "Test suite",
+      "semantics": "JavaScript checks the first match in each input, even with the g flag. Uncheck “Expect a match” for a negative case. To check capture groups, enter a JSON array in group order. Use null for an unmatched group or leave the field blank to skip capture checks.",
+      "pattern": "Suite pattern",
+      "flags": "Suite flags",
+      "case": "Case {n}",
+      "input": "Test input",
+      "expectMatch": "Expect a match",
+      "remove": "Remove case",
+      "captures": "Expected captures (optional)",
+      "pass": "Passed",
+      "fail": "Failed",
+      "actual": "Matched at index {index}",
+      "actualCaptures": "Captures ({n})",
+      "noMatch": "No match",
+      "run": "Run cases",
+      "add": "Add case",
+      "storageHint": "Save on this device keeps one suite, including its inputs, until you replace or delete it. Use a JSON file for other suites or to share with a teammate.",
+      "save": "Save on this device",
+      "reopen": "Open saved suite",
+      "delete": "Delete saved suite",
+      "export": "Export JSON",
+      "import": "Import JSON",
+      "invalidCaptures": "Case {n} needs a JSON array of strings or null for its expected captures.",
+      "tooLarge": "Suites must fit within 1 MiB.",
+      "saved": "Suite saved on this device.",
+      "storageError": "Browser storage is unavailable. You can still export a JSON file.",
+      "running": "Running cases…",
+      "invalidPattern": "Invalid JavaScript pattern or flags. {reason}",
+      "summary": "{passed} of {total} passed.",
+      "timeout": "The run exceeded two seconds. Simplify the pattern or shorten the test inputs and try again.",
+      "workerError": "The browser could not run the tests. Try again.",
+      "opened": "Suite opened.",
+      "invalidFile": "Choose a valid version 1 JavaScript regex suite JSON file with 1–50 cases.",
+      "missing": "No suite is saved on this device.",
+      "deleted": "Saved suite deleted."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Regex Tester",
-        "description": "Free online regex tester — test regular expressions with live match highlighting and position tracking instantly in your browser. No data is stored. Shows match positions and visual highlighting of matched text."
+        "description": "Test JavaScript regex matches, positions and capture groups. Run reusable test cases in your browser, export them as JSON or explicitly save a suite on this device."
       },
       "regex-explainer": {
         "name": "Regex Explainer",

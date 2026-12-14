@@ -21,6 +21,19 @@ describe("Regex Tester", () => {
     }
   });
 
+  it("advances by a Unicode code point after an empty global match", async () => {
+    const result = await executeTool(
+      regexTester,
+      { input: "😀" },
+      { pattern: "(?:)", flags: "gu" }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: { matchCount: 2, matches: ["", ""] },
+    });
+    if (result.success) expect(result.data.output).toContain("position 2-2");
+  });
+
   it.each([
     [String.raw`\Aabc`, "g", "^abc"],
     [String.raw`abc\Z`, "g", "abc$"],
