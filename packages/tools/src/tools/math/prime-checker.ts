@@ -10,42 +10,65 @@ const outputSchema = z.object({
   output: z.string().describe("Primality result"),
 });
 
-function isPrime(n: number): boolean {
-  if (n < 2) return false;
-  if (n < 4) return true;
-  if (n % 2 === 0 || n % 3 === 0) return false;
+function smallestFactor(n: number): number {
+  if (n % 2 === 0) return 2;
+  if (n % 3 === 0) return 3;
   for (let i = 5; i * i <= n; i += 6) {
-    if (n % i === 0 || n % (i + 2) === 0) return false;
+    if (n % i === 0) return i;
+    if (n % (i + 2) === 0) return i + 2;
   }
-  return true;
+  return n;
 }
 
 export const primeChecker = defineTool({
   meta: {
     id: "math/prime-checker",
-    name: "Prime Checker",
+    name: "Prime Number Checker",
     description:
-      "Free online Prime Checker — check if a number is prime instantly in your browser. No data is stored. Fast primality testing for any integer up to the maximum safe integer.",
+      "Check whether a whole number is prime. For a composite number, see its smallest prime factor and the multiplication that proves the result.",
     category: "math",
     subgroup: "Math Operations",
     tier: ToolTier.CLIENT,
-    keywords: ["prime", "number", "check", "primality", "test"],
+    keywords: ["prime", "number", "check", "primality", "factors", "divisor"],
     examples: [
       {
-        title: "Check Prime",
+        title: "A prime number",
         description: "Check if 97 is a prime number",
         input: "97",
         output: "97 is a prime number",
+      },
+      {
+        title: "A composite number",
+        description: "Find a factor of 91",
+        input: "91",
+        output: "91 is not a prime number. 91 = 7 × 13.",
       },
     ],
   },
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const n = parseInt(input.input.trim(), 10);
-    if (isNaN(n)) throw new Error("Invalid integer");
-    if (n > Number.MAX_SAFE_INTEGER) throw new Error("Number too large");
-    const result = isPrime(n);
-    return { output: `${n} is ${result ? "" : "not "}a prime number` };
+    const value = input.input.trim();
+    if (!/^[+-]?\d+$/.test(value)) {
+      throw new Error("Enter a whole number in decimal notation.");
+    }
+    const n = Number(value);
+    if (!Number.isSafeInteger(n)) {
+      throw new Error(
+        "Enter an integer between -9007199254740991 and 9007199254740991."
+      );
+    }
+    if (n < 2) {
+      return {
+        output: `${n} is not a prime number. Prime numbers are integers greater than 1.`,
+      };
+    }
+    const factor = smallestFactor(n);
+    return {
+      output:
+        factor === n
+          ? `${n} is a prime number`
+          : `${n} is not a prime number. ${n} = ${factor} × ${n / factor}.`,
+    };
   },
 });

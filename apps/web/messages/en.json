@@ -2879,8 +2879,10 @@
         "description": "Free online Matrix Calculator — perform matrix operations instantly in your browser. No data is stored. Supports addition, subtraction, multiplication, transpose, determinant, and scalar multiplication."
       },
       "prime-checker": {
-        "name": "Prime Checker",
-        "description": "Free online Prime Checker — check if a number is prime instantly in your browser. No data is stored. Fast primality testing for any integer up to the maximum safe integer."
+        "name": "Prime Number Checker",
+        "seoTitle": "Prime Number Checker – Is My Number Prime?",
+        "seoDescription": "Enter an integer to see whether it is prime. For composite numbers, the checker shows the smallest prime factor and a factor pair. Runs in your browser.",
+        "description": "Check whether a whole number is prime. For a composite number, see its smallest prime factor and the multiplication that proves the result."
       },
       "prime-factorization": {
         "name": "Prime Factorization",

@@ -8,35 +8,49 @@ describe("primeChecker", () => {
     expect(primeChecker.meta.category).toBe("math");
   });
 
-  it("should identify prime numbers", async () => {
-    const result = await executeTool(primeChecker, { input: "17" });
-    expect(result.success).toBe(true);
-    if (result.success)
-      expect((result.data as Record<string, unknown>).output).toMatch(/prime/i);
+  it.each([
+    ["2", "2 is a prime number"],
+    ["3", "3 is a prime number"],
+    ["  +00097 ", "97 is a prime number"],
+    ["18", "18 is not a prime number. 18 = 2 × 9."],
+    ["15", "15 is not a prime number. 15 = 3 × 5."],
+    ["25", "25 is not a prime number. 25 = 5 × 5."],
+    ["91", "91 is not a prime number. 91 = 7 × 13."],
+    ["121", "121 is not a prime number. 121 = 11 × 11."],
+    [
+      "9007199254740991",
+      "9007199254740991 is not a prime number. 9007199254740991 = 6361 × 1416003655831.",
+    ],
+  ])("checks %s", async (input, output) => {
+    expect(await executeTool(primeChecker, { input })).toMatchObject({
+      success: true,
+      data: { output },
+    });
   });
 
-  it("should identify non-prime numbers", async () => {
-    const result = await executeTool(primeChecker, { input: "15" });
-    expect(result.success).toBe(true);
-    if (result.success)
-      expect((result.data as Record<string, unknown>).output).toMatch(
-        /not.*prime/i
-      );
-  });
+  it.each(["1", "0", "-17"])(
+    "explains why %s is outside the prime numbers",
+    async (input) => {
+      expect(await executeTool(primeChecker, { input })).toMatchObject({
+        success: true,
+        data: {
+          output: `${input} is not a prime number. Prime numbers are integers greater than 1.`,
+        },
+      });
+    }
+  );
 
-  it("should handle 1 as not prime", async () => {
-    const result = await executeTool(primeChecker, { input: "1" });
-    expect(result.success).toBe(true);
-    if (result.success)
-      expect((result.data as Record<string, unknown>).output).toMatch(
-        /not.*prime/i
-      );
-  });
-
-  it("should handle 2 as prime", async () => {
-    const result = await executeTool(primeChecker, { input: "2" });
-    expect(result.success).toBe(true);
-    if (result.success)
-      expect((result.data as Record<string, unknown>).output).toMatch(/prime/i);
+  it.each([
+    "",
+    "17.5",
+    "17abc",
+    "1e3",
+    "0x11",
+    "9007199254740992",
+    "-9007199254740992",
+  ])("rejects %s", async (input) => {
+    expect(await executeTool(primeChecker, { input })).toMatchObject({
+      success: false,
+    });
   });
 });
