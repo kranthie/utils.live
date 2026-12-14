@@ -18,6 +18,7 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
+    "./subresource-integrity": "./src/core/subresource-integrity.ts",
     "./base64": "./src/core/base64-bytes.ts",
     "./constants": {
       "types": "./src/constants.ts",

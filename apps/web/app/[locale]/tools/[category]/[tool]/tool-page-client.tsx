@@ -58,6 +58,12 @@ import {
   exampleEditorText,
 } from "./layouts/utils";
 
+const SriFileModes = dynamic(() =>
+  import("@/components/tools/sri-file-modes").then(
+    (module) => module.SriFileModes
+  )
+);
+
 const Base64FileModes = dynamic(() =>
   import("@/components/tools/base64-file-modes").then(
     (module) => module.Base64FileModes
@@ -81,6 +87,19 @@ interface ToolPageClientProps {
 }
 
 export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
+  if (props.tool.id === "web/sri-hash-generator") {
+    return (
+      <SriFileModes maxFileSize={props.ui.maxFileSize}>
+        {(active) => (
+          <ToolPageBody
+            {...props}
+            shortcutsEnabled={active}
+            ui={{ ...props.ui, allowFileUpload: false }}
+          />
+        )}
+      </SriFileModes>
+    );
+  }
   if (/^encoding\/base64(?:url)?-(?:encode|decode)$/.test(props.tool.id)) {
     return (
       <Base64FileModes

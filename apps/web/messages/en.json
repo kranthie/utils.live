@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI input mode",
+      "textHint": "Pasted text is hashed as UTF-8. Choose Original file to include the exact bytes of a published asset.",
+      "source": "Choose or drop an asset file",
+      "expected": "Expected integrity value (optional)",
+      "comparisonHint": "With multiple hashes, any match using the strongest supported algorithm verifies the file.",
+      "match": "The file matches the {algorithm} digest.",
+      "mismatch": "The file does not match the {algorithm} digest.",
+      "invalid": "Enter a valid SHA-256, SHA-384 or SHA-512 integrity value."
+    },
     "base64File": {
       "mode": "Base64 mode",
       "text": "Text",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRI Hash Generator",
-        "description": "Free online SRI hash generator — generate Subresource Integrity hashes for scripts and stylesheets with SHA-256, SHA-384, and SHA-512 instantly in your browser. No data is stored. Outputs integrity attribute with ready-to-use script and link tags."
+        "description": "Generate SHA-256, SHA-384 and SHA-512 Subresource Integrity hashes for a local script or stylesheet. Verify an integrity attribute against the original file bytes, or generate HTML tags from pasted text."
       },
       "security-headers-check": {
         "name": "Security Headers Check",

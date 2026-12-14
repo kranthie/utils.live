@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "Mode de saisie SRI",
+      "textHint": "Le texte collé est haché en UTF-8. Choisissez le fichier original pour inclure tous les octets de la ressource publiée.",
+      "source": "Choisir ou déposer un fichier",
+      "expected": "Valeur d’intégrité attendue (facultatif)",
+      "comparisonHint": "Avec plusieurs empreintes, une correspondance avec l’algorithme pris en charge le plus robuste suffit.",
+      "match": "Le fichier correspond à l’empreinte {algorithm}.",
+      "mismatch": "Le fichier ne correspond pas à l’empreinte {algorithm}.",
+      "invalid": "Saisissez une valeur d’intégrité SHA-256, SHA-384 ou SHA-512 valide."
+    },
     "base64File": {
       "mode": "Mode Base64",
       "text": "Texte",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "Générateur de hachage SRI",
-        "description": "Générateur de hachage SRI gratuit en ligne — générez des hachages Subresource Integrity pour scripts et feuilles de style avec SHA-256, SHA-384 et SHA-512 instantanément dans votre navigateur. Aucune donnée n'est stockée. Produit l'attribut integrity avec balises script et link prêtes à l'emploi."
+        "description": "Générez des empreintes SRI SHA-256, SHA-384 et SHA-512 pour un script ou une feuille de style locale. Vérifiez un attribut integrity avec les octets d’origine ou générez des balises HTML à partir de texte collé."
       },
       "security-headers-check": {
         "name": "Vérification des en-têtes de sécurité",

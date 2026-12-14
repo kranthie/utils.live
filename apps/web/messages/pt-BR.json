@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "Modo de entrada SRI",
+      "textHint": "O texto colado é processado como UTF-8. Escolha o arquivo original para incluir os bytes exatos do recurso publicado.",
+      "source": "Selecione ou arraste um arquivo",
+      "expected": "Valor de integridade esperado (opcional)",
+      "comparisonHint": "Com vários hashes, basta uma correspondência com o algoritmo compatível mais forte.",
+      "match": "O arquivo corresponde ao hash {algorithm}.",
+      "mismatch": "O arquivo não corresponde ao hash {algorithm}.",
+      "invalid": "Insira um valor de integridade SHA-256, SHA-384 ou SHA-512 válido."
+    },
     "base64File": {
       "mode": "Modo Base64",
       "text": "Texto",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "Gerador de Hash SRI",
-        "description": "Gerador de hash SRI online gratuito — gere hashes de Subresource Integrity para scripts e folhas de estilo com SHA-256, SHA-384 e SHA-512 instantaneamente no seu navegador. Nenhum dado é armazenado. Saída de atributo de integridade com tags de script e link prontas para usar."
+        "description": "Gere hashes SRI SHA-256, SHA-384 e SHA-512 para scripts e folhas de estilo locais. Verifique o atributo integrity com os bytes originais ou gere tags HTML a partir de texto colado."
       },
       "security-headers-check": {
         "name": "Verificação de Cabeçalhos de Segurança",
