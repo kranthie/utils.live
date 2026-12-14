@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -18,7 +19,7 @@ test("regex suite checks captures in its worker and reopens saved and exported c
     });
   });
   await page.goto("/en/tools/regex/regex-tester");
-  await expect(page.locator(".monaco-editor").first()).toBeVisible();
+  await expect(inputEditor(page)).toBeVisible();
   await page
     .getByRole("textbox", { name: /^Pattern\*?$/ })
     .fill("([A-Z]+)(?:-(\\d+))?");

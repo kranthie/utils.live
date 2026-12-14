@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import { expect, test } from "@playwright/test";
 
 for (const fixture of [
@@ -22,7 +23,7 @@ for (const fixture of [
     if (fixture.route === "csv/validator")
       await page.setViewportSize({ width: 360, height: 844 });
     await page.goto("/en/tools/" + fixture.route);
-    await expect(page.locator(".monaco-editor").first()).toBeVisible();
+    await expect(inputEditor(page)).toBeVisible();
     await page.locator("input[type=file]").setInputFiles({
       name: fixture.route === "csv/validator" ? "fixture.csv" : "fixture.json",
       mimeType:

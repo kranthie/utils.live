@@ -1,8 +1,9 @@
+import { inputEditor } from "./input-editor";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 async function enter(page: Page, value: string): Promise<void> {
-  await page.locator(".monaco-editor .view-lines").first().click();
+  await inputEditor(page).locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText(value);
 }

@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { Resvg } from "@resvg/resvg-js";
@@ -81,7 +82,7 @@ for (const { tool, extension, mimeType, fields } of [
     const file = await readDownload(page, extension, mimeType);
 
     await page.goto(`/en/tools/datetime/${tool}-parser`);
-    await expect(page.locator(".monaco-editor").first()).toBeVisible();
+    await expect(inputEditor(page)).toBeVisible();
     await page
       .locator('input[type="file"]')
       .setInputFiles({ ...file, mimeType });

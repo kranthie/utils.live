@@ -1,3 +1,4 @@
+import { inputEditor } from "./input-editor";
 import { expect, test } from "@playwright/test";
 
 for (const [tool, original, alternate] of [
@@ -8,7 +9,7 @@ for (const [tool, original, alternate] of [
     page,
   }) => {
     await page.goto("/en/tools/" + tool);
-    const editor = page.locator(".monaco-editor").first();
+    const editor = inputEditor(page);
     const text = editor.locator(".view-lines");
     await text.click();
     await page.keyboard.insertText("KeepMyText123");
