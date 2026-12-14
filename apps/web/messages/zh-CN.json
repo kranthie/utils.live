@@ -131,6 +131,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "请在预览中检查方向和颜色。",
+      "metadataRemoved": "已移除 {bytes, number} 字节 · {sections}",
+      "noRemovableMetadata": "未发现可移除的元数据。",
       "checkDigit": "校验位",
       "factorNumber": "分解这个数",
       "filterRows": "筛选这些行",
@@ -2589,7 +2592,7 @@
       },
       "exif-remover": {
         "name": "EXIF 移除器",
-        "description": "免费在线 EXIF 移除器 — 在浏览器中即时从 JPEG 图像中删除所有元数据以保护隐私。无数据存储。移除相机信息、GPS 位置、时间戳和软件标签。"
+        "description": "在本地移除 JPEG 和 PNG 文件中嵌入的 EXIF、文本、ICC 配置文件等元数据。图像数据保持压缩状态。移除方向信息和色彩配置文件可能会改变显示效果。"
       },
       "color-picker-from-image": {
         "name": "从图像提取颜色",

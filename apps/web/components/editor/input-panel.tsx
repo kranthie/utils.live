@@ -72,6 +72,7 @@ interface InputPanelProps {
   sampleData?: string;
   onLoadSample?: (() => void) | undefined;
   fileAsDataUrl?: boolean;
+  clearOnFileSelection?: boolean;
   /**
    * Additional CSS classes
    */
@@ -91,12 +92,14 @@ export function InputPanel({
   sampleData,
   onLoadSample,
   fileAsDataUrl = false,
+  clearOnFileSelection = false,
   sourceDiagnostics,
   className,
 }: InputPanelProps): React.ReactElement {
   const t = useTranslations("editor.input");
   const [inputEditor, setInputEditor] =
     useState<editor.IStandaloneCodeEditor | null>(null);
+  const readSequence = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFile, setUploadedFile] = useState<{
     name: string;
@@ -105,7 +108,18 @@ export function InputPanel({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  const handleEditorChange = useCallback(
+    (next: string) => {
+      readSequence.current++;
+      setUploadedFile(null);
+      setUploadError(null);
+      onChange(next);
+    },
+    [onChange]
+  );
+
   const handleClear = useCallback(() => {
+    readSequence.current++;
     onChange("");
     setUploadedFile(null);
     setUploadError(null);
@@ -113,6 +127,7 @@ export function InputPanel({
 
   const handleLoadSample = useCallback(() => {
     if (sampleData) {
+      readSequence.current++;
       if (onLoadSample) onLoadSample();
       else onChange(sampleData);
       setUploadedFile(null);
@@ -150,6 +165,11 @@ export function InputPanel({
 
   const handleFileInput = useCallback(
     async (file: File) => {
+      const sequence = ++readSequence.current;
+      if (clearOnFileSelection) {
+        onChange("");
+        setUploadedFile(null);
+      }
       setUploadError(null);
 
       const error = validateFile(file);
@@ -173,15 +193,24 @@ export function InputPanel({
               reader.readAsDataURL(file);
             })
           : await file.text();
+        if (sequence !== readSequence.current) return;
         onChange(content);
         setUploadedFile({ name: file.name, size: file.size });
         onFileUpload?.(content, file.name);
       } catch (err) {
+        if (sequence !== readSequence.current) return;
         setUploadError(t("failedToRead"));
         console.error("Failed to read file:", err);
       }
     },
-    [validateFile, onChange, onFileUpload, fileAsDataUrl, t]
+    [
+      validateFile,
+      onChange,
+      onFileUpload,
+      fileAsDataUrl,
+      clearOnFileSelection,
+      t,
+    ]
   );
 
   const handleFileChange = useCallback(
@@ -344,7 +373,7 @@ export function InputPanel({
         <CodeEditor
           onMount={setInputEditor}
           value={value}
-          onChange={onChange}
+          onChange={handleEditorChange}
           language={language}
           placeholder={
             allowFileUpload

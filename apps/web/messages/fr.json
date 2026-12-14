@@ -131,6 +131,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "Vérifiez l’orientation et les couleurs dans l’aperçu.",
+      "metadataRemoved": "{bytes, number} octets supprimés · {sections}",
+      "noRemovableMetadata": "Aucune métadonnée à supprimer.",
       "checkDigit": "Chiffre de contrôle",
       "factorNumber": "Factoriser ce nombre",
       "filterRows": "Filtrer ces lignes",
@@ -2589,7 +2592,7 @@
       },
       "exif-remover": {
         "name": "Suppression EXIF",
-        "description": "Outil gratuit de suppression EXIF en ligne — supprimez toutes les métadonnées des images JPEG pour protéger votre vie privée instantanément dans votre navigateur. Aucune donnée n'est stockée. Supprime les informations de l'appareil photo, la localisation GPS, les horodatages et les tags logiciels."
+        "description": "Supprimez localement les métadonnées intégrées aux JPEG et PNG, dont les données EXIF, les textes et les profils ICC. Les données d’image restent compressées. La suppression de l’orientation et des profils de couleur peut modifier l’affichage."
       },
       "color-picker-from-image": {
         "name": "Sélecteur de couleur à partir d'image",

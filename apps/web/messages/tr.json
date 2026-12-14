@@ -131,6 +131,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "Ön izlemede yönü ve renkleri kontrol edin.",
+      "metadataRemoved": "{bytes, number} bayt kaldırıldı · {sections}",
+      "noRemovableMetadata": "Kaldırılabilecek üst veri bulunamadı.",
       "checkDigit": "Kontrol basamağı",
       "factorNumber": "Bu sayıyı çarpanlarına ayır",
       "filterRows": "Bu satırları filtrele",
@@ -2589,7 +2592,7 @@
       },
       "exif-remover": {
         "name": "EXIF Kaldırıcı",
-        "description": "Ücretsiz çevrimiçi EXIF kaldırıcı — gizliliği korumak için JPEG görüntülerinden tüm meta verileri anında tarayıcıda çıkartın. Hiçbir veri depolanmaz. Kamera bilgisini, GPS konumunu, zaman damgalarını ve yazılım etiketlerini kaldırır."
+        "description": "JPEG ve PNG dosyalarından EXIF, metin ve ICC profilleri gibi gömülü üst verileri yerel olarak kaldırın. Görüntü verileri sıkıştırılmış hâlde kalır. Yön bilgisinin ve renk profillerinin kaldırılması görüntünün görünümünü değiştirebilir."
       },
       "color-picker-from-image": {
         "name": "Görüntüden Renk Seçici",

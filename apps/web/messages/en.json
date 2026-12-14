@@ -131,6 +131,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "Check the preview for changes in orientation or color.",
+      "metadataRemoved": "Removed {bytes, number} bytes · {sections}",
+      "noRemovableMetadata": "No removable metadata found.",
       "checkDigit": "Check digit",
       "factorNumber": "Factor this number",
       "filterRows": "Filter these rows",
@@ -2589,7 +2592,7 @@
       },
       "exif-remover": {
         "name": "EXIF Remover",
-        "description": "Free online EXIF remover — strip all metadata from JPEG images to protect privacy instantly in your browser. No data is stored. Removes camera info, GPS location, timestamps, and software tags."
+        "description": "Remove embedded metadata from JPEG and PNG files locally, including EXIF, text and ICC profiles. Image data stays compressed. Removing orientation and color profiles can change how the image displays."
       },
       "color-picker-from-image": {
         "name": "Color Picker from Image",
