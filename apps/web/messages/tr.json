@@ -2880,6 +2880,8 @@
       },
       "prime-checker": {
         "name": "Asal Sayı Kontrol Cihazı",
+        "seoTitle": "Asal Sayı Kontrolü – Sayım asal mı?",
+        "seoDescription": "Bir tam sayı girerek asal olup olmadığını öğrenin. Bileşik sayılar için en küçük asal çarpanı ve sayıyı veren iki çarpanı görün. Hesaplama tarayıcınızda yapılır.",
         "description": "Ücretsiz çevrimiçi Asal Sayı Kontrol Cihazı — bir sayının asal olup olmadığını anında tarayıcınızda kontrol edin. Veri depolanmaz. Maksimum güvenli tam sayıya kadar hızlı asal sayı testi."
       },
       "prime-factorization": {

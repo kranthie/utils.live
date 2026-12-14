@@ -2880,6 +2880,8 @@
       },
       "prime-checker": {
         "name": "Primzahl-Prüfer",
+        "seoTitle": "Primzahltest – Ist meine Zahl eine Primzahl?",
+        "seoDescription": "Prüfe, ob eine ganze Zahl eine Primzahl ist. Bei zusammengesetzten Zahlen siehst du den kleinsten Primfaktor und ein Faktorenpaar. Der Test läuft im Browser.",
         "description": "Kostenloser Online-Primzahl-Prüfer — prüfe sofort, ob eine Zahl prim ist. Keine Daten werden gespeichert. Schnelle Primzahltests für beliebige ganze Zahlen bis zur maximalen sicheren Ganzzahl."
       },
       "prime-factorization": {

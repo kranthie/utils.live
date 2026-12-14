@@ -2880,6 +2880,8 @@
       },
       "prime-checker": {
         "name": "Vérificateur de Nombre Premier",
+        "seoTitle": "Test de primalité – Mon nombre est-il premier ?",
+        "seoDescription": "Saisissez un entier pour savoir s’il est premier. Pour un nombre composé, découvrez son plus petit facteur premier et un produit de deux facteurs. Le calcul se fait dans votre navigateur.",
         "description": "Vérificateur de nombre premier gratuit en ligne — vérifiez si un nombre est premier instantanément dans votre navigateur. Aucune donnée n'est stockée. Test de primalité rapide pour tout entier jusqu'à l'entier sûr maximum."
       },
       "prime-factorization": {
