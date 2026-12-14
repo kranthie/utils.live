@@ -1,3 +1,5 @@
+import { formatJsonSource } from "../json/format-source";
+
 /**
  * Shared minification utilities.
  */
@@ -71,8 +73,7 @@ export function minifyXml(code: string): string {
 }
 
 export function minifyJson(code: string): string {
-  const parsed = JSON.parse(code) as Record<string, unknown>;
-  return JSON.stringify(parsed);
+  return formatJsonSource(code, 0);
 }
 
 export function minifySql(code: string): string {

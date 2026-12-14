@@ -19,8 +19,8 @@ describe("Timezone Converter", () => {
       const data = result.data as Record<string, unknown>;
       expect(typeof data.from).toBe("string");
       expect(typeof data.to).toBe("string");
-      expect((data.output as string)).toContain("UTC");
-      expect((data.output as string)).toContain("America/New_York");
+      expect(data.output as string).toContain("UTC");
+      expect(data.output as string).toContain("America/New_York");
     }
   });
 
@@ -64,5 +64,40 @@ describe("Timezone Converter", () => {
       { fromTimezone: "UTC", toTimezone: "America/New_York" }
     );
     expect(result.success).toBe(true);
+  });
+
+  it.each([
+    ["2026-01-15T09:00:00", "America/Los_Angeles", "ask", "5:00:00 PM"],
+    ["2026-01-15 09:00", "Asia/Tokyo", "ask", "12:00:00 AM"],
+    ["2026-01-15", "Asia/Kathmandu", "ask", "6:15:00 PM"],
+    ["2026-11-01T01:30:00", "America/New_York", "earlier", "5:30:00 AM"],
+    ["2026-11-01T01:30:00", "America/New_York", "later", "6:30:00 AM"],
+    ["2026-11-01T01:30:00-05:00", "Asia/Tokyo", "ask", "6:30:00 AM"],
+  ])(
+    "resolves %s in %s (%s)",
+    async (input, fromTimezone, repeatedTime, expected) => {
+      const result = await executeTool(
+        timezoneConverter,
+        { input },
+        { fromTimezone, repeatedTime, toTimezone: "UTC" }
+      );
+      expect(result.success).toBe(true);
+      if (result.success)
+        expect((result.data as { to: string }).to).toContain(expected);
+    }
+  );
+
+  it.each([
+    ["2026-03-08T02:30:00", /does not exist/],
+    ["2026-11-01T01:30:00", /occurs twice/],
+    ["2026-02-30T12:00", /valid date/],
+  ])("explains unresolvable local input %s", async (input, message) => {
+    const result = await executeTool(
+      timezoneConverter,
+      { input },
+      { fromTimezone: "America/New_York", toTimezone: "UTC" }
+    );
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.message).toMatch(message);
   });
 });

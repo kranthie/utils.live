@@ -16,5 +16,5 @@ export interface Tool {
   /**
    * Execute the tool with validated input.
    */
-  execute: (input: unknown, options?: unknown) => unknown;
+  execute: (input: unknown, options?: unknown, signal?: AbortSignal) => unknown;
 }

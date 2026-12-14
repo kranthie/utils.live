@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { executeTool } from "../../../src/core/executor";
 import { cronNextRuns } from "../../../src/tools/datetime/cron-next-runs";
 
@@ -104,5 +104,41 @@ describe("Cron Next Runs", () => {
       { count: 5 }
     );
     expect(result.success).toBe(true);
+  });
+
+  it.each(["*/0", "*/-1", "60", "5-4", "0-61", "1,2x", "0/3/2", "4,,5", "*-3"])(
+    "rejects malformed minute field %s",
+    async (field) => {
+      const result = await executeTool(cronNextRuns, {
+        input: `${field} * * * *`,
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) expect(result.error.message).toContain("cron field");
+    }
+  );
+
+  it("matches either restricted day and respects the endpoint of a stepped range", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 0, 11, 23, 59));
+      // Monday January 12 and Tuesday January 13 each satisfy one day constraint.
+      const result = await executeTool(
+        cronNextRuns,
+        { input: "0-10/5 0 13 1 1" },
+        { count: 4 }
+      );
+      const times = [
+        [12, 0],
+        [12, 5],
+        [12, 10],
+        [13, 0],
+      ].map(([day, minute]) => new Date(2026, 0, day, 0, minute).toISOString());
+      expect(result).toMatchObject({
+        success: true,
+        data: { nextRuns: times },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

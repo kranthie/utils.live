@@ -295,7 +295,7 @@ describe("jsonSortKeys", () => {
 
       it("should handle unicode keys", async () => {
         const result = await executeTool<SortKeysOutput>(jsonSortKeys, {
-          input: '{"": 1, "apple": 2, "": 3}',
+          input: '{"雪": 1, "apple": 2, "é": 3}',
         });
 
         expect(result.success).toBe(true);
