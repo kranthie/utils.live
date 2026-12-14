@@ -67,10 +67,17 @@ function computeLCS(a: string[], b: string[]): number[][] {
  * Backtrack through the LCS table to produce a proper diff with
  * correct handling of insertions, deletions, and unchanged lines.
  */
-function computeDiff(original: string, modified: string): DiffChange[] {
+function computeDiff(original: string, modified: string): DiffChange[] | null {
   const originalLines = original.split("\n");
   const modifiedLines = modified.split("\n");
   const changes: DiffChange[] = [];
+
+  // Bound the comparison table and the number of rendered rows.
+  if (
+    (originalLines.length + 1) * (modifiedLines.length + 1) > 1_000_000 ||
+    originalLines.length + modifiedLines.length > 10_000
+  )
+    return null;
 
   const dp = computeLCS(originalLines, modifiedLines);
 
@@ -140,6 +147,28 @@ export function DiffViewer({
     () => computeDiff(original, modified),
     [original, modified]
   );
+
+  if (!changes) {
+    return (
+      <div
+        className={cn("overflow-auto", className)}
+        role="region"
+        aria-label="Diff viewer"
+      >
+        <p>These inputs are too large for line-by-line highlighting.</p>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <h3>Original</h3>
+            <pre className="overflow-auto">{original}</pre>
+          </div>
+          <div>
+            <h3>Modified</h3>
+            <pre className="overflow-auto">{modified}</pre>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (mode === "unified") {
     return (

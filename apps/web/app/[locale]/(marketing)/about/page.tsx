@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/lib/alternates";
 import type { Metadata } from "next";
 import { Zap, Shield, Code, Globe, Users, Heart } from "lucide-react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
@@ -7,19 +8,22 @@ interface AboutPageProps {
   params: Promise<{ locale: string }>;
 }
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Learn about utils.live - our mission to make developer tools accessible, fast, and privacy-focused.",
-  openGraph: {
-    title: "About | utils.live",
+export async function generateMetadata({
+  params,
+}: AboutPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "About",
     description:
       "Learn about utils.live - our mission to make developer tools accessible, fast, and privacy-focused.",
-  },
-  alternates: {
-    canonical: "https://utils.live/about",
-  },
-};
+    openGraph: {
+      title: "About | utils.live",
+      description:
+        "Learn about utils.live - our mission to make developer tools accessible, fast, and privacy-focused.",
+    },
+    alternates: buildAlternates(locale, "/about"),
+  };
+}
 
 export default async function AboutPage({
   params,

@@ -49,6 +49,27 @@ export interface FormattedSchema {
   required?: string[];
 }
 
+/** The single editor accepts raw text only when it can supply the entire input. */
+export function requiresJsonInput(schema: Record<string, unknown>): boolean {
+  const props = schema.properties as
+    | Record<string, { type?: string }>
+    | undefined;
+  const required = (schema.required ?? []) as string[];
+  return (
+    !!props &&
+    (props.input?.type !== "string" || required.some((key) => key !== "input"))
+  );
+}
+
+export function exampleEditorText(
+  input: string | Record<string, unknown>,
+  structured: boolean
+): string {
+  if (typeof input === "string") return input;
+  if (!structured && typeof input.input === "string") return input.input;
+  return JSON.stringify(input, null, 2);
+}
+
 /**
  * Determines whether a tool should use form-based input instead of a code editor.
  */

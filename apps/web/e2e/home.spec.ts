@@ -22,10 +22,10 @@ test.describe("Home Page", () => {
 
     // Check for some category cards
     await expect(
-      page.getByRole("link", { name: /JSON.*tools/i })
+      page.locator('a[href="/en/tools/json"]').first()
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Text.*tools/i })
+      page.locator('a[href="/en/tools/text"]').first()
     ).toBeVisible();
   });
 

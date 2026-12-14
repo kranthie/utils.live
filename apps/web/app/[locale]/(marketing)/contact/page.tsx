@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/lib/alternates";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { Clock, MapPin } from "lucide-react";
@@ -8,19 +9,22 @@ interface ContactPageProps {
   params: Promise<{ locale: string }>;
 }
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description:
-    "Get in touch with the utils.live team. We'd love to hear from you about features, bugs, or partnerships.",
-  openGraph: {
-    title: "Contact | utils.live",
+export async function generateMetadata({
+  params,
+}: ContactPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Contact",
     description:
-      "Get in touch with the utils.live team. We'd love to hear from you.",
-  },
-  alternates: {
-    canonical: "https://utils.live/contact",
-  },
-};
+      "Get in touch with the utils.live team. We'd love to hear from you about features, bugs, or partnerships.",
+    openGraph: {
+      title: "Contact | utils.live",
+      description:
+        "Get in touch with the utils.live team. We'd love to hear from you.",
+    },
+    alternates: buildAlternates(locale, "/contact"),
+  };
+}
 
 export default async function ContactPage({
   params,

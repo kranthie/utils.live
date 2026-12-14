@@ -27,19 +27,38 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   let body: AnalyticsEvent;
   try {
-    body = (await request.json()) as AnalyticsEvent;
+    body = await request.json<AnalyticsEvent>();
   } catch {
-    return new Response(JSON.stringify({ ok: false }), { status: 400, headers });
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 400,
+      headers,
+    });
   }
 
+  if (!body || typeof body !== "object") {
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 400,
+      headers,
+    });
+  }
   const { event, toolId } = body;
-  if (!event || !toolId || typeof toolId !== "string") {
-    return new Response(JSON.stringify({ ok: false }), { status: 400, headers });
+  if (
+    !["tool_view", "tool_execute", "tool_copy"].includes(event) ||
+    typeof toolId !== "string" ||
+    toolId.length > 480
+  ) {
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 400,
+      headers,
+    });
   }
 
   // Sanitize: only allow safe characters in toolId (prevent key injection)
   if (!/^[a-z0-9/_-]+$/.test(toolId)) {
-    return new Response(JSON.stringify({ ok: false }), { status: 400, headers });
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 400,
+      headers,
+    });
   }
 
   const dateKey = getDateKey();
@@ -66,7 +85,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
 };
 
-export const onRequestOptions: PagesFunction = async () => {
+export const onRequestOptions: PagesFunction = () => {
   return new Response(null, {
     headers: {
       "Access-Control-Allow-Origin": "https://utils.live",

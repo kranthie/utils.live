@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/lib/alternates";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { allPosts } from "@/lib/blog";
@@ -9,19 +10,22 @@ interface BlogPageProps {
   params: Promise<{ locale: string }>;
 }
 
-export const metadata: Metadata = {
-  title: "Developer Tools Blog | utils.live",
-  description:
-    "Learn about developer tools concepts — Base64, JWTs, regex, UUIDs, hashing, and more. Practical guides with live examples.",
-  openGraph: {
+export async function generateMetadata({
+  params,
+}: BlogPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  return {
     title: "Developer Tools Blog | utils.live",
     description:
       "Learn about developer tools concepts — Base64, JWTs, regex, UUIDs, hashing, and more. Practical guides with live examples.",
-  },
-  alternates: {
-    canonical: "https://utils.live/blog",
-  },
-};
+    openGraph: {
+      title: "Developer Tools Blog | utils.live",
+      description:
+        "Learn about developer tools concepts — Base64, JWTs, regex, UUIDs, hashing, and more. Practical guides with live examples.",
+    },
+    alternates: buildAlternates(locale, "/blog"),
+  };
+}
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {

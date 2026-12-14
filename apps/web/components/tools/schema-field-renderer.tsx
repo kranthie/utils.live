@@ -154,7 +154,7 @@ export function SchemaFieldRenderer({
         )}
         <Slider
           id={sliderId}
-          value={[Number(value) || field.minimum]}
+          value={[Number(value ?? field.minimum)]}
           min={field.minimum}
           max={field.maximum}
           step={1}

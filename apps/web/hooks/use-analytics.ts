@@ -55,12 +55,12 @@ export function useAnalytics(
   toolId: string,
   category?: string
 ): UseAnalyticsReturn {
-  const viewedRef = useRef(false);
+  const viewedRef = useRef<string | null>(null);
 
   // Track page view once per mount
   useEffect(() => {
-    if (viewedRef.current) return;
-    viewedRef.current = true;
+    if (viewedRef.current === toolId) return;
+    viewedRef.current = toolId;
     sendEvent({ event: "tool_view", toolId, category });
   }, [toolId, category]);
 

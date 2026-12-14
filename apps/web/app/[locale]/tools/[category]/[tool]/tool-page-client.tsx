@@ -48,7 +48,11 @@ import {
   getToolVariant,
 } from "./layouts";
 import type { FormattedSchema } from "./layouts";
-import { getSampleData } from "./layouts/utils";
+import {
+  getSampleData,
+  requiresJsonInput,
+  exampleEditorText,
+} from "./layouts/utils";
 
 interface ToolPageClientProps {
   tool: ToolMeta;
@@ -75,6 +79,8 @@ export function ToolPageClient({
     () => getToolVariant(tool, inputSchema, DIFF_TOOL_PATTERNS),
     [tool, inputSchema]
   );
+
+  const structuredInput = requiresJsonInput(inputSchema);
 
   // Options state (shared across all variants)
   const [options, setOptions] = useState<Record<string, unknown>>({});
@@ -153,27 +159,21 @@ export function ToolPageClient({
       }
 
       // Standard / diff: load into editor
-      let inputStr: string;
-      if (typeof example.input === "string") {
-        inputStr = example.input;
-      } else if (
-        variant === "standard" &&
-        typeof example.input === "object" &&
-        example.input !== null &&
-        "input" in example.input &&
-        typeof example.input.input === "string"
-      ) {
-        // Standard layout: the editor takes a raw string that gets wrapped
-        // as { input: editorContent } during execution, so extract just the
-        // inner value to avoid double-nesting.
-        inputStr = example.input.input;
-      } else {
-        inputStr = JSON.stringify(example.input, null, 2);
-      }
+      const inputStr = exampleEditorText(
+        example.input,
+        variant === "diff" || structuredInput
+      );
       setExampleInput((prev) => ({ value: inputStr, seq: prev.seq + 1 }));
       toast.success(t("exampleLoaded"));
     },
-    [optionsStorageKey, inputStorageKey, variant, inputSchema, t]
+    [
+      optionsStorageKey,
+      inputStorageKey,
+      variant,
+      inputSchema,
+      structuredInput,
+      t,
+    ]
   );
 
   // Child layout execution state
@@ -182,15 +182,6 @@ export function ToolPageClient({
   const [isExecuting, setIsExecuting] = useState(false);
   const [isDebouncing, setIsDebouncing] = useState(false);
   const [hasInput, setHasInput] = useState(false);
-
-  // Guard against setState before mount (child useEffect can fire during hydration)
-  const mountedRef = useRef(false);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
 
   const handleExecuteReady = useCallback(
     (fns: {
@@ -202,11 +193,9 @@ export function ToolPageClient({
     }) => {
       executeFnRef.current = fns.execute;
       resetFnRef.current = fns.reset;
-      if (mountedRef.current) {
-        setIsExecuting(fns.isExecuting);
-        setIsDebouncing(fns.isDebouncing);
-        setHasInput(fns.hasInput);
-      }
+      setIsExecuting(fns.isExecuting);
+      setIsDebouncing(fns.isDebouncing);
+      setHasInput(fns.hasInput);
     },
     []
   );
@@ -414,13 +403,10 @@ export function ToolPageClient({
   // Compute sample data: prefer first example's input, fall back to generic category data
   const sampleInput = useMemo(() => {
     if (examples.length > 0) {
-      const firstInput = examples[0]!.input;
-      return typeof firstInput === "string"
-        ? firstInput
-        : JSON.stringify(firstInput, null, 2);
+      return exampleEditorText(examples[0]!.input, structuredInput);
     }
     return getSampleData(ui.inputLanguage, tool.category);
-  }, [examples, ui.inputLanguage, tool.category]);
+  }, [examples, ui.inputLanguage, tool.category, structuredInput]);
 
   // Memoize mapped related tools to avoid recreating objects array on every render
   const mappedRelatedTools = useMemo(
@@ -595,6 +581,7 @@ export function ToolPageClient({
       )}
       {variant === "standard" && (
         <StandardToolLayout
+          structuredInput={structuredInput}
           tool={tool}
           ui={ui}
           options={options}

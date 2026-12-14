@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { executeTool } from "../../../src/core/executor";
 import { ksuidGenerator } from "../../../src/tools/identifiers/ksuid-generator";
 
@@ -28,19 +28,21 @@ describe("KSUID Generator", () => {
     }
   });
 
-  it("should be sortable (time-based prefix)", async () => {
-    const result = await executeTool(ksuidGenerator, { count: 2 });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      const ids = String((result.data as Record<string, unknown>).output).split(
-        "\n"
-      );
-      // KSUIDs generated close together share the same second-resolution
-      // timestamp prefix. If the two calls happen to straddle a 1-second
-      // boundary the second KSUID will sort AFTER the first, so assert
-      // the monotonic property instead of strict equality — flaky in CI
-      // when runners are slow.
-      expect(ids[0]!.localeCompare(ids[1]!)).toBeLessThanOrEqual(0);
+  it("sorts KSUIDs from different seconds in chronological order", async () => {
+    const now = vi.spyOn(Date, "now");
+    try {
+      now.mockReturnValueOnce(1700000000000).mockReturnValueOnce(1700000001000);
+      const result = await executeTool<{ output: string }>(ksuidGenerator, {
+        count: 2,
+      });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        const ids = result.data.output.split("\n");
+        expect(ids).toHaveLength(2);
+        expect(ids[0]! < ids[1]!).toBe(true);
+      }
+    } finally {
+      now.mockRestore();
     }
   });
 });
