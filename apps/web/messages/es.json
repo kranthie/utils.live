@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Próximas Ejecuciones de Cron",
-        "description": "Calculadora gratuita de próximas ejecuciones de cron en línea — obtén una vista previa de los tiempos de ejecución futuros de cualquier expresión cron al instante en tu navegador. No se almacenan datos. Muestra las próximas N ejecuciones programadas con fechas."
+        "description": "Consulta las próximas ejecuciones de una expresión cron de Unix de cinco campos numéricos desde un instante y una zona horaria IANA de tu elección. Compara la hora local y UTC durante los cambios de horario."
       },
       "cron-validator": {
         "name": "Validador de Cron",

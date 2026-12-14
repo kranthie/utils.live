@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Cron Next Runs",
-        "description": "Kostenloser Online-Cron-Nächste-Ausführungen-Rechner — zeige kommende Ausführungszeiten für jeden Cron-Ausdruck sofort in deinem Browser an. Keine Daten werden gespeichert. Zeigt die nächsten N geplanten Ausführungen mit Daten."
+        "description": "Zeige die nächsten Ausführungen eines numerischen Unix-Cron-Ausdrucks mit fünf Feldern ab einem gewählten Zeitpunkt in einer IANA-Zeitzone an. Vergleiche Ortszeit und UTC bei Zeitumstellungen."
       },
       "cron-validator": {
         "name": "Cron Validator",

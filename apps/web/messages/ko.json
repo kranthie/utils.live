@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Cron 다음 실행",
-        "description": "무료 온라인 Cron 다음 실행 계산기 — 모든 Cron 표현식의 예정된 실행 시간을 브라우저에서 즉시 미리봅니다. 데이터 저장 없음. 다음 N번의 예약된 실행을 날짜와 함께 표시합니다."
+        "description": "원하는 시작 시점과 IANA 시간대를 지정해 숫자 필드 5개로 구성된 Unix cron의 실행 일정을 확인하세요. 서머타임 전환 전후의 현지 시각과 UTC를 비교할 수 있습니다."
       },
       "cron-validator": {
         "name": "Cron 검증기",

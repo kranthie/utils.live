@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Cron Next Runs",
-        "description": "Free online cron next runs calculator — preview upcoming execution times for any cron expression instantly in your browser. No data is stored. Shows next N scheduled runs with dates."
+        "description": "Preview numeric five-field Unix cron in an IANA time zone from a chosen starting instant. Compare local and UTC times across clock changes."
       },
       "cron-validator": {
         "name": "Cron Validator",
