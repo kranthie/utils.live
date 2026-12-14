@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "Häufige Aufgaben",
+      "tasks": {
+        "jsonField": "Ein Feld aus JSON extrahieren",
+        "photoMetadata": "Fotometadaten entfernen",
+        "cronRun": "Nächste Cron-Ausführung ermitteln"
+      },
       "openSourceBadge": "Kostenlos & Open Source",
       "headline": "Entwickler-Utilities, sofort verfügbar",
       "subheadline": "JSON-Formatter, Encoder, Konverter, Hash-Generatoren und mehr. Kostenlose Tools, die vollständig in Ihrem Browser ausgeführt werden.",

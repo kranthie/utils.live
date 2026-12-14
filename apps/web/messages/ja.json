@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "よく使う操作",
+      "tasks": {
+        "jsonField": "JSON からフィールドを抽出",
+        "photoMetadata": "写真のメタデータを削除",
+        "cronRun": "cron の次回実行時刻を確認"
+      },
       "openSourceBadge": "無料 & オープンソース",
       "headline": "開発者ユーティリティ、すぐに使える",
       "subheadline": "JSON フォーマッタ、エンコーダ、コンバータ、ハッシュジェネレータなど。ブラウザで完全に動作する無料ツール。",

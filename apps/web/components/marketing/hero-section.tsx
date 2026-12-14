@@ -10,25 +10,18 @@ import { CodeRain } from "@/components/effects/code-rain";
 
 interface HeroSectionProps {
   toolCountLabel: string;
-  categories?: Array<{ id: string; name: string }>;
   onSearchClick?: () => void;
   className?: string;
 }
 
-const DEFAULT_CATEGORIES = [
-  { id: "json", name: "JSON" },
-  { id: "encoding", name: "Encoding" },
-  { id: "text", name: "Text" },
-  { id: "crypto", name: "Crypto" },
-  { id: "jwt", name: "JWT" },
-  { id: "regex", name: "Regex" },
-  { id: "color", name: "Color" },
-  { id: "datetime", name: "Date & Time" },
-];
+const featuredTasks = [
+  { label: "jsonField", href: "/tools/json/path-query" },
+  { label: "photoMetadata", href: "/tools/image/exif-remover" },
+  { label: "cronRun", href: "/tools/datetime/cron-next-runs" },
+] as const;
 
 export function HeroSection({
   toolCountLabel,
-  categories = DEFAULT_CATEGORIES,
   onSearchClick,
   className,
 }: HeroSectionProps): React.ReactElement {
@@ -105,23 +98,21 @@ export function HeroSection({
           <KeyboardShortcut keys={["meta", "k"]} size="sm" />
         </button>
 
-        {/* Category quick-links */}
-        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-          {categories.map((category) => (
+        <nav
+          aria-label={t("taskNav")}
+          className="flex flex-wrap items-center justify-center gap-2"
+        >
+          {featuredTasks.map(({ label, href }) => (
             <Link
-              key={category.id}
-              href={`/tools/${category.id}`}
-              className={cn(
-                "inline-flex items-center justify-center rounded-full px-3 py-1 text-sm",
-                "bg-muted/50 text-muted-foreground",
-                "hover:bg-muted hover:text-foreground",
-                "transition-colors duration-150"
-              )}
+              key={href}
+              href={href}
+              prefetch={false}
+              className="bg-muted/50 text-foreground hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium focus-visible:ring-2"
             >
-              {category.name}
+              {t(`tasks.${label}`)}
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
     </section>
   );

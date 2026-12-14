@@ -13,8 +13,8 @@ interface Tool {
   icon: string;
 }
 
-interface SearchResult {
-  tool: Tool;
+interface SearchResult<T extends Tool = Tool> {
+  tool: T;
   matchType: "name" | "description" | "keyword";
   matchScore: number;
 }
@@ -67,107 +67,180 @@ function levenshteinDistance(a: string, b: string): number {
   return matrix[b.length]![a.length]!;
 }
 
-/**
- * Calculate similarity score between query and target string (0-1)
- */
-function calculateSimilarity(query: string, target: string): number {
-  const lowerQuery = query.toLowerCase();
-  const lowerTarget = target.toLowerCase();
+// Everyday task phrases supplement registry names and keywords on all search surfaces.
+const taskPhrases: Readonly<Record<string, string[]>> = {
+  "datetime/cron-next-runs": ["next cron run", "when will my cron job run"],
+  "datetime/cron-to-english": ["explain a cron schedule"],
+  "datetime/timezone-converter": ["convert time between cities"],
+  "image/exif-remover": [
+    "remove photo location",
+    "strip GPS metadata from a picture",
+  ],
+  "image/exif-reader": ["read photo metadata", "inspect camera settings"],
+  "json/path-query": ["extract a field from JSON", "get nested JSON value"],
+  "json/formatter": ["pretty print JSON", "indent JSON"],
+  "json/diff": ["compare two JSON responses"],
+  "json/to-csv": ["export JSON records to CSV", "turn JSON into a spreadsheet"],
+  "csv/to-json": ["convert spreadsheet rows to JSON"],
+  "csv/filter": ["filter spreadsheet rows"],
+  "encoding/charset-detector": ["detect text file encoding"],
+  "encoding/base64-encode": ["encode a file as base64"],
+  "encoding/base64-decode": ["decode base64 to a file"],
+  "math/prime-checker": ["is this number prime"],
+  "math/prime-factorization": ["find the prime factors of a number"],
+  "web/sri-hash-generator": [
+    "verify a stylesheet integrity hash",
+    "generate a script integrity hash",
+  ],
+  "diagram/url-qr-code": ["make a QR code for a link"],
+  "regex/regex-tester": ["test a regular expression"],
+  "text/url-extractor": ["extract links from text"],
+};
 
-  // Exact match
-  if (lowerTarget === lowerQuery) return 1;
+const fillerWords = new Set([
+  "a",
+  "an",
+  "the",
+  "my",
+  "of",
+  "for",
+  "in",
+  "as",
+  "from",
+  "to",
+  "will",
+  "is",
+  "this",
+  "two",
+  "find",
+  "i",
+  "how",
+  "do",
+  "can",
+  "when",
+]);
 
-  // Starts with query - high score
-  if (lowerTarget.startsWith(lowerQuery)) {
-    return 0.9 + (0.1 * lowerQuery.length) / lowerTarget.length;
-  }
-
-  // Contains query - medium-high score
-  if (lowerTarget.includes(lowerQuery)) {
-    const position = lowerTarget.indexOf(lowerQuery);
-    const positionBonus = 1 - position / lowerTarget.length;
-    return 0.6 + 0.3 * positionBonus;
-  }
-
-  // Word boundary match
-  const words = lowerTarget.split(/[\s-_]+/);
-  for (const word of words) {
-    if (word.startsWith(lowerQuery)) {
-      return 0.7;
-    }
-  }
-
-  // Fuzzy match using Levenshtein distance
-  const maxLength = Math.max(lowerQuery.length, lowerTarget.length);
-  if (maxLength === 0) return 0;
-
-  const distance = levenshteinDistance(lowerQuery, lowerTarget);
-  const similarity = 1 - distance / maxLength;
-
-  // Only return fuzzy matches above a threshold
-  return similarity > 0.5 ? similarity * 0.5 : 0;
+function words(text: string): string[] {
+  return text.match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 
-/**
- * Search tools by query string
- */
-export function searchTools(
-  tools: Tool[],
-  query: string,
-  options: SearchOptions = {}
-): SearchResult[] {
-  const { limit = 20, minScore = 0.1, category } = options;
+function searchTerms(text: string): string[] {
+  return words(text).filter((word) => !fillerWords.has(word));
+}
 
-  if (!query.trim()) {
-    // Return recent/popular tools when no query
-    const filtered = category
-      ? tools.filter((t) => t.category === category)
-      : tools;
-    return filtered.slice(0, limit).map((tool) => ({
-      tool,
-      matchType: "name" as const,
-      matchScore: 1,
-    }));
-  }
+// People mix verbs and nouns from different descriptions of the same job.
+const taskVocabulary = new Map(
+  Object.entries(taskPhrases).map(([id, phrases]) => [
+    id,
+    new Set(searchTerms(phrases.join(" ").toLowerCase())),
+  ])
+);
 
-  const results: SearchResult[] = [];
+function fieldScore(query: string, terms: string[], field: string): number {
+  const target = field.toLowerCase();
+  if (target === query) return 1;
+  if (target.startsWith(query))
+    return 0.9 + (0.09 * query.length) / target.length;
+  const position = target.indexOf(query);
+  if (position !== -1) return 0.8 - (0.1 * position) / target.length;
 
-  for (const tool of tools) {
-    // Skip if category filter doesn't match
-    if (category && tool.category !== category) continue;
-
-    // Calculate scores for different fields
-    const nameScore = calculateSimilarity(query, tool.name);
-    const descScore = calculateSimilarity(query, tool.description) * 0.7;
-    const keywordScores = tool.keywords.map(
-      (k) => calculateSimilarity(query, k) * 0.8
-    );
-    const maxKeywordScore = Math.max(0, ...keywordScores);
-
-    // Determine best match
-    const scores = [
-      { type: "name" as const, score: nameScore },
-      { type: "description" as const, score: descScore },
-      { type: "keyword" as const, score: maxKeywordScore },
-    ];
-
-    const bestMatch = scores.reduce((best, current) =>
-      current.score > best.score ? current : best
-    );
-
-    if (bestMatch.score >= minScore) {
-      results.push({
-        tool,
-        matchType: bestMatch.type,
-        matchScore: bestMatch.score,
-      });
+  if (terms.length > 1) {
+    const targetTerms = searchTerms(target);
+    if (
+      terms.every((term) =>
+        targetTerms.some(
+          (word) => word === term || (term.length >= 3 && word.startsWith(term))
+        )
+      )
+    ) {
+      return 0.75 + 0.1 * Math.min(1, terms.length / targetTerms.length);
     }
   }
+  return 0;
+}
 
-  // Sort by score descending
-  results.sort((a, b) => b.matchScore - a.matchScore);
+/** Keep close misspellings discoverable without comparing queries with whole descriptions. */
+function typoScore(query: string, target: string): number {
+  if (
+    query.length < 3 ||
+    query.length > 48 ||
+    Math.abs(query.length - target.length) > 2
+  )
+    return 0;
+  const distance = levenshteinDistance(query, target.toLowerCase());
+  return distance <= (query.length >= 7 ? 2 : 1) ? 0.45 - 0.05 * distance : 0;
+}
 
-  return results.slice(0, limit);
+export function searchTools<T extends Tool>(
+  tools: T[],
+  query: string,
+  options: SearchOptions = {}
+): SearchResult<T>[] {
+  const { limit = 20, minScore = 0.1, category } = options;
+  const phrase = query.trim().toLowerCase().replace(/\s+/g, " ");
+  const candidates = category
+    ? tools.filter((tool) => tool.category === category)
+    : tools;
+  if (!phrase) {
+    return candidates
+      .slice(0, limit)
+      .map((tool) => ({ tool, matchType: "name", matchScore: 1 }));
+  }
+
+  // A converter's source and destination are ordered, even when its other
+  // search terms can match in any order (e.g. "make CSV from JSON").
+  const conversion =
+    /^(?:(?:convert|transform|turn|export|make) )?(.+?) (to|into|from) (.+)$/.exec(
+      phrase
+    );
+  const converterName =
+    conversion &&
+    (conversion[2] === "from"
+      ? conversion[3] + " to " + conversion[1]
+      : conversion[1] + " to " + conversion[3]);
+  const terms = searchTerms(phrase);
+  const results: SearchResult<T>[] = [];
+  for (const tool of candidates) {
+    const nameScore = Math.max(
+      converterName === tool.name.toLowerCase() ? 0.97 : 0,
+      fieldScore(phrase, terms, tool.name),
+      typoScore(phrase, tool.name)
+    );
+    const aliasScores = (taskPhrases[tool.id] ?? []).map(
+      (alias) => fieldScore(phrase, terms, alias) * 0.98
+    );
+    const taskWords = taskVocabulary.get(tool.id);
+    const combinedTaskScore =
+      taskWords &&
+      terms.length > 1 &&
+      terms.every((term) => taskWords.has(term))
+        ? 0.68
+        : 0;
+    const keywordScore = Math.max(
+      combinedTaskScore,
+      fieldScore(phrase, terms, tool.id) * 0.9,
+      ...aliasScores,
+      ...tool.keywords.map(
+        (keyword) =>
+          0.84 *
+          Math.max(
+            fieldScore(phrase, terms, keyword),
+            typoScore(phrase, keyword)
+          )
+      )
+    );
+    const descriptionScore = fieldScore(phrase, terms, tool.description) * 0.65;
+    const matchScore = Math.max(nameScore, keywordScore, descriptionScore);
+    if (matchScore < minScore || matchScore === 0) continue;
+    const matchType =
+      matchScore === nameScore
+        ? "name"
+        : matchScore === keywordScore
+          ? "keyword"
+          : "description";
+    results.push({ tool, matchType, matchScore });
+  }
+  return results.sort((a, b) => b.matchScore - a.matchScore).slice(0, limit);
 }
 
 /**

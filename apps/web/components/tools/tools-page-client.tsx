@@ -1,7 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
+import { searchTools } from "@/lib/tool-search";
 import { PopularTools } from "@/components/tools/popular-tools";
 import { RecentlyUsedTools } from "@/components/tools/recently-used-tools";
 import { BrowseCategories } from "@/components/tools/browse-categories";
@@ -9,6 +10,7 @@ import { SearchResultsClient } from "@/components/tools/search-results-client";
 import type { ToolTierValue } from "@utils-live/tools/constants";
 
 interface ToolData {
+  keywords: string[];
   id: string;
   name: string;
   description: string;
@@ -41,18 +43,17 @@ function ToolsPageContent({
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("q") ?? "";
 
-  if (searchQuery) {
-    const results = tools
-      .filter((tool) => {
-        const query = searchQuery.toLowerCase();
-        return (
-          tool.name.toLowerCase().includes(query) ||
-          tool.description.toLowerCase().includes(query) ||
-          tool.id.toLowerCase().includes(query)
-        );
-      })
-      .sort((a, b) => a.name.localeCompare(b.name));
+  const results = useMemo(
+    () =>
+      searchQuery.trim()
+        ? searchTools(tools, searchQuery, { limit: tools.length }).map(
+            (match) => match.tool
+          )
+        : [],
+    [tools, searchQuery]
+  );
 
+  if (searchQuery.trim()) {
     return (
       <SearchResultsClient
         results={results}

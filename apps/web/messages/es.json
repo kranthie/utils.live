@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "Tareas habituales",
+      "tasks": {
+        "jsonField": "Extraer un campo de JSON",
+        "photoMetadata": "Eliminar los metadatos de una foto",
+        "cronRun": "Ver la próxima ejecución de cron"
+      },
       "openSourceBadge": "Gratis y de Código Abierto",
       "headline": "Herramientas para desarrolladores, al instante",
       "subheadline": "Formateadores JSON, codificadores, conversores, generadores de hash y más. Herramientas gratuitas que se ejecutan completamente en tu navegador.",

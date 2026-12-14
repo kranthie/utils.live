@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "Sık yapılan işlemler",
+      "tasks": {
+        "jsonField": "JSON içinden bir alanı çıkar",
+        "photoMetadata": "Fotoğraf meta verilerini kaldır",
+        "cronRun": "Bir sonraki cron çalışmasını bul"
+      },
       "openSourceBadge": "Ücretsiz & Açık Kaynak",
       "headline": "Geliştirici araçları, anında",
       "subheadline": "JSON biçimlendirici, kodlayıcı, dönüştürücü, hash oluşturucu ve daha fazlası. Tarayıcınızda tamamen çalışan ücretsiz araçlar.",

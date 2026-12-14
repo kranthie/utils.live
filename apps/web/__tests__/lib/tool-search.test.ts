@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { getSearchTools } from "@/lib/search-data";
+import en from "@/messages/en.json";
 import {
   searchTools,
   groupResultsByCategory,
@@ -89,6 +91,79 @@ describe("searchTools", () => {
       minScore: 0.5,
     });
     expect(results.length).toBe(0);
+  });
+});
+
+// The palette and directory display localized metadata over the registry keywords.
+const englishMetadata: Record<
+  string,
+  Record<string, { name: string; description: string }>
+> = en.toolMeta;
+const catalog = getSearchTools().map((tool) => {
+  const [category, slug] = tool.id.split("/");
+  return { ...tool, ...englishMetadata[category!]?.[slug!] };
+});
+
+describe("task searches against the English catalog", () => {
+  it.each([
+    ["find the next cron run", "datetime/cron-next-runs"],
+    ["when is my next cron run", "datetime/cron-next-runs"],
+    ["remove photo metadata", "image/exif-remover"],
+    ["remove GPS from my photo", "image/exif-remover"],
+    ["strip metadata from photo", "image/exif-remover"],
+    ["next cron run", "datetime/cron-next-runs"],
+    ["cron run next", "datetime/cron-next-runs"],
+    ["when will my cron job run", "datetime/cron-next-runs"],
+    ["explain cron schedule", "datetime/cron-to-english"],
+    ["convert time between cities", "datetime/timezone-converter"],
+    ["remove photo location", "image/exif-remover"],
+    ["location remove photo", "image/exif-remover"],
+    ["strip GPS from a picture", "image/exif-remover"],
+    ["read photo metadata", "image/exif-reader"],
+    ["inspect camera settings", "image/exif-reader"],
+    ["extract a field from JSON", "json/path-query"],
+    ["JSON field extract", "json/path-query"],
+    ["get a nested JSON value", "json/path-query"],
+    ["pretty print JSON", "json/formatter"],
+    ["indent my JSON", "json/formatter"],
+    ["compare JSON responses", "json/diff"],
+    ["export JSON records to CSV", "json/to-csv"],
+    ["convert spreadsheet rows to JSON", "csv/to-json"],
+    ["filter rows in a spreadsheet", "csv/filter"],
+    ["detect file encoding", "encoding/charset-detector"],
+    ["encode a file as base64", "encoding/base64-encode"],
+    ["decode base64 to a file", "encoding/base64-decode"],
+    ["is this number prime", "math/prime-checker"],
+    ["find prime factors", "math/prime-factorization"],
+    ["verify stylesheet integrity", "web/sri-hash-generator"],
+    ["generate script integrity hash", "web/sri-hash-generator"],
+    ["make QR code for a link", "diagram/url-qr-code"],
+    ["test regular expression", "regex/regex-tester"],
+    ["extract links from text", "text/url-extractor"],
+    ["JSON Formatter", "json/formatter"],
+  ])("places %s in the top three", (query, expected) => {
+    expect(
+      searchTools(catalog, query, { limit: 3 }).map((r) => r.tool.id)
+    ).toContain(expected);
+  });
+  it("preserves converter direction and exact-name ranking", () => {
+    for (const [query, id] of [
+      ["CSV to JSON", "csv/to-json"],
+      ["convert CSV to JSON", "csv/to-json"],
+      ["convert JSON to CSV", "json/to-csv"],
+      ["make JSON from CSV", "csv/to-json"],
+      ["CSV from JSON", "json/to-csv"],
+      ["JSON to CSV", "json/to-csv"],
+      ["JSON Formatter", "json/formatter"],
+    ]) {
+      expect(searchTools(catalog, query!)[0]?.tool.id).toBe(id);
+    }
+  });
+  it("does not mix unrelated tasks or search outside the category filter", () => {
+    expect(searchTools(catalog, "remove photo cron")).toEqual([]);
+    expect(
+      searchTools(catalog, "extract a field from JSON", { category: "image" })
+    ).toEqual([]);
   });
 });
 

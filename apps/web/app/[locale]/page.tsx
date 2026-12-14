@@ -72,25 +72,7 @@ export default async function HomePage({
 
       <main id="main-content" className="flex-1">
         <MotionProvider>
-          <HeroSection
-            toolCountLabel={toolCountLabel}
-            categories={[
-              "json",
-              "encoding",
-              "text",
-              "crypto",
-              "jwt",
-              "regex",
-              "color",
-              "datetime",
-            ].map((id) => ({
-              id,
-              name:
-                categoryMetaMessages?.[id]?.name ??
-                categories.find((c) => c.id === id)?.name ??
-                id,
-            }))}
-          />
+          <HeroSection toolCountLabel={toolCountLabel} />
           <ToolDemo toolCount={getRoundedToolCount()} />
           <CategoryShowcase
             categories={showcaseCategories}

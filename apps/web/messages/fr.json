@@ -50,6 +50,12 @@
   },
   "home": {
     "hero": {
+      "taskNav": "Tâches courantes",
+      "tasks": {
+        "jsonField": "Extraire un champ JSON",
+        "photoMetadata": "Supprimer les métadonnées d’une photo",
+        "cronRun": "Trouver la prochaine exécution cron"
+      },
       "openSourceBadge": "Gratuit et open source",
       "headline": "Utilitaires pour développeurs, instantanément",
       "subheadline": "Formateurs JSON, encodeurs, convertisseurs, générateurs de hash et bien d'autres. Des outils gratuits qui s'exécutent entièrement dans votre navigateur.",
