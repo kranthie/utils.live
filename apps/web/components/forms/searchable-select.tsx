@@ -141,11 +141,11 @@ export function SearchableSelect<T = string>({
 
   const handleSelect = useCallback(
     (selectedValue: T) => {
-      onChange(selectedValue === value ? null : selectedValue);
+      onChange(clearable && selectedValue === value ? null : selectedValue);
       setOpen(false);
       setQuery("");
     },
-    [onChange, value]
+    [clearable, onChange, value]
   );
 
   const handleClear = useCallback(

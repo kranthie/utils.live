@@ -2077,7 +2077,7 @@
     "datetime": {
       "unix-timestamp": {
         "name": "Unix Timestamp Converter",
-        "description": "Free online Unix timestamp converter — convert between Unix timestamps and human-readable dates instantly in your browser. No data is stored. Supports seconds and milliseconds, shows ISO 8601 and UTC formats."
+        "description": "Convert timestamps in seconds, milliseconds, microseconds or nanoseconds to an exact UTC instant, or convert a date back to Unix time in your browser."
       },
       "iso8601-converter": {
         "name": "ISO 8601 Converter",
