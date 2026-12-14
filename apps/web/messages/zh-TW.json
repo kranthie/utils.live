@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64 模式",
+      "text": "文字",
+      "encodeFile": "編碼檔案",
+      "decodeFile": "解碼為檔案",
+      "sourceFile": "選取或拖入原始檔案",
+      "encodedFile": "選取或拖入 Base64 檔案",
+      "encodedText": "Base64 文字",
+      "urlSafe": "URL 安全字元集（Base64url）",
+      "limit": "二進位檔案大小上限為 {count, number} 位元組。",
+      "invalid": "Base64 無效。請檢查字元集和填補字元。",
+      "preview": "Base64 預覽",
+      "filename": "輸出檔名",
+      "decodedFile": "解碼後的檔案"
+    },
     "charsetFile": {
       "modeLabel": "編碼偵測輸入方式",
       "pastedText": "貼上的文字",
@@ -959,19 +974,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 編碼",
-        "description": "免費線上 Base64 編碼器 — 在瀏覽器中立即將文字轉換為 Base64 格式。不儲存任何資料。支援 UTF-8 文字、可選的 URL 安全編碼，並處理多位元組字元。"
+        "description": "將 UTF-8 文字或本機檔案的原始位元組編碼為 Base64。可複製結果或下載 .b64 檔案。"
       },
       "base64-decode": {
         "name": "Base64 解碼",
-        "description": "免費線上 Base64 解碼器 — 在瀏覽器中立即將 Base64 編碼的字串轉換回純文字。不儲存任何資料。支援標準和 URL 安全 Base64、處理填充，並解碼 UTF-8 多位元組字元。"
+        "description": "將 Base64 解碼為 UTF-8 文字，或下載原始二進位資料。貼上編碼值或開啟 .b64 檔案。"
       },
       "base64url-encode": {
         "name": "Base64URL 編碼",
-        "description": "免費線上 Base64URL 編碼器 — 在瀏覽器中立即將文字編碼為 URL 安全 Base64 格式。不儲存任何資料。輸出符合 RFC 4648 標準，使用 -_ 代替 +/，無填充，適用於 JWT 和 URL 參數。"
+        "description": "將 UTF-8 文字或本機檔案的原始位元組編碼為 Base64URL。可複製結果或下載 .b64 檔案。"
       },
       "base64url-decode": {
         "name": "Base64URL 解碼",
-        "description": "免費線上 Base64URL 解碼器 — 在瀏覽器中立即將 URL 安全 Base64 編碼的字串解碼為文字。不儲存任何資料。處理符合 RFC 4648 格式的 -_ 字元和遺漏的填充。"
+        "description": "將 Base64URL 解碼為 UTF-8 文字，或下載原始二進位資料。貼上編碼值或開啟 .b64 檔案。"
       },
       "base32-encode-decode": {
         "name": "Base32 編碼/解碼",

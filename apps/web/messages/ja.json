@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64 モード",
+      "text": "テキスト",
+      "encodeFile": "ファイルをエンコード",
+      "decodeFile": "ファイルにデコード",
+      "sourceFile": "元のファイルを選択またはドロップ",
+      "encodedFile": "Base64 ファイルを選択またはドロップ",
+      "encodedText": "Base64 テキスト",
+      "urlSafe": "URL セーフな文字セット（Base64url）",
+      "limit": "バイナリファイルの上限は {count, number} バイトです。",
+      "invalid": "Base64 が無効です。文字セットとパディングを確認してください。",
+      "preview": "Base64 プレビュー",
+      "filename": "出力ファイル名",
+      "decodedFile": "デコードしたファイル"
+    },
     "charsetFile": {
       "modeLabel": "文字コード判定の入力方法",
       "pastedText": "貼り付けたテキスト",
@@ -959,19 +974,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 Encode",
-        "description": "無料のオンラインBase64エンコーダー — テキストをBase64形式に即座に変換できます。ブラウザで動作し、データは保存されません。UTF-8テキスト、オプションのURL安全エンコーディング、マルチバイト文字に対応しています。"
+        "description": "UTF-8 テキストまたはローカルファイルの元のバイト列を Base64 に変換します。結果はコピーするか、.b64 ファイルとしてダウンロードできます。"
       },
       "base64-decode": {
         "name": "Base64 Decode",
-        "description": "無料のオンラインBase64デコーダー — Base64エンコード済み文字列を平文に即座に変換できます。ブラウザで動作し、データは保存されません。標準とURL安全なBase64、パディング処理、UTF-8マルチバイト文字のデコードに対応しています。"
+        "description": "Base64 を UTF-8 テキストにデコードするか、元のバイナリデータをダウンロードできます。エンコード済みの値を貼り付けるか、.b64 ファイルを開いてください。"
       },
       "base64url-encode": {
         "name": "Base64URL Encode",
-        "description": "無料のオンラインBase64URLエンコーダー — テキストをURL安全なBase64形式にエンコードできます。ブラウザで動作し、データは保存されません。RFC 4648準拠の出力で、+/の代わりに-_を使用し、パディングなし。JWTとURLパラメーターに最適です。"
+        "description": "UTF-8 テキストまたはローカルファイルの元のバイト列を Base64URL に変換します。結果はコピーするか、.b64 ファイルとしてダウンロードできます。"
       },
       "base64url-decode": {
         "name": "Base64URL Decode",
-        "description": "無料のオンラインBase64URLデコーダー — URL安全なBase64エンコード文字列をテキストに即座に変換できます。ブラウザで動作し、データは保存されません。RFC 4648形式の-_文字と欠落したパディングに対応しています。"
+        "description": "Base64URL を UTF-8 テキストにデコードするか、元のバイナリデータをダウンロードできます。エンコード済みの値を貼り付けるか、.b64 ファイルを開いてください。"
       },
       "base32-encode-decode": {
         "name": "Base32 Encode/Decode",

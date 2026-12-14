@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64 mode",
+      "text": "Text",
+      "encodeFile": "Encode a file",
+      "decodeFile": "Decode to a file",
+      "sourceFile": "Choose or drop the original file",
+      "encodedFile": "Choose or drop a Base64 file",
+      "encodedText": "Base64 text",
+      "urlSafe": "URL-safe alphabet (Base64url)",
+      "limit": "Binary file limit: {count, number} bytes.",
+      "invalid": "Invalid Base64. Check the alphabet and padding.",
+      "preview": "Base64 preview",
+      "filename": "Output filename",
+      "decodedFile": "Decoded file"
+    },
     "charsetFile": {
       "modeLabel": "Encoding input mode",
       "pastedText": "Pasted text",
@@ -959,19 +974,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 Encode",
-        "description": "Free online Base64 encoder — convert text to Base64 format instantly in your browser. No data is stored. Supports UTF-8 text, optional URL-safe encoding, and handles multi-byte characters."
+        "description": "Encode UTF-8 text or the original bytes of a local file as Base64. Copy the result or download a .b64 file."
       },
       "base64-decode": {
         "name": "Base64 Decode",
-        "description": "Free online Base64 decoder — convert Base64 encoded strings back to plain text instantly in your browser. No data is stored. Supports standard and URL-safe Base64, handles padding, and decodes UTF-8 multi-byte characters."
+        "description": "Decode Base64 as UTF-8 text or download the original binary bytes. Paste an encoded value or open a .b64 file."
       },
       "base64url-encode": {
         "name": "Base64URL Encode",
-        "description": "Free online Base64URL encoder — encode text to URL-safe Base64 format instantly in your browser. No data is stored. Produces RFC 4648 output with -_ instead of +/ and no padding, ideal for JWTs and URL parameters."
+        "description": "Encode UTF-8 text or the original bytes of a local file as Base64URL. Copy the result or download a .b64 file."
       },
       "base64url-decode": {
         "name": "Base64URL Decode",
-        "description": "Free online Base64URL decoder — decode URL-safe Base64 encoded strings back to text instantly in your browser. No data is stored. Handles RFC 4648 format with -_ characters and missing padding."
+        "description": "Decode Base64URL as UTF-8 text or download the original binary bytes. Paste an encoded value or open a .b64 file."
       },
       "base32-encode-decode": {
         "name": "Base32 Encode/Decode",

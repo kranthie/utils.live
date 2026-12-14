@@ -1,3 +1,4 @@
+import { base64ToBytes } from "../../core/base64-bytes";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -17,30 +18,8 @@ type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
   try {
-    // Convert from URL-safe back to standard base64
-    let base64 = input.input.replace(/-/g, "+").replace(/_/g, "/");
-    // Add padding
-    while (base64.length % 4) {
-      base64 += "=";
-    }
-
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
-      throw new Error("Invalid Base64URL string");
-    }
-
-    let bytes: Uint8Array;
-    if (typeof Buffer !== "undefined") {
-      bytes = new Uint8Array(Buffer.from(base64, "base64"));
-    } else {
-      const binaryString = atob(base64);
-      bytes = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-    }
-
-    const decoder = new TextDecoder();
-    return { output: decoder.decode(bytes) };
+    const value = input.input.replace(/-/g, "+").replace(/_/g, "/");
+    return { output: new TextDecoder().decode(base64ToBytes(value)) };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Invalid Base64URL format";
     throw createToolError({
@@ -55,7 +34,7 @@ export const base64urlDecode = defineTool({
     id: "encoding/base64url-decode",
     name: "Base64URL Decode",
     description:
-      "Free online Base64URL decoder — decode URL-safe Base64 encoded strings back to text instantly in your browser. No data is stored. Handles RFC 4648 format with -_ characters and missing padding.",
+      "Decode Base64URL as UTF-8 text or download the original binary bytes. Paste an encoded value or open a .b64 file.",
     category: "encoding",
     subgroup: "Base Encoding",
     tier: ToolTier.CLIENT,

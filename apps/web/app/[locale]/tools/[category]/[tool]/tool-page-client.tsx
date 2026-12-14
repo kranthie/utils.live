@@ -58,6 +58,12 @@ import {
   exampleEditorText,
 } from "./layouts/utils";
 
+const Base64FileModes = dynamic(() =>
+  import("@/components/tools/base64-file-modes").then(
+    (module) => module.Base64FileModes
+  )
+);
+
 const RegexTesterModes = dynamic(() =>
   import("@/components/tools/regex-tester-modes").then(
     (module) => module.RegexTesterModes
@@ -75,6 +81,17 @@ interface ToolPageClientProps {
 }
 
 export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
+  if (/^encoding\/base64(?:url)?-(?:encode|decode)$/.test(props.tool.id)) {
+    return (
+      <Base64FileModes
+        key={props.tool.id}
+        toolId={props.tool.id}
+        maxFileSize={props.ui.maxFileSize}
+      >
+        {(active) => <ToolPageBody {...props} shortcutsEnabled={active} />}
+      </Base64FileModes>
+    );
+  }
   if (props.tool.id === "encoding/charset-detector") {
     return (
       <CharsetDetectorModes maxFileSize={props.ui.maxFileSize}>

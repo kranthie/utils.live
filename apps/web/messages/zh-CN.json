@@ -105,6 +105,21 @@
     }
   },
   "tools": {
+    "base64File": {
+      "mode": "Base64 模式",
+      "text": "文本",
+      "encodeFile": "编码文件",
+      "decodeFile": "解码为文件",
+      "sourceFile": "选择或拖入原始文件",
+      "encodedFile": "选择或拖入 Base64 文件",
+      "encodedText": "Base64 文本",
+      "urlSafe": "URL 安全字符集（Base64url）",
+      "limit": "二进制文件大小上限为 {count, number} 字节。",
+      "invalid": "Base64 无效。请检查字符集和填充符。",
+      "preview": "Base64 预览",
+      "filename": "输出文件名",
+      "decodedFile": "解码后的文件"
+    },
     "charsetFile": {
       "modeLabel": "编码检测输入方式",
       "pastedText": "粘贴的文本",
@@ -959,19 +974,19 @@
     "encoding": {
       "base64-encode": {
         "name": "Base64 编码",
-        "description": "免费在线 Base64 编码器 — 在浏览器中即时将文本转换为 Base64 格式。无数据存储。支持 UTF-8 文本、可选的 URL 安全编码，处理多字节字符。"
+        "description": "将 UTF-8 文本或本地文件的原始字节编码为 Base64。可复制结果或下载 .b64 文件。"
       },
       "base64-decode": {
         "name": "Base64 解码",
-        "description": "免费在线 Base64 解码器 — 在浏览器中即时将 Base64 编码的字符串转换回纯文本。无数据存储。支持标准和 URL 安全的 Base64，处理填充，解码 UTF-8 多字节字符。"
+        "description": "将 Base64 解码为 UTF-8 文本，或下载原始二进制数据。粘贴编码值或打开 .b64 文件。"
       },
       "base64url-encode": {
         "name": "Base64URL 编码",
-        "description": "免费在线 Base64URL 编码器 — 在浏览器中即时将文本编码为 URL 安全的 Base64 格式。无数据存储。生成 RFC 4648 输出，使用 -_ 代替 +/，无填充，适用于 JWT 和 URL 参数。"
+        "description": "将 UTF-8 文本或本地文件的原始字节编码为 Base64URL。可复制结果或下载 .b64 文件。"
       },
       "base64url-decode": {
         "name": "Base64URL 解码",
-        "description": "免费在线 Base64URL 解码器 — 在浏览器中即时将 URL 安全的 Base64 编码字符串解码回文本。无数据存储。处理 RFC 4648 格式的 -_ 字符和缺失的填充。"
+        "description": "将 Base64URL 解码为 UTF-8 文本，或下载原始二进制数据。粘贴编码值或打开 .b64 文件。"
       },
       "base32-encode-decode": {
         "name": "Base32 编码/解码",
