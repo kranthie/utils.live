@@ -412,3 +412,85 @@ describe("jsonPathQuery", () => {
     });
   });
 });
+
+describe("source-preserving JSON path selections", () => {
+  const source = String.raw`{"a/b~c":[{"id":9007199254740993, "rate":1.2300e+5, "text":"\u0061","duplicate":1,"duplicate":2}],"":-0,"quoted\"key":true,"apostrophe'":null,"x\ny":1}`;
+
+  it("retains bare member names containing spaces", async () => {
+    const result = await executeTool(
+      jsonPathQuery,
+      { input: '{"full name":"Ada"}' },
+      { query: "$.full name" }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: { output: '"Ada"', pointer: "/full name" },
+    });
+  });
+
+  it.each([
+    ['["a/b~c"][0].id', "9007199254740993", "/a~1b~0c/0/id"],
+    ['["a/b~c"][0].rate', "1.2300e+5", "/a~1b~0c/0/rate"],
+    ['["a/b~c"][0].text', String.raw`"\u0061"`, "/a~1b~0c/0/text"],
+    ['$[""]', "-0", "/"],
+    [String.raw`$["quoted\"key"]`, "true", '/quoted"key'],
+    [String.raw`$['apostrophe\'']`, "null", "/apostrophe'"],
+    [String.raw`$['x\ny']`, "1", "/x\ny"],
+    ["$", source, ""],
+    [
+      '["a/b~c"][0]',
+      String.raw`{"id":9007199254740993, "rate":1.2300e+5, "text":"\u0061","duplicate":1,"duplicate":2}`,
+      "/a~1b~0c/0",
+    ],
+  ])(
+    "returns exact source and JSON Pointer for %s",
+    async (query, output, pointer) => {
+      const result = await executeTool(
+        jsonPathQuery,
+        { input: source },
+        { query }
+      );
+      expect(result).toMatchObject({
+        success: true,
+        data: { output, pointer },
+      });
+    }
+  );
+
+  it.each([
+    "$.id[",
+    "$.id..",
+    "$.",
+    "$..id",
+    "$.items[*]",
+    "$.items[?(@.id)]",
+    "$.a[0]b",
+    '$["a\\q"]',
+  ])("rejects incomplete or unsupported selectors in %s", async (query) => {
+    const result = await executeTool(
+      jsonPathQuery,
+      { input: '{"id":1}' },
+      { query }
+    );
+    expect(result).toMatchObject({
+      success: false,
+      error: { code: "JSON_INVALID_PATH" },
+    });
+  });
+
+  it("rejects an ambiguous member but keeps duplicates inside a selected object", async () => {
+    const result = await executeTool(
+      jsonPathQuery,
+      { input: source },
+      { query: '["a/b~c"][0].duplicate' }
+    );
+    expect(result).toMatchObject({
+      success: false,
+      error: {
+        code: "JSON_INVALID_PATH",
+      },
+    });
+    if (!result.success)
+      expect(result.error.message).toContain("occurs more than once");
+  });
+});

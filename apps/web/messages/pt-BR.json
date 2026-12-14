@@ -146,6 +146,9 @@
       }
     },
     "shell": {
+      "jsonPathLabel": "Caminho da consulta",
+      "jsonPathHelp": "Selecione um valor com $, .name ou [0]. Use aspas para chaves com pontuação, como [\"a.b\"]. O download preserva o texto JSON selecionado.",
+      "jsonPathRoot": "Raiz (ponteiro vazio)",
       "metadataAppearance": "Confira a orientação e as cores na prévia.",
       "metadataRemoved": "{bytes, number} bytes removidos · {sections}",
       "noRemovableMetadata": "Nenhum metadado removível encontrado.",

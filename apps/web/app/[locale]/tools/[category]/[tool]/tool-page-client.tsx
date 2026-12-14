@@ -17,6 +17,7 @@ import type {
 import { DIFF_TOOL_PATTERNS } from "@utils-live/tools/constants";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ToolOptions } from "@/components/tools/tool-options";
 import {
@@ -411,54 +412,79 @@ function ToolPageBody({
   return (
     <div className="flex flex-col gap-6">
       {/* Options panel — collapsible, above the editor (non-generator only) */}
-      {hasOptions && variant !== "generator" && (
-        <Collapsible open={optionsOpen} onOpenChange={setOptionsOpen}>
-          <div className="rounded-lg border">
-            <CollapsibleTrigger asChild>
-              <button
-                type="button"
-                className="hover:bg-muted/50 flex w-full items-center justify-between px-4 py-3 transition-colors"
-              >
-                <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-                  {t("options")}
-                  <span className="text-muted-foreground/60 text-xs">
-                    {t("optionsCount", { count: optionsCount })}
-                  </span>
-                </span>
-                {optionsOpen ? (
-                  <ChevronUp className="text-muted-foreground h-4 w-4" />
-                ) : (
-                  <ChevronDown className="text-muted-foreground h-4 w-4" />
-                )}
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="border-t px-4 pt-2 pb-4">
-                <div className="mb-2 flex justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleResetOptions}
-                    disabled={isExecuting || Object.keys(options).length === 0}
-                    className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs"
-                    aria-label={t("resetAriaLabel")}
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    {t("resetToDefaults")}
-                  </Button>
-                </div>
-                <ToolOptions
-                  schema={optionsSchemaFormatted}
-                  values={options}
-                  onChange={handleOptionsChange}
-                  disabled={isExecuting}
-                  showHeader={false}
-                />
-              </div>
-            </CollapsibleContent>
-          </div>
-        </Collapsible>
+      {tool.id === "json/path-query" && (
+        <div className="grid gap-2">
+          <label htmlFor="json-path-query" className="text-sm font-medium">
+            {t("jsonPathLabel")}
+          </label>
+          <Input
+            id="json-path-query"
+            value={typeof options.query === "string" ? options.query : "$"}
+            autoComplete="off"
+            spellCheck={false}
+            className="font-mono"
+            aria-describedby="json-path-help"
+            onChange={(event) =>
+              handleOptionsChange({ ...options, query: event.target.value })
+            }
+          />
+          <p id="json-path-help" className="text-muted-foreground text-sm">
+            {t("jsonPathHelp")}
+          </p>
+        </div>
       )}
+      {hasOptions &&
+        variant !== "generator" &&
+        tool.id !== "json/path-query" && (
+          <Collapsible open={optionsOpen} onOpenChange={setOptionsOpen}>
+            <div className="rounded-lg border">
+              <CollapsibleTrigger asChild>
+                <button
+                  type="button"
+                  className="hover:bg-muted/50 flex w-full items-center justify-between px-4 py-3 transition-colors"
+                >
+                  <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
+                    {t("options")}
+                    <span className="text-muted-foreground/60 text-xs">
+                      {t("optionsCount", { count: optionsCount })}
+                    </span>
+                  </span>
+                  {optionsOpen ? (
+                    <ChevronUp className="text-muted-foreground h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="text-muted-foreground h-4 w-4" />
+                  )}
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <div className="border-t px-4 pt-2 pb-4">
+                  <div className="mb-2 flex justify-end">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleResetOptions}
+                      disabled={
+                        isExecuting || Object.keys(options).length === 0
+                      }
+                      className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs"
+                      aria-label={t("resetAriaLabel")}
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      {t("resetToDefaults")}
+                    </Button>
+                  </div>
+                  <ToolOptions
+                    schema={optionsSchemaFormatted}
+                    values={options}
+                    onChange={handleOptionsChange}
+                    disabled={isExecuting}
+                    showHeader={false}
+                  />
+                </div>
+              </CollapsibleContent>
+            </div>
+          </Collapsible>
+        )}
 
       {/* Action buttons */}
       <div className="flex items-center justify-end gap-2">

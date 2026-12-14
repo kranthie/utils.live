@@ -146,6 +146,9 @@
       }
     },
     "shell": {
+      "jsonPathLabel": "Ruta de consulta",
+      "jsonPathHelp": "Selecciona un valor con $, .name o [0]. Usa comillas para claves con signos de puntuación, como [\"a.b\"]. La descarga conserva el texto JSON seleccionado.",
+      "jsonPathRoot": "Raíz (puntero vacío)",
       "metadataAppearance": "Comprueba la orientación y el color en la vista previa.",
       "metadataRemoved": "{bytes, number} bytes eliminados · {sections}",
       "noRemovableMetadata": "No se encontraron metadatos que eliminar.",

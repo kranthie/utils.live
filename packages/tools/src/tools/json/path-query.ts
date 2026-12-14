@@ -1,3 +1,4 @@
+import { parseTree, type Node } from "jsonc-parser";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -20,7 +21,8 @@ const optionsSchema = z.object({
 });
 
 const outputSchema = z.object({
-  output: z.string().describe("Query result as JSON string"),
+  output: z.string().describe("Selected JSON exactly as written"),
+  pointer: z.string().describe("JSON Pointer identifying the selected value"),
   found: z.boolean().describe("Whether the path was found"),
   type: z.string().describe("Type of the result value"),
 });
@@ -29,127 +31,118 @@ type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-/**
- * Resolves a path query against a JSON object.
- * Supports dot notation and array indices.
- */
-function resolvePath(
-  obj: unknown,
-  path: string
-): { value: unknown; found: boolean } {
-  if (!path || path === "$") {
-    return { value: obj, found: true };
-  }
-
-  // Remove leading $ if present
-  const cleanPath = path.startsWith("$.")
-    ? path.slice(2)
-    : path.startsWith("$")
-      ? path.slice(1)
-      : path;
-
-  if (!cleanPath) {
-    return { value: obj, found: true };
-  }
-
-  // Split path into segments, handling both dot notation and bracket notation
+// Read a single location. Each token must start where the previous one ended.
+function parsePath(query: string): (string | number)[] {
+  const path = query.trim();
+  let offset = path.startsWith("$") ? 1 : 0;
   const segments: (string | number)[] = [];
-  const regex = /([^.[\]]+)|\[(\d+|'[^']*'|"[^"]*")]/g;
-  let match;
+  const name = /[^.[\]*?@,:'"()\r\n]+/uy;
+  const bracket =
+    /\[\s*(?:(\d+)|("(?:[^"\\]|\\.)*")|('(?:[^'\\]|\\.)*'))\s*\]/y;
+  function invalid(): never {
+    throw createToolError({
+      code: JSON_INVALID_PATH,
+      message: `Invalid query at character ${offset + 1}. Use a member name, [0], or a quoted bracket key.`,
+    });
+  }
 
-  while ((match = regex.exec(cleanPath)) !== null) {
-    if (match[1] !== undefined) {
-      segments.push(match[1]);
-    } else if (match[2] !== undefined) {
-      const idx = match[2];
-      if (/^\d+$/.test(idx)) {
-        segments.push(parseInt(idx, 10));
+  if (!path) invalid();
+  while (offset < path.length) {
+    if (path[offset] === "[") {
+      bracket.lastIndex = offset;
+      const match = bracket.exec(path);
+      if (!match) invalid();
+      if (match[1] !== undefined) {
+        const index = Number(match[1]);
+        if (!Number.isSafeInteger(index)) invalid();
+        segments.push(index);
       } else {
-        // Remove quotes from string keys
-        segments.push(idx.slice(1, -1));
+        // Decode JSON escapes for both quoting styles. Convert a single-quoted
+        // key to a JSON string without reinterpreting existing escape pairs.
+        const key =
+          match[2] ??
+          '"' +
+            match[3]!.slice(1, -1).replace(/\\.|"/g, (token) => {
+              if (token === "\\'") return "'";
+              if (token === '"') return '\\"';
+              return token;
+            }) +
+            '"';
+        try {
+          segments.push(JSON.parse(key) as string);
+        } catch {
+          invalid();
+        }
       }
-    }
-  }
-
-  let current: unknown = obj;
-  for (const segment of segments) {
-    if (current === null || current === undefined) {
-      return { value: undefined, found: false };
-    }
-
-    if (typeof segment === "number") {
-      if (!Array.isArray(current)) {
-        return { value: undefined, found: false };
-      }
-      if (segment < 0 || segment >= current.length) {
-        return { value: undefined, found: false };
-      }
-      current = current[segment];
+      offset = bracket.lastIndex;
     } else {
-      if (typeof current !== "object" || current === null) {
-        return { value: undefined, found: false };
-      }
-      // Block prototype chain access to prevent information leakage
-      if (
-        segment === "__proto__" ||
-        segment === "constructor" ||
-        segment === "prototype"
-      ) {
-        return { value: undefined, found: false };
-      }
-      // Use hasOwn instead of `in` to avoid traversing the prototype chain
-      if (!Object.prototype.hasOwnProperty.call(current, segment)) {
-        return { value: undefined, found: false };
-      }
-      current = (current as Record<string, unknown>)[segment];
+      if (path[offset] === ".") offset++;
+      else if (offset !== 0) invalid();
+      name.lastIndex = offset;
+      const match = name.exec(path);
+      if (!match) invalid();
+      segments.push(match[0]);
+      offset = name.lastIndex;
     }
   }
-
-  return { value: current, found: true };
+  return segments;
 }
 
-function getType(value: unknown): string {
-  if (value === null) return "null";
-  if (Array.isArray(value)) return "array";
-  return typeof value;
+function select(node: Node, segment: string | number, path: string): Node {
+  if (node.type === "object" && typeof segment === "string") {
+    let selected: Node | undefined;
+    for (const member of node.children ?? []) {
+      if (member.children?.[0]?.value !== segment) continue;
+      if (selected) {
+        throw createToolError({
+          code: JSON_INVALID_PATH,
+          message: `Ambiguous query: member ${JSON.stringify(segment)} occurs more than once at this location.`,
+        });
+      }
+      selected = member.children?.[1];
+    }
+    if (selected) return selected;
+  }
+  if (node.type === "array" && /^(?:0|[1-9]\d*)$/.test(String(segment))) {
+    const selected = node.children?.[Number(segment)];
+    if (selected) return selected;
+  }
+  throw createToolError({
+    code: JSON_PATH_NOT_FOUND,
+    message: `Path not found: ${path}`,
+  });
 }
 
-/**
- * Queries JSON using path notation.
- */
 function execute(input: Input, options?: Options): Output {
-  const query = options?.query ?? "$";
-
-  let parsed: unknown;
+  const source = input.input;
+  let root: Node | undefined;
   try {
-    parsed = JSON.parse(input.input);
+    // Validate strict JSON before locating offsets with the tolerant syntax tree.
+    JSON.parse(source);
+    root = parseTree(source);
   } catch (err) {
     throw createToolError({
       code: JSON_PARSE_ERROR,
       message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
     });
   }
-
-  if (!query.trim()) {
+  if (!root)
     throw createToolError({
-      code: JSON_INVALID_PATH,
-      message: "Query path cannot be empty",
+      code: JSON_PARSE_ERROR,
+      message: "Expected a JSON value.",
     });
-  }
-
-  const { value, found } = resolvePath(parsed, query);
-
-  if (!found) {
-    throw createToolError({
-      code: JSON_PATH_NOT_FOUND,
-      message: `Path not found: ${query}`,
-    });
-  }
-
+  const query = options?.query ?? "$";
+  const segments = parsePath(query);
+  let node = root;
+  for (const segment of segments) node = select(node, segment, query);
+  const pointer = segments
+    .map((s) => "/" + String(s).replace(/~/g, "~0").replace(/\//g, "~1"))
+    .join("");
   return {
-    output: JSON.stringify(value, null, 2),
+    output: source.slice(node.offset, node.offset + node.length),
+    pointer,
     found: true,
-    type: getType(value),
+    type: node.type,
   };
 }
 
@@ -167,6 +160,11 @@ export const jsonPathQuery = defineTool({
     subgroup: "Core",
     tier: ToolTier.CLIENT,
     keywords: ["json", "path", "query", "extract", "jq", "jsonpath"],
+    ui: {
+      inputLanguage: "json",
+      outputLanguage: "json",
+      downloadFormat: "json",
+    },
     examples: [
       {
         title: "Nested Property",
@@ -181,7 +179,7 @@ export const jsonPathQuery = defineTool({
         description: "Access an array element by index",
         input: '{"items":[{"id":1,"name":"Widget"},{"id":2,"name":"Gadget"}]}',
         options: { query: "items[1]" },
-        output: '{\n  "id": 2,\n  "name": "Gadget"\n}',
+        output: '{"id":2,"name":"Gadget"}',
       },
     ],
   },
