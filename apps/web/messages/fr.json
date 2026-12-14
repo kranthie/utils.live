@@ -211,6 +211,8 @@
       "recent": "Récent",
       "popular": "Populaire",
       "categories": "Catégories",
+      "loadingIndex": "Chargement des outils…",
+      "indexUnavailable": "Impossible de charger la liste des outils.",
       "noToolsFound": "Aucun outil trouvé.",
       "resultsFound": "{count, plural, one {# résultat} other {# résultats}} trouvé(s)",
       "noResultsFound": "Aucun outil trouvé",

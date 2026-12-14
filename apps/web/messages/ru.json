@@ -211,6 +211,8 @@
       "recent": "Недавние",
       "popular": "Популярные",
       "categories": "Категории",
+      "loadingIndex": "Загрузка инструментов…",
+      "indexUnavailable": "Не удалось загрузить список инструментов.",
       "noToolsFound": "Инструменты не найдены.",
       "resultsFound": "{count, plural, one {# результат} other {# результатов}} найдено",
       "noResultsFound": "Инструменты не найдены",

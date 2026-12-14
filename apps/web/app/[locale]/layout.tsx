@@ -9,7 +9,6 @@ import { ToastProvider } from "@/components/providers/toast-provider";
 import { KeyboardProvider } from "@/components/providers/keyboard-provider";
 import { GlobalSearch } from "@/components/search/global-search";
 import { getToolCountLabel } from "@/lib/tools/get-tool";
-import { getSearchTools, getSearchCategories } from "@/lib/search-data";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -122,28 +121,12 @@ export default async function LocaleLayout({
     }
   ).default;
 
-  // Generate search data server-side to avoid importing @utils-live/tools in the client bundle
-  // Localize tool/category names from message translations
-  const toolMetaMessages = messages.toolMeta as
-    | Record<string, Record<string, Record<string, string>>>
-    | undefined;
-  const categoryMetaMessages = messages.categoryMeta as
-    | Record<string, Record<string, string>>
-    | undefined;
-
-  const searchTools = getSearchTools().map((tool) => {
-    const [cat, slug] = tool.id.split("/");
-    const toolMsg = toolMetaMessages?.[cat ?? ""]?.[slug ?? ""];
-    return {
-      ...tool,
-      name: toolMsg?.name ?? tool.name,
-      description: toolMsg?.description ?? tool.description,
-    };
-  });
-  const searchCategories = getSearchCategories().map((cat) => ({
-    ...cat,
-    name: categoryMetaMessages?.[cat.id]?.name ?? cat.name,
-  }));
+  // Tool and category metadata are consumed by server pages and the search index.
+  const {
+    toolMeta: _toolMeta,
+    categoryMeta: _categoryMeta,
+    ...clientMessages
+  } = messages;
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -151,12 +134,12 @@ export default async function LocaleLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <ToolPreferenceMigration />
           <ThemeProvider>
             <KeyboardProvider>
               {children}
-              <GlobalSearch tools={searchTools} categories={searchCategories} />
+              <GlobalSearch key={locale} locale={locale} />
               <ToastProvider />
             </KeyboardProvider>
           </ThemeProvider>

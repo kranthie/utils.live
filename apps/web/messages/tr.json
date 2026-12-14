@@ -211,6 +211,8 @@
       "recent": "Son Kullanılanlar",
       "popular": "Popüler",
       "categories": "Kategoriler",
+      "loadingIndex": "Araçlar yükleniyor…",
+      "indexUnavailable": "Araç listesi yüklenemedi.",
       "noToolsFound": "Araç bulunamadı.",
       "resultsFound": "{count, plural, one {# sonuç} other {# sonuç}} bulundu",
       "noResultsFound": "Araç bulunamadı",

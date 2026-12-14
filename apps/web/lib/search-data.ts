@@ -3,6 +3,7 @@
  * This replaces the hardcoded tool list in global-search.tsx.
  */
 
+import type { AbstractIntlMessages } from "next-intl";
 import { getAllTools, getAllCategories } from "@utils-live/tools";
 
 interface SearchTool {
@@ -87,4 +88,36 @@ export function getSearchCategories(): SearchCategory[] {
     }));
 
   return cachedCategories;
+}
+
+export interface SearchIndex {
+  tools: SearchTool[];
+  categories: SearchCategory[];
+}
+
+export function getLocalizedSearchIndex(
+  messages: AbstractIntlMessages
+): SearchIndex {
+  const toolMeta = messages.toolMeta as
+    | Record<string, Record<string, Record<string, string>>>
+    | undefined;
+  const categoryMeta = messages.categoryMeta as
+    | Record<string, Record<string, string>>
+    | undefined;
+
+  return {
+    tools: getSearchTools().map((tool) => {
+      const [category, slug] = tool.id.split("/");
+      const translated = toolMeta?.[category ?? ""]?.[slug ?? ""];
+      return {
+        ...tool,
+        name: translated?.name ?? tool.name,
+        description: translated?.description ?? tool.description,
+      };
+    }),
+    categories: getSearchCategories().map((category) => ({
+      ...category,
+      name: categoryMeta?.[category.id]?.name ?? category.name,
+    })),
+  };
 }
