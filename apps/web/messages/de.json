@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI-Eingabemodus",
+      "textHint": "Eingefügter Text wird als UTF-8 gehasht. Wähle die Originaldatei, um jedes Byte der veröffentlichten Datei zu berücksichtigen.",
+      "source": "Datei auswählen oder hier ablegen",
+      "expected": "Erwarteter Integritätswert (optional)",
+      "comparisonHint": "Bei mehreren Hashes genügt eine Übereinstimmung mit dem stärksten unterstützten Algorithmus.",
+      "match": "Die Datei stimmt mit dem {algorithm}-Hash überein.",
+      "mismatch": "Die Datei stimmt nicht mit dem {algorithm}-Hash überein.",
+      "invalid": "Gib einen gültigen Integritätswert für SHA-256, SHA-384 oder SHA-512 ein."
+    },
     "base64File": {
       "mode": "Base64-Modus",
       "text": "Text",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRI-Hash-Generator",
-        "description": "Kostenloser Online-SRI-Hash-Generator — generieren Sie Subresource Integrity-Hashes für Skripte und Stylesheets mit SHA-256, SHA-384 und SHA-512 sofort in Ihrem Browser. Keine Daten werden gespeichert. Gibt das Integrity-Attribut mit einsatzbereiten Skript- und Link-Tags aus."
+        "description": "Erstelle SRI-Hashes mit SHA-256, SHA-384 und SHA-512 für lokale Skripte und Stylesheets. Prüfe ein integrity-Attribut anhand der Originalbytes oder erzeuge HTML-Tags aus eingefügtem Text."
       },
       "security-headers-check": {
         "name": "Sicherheits-Header-Überprüfung",

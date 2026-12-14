@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI 输入模式",
+      "textHint": "粘贴的文本按 UTF-8 计算哈希值。要使用已发布资源的原始字节，请选择原始文件。",
+      "source": "选择或拖入资源文件",
+      "expected": "预期完整性值（可选）",
+      "comparisonHint": "有多个哈希值时，只要与支持的最强算法的任一哈希值匹配，即可验证文件。",
+      "match": "文件与 {algorithm} 哈希值匹配。",
+      "mismatch": "文件与 {algorithm} 哈希值不匹配。",
+      "invalid": "请输入有效的 SHA-256、SHA-384 或 SHA-512 完整性值。"
+    },
     "base64File": {
       "mode": "Base64 模式",
       "text": "文本",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRI Hash Generator",
-        "description": "免费在线 SRI 哈希生成器 — 为脚本和样式表生成子资源完整性哈希，支持 SHA-256、SHA-384 和 SHA-512，全在浏览器中即时进行。不存储任何数据。输出 integrity 属性和可直接使用的脚本和链接标签。"
+        "description": "为本地脚本或样式表生成 SHA-256、SHA-384 和 SHA-512 子资源完整性哈希。使用原始文件字节验证 integrity 属性，也可根据粘贴的文本生成 HTML 标签。"
       },
       "security-headers-check": {
         "name": "Security Headers Check",

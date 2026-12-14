@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI 入力モード",
+      "textHint": "貼り付けたテキストは UTF-8 としてハッシュ化されます。公開ファイルのバイト列をそのまま使うには、元のファイルを選択してください。",
+      "source": "ファイルを選択またはドロップ",
+      "expected": "照合する integrity 値（任意）",
+      "comparisonHint": "複数のハッシュがある場合、対応する最も強いアルゴリズムのハッシュのいずれかが一致すれば検証に成功します。",
+      "match": "ファイルは {algorithm} ハッシュと一致します。",
+      "mismatch": "ファイルは {algorithm} ハッシュと一致しません。",
+      "invalid": "有効な SHA-256、SHA-384 または SHA-512 の integrity 値を入力してください。"
+    },
     "base64File": {
       "mode": "Base64 モード",
       "text": "テキスト",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRIハッシュジェネレータ",
-        "description": "無料のオンラインSRIハッシュジェネレータ — SHA-256、SHA-384、SHA-512でスクリプトとスタイルシート用のSubresource Integrityハッシュをブラウザで即座に生成できます。データは保存されません。完成度の高いスクリプトタグとリンクタグ付きのintegrityアトリビュートが出力されます。"
+        "description": "ローカルのスクリプトやスタイルシートから SHA-256、SHA-384、SHA-512 の SRI ハッシュを生成します。元のバイト列で integrity 属性を検証したり、貼り付けたテキストから HTML タグを生成したりできます。"
       },
       "security-headers-check": {
         "name": "セキュリティヘッダーチェック",

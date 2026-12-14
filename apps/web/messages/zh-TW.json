@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI 輸入模式",
+      "textHint": "貼上的文字會以 UTF-8 計算雜湊值。若要使用已發布資源的原始位元組，請選擇原始檔案。",
+      "source": "選取或拖入資源檔案",
+      "expected": "預期完整性值（選填）",
+      "comparisonHint": "若有多個雜湊值，只要與支援的最強演算法的任一雜湊值相符，即可驗證檔案。",
+      "match": "檔案與 {algorithm} 雜湊值相符。",
+      "mismatch": "檔案與 {algorithm} 雜湊值不符。",
+      "invalid": "請輸入有效的 SHA-256、SHA-384 或 SHA-512 完整性值。"
+    },
     "base64File": {
       "mode": "Base64 模式",
       "text": "文字",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRI 雜湊產生器",
-        "description": "免費線上 SRI 雜湊產生器 — 在瀏覽器中即時為指令碼和樣式表產生子資源完整性雜湊（SHA-256、SHA-384 和 SHA-512）。不儲存任何資料。輸出完整性屬性，附帶現成可用的指令碼和連結標籤。"
+        "description": "為本機指令碼或樣式表產生 SHA-256、SHA-384 和 SHA-512 子資源完整性雜湊。使用原始檔案的位元組驗證 integrity 屬性，或從貼上的文字產生 HTML 標籤。"
       },
       "security-headers-check": {
         "name": "安全標頭檢查",

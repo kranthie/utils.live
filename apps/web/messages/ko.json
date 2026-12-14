@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI 입력 모드",
+      "textHint": "붙여넣은 텍스트는 UTF-8로 해시됩니다. 배포된 파일의 정확한 바이트를 사용하려면 원본 파일을 선택하세요.",
+      "source": "파일을 선택하거나 여기에 놓으세요",
+      "expected": "예상 무결성 값(선택 사항)",
+      "comparisonHint": "해시가 여러 개면 지원되는 가장 강력한 알고리즘의 해시 중 하나만 일치해도 검증됩니다.",
+      "match": "파일이 {algorithm} 해시와 일치합니다.",
+      "mismatch": "파일이 {algorithm} 해시와 일치하지 않습니다.",
+      "invalid": "유효한 SHA-256, SHA-384 또는 SHA-512 무결성 값을 입력하세요."
+    },
     "base64File": {
       "mode": "Base64 모드",
       "text": "텍스트",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRI Hash 생성기",
-        "description": "무료 온라인 SRI hash 생성 도구 — SHA-256, SHA-384, SHA-512을 사용하여 스크립트 및 스타일시트의 Subresource Integrity hash를 브라우저에서 즉시 생성하세요. 데이터는 저장되지 않습니다. 사용할 수 있도록 준비된 스크립트 및 링크 태그와 함께 integrity 속성을 생성합니다."
+        "description": "로컬 스크립트 또는 스타일시트의 SHA-256, SHA-384, SHA-512 SRI 해시를 생성합니다. 원본 파일 바이트로 integrity 속성을 검증하거나 붙여넣은 텍스트로 HTML 태그를 생성하세요."
       },
       "security-headers-check": {
         "name": "보안 헤더 확인",

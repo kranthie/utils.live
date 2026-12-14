@@ -105,6 +105,16 @@
     }
   },
   "tools": {
+    "sriFile": {
+      "mode": "SRI girdi modu",
+      "textHint": "Yapıştırılan metnin özeti UTF-8 üzerinden hesaplanır. Yayımlanan dosyanın baytlarını korumak için özgün dosyayı seçin.",
+      "source": "Bir dosya seçin veya buraya bırakın",
+      "expected": "Beklenen bütünlük değeri (isteğe bağlı)",
+      "comparisonHint": "Birden fazla özet varsa desteklenen en güçlü algoritmaya ait özetlerden birinin eşleşmesi yeterlidir.",
+      "match": "Dosya {algorithm} özetiyle eşleşiyor.",
+      "mismatch": "Dosya {algorithm} özetiyle eşleşmiyor.",
+      "invalid": "Geçerli bir SHA-256, SHA-384 veya SHA-512 bütünlük değeri girin."
+    },
     "base64File": {
       "mode": "Base64 modu",
       "text": "Metin",
@@ -3577,7 +3587,7 @@
       },
       "sri-hash-generator": {
         "name": "SRI Hash Generator",
-        "description": "Ücretsiz çevrimiçi SRI hash oluşturucu — SHA-256, SHA-384 ve SHA-512 ile scriptler ve stil sayfaları için Subresource Integrity hash'lerini anında tarayıcınızda oluşturun. Veri depolanmaz. Hazır kullanıma uygun script ve link etiketleriyle integrity özniteliğini çıktı olarak verir."
+        "description": "Yerel bir betik veya stil sayfası için SHA-256, SHA-384 ve SHA-512 SRI özetleri oluşturun. integrity niteliğini dosyanın özgün baytlarıyla doğrulayın veya yapıştırılan metinden HTML etiketleri oluşturun."
       },
       "security-headers-check": {
         "name": "Security Headers Check",
