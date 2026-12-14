@@ -46,6 +46,10 @@ Pattern \`^hello\` matches "hello world" but not "say hello".
 
 Pattern \`world$\` matches "hello world" but not "worldwide".
 
+The tester uses your browser's JavaScript regex engine. With the default flags, \`\\A\`, \`\\Z\` and \`\\z\` match literal letters. To match the whole input, use \`^abc$\` with the multiline flag (\`m\`) off. The dotAll flag (\`s\`) only affects the dot.
+
+If the input may end with a single LF or CRLF, \`abc(?=(?:\\r?\\n)?$)\` matches \`abc\` and leaves the final line break out of the match. Use \`abc\\s*$\` to include trailing whitespace in the match.
+
 ### Quantifiers
 
 Quantifiers control how many times a pattern element must appear:

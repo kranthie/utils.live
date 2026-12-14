@@ -68,7 +68,9 @@ const optionsSchema = z.object({
       `Pattern must be at most ${MAX_PATTERN_LENGTH} characters`
     )
     .default("\\w+")
-    .describe("Regular expression pattern"),
+    .describe(
+      "Uses JavaScript regex syntax. With the default flags, \\A, \\Z and \\z match the letters A, Z and z. Use ^ for the start of the input and $ for the end. With m, ^ and $ also match line boundaries."
+    ),
   flags: z.string().default("g").describe("Regex flags (g, i, m, s, u, y)"),
 });
 
