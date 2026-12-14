@@ -245,6 +245,45 @@
     "options": {
       "title": "Options",
       "noConfigurable": "Aucune option configurable pour cet outil."
+    },
+    "regexSuite": {
+      "modes": "Mode de test",
+      "single": "Entrée unique",
+      "suite": "Jeu de tests",
+      "semantics": "JavaScript vérifie la première correspondance de chaque entrée, même avec l’indicateur g. Décochez « Correspondance attendue » pour un cas négatif. Pour vérifier les captures, saisissez un tableau JSON dans l’ordre des groupes. Utilisez null pour un groupe absent ou laissez le champ vide pour ignorer cette vérification.",
+      "pattern": "Motif du jeu",
+      "flags": "Indicateurs du jeu",
+      "case": "Cas {n}",
+      "input": "Entrée de test",
+      "expectMatch": "Correspondance attendue",
+      "remove": "Supprimer le cas",
+      "captures": "Captures attendues (facultatif)",
+      "pass": "Réussi",
+      "fail": "Échec",
+      "actual": "Correspondance à l’indice {index}",
+      "actualCaptures": "Captures ({n})",
+      "noMatch": "Aucune correspondance",
+      "run": "Exécuter les tests",
+      "add": "Ajouter un cas",
+      "storageHint": "Cet appareil conserve un jeu de tests et ses entrées jusqu’à son remplacement ou sa suppression. Utilisez un fichier JSON pour conserver ou partager d’autres jeux.",
+      "save": "Enregistrer sur cet appareil",
+      "reopen": "Ouvrir le jeu enregistré",
+      "delete": "Supprimer le jeu enregistré",
+      "export": "Exporter en JSON",
+      "import": "Importer du JSON",
+      "invalidCaptures": "Pour le cas {n}, saisissez un tableau JSON de chaînes ou de valeurs null pour les captures attendues.",
+      "tooLarge": "Le jeu de tests doit tenir dans 1 Mio.",
+      "saved": "Jeu enregistré sur cet appareil.",
+      "storageError": "Le stockage du navigateur est indisponible. Vous pouvez exporter un fichier JSON.",
+      "running": "Tests en cours…",
+      "invalidPattern": "Motif ou indicateurs JavaScript non valides. {reason}",
+      "summary": "{passed} tests réussis sur {total}.",
+      "timeout": "L’exécution a dépassé deux secondes. Simplifiez le motif ou raccourcissez les entrées avant de réessayer.",
+      "workerError": "Le navigateur n’a pas pu exécuter les tests. Réessayez.",
+      "opened": "Jeu de tests ouvert.",
+      "invalidFile": "Choisissez un fichier JSON de tests regex JavaScript valide de version 1 avec 1 à 50 cas.",
+      "missing": "Aucun jeu de tests enregistré sur cet appareil.",
+      "deleted": "Jeu enregistré supprimé."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Testeur Regex",
-        "description": "Testeur regex gratuit en ligne — testez des expressions régulières avec surlignage en direct des correspondances et suivi de position instantanément dans votre navigateur. Aucune donnée n'est stockée. Affiche les positions de correspondance et le surlignage visuel du texte correspondant."
+        "description": "Testez vos expressions régulières JavaScript, les positions et les captures. Exécutez vos jeux de tests dans le navigateur, exportez-les en JSON ou enregistrez-en un sur cet appareil."
       },
       "regex-explainer": {
         "name": "Expliqueur Regex",

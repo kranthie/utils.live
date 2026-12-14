@@ -245,6 +245,45 @@
     "options": {
       "title": "Opciones",
       "noConfigurable": "No hay opciones configurables para esta herramienta."
+    },
+    "regexSuite": {
+      "modes": "Modo de prueba",
+      "single": "Entrada individual",
+      "suite": "Conjunto de pruebas",
+      "semantics": "JavaScript comprueba la primera coincidencia de cada entrada, incluso con el indicador g. Desmarca «Se espera una coincidencia» para un caso negativo. Para comprobar las capturas, escribe un arreglo JSON en orden de grupo. Usa null si el grupo no coincide o deja el campo vacío para omitir la comprobación.",
+      "pattern": "Patrón del conjunto",
+      "flags": "Indicadores del conjunto",
+      "case": "Caso {n}",
+      "input": "Entrada de prueba",
+      "expectMatch": "Se espera una coincidencia",
+      "remove": "Eliminar caso",
+      "captures": "Capturas esperadas (opcional)",
+      "pass": "Correcto",
+      "fail": "Fallido",
+      "actual": "Coincidencia en el índice {index}",
+      "actualCaptures": "Capturas ({n})",
+      "noMatch": "Sin coincidencias",
+      "run": "Ejecutar casos",
+      "add": "Añadir caso",
+      "storageHint": "Este dispositivo guarda un conjunto con sus entradas hasta que lo reemplaces o elimines. Usa archivos JSON para guardar otros conjuntos o compartirlos.",
+      "save": "Guardar en este dispositivo",
+      "reopen": "Abrir conjunto guardado",
+      "delete": "Eliminar conjunto guardado",
+      "export": "Exportar JSON",
+      "import": "Importar JSON",
+      "invalidCaptures": "El caso {n} necesita un arreglo JSON de cadenas o null para las capturas esperadas.",
+      "tooLarge": "El conjunto debe ocupar como máximo 1 MiB.",
+      "saved": "Conjunto guardado en este dispositivo.",
+      "storageError": "El almacenamiento del navegador no está disponible. Puedes exportar un archivo JSON.",
+      "running": "Ejecutando casos…",
+      "invalidPattern": "El patrón o los indicadores de JavaScript no son válidos. {reason}",
+      "summary": "{passed} de {total} casos correctos.",
+      "timeout": "La ejecución superó los dos segundos. Simplifica el patrón o acorta las entradas e inténtalo de nuevo.",
+      "workerError": "El navegador no pudo ejecutar las pruebas. Inténtalo de nuevo.",
+      "opened": "Conjunto abierto.",
+      "invalidFile": "Elige un archivo JSON válido de pruebas de expresiones regulares JavaScript de versión 1 con 1–50 casos.",
+      "missing": "No hay ningún conjunto guardado en este dispositivo.",
+      "deleted": "Conjunto guardado eliminado."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Probador de Expresiones Regulares",
-        "description": "Probador en línea gratuito de expresiones regulares — prueba expresiones regulares con resaltado de coincidencias en vivo y seguimiento de posición instantáneamente en tu navegador. No se almacenan datos. Muestra posiciones de coincidencia y resaltado visual del texto coincidente."
+        "description": "Prueba expresiones regulares de JavaScript, posiciones y capturas. Ejecuta casos reutilizables en el navegador, expórtalos como JSON o guarda un conjunto en este dispositivo."
       },
       "regex-explainer": {
         "name": "Explicador de Expresiones Regulares",

@@ -245,6 +245,45 @@
     "options": {
       "title": "Opções",
       "noConfigurable": "Nenhuma opção configurável para esta ferramenta."
+    },
+    "regexSuite": {
+      "modes": "Modo de teste",
+      "single": "Entrada individual",
+      "suite": "Conjunto de testes",
+      "semantics": "O JavaScript verifica a primeira correspondência de cada entrada, mesmo com a flag g. Desmarque “Esperar correspondência” para um caso negativo. Para verificar as capturas, insira um array JSON na ordem dos grupos. Use null para um grupo sem correspondência ou deixe o campo vazio para pular a verificação.",
+      "pattern": "Padrão do conjunto",
+      "flags": "Flags do conjunto",
+      "case": "Caso {n}",
+      "input": "Entrada de teste",
+      "expectMatch": "Esperar correspondência",
+      "remove": "Remover caso",
+      "captures": "Capturas esperadas (opcional)",
+      "pass": "Passou",
+      "fail": "Falhou",
+      "actual": "Correspondência no índice {index}",
+      "actualCaptures": "Capturas ({n})",
+      "noMatch": "Sem correspondência",
+      "run": "Executar casos",
+      "add": "Adicionar caso",
+      "storageHint": "Este dispositivo mantém um conjunto com suas entradas até você substituí-lo ou excluí-lo. Use arquivos JSON para guardar outros conjuntos ou compartilhá-los.",
+      "save": "Salvar neste dispositivo",
+      "reopen": "Abrir conjunto salvo",
+      "delete": "Excluir conjunto salvo",
+      "export": "Exportar JSON",
+      "import": "Importar JSON",
+      "invalidCaptures": "O caso {n} exige um array JSON de strings ou null para as capturas esperadas.",
+      "tooLarge": "O conjunto pode ter até 1 MiB.",
+      "saved": "Conjunto salvo neste dispositivo.",
+      "storageError": "O armazenamento do navegador está indisponível. Você ainda pode exportar um arquivo JSON.",
+      "running": "Executando casos…",
+      "invalidPattern": "Padrão ou flags de JavaScript inválidos. {reason}",
+      "summary": "{passed} de {total} passaram.",
+      "timeout": "A execução excedeu dois segundos. Simplifique o padrão ou encurte as entradas e tente novamente.",
+      "workerError": "O navegador não conseguiu executar os testes. Tente novamente.",
+      "opened": "Conjunto aberto.",
+      "invalidFile": "Escolha um arquivo JSON válido de testes de regex JavaScript da versão 1 com 1–50 casos.",
+      "missing": "Não há nenhum conjunto salvo neste dispositivo.",
+      "deleted": "Conjunto salvo excluído."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Testador de Regex",
-        "description": "Testador gratuito de regex — teste expressões regulares com destaque de correspondência ao vivo e rastreamento de posição instantaneamente no seu navegador. Nenhum dado é armazenado. Mostra posições de correspondência e destaque visual do texto correspondido."
+        "description": "Teste expressões regulares JavaScript, posições e capturas. Execute casos reutilizáveis no navegador, exporte JSON ou salve um conjunto neste dispositivo."
       },
       "regex-explainer": {
         "name": "Explicador de Regex",

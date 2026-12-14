@@ -245,6 +245,45 @@
     "options": {
       "title": "Seçenekler",
       "noConfigurable": "Bu araç için yapılandırılabilir seçenek yok."
+    },
+    "regexSuite": {
+      "modes": "Test modu",
+      "single": "Tek girdi",
+      "suite": "Test kümesi",
+      "semantics": "JavaScript her girdide g bayrağı kullanılsa bile ilk eşleşmeyi denetler. Eşleşmeme durumunu sınamak için “Eşleşme bekle” seçimini kaldırın. Yakalamaları denetlemek için grup sırasına göre bir JSON dizisi girin. Eşleşmeyen grup için null kullanın veya yakalamaları denetlememek için alanı boş bırakın.",
+      "pattern": "Kümenin deseni",
+      "flags": "Kümenin bayrakları",
+      "case": "Test {n}",
+      "input": "Test girdisi",
+      "expectMatch": "Eşleşme bekle",
+      "remove": "Testi kaldır",
+      "captures": "Beklenen yakalamalar (isteğe bağlı)",
+      "pass": "Geçti",
+      "fail": "Başarısız",
+      "actual": "{index} konumunda eşleşti",
+      "actualCaptures": "Yakalamalar ({n})",
+      "noMatch": "Eşleşme yok",
+      "run": "Testleri çalıştır",
+      "add": "Test ekle",
+      "storageHint": "Bu cihaz, girdileriyle birlikte bir kümeyi siz değiştirene veya silene kadar saklar. Diğer kümeleri saklamak veya paylaşmak için JSON dosyaları kullanın.",
+      "save": "Bu cihaza kaydet",
+      "reopen": "Kayıtlı kümeyi aç",
+      "delete": "Kayıtlı kümeyi sil",
+      "export": "JSON dışa aktar",
+      "import": "JSON içe aktar",
+      "invalidCaptures": "Test {n} için beklenen yakalamalar metinlerden veya null değerlerinden oluşan bir JSON dizisi olmalıdır.",
+      "tooLarge": "Küme en fazla 1 MiB olabilir.",
+      "saved": "Küme bu cihaza kaydedildi.",
+      "storageError": "Tarayıcı depolaması kullanılamıyor. JSON dosyası dışa aktarabilirsiniz.",
+      "running": "Testler çalışıyor…",
+      "invalidPattern": "Geçersiz JavaScript deseni veya bayrakları. {reason}",
+      "summary": "{total} testten {passed} tanesi geçti.",
+      "timeout": "Çalışma iki saniyeyi aştı. Deseni basitleştirin veya girdileri kısaltıp yeniden deneyin.",
+      "workerError": "Tarayıcı testleri çalıştıramadı. Yeniden deneyin.",
+      "opened": "Küme açıldı.",
+      "invalidFile": "1–50 test içeren geçerli bir sürüm 1 JavaScript normal ifade test kümesi JSON dosyası seçin.",
+      "missing": "Bu cihazda kayıtlı küme yok.",
+      "deleted": "Kayıtlı küme silindi."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Regex Test Aracı",
-        "description": "Ücretsiz çevrimiçi regex test aracı — canlı eşleşme vurgulama ve konum takibi ile normal ifadeleri test edin anında tarayıcınızda. Hiçbir veri depolanmaz. Eşleşme konumlarını ve eşleşen metin görsel vurgusunu gösterir."
+        "description": "JavaScript düzenli ifadelerinin eşleşmelerini, konumlarını ve gruplarını sınayın. Testleri tarayıcıda yeniden çalıştırın, JSON olarak dışa aktarın veya bu cihaza kaydedin."
       },
       "regex-explainer": {
         "name": "Regex Açıklayıcı",

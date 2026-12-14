@@ -245,6 +245,45 @@
     "options": {
       "title": "Optionen",
       "noConfigurable": "Keine konfigurierbaren Optionen für dieses Tool."
+    },
+    "regexSuite": {
+      "modes": "Testmodus",
+      "single": "Einzeleingabe",
+      "suite": "Testsuite",
+      "semantics": "JavaScript prüft den ersten Treffer pro Eingabe, auch mit dem Flag g. Deaktiviere „Treffer erwartet“ für einen negativen Fall. Gib für die Gruppenprüfung ein JSON-Array in Gruppenreihenfolge ein. null steht für eine nicht erfasste Gruppe. Ein leeres Feld überspringt die Prüfung.",
+      "pattern": "Muster der Testsuite",
+      "flags": "Flags der Testsuite",
+      "case": "Fall {n}",
+      "input": "Testeingabe",
+      "expectMatch": "Treffer erwartet",
+      "remove": "Fall entfernen",
+      "captures": "Erwartete Gruppen (optional)",
+      "pass": "Bestanden",
+      "fail": "Fehlgeschlagen",
+      "actual": "Treffer bei Index {index}",
+      "actualCaptures": "Gruppen ({n})",
+      "noMatch": "Kein Treffer",
+      "run": "Fälle testen",
+      "add": "Fall hinzufügen",
+      "storageHint": "Auf diesem Gerät bleibt eine Testsuite samt Eingaben gespeichert, bis du sie ersetzt oder löschst. Weitere Testsuiten kannst du als JSON-Dateien speichern oder teilen.",
+      "save": "Auf diesem Gerät speichern",
+      "reopen": "Gespeicherte Testsuite öffnen",
+      "delete": "Gespeicherte Testsuite löschen",
+      "export": "JSON exportieren",
+      "import": "JSON importieren",
+      "invalidCaptures": "Fall {n} erwartet für die Gruppen ein JSON-Array mit Zeichenfolgen oder null.",
+      "tooLarge": "Testsuiten dürfen höchstens 1 MiB groß sein.",
+      "saved": "Testsuite auf diesem Gerät gespeichert.",
+      "storageError": "Der Browserspeicher ist nicht verfügbar. Der JSON-Export funktioniert weiterhin.",
+      "running": "Fälle werden geprüft…",
+      "invalidPattern": "Ungültiges JavaScript-Muster oder ungültige Flags. {reason}",
+      "summary": "{passed} von {total} bestanden.",
+      "timeout": "Der Lauf dauerte länger als zwei Sekunden. Vereinfache das Muster oder kürze die Eingaben.",
+      "workerError": "Der Browser konnte die Tests nicht ausführen. Versuche es erneut.",
+      "opened": "Testsuite geöffnet.",
+      "invalidFile": "Wähle eine gültige JSON-Datei für eine JavaScript-Regex-Testsuite der Version 1 mit 1–50 Fällen.",
+      "missing": "Auf diesem Gerät ist keine Testsuite gespeichert.",
+      "deleted": "Gespeicherte Testsuite gelöscht."
     }
   },
   "editor": {
@@ -3088,7 +3127,7 @@
     "regex": {
       "regex-tester": {
         "name": "Regex-Tester",
-        "description": "Kostenloser Online-Regex-Tester — testen Sie reguläre Ausdrücke mit Live-Match-Hervorhebung und Positionsverfolgung sofort im Browser. Keine Datenspeicherung. Zeigt Match-Positionen und visuelle Hervorhebung von übereinstimmtem Text."
+        "description": "Teste JavaScript-RegEx, Trefferpositionen und Gruppen im Browser. Führe wiederverwendbare Tests aus, exportiere JSON oder speichere eine Testsuite auf diesem Gerät."
       },
       "regex-explainer": {
         "name": "Regex-Erklärer",

@@ -24,6 +24,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import dynamic from "next/dynamic";
 import { CharsetDetectorModes } from "@/components/tools/charset-detector-modes";
 import { ToolDocumentation } from "@/components/tools/tool-documentation";
 import { takeToolHandoff } from "@/lib/tools/tool-handoff";
@@ -57,6 +58,12 @@ import {
   exampleEditorText,
 } from "./layouts/utils";
 
+const RegexTesterModes = dynamic(() =>
+  import("@/components/tools/regex-tester-modes").then(
+    (module) => module.RegexTesterModes
+  )
+);
+
 interface ToolPageClientProps {
   tool: ToolMeta;
   ui: ToolUIConfig;
@@ -75,6 +82,15 @@ export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
       </CharsetDetectorModes>
     );
   }
+  if (props.tool.id === "regex/regex-tester") {
+    return (
+      <RegexTesterModes>
+        {(rememberOptions) => (
+          <ToolPageBody {...props} onRegexOptionsChange={rememberOptions} />
+        )}
+      </RegexTesterModes>
+    );
+  }
   return <ToolPageBody {...props} />;
 }
 
@@ -86,7 +102,10 @@ function ToolPageBody({
   outputSchema: _outputSchema,
   relatedTools,
   examples,
-}: ToolPageClientProps): React.ReactElement {
+  onRegexOptionsChange,
+}: ToolPageClientProps & {
+  onRegexOptionsChange?: (options: Record<string, unknown>) => void;
+}): React.ReactElement {
   const t = useTranslations("tools.shell");
   // Determine tool variant
   const variant = useMemo(
@@ -113,10 +132,11 @@ function ToolPageBody({
 
   const handleOptionsChange = useCallback(
     (newOptions: Record<string, unknown>) => {
+      onRegexOptionsChange?.(newOptions);
       setOptions(newOptions);
       savePreferences(tool.id, "options", newOptions, optionsSchema);
     },
-    [tool.id, optionsSchema]
+    [tool.id, optionsSchema, onRegexOptionsChange]
   );
 
   const handleGeneratorInputChange = useCallback(
