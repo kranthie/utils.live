@@ -3,7 +3,11 @@ import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  input: z.string().describe("Date/time string to convert"),
+  input: z
+    .string()
+    .describe(
+      "ISO date/time in the source zone, a timestamp, or an instant with an explicit offset"
+    ),
 });
 
 const optionsSchema = z.object({
@@ -11,6 +15,10 @@ const optionsSchema = z.object({
     .string()
     .default("UTC")
     .describe("Source timezone (IANA name, e.g., America/New_York)"),
+  repeatedTime: z
+    .enum(["ask", "earlier", "later"])
+    .default("ask")
+    .describe("Occurrence when a local time repeats"),
   toTimezone: z
     .string()
     .default("America/New_York")
@@ -39,6 +47,83 @@ function formatInTimezone(date: Date, tz: string): string {
   }
 }
 
+// Look up the actual IANA offset, including fractional hours and historical seconds.
+function offsetAt(format: Intl.DateTimeFormat, time: number): number {
+  const label = format
+    .formatToParts(time)
+    .find((part) => part.type === "timeZoneName")?.value;
+  if (label === "GMT") return 0;
+  const match = /^GMT([+-])(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(label ?? "");
+  if (!match)
+    throw new Error("The browser could not resolve the zone's UTC offset.");
+  const seconds =
+    Number(match[2]) * 3600 + Number(match[3]) * 60 + Number(match[4] ?? 0);
+  return (match[1] === "-" ? -1 : 1) * seconds * 1000;
+}
+
+function parseTime(
+  value: string,
+  zone: string,
+  occurrence: Options["repeatedTime"]
+): Date {
+  if (/^[+-]?\d+(?:\.\d+)?$/.test(value)) {
+    const timestamp = Number(value);
+    return new Date(
+      Math.abs(timestamp) < 4102444800 ? timestamp * 1000 : timestamp
+    );
+  }
+
+  // An explicit offset already identifies the instant. An offset-free time needs the source zone.
+  if (
+    /(?:Z|[+-]\d{2}:?\d{2}|\b(?:UTC|GMT|[ECMP][DS]T))(?:\s*\([^)]*\))?$/i.test(
+      value
+    )
+  ) {
+    return new Date(value);
+  }
+
+  const iso =
+    /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?$/i.exec(
+      value
+    );
+  const wall = Date.parse(
+    iso ? `${iso[1]}T${iso[2] ?? "00:00"}Z` : `${value} UTC`
+  );
+  if (
+    !Number.isFinite(wall) ||
+    (iso && new Date(wall).toISOString().slice(0, 10) !== iso[1])
+  ) {
+    throw new Error(
+      "Enter a valid date and time, for example 2026-01-15T09:00."
+    );
+  }
+  const format = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    timeZoneName: "longOffset",
+  });
+  // Probe both sides of nearby clock changes, then verify each candidate against the zone.
+  const day = 86_400_000;
+  const offsets = new Set([
+    offsetAt(format, wall - day),
+    offsetAt(format, wall),
+    offsetAt(format, wall + day),
+  ]);
+  const instants = [...offsets]
+    .map((offset) => wall - offset)
+    .filter((time) => time + offsetAt(format, time) === wall)
+    .sort((a, b) => a - b);
+  if (!instants.length)
+    throw new Error(
+      `This local time does not exist in ${zone} because the clock moved forward.`
+    );
+  if (instants.length > 1 && occurrence === "ask") {
+    throw new Error(
+      `This local time occurs twice in ${zone}. Select the earlier or later occurrence, or include a UTC offset.`
+    );
+  }
+  return new Date((occurrence === "later" ? instants.at(-1) : instants[0])!);
+}
+
 function execute(input: Input, options?: Options): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
@@ -46,13 +131,7 @@ function execute(input: Input, options?: Options): Output {
   const fromTz = options?.fromTimezone ?? "UTC";
   const toTz = options?.toTimezone ?? "America/New_York";
 
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
+  const date = parseTime(str, fromTz, options?.repeatedTime ?? "ask");
 
   if (isNaN(date.getTime())) {
     throw new Error("Unable to parse input as a date");

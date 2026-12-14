@@ -129,3 +129,26 @@ test("prime number checker explains a composite and links to factorization", asy
     page.getByRole("link", { name: /^Prime Factorization/ })
   ).toHaveAttribute("href", /\/tools\/math\/prime-factorization\/?$/);
 });
+
+test("JSON formatting preserves an integer ID in the downloaded result", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/json/formatter");
+  await typeInputAndWaitForOutput(page, '{"id":9007199254740993}');
+  expect(await getOutputText(page)).toContain("9007199254740993");
+});
+
+test("prime factorization explains the divisions and rejects partial integers", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/math/prime-factorization");
+  await typeInputAndWaitForOutput(page, "84");
+  expect(await getOutputText(page)).toContain("84 ÷ 2 = 42");
+  const editor = page.locator(".monaco-editor").first();
+  await editor.locator(".view-lines").click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText("17.5");
+  await expect(
+    page.getByText(/Enter a whole number from 2/).first()
+  ).toBeVisible();
+});

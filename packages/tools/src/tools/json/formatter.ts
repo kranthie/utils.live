@@ -1,3 +1,4 @@
+import { formatJsonSource } from "./format-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -35,26 +36,6 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 /**
- * Recursively sorts object keys alphabetically.
- */
-function sortObjectKeys(value: unknown): unknown {
-  if (value === null || typeof value !== "object") {
-    return value;
-  }
-
-  if (Array.isArray(value)) {
-    return value.map(sortObjectKeys);
-  }
-
-  const sortedKeys = Object.keys(value).sort();
-  const result: Record<string, unknown> = {};
-  for (const key of sortedKeys) {
-    result[key] = sortObjectKeys((value as Record<string, unknown>)[key]);
-  }
-  return result;
-}
-
-/**
  * Formats a JSON string with configurable indentation.
  */
 function execute(input: Input, options?: Options): Output {
@@ -62,9 +43,11 @@ function execute(input: Input, options?: Options): Output {
   const shouldSortKeys = options?.sortKeys ?? false;
 
   try {
-    const parsed: unknown = JSON.parse(input.input);
-    const toStringify = shouldSortKeys ? sortObjectKeys(parsed) : parsed;
-    const output = JSON.stringify(toStringify, null, indent);
+    const output = formatJsonSource(
+      input.input,
+      indent,
+      shouldSortKeys ? (a, b) => (a < b ? -1 : a > b ? 1 : 0) : undefined
+    );
     return { output };
   } catch (err) {
     const errorMessage =

@@ -1,3 +1,4 @@
+import { formatJsonSource } from "./format-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -25,8 +26,7 @@ function execute(input: Input): Output {
   const originalSize = new TextEncoder().encode(input.input).length;
 
   try {
-    const parsed: unknown = JSON.parse(input.input);
-    const output = JSON.stringify(parsed);
+    const output = formatJsonSource(input.input, 0);
     const minifiedSize = new TextEncoder().encode(output).length;
     const reduction =
       originalSize > 0

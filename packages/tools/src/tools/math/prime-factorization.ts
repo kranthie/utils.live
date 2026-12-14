@@ -10,13 +10,24 @@ const outputSchema = z.object({
   output: z.string().describe("Prime factorization"),
 });
 
-function factorize(n: number): number[] {
-  if (n < 2) return [];
+async function factorize(n: number, signal?: AbortSignal): Promise<number[]> {
   const factors: number[] = [];
-  for (let d = 2; d * d <= n; d++) {
-    while (n % d === 0) {
-      factors.push(d);
-      n /= d;
+  while (n % 2 === 0) {
+    factors.push(2);
+    n /= 2;
+  }
+  const batchSize = 131072;
+  for (let start = 3; start * start <= n; start += 2 * batchSize) {
+    signal?.throwIfAborted();
+    const end = Math.min(start + 2 * batchSize - 2, Math.floor(Math.sqrt(n)));
+    for (let d = start; d <= end && d * d <= n; d += 2) {
+      while (n % d === 0) {
+        factors.push(d);
+        n /= d;
+      }
+    }
+    if ((start + 2 * batchSize) ** 2 <= n) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
   if (n > 1) factors.push(n);
@@ -38,16 +49,21 @@ export const primeFactorization = defineTool({
         title: "Factorize 360",
         description: "Find the prime factorization of 360",
         input: "360",
-        output: "360 = 2^3 × 3^2 × 5",
+        output:
+          "360 = 2^3 × 3^2 × 5\n\n360 ÷ 2 = 180\n180 ÷ 2 = 90\n90 ÷ 2 = 45\n45 ÷ 3 = 15\n15 ÷ 3 = 5\n5 ÷ 5 = 1",
       },
     ],
   },
   inputSchema,
   outputSchema,
-  execute: (input) => {
-    const n = parseInt(input.input.trim(), 10);
-    if (isNaN(n) || n < 2) throw new Error("Please provide an integer >= 2");
-    const factors = factorize(n);
+  execute: async (input, _options, signal) => {
+    const text = input.input.trim();
+    const n = Number(text);
+    if (!/^\+?\d+$/.test(text) || !Number.isSafeInteger(n) || n < 2) {
+      throw new Error("Enter a whole number from 2 to 9007199254740991.");
+    }
+    signal?.throwIfAborted();
+    const factors = await factorize(n, signal);
     const grouped = factors.reduce<Record<number, number>>((acc, f) => {
       acc[f] = (acc[f] || 0) + 1;
       return acc;
@@ -55,6 +71,14 @@ export const primeFactorization = defineTool({
     const parts = Object.entries(grouped).map(([base, exp]) =>
       exp === 1 ? base : `${base}^${exp}`
     );
-    return { output: `${n} = ${parts.join(" × ")}` };
+    const equation = `${n} = ${parts.join(" × ")}`;
+    let dividend = n;
+    const steps = factors.map((factor) => {
+      const quotient = dividend / factor;
+      const step = `${dividend} ÷ ${factor} = ${quotient}`;
+      dividend = quotient;
+      return step;
+    });
+    return { output: [equation, "", ...steps].join("\n") };
   },
 });

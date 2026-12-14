@@ -80,7 +80,8 @@ function isToolError(err: unknown): err is ToolError {
 export async function executeTool<T = unknown>(
   tool: Tool,
   input: unknown,
-  options?: unknown
+  options?: unknown,
+  signal?: AbortSignal
 ): Promise<ToolResult<T>> {
   const startTime = performance.now();
   const inputSizeBytes = getByteSize(input);
@@ -152,7 +153,11 @@ export async function executeTool<T = unknown>(
 
   try {
     const output = await Promise.race([
-      Promise.resolve(tool.execute(inputResult.data, optionsResult.data)),
+      Promise.resolve(
+        signal
+          ? tool.execute(inputResult.data, optionsResult.data, signal)
+          : tool.execute(inputResult.data, optionsResult.data)
+      ),
       timeoutPromise,
     ]);
     cleanupTimeout();

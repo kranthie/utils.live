@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 
 interface ToolResult<T> {
   success: boolean;
@@ -78,7 +78,8 @@ export function useToolExecution<T = unknown>(
   _toolId: string,
   executeFn: (
     input: string,
-    options?: Record<string, unknown>
+    options?: Record<string, unknown>,
+    signal?: AbortSignal
   ) => Promise<T> | T,
   options: UseToolExecutionOptions = {}
 ): UseToolExecutionReturn<T> {
@@ -90,12 +91,24 @@ export function useToolExecution<T = unknown>(
 
   const executionIdRef = useRef(0);
 
+  const activeRun = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      executionIdRef.current++;
+      activeRun.current?.abort();
+    },
+    [_toolId]
+  );
+
   const execute = useCallback(
     async (
       input: string,
       toolOptions?: Record<string, unknown>
     ): Promise<void> => {
       const currentExecutionId = ++executionIdRef.current;
+      activeRun.current?.abort();
+      const controller = new AbortController();
+      activeRun.current = controller;
       const startTime = performance.now();
 
       setStatus("executing");
@@ -104,7 +117,9 @@ export function useToolExecution<T = unknown>(
 
       try {
         // Execute the tool
-        const data = await Promise.resolve(executeFn(input, toolOptions));
+        const data = await Promise.resolve(
+          executeFn(input, toolOptions, controller.signal)
+        );
 
         // Check if this execution is still current
         if (currentExecutionId !== executionIdRef.current) {
@@ -177,6 +192,7 @@ export function useToolExecution<T = unknown>(
 
   const reset = useCallback(() => {
     executionIdRef.current++;
+    activeRun.current?.abort();
     setResult(null);
     setStatus("idle");
     setError(null);

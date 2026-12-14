@@ -62,7 +62,11 @@ export function StandardToolLayout({
 
   // All tools run client-side in the browser
   const executeClientTool = useCallback(
-    async (inputText: string, opts?: Record<string, unknown>) => {
+    async (
+      inputText: string,
+      opts?: Record<string, unknown>,
+      signal?: AbortSignal
+    ) => {
       const { getToolById, executeTool } = await import("@utils-live/tools");
 
       const toolInstance = getToolById(tool.id);
@@ -76,7 +80,8 @@ export function StandardToolLayout({
         structuredInput
           ? (JSON.parse(inputText) as unknown)
           : { input: inputText },
-        opts
+        opts,
+        signal
       );
 
       if (!result.success) {

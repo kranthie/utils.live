@@ -23,11 +23,11 @@ export interface ToolDefinition<
   optionsSchema?: Opts extends ZodRawShape ? ZodObject<Opts> : undefined;
   /**
    * Pure function that executes the tool logic.
-   * Must be synchronous for client-side tools.
-   * May be async for server-side tools.
+   * Async tools can check the signal between batches of work.
    */
   execute: (
     input: z.infer<ZodObject<I>>,
-    options?: Opts extends ZodRawShape ? z.infer<ZodObject<Opts>> : undefined
+    options?: Opts extends ZodRawShape ? z.infer<ZodObject<Opts>> : undefined,
+    signal?: AbortSignal
   ) => z.infer<ZodObject<O>> | Promise<z.infer<ZodObject<O>>>;
 }
