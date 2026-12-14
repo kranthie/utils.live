@@ -17,31 +17,15 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { reportPaletteOutcome } from "@/lib/search-outcome";
 import { searchTools } from "@/lib/tool-search";
+import type { SearchIndex } from "@/lib/search-data";
 
-interface Tool {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  keywords: string[];
-  icon: string;
-}
-
-interface Category {
-  id: string;
-  name: string;
-  icon: string;
-}
+type Tool = SearchIndex["tools"][number];
+type Category = SearchIndex["categories"][number];
+const EMPTY_INDEX: SearchIndex = { tools: [], categories: [] };
 
 interface SearchCommandProps {
-  /**
-   * All available tools
-   */
-  tools: Tool[];
-  /**
-   * All categories
-   */
-  categories: Category[];
+  index: SearchIndex | "loading" | "error";
+  onRetry: () => void;
   /**
    * Whether the dialog is open
    */
@@ -76,8 +60,8 @@ const POPULAR_TOOL_IDS = [
 ];
 
 export function SearchCommand({
-  tools,
-  categories,
+  index,
+  onRetry,
   open,
   onOpenChange,
   onSelect,
@@ -85,11 +69,15 @@ export function SearchCommand({
 }: SearchCommandProps): React.ReactElement {
   const router = useRouter();
   const t = useTranslations("tools.search");
+  const actions = useTranslations("common.actions");
+  const input = useRef<HTMLInputElement>(null);
+  const ready = typeof index !== "string";
+  const { tools, categories } = ready ? index : EMPTY_INDEX;
   const [query, setQuery] = useState("");
   const searchTerm = query.trim();
   const debouncedQuery = useDebounce(searchTerm, 150);
   const hasCurrentResults = Boolean(
-    debouncedQuery && debouncedQuery === searchTerm
+    ready && debouncedQuery && debouncedQuery === searchTerm
   );
   const [recentTools, setRecentTools] = useLocalStorage<string[]>(
     "utils.live:recent-tools",
@@ -98,14 +86,17 @@ export function SearchCommand({
 
   // One mounted palette is one search session. An early dismissal can precede
   // the debounced results, so classify the actual final input when it closes.
-  const finalSearch = useRef<{ query: string; tools: Tool[] } | null>(null);
+  const finalQuery = useRef("");
+  const loadedTools = useRef<Tool[] | null>(null);
+  useEffect(() => {
+    loadedTools.current = ready ? tools : null;
+  }, [ready, tools]);
   useEffect(
     () => () => {
-      const last = finalSearch.current;
-      if (last) {
-        finalSearch.current = null;
+      if (finalQuery.current && loadedTools.current) {
         reportPaletteOutcome(
-          searchTools(last.tools, last.query, { limit: 1 }).length > 0
+          searchTools(loadedTools.current, finalQuery.current, { limit: 1 })
+            .length > 0
         );
       }
     },
@@ -163,10 +154,11 @@ export function SearchCommand({
       dialogDescription={t("dialogDescription")}
     >
       <CommandInput
+        ref={input}
         placeholder={t("placeholder")}
         value={query}
         onValueChange={(value) => {
-          finalSearch.current = value.trim() ? { query: value, tools } : null;
+          finalQuery.current = value.trim();
           setQuery(value);
         }}
       />
@@ -178,6 +170,30 @@ export function SearchCommand({
             : ""}
       </span>
       <CommandList>
+        {index === "loading" && (
+          <div role="status" className="py-6 text-center text-sm">
+            {t("loadingIndex")}
+          </div>
+        )}
+        {index === "error" && (
+          <div className="space-y-2 py-6 text-center text-sm">
+            <p role="alert">{t("indexUnavailable")}</p>
+            <button
+              type="button"
+              className="text-primary min-h-11 px-3 underline"
+              onKeyDown={(event) => {
+                // Let the native button handle Enter before the palette selects a result.
+                if (event.key === "Enter") event.stopPropagation();
+              }}
+              onClick={() => {
+                input.current?.focus();
+                onRetry();
+              }}
+            >
+              {actions("retry")}
+            </button>
+          </div>
+        )}
         {hasCurrentResults && searchResults.length === 0 && (
           <div className="py-6 text-center text-sm">{t("noToolsFound")}</div>
         )}

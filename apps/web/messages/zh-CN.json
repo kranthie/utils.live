@@ -211,6 +211,8 @@
       "recent": "最近",
       "popular": "热门",
       "categories": "分类",
+      "loadingIndex": "正在加载工具…",
+      "indexUnavailable": "无法加载工具列表。",
       "noToolsFound": "未找到工具。",
       "resultsFound": "{count, plural, one {# 个结果} other {# 个结果}}已找到",
       "noResultsFound": "未找到工具",

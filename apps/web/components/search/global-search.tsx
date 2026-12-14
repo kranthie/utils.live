@@ -1,50 +1,48 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useKeyboard } from "@/components/providers/keyboard-provider";
 import { SearchCommand } from "@/components/search/search-command";
-
-interface SearchTool {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  keywords: string[];
-  icon: string;
-}
-
-interface SearchCategory {
-  id: string;
-  name: string;
-  icon: string;
-}
-
-interface GlobalSearchProps {
-  tools: SearchTool[];
-  categories: SearchCategory[];
-}
+import type { SearchIndex } from "@/lib/search-data";
 
 export function GlobalSearch({
-  tools,
-  categories,
-}: GlobalSearchProps): React.ReactElement | null {
+  locale,
+}: {
+  locale: string;
+}): React.ReactElement | null {
   const { isSearchOpen, setSearchOpen } = useKeyboard();
-
-  // Only render on client to avoid hydration issues
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
+  const [index, setIndex] = useState<SearchIndex | "loading" | "error">(
+    "loading"
   );
+  const requested = useRef(false);
 
-  if (!mounted || !isSearchOpen) {
-    return null;
-  }
+  const loadIndex = useCallback(() => {
+    if (requested.current) return;
+    requested.current = true;
+    void fetch(`/${locale}/search-index.json`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Search index unavailable");
+        const data = (await response.json()) as SearchIndex;
+        if (!Array.isArray(data?.tools) || !Array.isArray(data?.categories)) {
+          throw new Error("Invalid search index");
+        }
+        setIndex(data);
+      })
+      .catch(() => {
+        requested.current = false;
+        setIndex("error");
+      });
+  }, [locale]);
 
+  useEffect(() => {
+    if (isSearchOpen && index === "loading") loadIndex();
+  }, [isSearchOpen, index, loadIndex]);
+
+  if (!isSearchOpen) return null;
   return (
     <SearchCommand
-      tools={tools}
-      categories={categories}
+      index={index}
+      onRetry={() => setIndex("loading")}
       open={isSearchOpen}
       onOpenChange={setSearchOpen}
     />

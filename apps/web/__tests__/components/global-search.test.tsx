@@ -1,79 +1,68 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { GlobalSearch } from "@/components/search/global-search";
+import type { SearchIndex } from "@/lib/search-data";
 
-// Mock the keyboard provider
-const mockSetSearchOpen = vi.fn();
+const keyboard = vi.hoisted(() => ({
+  isSearchOpen: false,
+  setSearchOpen: vi.fn(),
+}));
 vi.mock("@/components/providers/keyboard-provider", () => ({
-  useKeyboard: () => ({
-    isSearchOpen: true,
-    setSearchOpen: mockSetSearchOpen,
-    registerShortcut: vi.fn(),
-    unregisterShortcut: vi.fn(),
-    shortcuts: [],
-  }),
+  useKeyboard: () => keyboard,
 }));
 
-// Mock the SearchCommand component to isolate GlobalSearch logic
 vi.mock("@/components/search/search-command", () => ({
   SearchCommand: ({
-    tools,
-    categories,
-    open,
+    index,
+    onRetry,
   }: {
-    tools: unknown[];
-    categories: unknown[];
-    open: boolean;
-  }) => (
-    <div data-testid="search-command" data-open={open}>
-      <span data-testid="tool-count">{tools.length}</span>
-      <span data-testid="category-count">{categories.length}</span>
-    </div>
-  ),
+    index: SearchIndex | "loading" | "error";
+    onRetry: () => void;
+  }) =>
+    typeof index === "string" ? (
+      <button onClick={onRetry}>{index}</button>
+    ) : (
+      <div>{index.tools[0]?.name}</div>
+    ),
 }));
 
-const MOCK_TOOLS = [
-  {
-    id: "json/json-formatter",
-    name: "JSON Formatter",
-    description: "Format JSON",
-    category: "json",
-    keywords: ["json"],
-    icon: "Braces",
-  },
-];
-
-const MOCK_CATEGORIES = [{ id: "json", name: "JSON Tools", icon: "Braces" }];
+const index = { tools: [{ name: "JSON Formatter" }], categories: [] };
 
 describe("GlobalSearch", () => {
+  const fetchIndex = vi.fn<typeof fetch>();
   beforeEach(() => {
-    vi.clearAllMocks();
+    keyboard.isSearchOpen = false;
+    fetchIndex.mockReset();
+    vi.stubGlobal("fetch", fetchIndex);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads the localized catalog on first open and reuses it when reopened", async () => {
+    fetchIndex.mockResolvedValue(Response.json(index));
+    const { rerender } = render(<GlobalSearch locale="fr" />);
+    expect(fetchIndex).not.toHaveBeenCalled();
+    keyboard.isSearchOpen = true;
+    rerender(<GlobalSearch locale="fr" />);
+    await screen.findByText("JSON Formatter");
+    expect(fetchIndex).toHaveBeenCalledWith("/fr/search-index.json");
+    keyboard.isSearchOpen = false;
+    rerender(<GlobalSearch locale="fr" />);
+    keyboard.isSearchOpen = true;
+    rerender(<GlobalSearch locale="fr" />);
+    expect(screen.getByText("JSON Formatter")).toBeDefined();
+    expect(fetchIndex).toHaveBeenCalledTimes(1);
   });
 
-  it("should render SearchCommand after mounting", () => {
-    render(<GlobalSearch tools={MOCK_TOOLS} categories={MOCK_CATEGORIES} />);
-    expect(screen.getByTestId("search-command")).toBeDefined();
-  });
-
-  it("should pass tools data to SearchCommand", () => {
-    render(<GlobalSearch tools={MOCK_TOOLS} categories={MOCK_CATEGORIES} />);
-    const toolCount = parseInt(
-      screen.getByTestId("tool-count").textContent || "0"
-    );
-    expect(toolCount).toBeGreaterThan(0);
-  });
-
-  it("should pass categories data to SearchCommand", () => {
-    render(<GlobalSearch tools={MOCK_TOOLS} categories={MOCK_CATEGORIES} />);
-    const categoryCount = parseInt(
-      screen.getByTestId("category-count").textContent || "0"
-    );
-    expect(categoryCount).toBeGreaterThan(0);
-  });
-
-  it("should pass open state from keyboard context", () => {
-    render(<GlobalSearch tools={MOCK_TOOLS} categories={MOCK_CATEGORIES} />);
-    const searchCmd = screen.getByTestId("search-command");
-    expect(searchCmd.getAttribute("data-open")).toBe("true");
+  it("retries after a missing or invalid index", async () => {
+    keyboard.isSearchOpen = true;
+    fetchIndex.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    fetchIndex.mockResolvedValueOnce(Response.json({}));
+    fetchIndex.mockResolvedValueOnce(Response.json(index));
+    render(<GlobalSearch locale="en" />);
+    fireEvent.click(await screen.findByText("error"));
+    await waitFor(() => expect(fetchIndex).toHaveBeenCalledTimes(2));
+    fireEvent.click(await screen.findByText("error"));
+    await screen.findByText("JSON Formatter");
+    expect(fetchIndex).toHaveBeenCalledTimes(3);
   });
 });
