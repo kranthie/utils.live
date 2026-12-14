@@ -69,8 +69,9 @@ export function GeneratorToolLayout({
       }
 
       // All tools run client-side in the browser
-      const { getToolById, executeTool } = await import("@utils-live/tools");
-      const toolInstance = getToolById(tool.id);
+      const { loadToolById, executeTool } =
+        await import("@utils-live/tools/runtime");
+      const toolInstance = await loadToolById(tool.id);
 
       if (!toolInstance) {
         throw new Error(`Tool ${tool.id} not found`);

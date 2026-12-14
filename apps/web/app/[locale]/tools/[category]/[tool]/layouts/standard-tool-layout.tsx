@@ -81,9 +81,10 @@ export function StandardToolLayout({
       opts?: Record<string, unknown>,
       signal?: AbortSignal
     ) => {
-      const { getToolById, executeTool } = await import("@utils-live/tools");
+      const { loadToolById, executeTool } =
+        await import("@utils-live/tools/runtime");
 
-      const toolInstance = getToolById(tool.id);
+      const toolInstance = await loadToolById(tool.id);
 
       if (!toolInstance) {
         throw new Error(`Tool ${tool.id} not found`);
