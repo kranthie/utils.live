@@ -53,6 +53,7 @@ interface ToolLayoutProps {
    * @default "Output"
    */
   outputLabel?: string;
+  mobileStatus?: string | undefined;
 }
 
 export function ToolLayout({
@@ -64,6 +65,7 @@ export function ToolLayout({
   showMobileToggle = true,
   inputLabel = "Input",
   outputLabel = "Output",
+  mobileStatus,
 }: ToolLayoutProps): React.ReactElement {
   const isMobile = useIsMobile();
   const orientation = orientationProp ?? (isMobile ? "vertical" : "horizontal");
@@ -247,6 +249,21 @@ export function ToolLayout({
             {outputLabel}
           </button>
         </div>
+
+        {mobileActivePanel === "input" && (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="shrink-0"
+          >
+            {mobileStatus && (
+              <p className="line-clamp-2 px-3 py-1 text-sm break-words">
+                {mobileStatus}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Panel content */}
         <div className="min-h-0 flex-1 overflow-hidden">

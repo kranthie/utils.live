@@ -94,6 +94,7 @@ export const wifiQrCode = defineTool({
     ],
     ui: {
       outputRenderer: "html",
+      downloadFormat: "svg",
     },
   },
   inputSchema,

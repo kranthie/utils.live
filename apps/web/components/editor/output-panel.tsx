@@ -1,5 +1,6 @@
 "use client";
 
+import type { ValidationOutcome } from "@/lib/tools/standard-result";
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { CheckCircle, XCircle, Clock, FileCode } from "lucide-react";
@@ -121,7 +122,8 @@ export type OutputRendererType =
 
 interface ToolResult<T> {
   success: boolean;
-  data?: T;
+  data?: T | undefined;
+  validation?: ValidationOutcome | undefined;
   error?: {
     code: string;
     message: string;
@@ -188,6 +190,7 @@ interface OutputPanelProps {
    * Default filename for downloads
    */
   downloadFilename?: string;
+  downloadMimeType?: string;
   /**
    * Callback when copy button is clicked
    */
@@ -218,6 +221,7 @@ export function OutputPanel({
   language = "plaintext",
   isLoading = false,
   downloadFilename = "output.txt",
+  downloadMimeType,
   onCopy,
   onDownload,
   isAutoMode = false,
@@ -251,6 +255,13 @@ export function OutputPanel({
   const statusAnnouncement = useMemo(() => {
     if (isLoading) {
       return t("statusProcessing");
+    } else if (result?.validation) {
+      const verdict = t(
+        result.validation.valid ? "validInput" : "invalidInput"
+      );
+      return result.validation.diagnostic
+        ? verdict + ". " + result.validation.diagnostic
+        : verdict;
     } else if (result?.success) {
       const timeStr =
         result.metadata?.executionTime !== undefined
@@ -276,6 +287,22 @@ export function OutputPanel({
     }
 
     if (!result) return null;
+
+    if (result.validation) {
+      const { valid } = result.validation;
+      const Icon = valid ? CheckCircle : XCircle;
+      return (
+        <span
+          className={cn(
+            "output-status",
+            valid ? "output-status-success" : "output-status-error"
+          )}
+        >
+          <Icon className="h-3 w-3" />
+          {t(valid ? "validInput" : "invalidInput")}
+        </span>
+      );
+    }
 
     if (result.success) {
       return (
@@ -490,6 +517,7 @@ export function OutputPanel({
               <DownloadButton
                 content={outputValue}
                 filename={downloadFilename}
+                mimeType={downloadMimeType}
                 size="sm"
                 onDownload={onDownload}
               />

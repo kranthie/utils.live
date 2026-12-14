@@ -9,7 +9,7 @@ import { GeneratorOptionsPanel } from "@/components/tools/generator-options-pane
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { getFileExtension } from "./utils";
+import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
 
 interface GeneratorToolLayoutProps {
@@ -135,12 +135,10 @@ export function GeneratorToolLayout({
   const inputSchemaFormatted = inputSchema as unknown as FormattedSchema;
   const optionsSchemaFormatted = optionsSchema as unknown as FormattedSchema;
 
-  const downloadFilename = useMemo(() => {
+  const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
-    const slug = tool.name.toLowerCase().replace(/\s+/g, "-");
-    const ext = getFileExtension(ui.outputLanguage ?? ui.inputLanguage);
-    return `${slug}-output-${Date.now()}${ext}`;
-  }, [tool.name, ui.outputLanguage, ui.inputLanguage, result]);
+    return getToolDownload(tool.name, ui);
+  }, [tool.name, ui, result]);
 
   return (
     <div
@@ -178,7 +176,8 @@ export function GeneratorToolLayout({
           isLoading={isExecuting}
           isAutoMode={false}
           htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
-          downloadFilename={downloadFilename}
+          downloadFilename={download.filename}
+          downloadMimeType={download.mimeType}
           onCopy={onCopy}
         />
       </ToolLayout>

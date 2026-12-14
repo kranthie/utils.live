@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "Encoding input mode",
+      "pastedText": "Pasted text",
+      "originalFile": "Original file",
+      "textHint": "Pasted text shows character compatibility. Use an original file to inspect its encoding bytes.",
+      "originalTextFile": "Original text file",
+      "fileHint": "Files stay in this browser. A byte-order mark can identify Unicode encodings. Other files may have several valid interpretations.",
+      "tooLarge": "Choose a file of {count, plural, one {# byte} other {# bytes}} or less.",
+      "reading": "Reading file…",
+      "readError": "The file could not be read. Choose it again.",
+      "byteCount": "{count, plural, one {# byte} other {# bytes}}",
+      "firstBytes": "First bytes",
+      "chooseEncoding": "Choose the source encoding for export",
+      "emptyFile": "(empty file)",
+      "previewHint": "Previews show up to {count, number} characters. Downloads include the full decoded file in UTF-8.",
+      "downloadText": "Download UTF-8 text",
+      "evidence": {
+        "validMark": "{encoding} byte-order mark. All bytes decode successfully.",
+        "unsupportedMark": "{encoding} byte-order mark. UTF-32 preview and export are unavailable.",
+        "invalidMark": "{encoding} byte-order mark. The byte sequence after the mark is invalid for that encoding.",
+        "validUtf8": "No byte-order mark. The file is valid UTF-8. Compare the previews and choose the intended text.",
+        "invalidUtf8": "No byte-order mark. The file contains invalid UTF-8. Windows-1252 is one possible interpretation.",
+        "identicalText": "No byte-order mark. UTF-8 and Windows-1252 give identical text for these bytes."
+      }
+    },
     "shell": {
       "factorNumber": "Factor this number",
       "filterRows": "Filter these rows",
@@ -252,6 +277,8 @@
       "loadingImage": "Loading image preview...",
       "loadingColor": "Loading color...",
       "loadingColors": "Loading colors...",
+      "validInput": "Valid input",
+      "invalidInput": "Invalid input",
       "statusProcessing": "Processing...",
       "statusComplete": "Execution complete.",
       "statusProcessedIn": " Processed in {time}.",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIF Reader",
-        "description": "Free online EXIF reader — extract camera metadata including make, model, exposure, ISO, GPS coordinates, and timestamps from JPEG images instantly in your browser. No data is stored. Displays all EXIF, IPTC, and XMP tags."
+        "description": "Inspect JPEG dimensions and embedded EXIF camera, orientation, date, and exposure fields locally in your browser. Check whether GPS metadata is present without displaying coordinates."
       },
       "exif-remover": {
         "name": "EXIF Remover",

@@ -95,6 +95,7 @@ export const urlQrCode = defineTool({
     ],
     ui: {
       outputRenderer: "html",
+      downloadFormat: "svg",
     },
   },
   inputSchema,

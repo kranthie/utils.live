@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "Modo de entrada para detecção de codificação",
+      "pastedText": "Texto colado",
+      "originalFile": "Arquivo original",
+      "textHint": "O texto colado permite verificar a compatibilidade dos caracteres. Use o arquivo original para examinar os bytes da codificação.",
+      "originalTextFile": "Arquivo de texto original",
+      "fileHint": "Os arquivos permanecem neste navegador. Uma marca de ordem de bytes pode identificar a codificação Unicode. Outros arquivos podem admitir várias interpretações válidas.",
+      "tooLarge": "Escolha um arquivo de até {count, plural, one {# byte} other {# bytes}}.",
+      "reading": "Lendo o arquivo…",
+      "readError": "Não foi possível ler o arquivo. Selecione-o novamente.",
+      "byteCount": "{count, plural, one {# byte} other {# bytes}}",
+      "firstBytes": "Primeiros bytes",
+      "chooseEncoding": "Escolha a codificação de origem para exportar",
+      "emptyFile": "(arquivo vazio)",
+      "previewHint": "As prévias mostram até {count, number} caracteres. O download inclui o arquivo completo decodificado e salvo em UTF-8.",
+      "downloadText": "Baixar texto em UTF-8",
+      "evidence": {
+        "validMark": "Marca de ordem de bytes de {encoding}. Todos os bytes foram decodificados com sucesso.",
+        "unsupportedMark": "Marca de ordem de bytes de {encoding}. A prévia e a exportação de UTF-32 estão indisponíveis.",
+        "invalidMark": "Marca de ordem de bytes de {encoding}. A sequência de bytes após a marca é inválida para essa codificação.",
+        "validUtf8": "Sem marca de ordem de bytes. O arquivo é UTF-8 válido. Compare as prévias e escolha a que exibe o texto esperado.",
+        "invalidUtf8": "Sem marca de ordem de bytes. O arquivo contém uma sequência UTF-8 inválida. Windows-1252 é uma interpretação possível.",
+        "identicalText": "Sem marca de ordem de bytes. UTF-8 e Windows-1252 produzem o mesmo texto para esses bytes."
+      }
+    },
     "shell": {
       "factorNumber": "Fatorar este número",
       "filterRows": "Filtrar estas linhas",
@@ -252,6 +277,8 @@
       "loadingImage": "Carregando visualização de imagem...",
       "loadingColor": "Carregando cor...",
       "loadingColors": "Carregando cores...",
+      "validInput": "Entrada válida",
+      "invalidInput": "Entrada inválida",
       "statusProcessing": "Processando...",
       "statusComplete": "Execução concluída.",
       "statusProcessedIn": " Processado em {time}.",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "Leitor EXIF",
-        "description": "Leitor EXIF online gratuito — extraia metadados da câmera, incluindo marca, modelo, exposição, ISO, coordenadas GPS e timestamps de imagens JPEG instantaneamente no seu navegador. Nenhum dado é armazenado. Exibe todas as tags EXIF, IPTC e XMP."
+        "description": "Consulte as dimensões de uma imagem JPEG e os dados EXIF de câmera, orientação, data e exposição no seu navegador. Verifique se há dados de GPS sem exibir as coordenadas."
       },
       "exif-remover": {
         "name": "Removedor EXIF",

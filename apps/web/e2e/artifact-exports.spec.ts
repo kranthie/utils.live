@@ -1,0 +1,90 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { Resvg } from "@resvg/resvg-js";
+import jsQR from "jsqr";
+
+async function readDownload(
+  page: Page,
+  extension: string,
+  mimeType: string
+): Promise<{ name: string; buffer: Buffer }> {
+  // Capture the original Blob type, including charset parameters. Browsers
+  // may drop those parameters when a blob URL is fetched again.
+  await page.evaluate(() => {
+    const createObjectURL = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (object) => {
+      if (object instanceof Blob)
+        document.body.dataset.downloadType = object.type;
+      return createObjectURL(object);
+    };
+  });
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  const file = await downloaded;
+  expect(file.suggestedFilename().split(".").pop()).toBe(extension);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-download-type",
+    mimeType
+  );
+  const path = await file.path();
+  if (!path) throw new Error("Missing output download");
+  return { name: file.suggestedFilename(), buffer: await readFile(path) };
+}
+
+test("the exported QR code with a logo scans back to the example URL", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/diagram/qr-with-logo");
+  await page.getByRole("button", { name: "Load Example", exact: true }).click();
+  const { buffer } = await readDownload(page, "svg", "image/svg+xml");
+  const image = new Resvg(buffer).render();
+  const payload = jsQR(
+    new Uint8ClampedArray(image.pixels),
+    image.width,
+    image.height
+  );
+  expect(payload?.data).toBe("https://example.com");
+});
+
+for (const { tool, extension, mimeType, fields } of [
+  {
+    tool: "ical",
+    extension: "ics",
+    mimeType: "text/calendar;charset=utf-8",
+    fields: [
+      "Found 1 event(s)",
+      "Title: Sprint Planning",
+      "Start: 2025-03-15T10:00:00Z",
+      "End: 2025-03-15T11:00:00Z",
+    ],
+  },
+  {
+    tool: "vcard",
+    extension: "vcf",
+    mimeType: "text/vcard;charset=utf-8",
+    fields: [
+      "Found 1 contact(s)",
+      "Name: Jane Smith",
+      "Email: jane.smith@example.com",
+      "Organization: Acme Corp",
+    ],
+  },
+]) {
+  test(`the downloaded .${extension} opens in its parser`, async ({ page }) => {
+    await page.goto(`/en/tools/datetime/${tool}-generator`);
+    await page
+      .getByRole("button", { name: "Load Example", exact: true })
+      .click();
+    const file = await readDownload(page, extension, mimeType);
+
+    await page.goto(`/en/tools/datetime/${tool}-parser`);
+    await expect(page.locator(".monaco-editor").first()).toBeVisible();
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles({ ...file, mimeType });
+    const parsed = await readDownload(page, "txt", "text/plain");
+    expect(parsed.buffer.toString("utf8").split("\n")).toEqual(
+      expect.arrayContaining(fields)
+    );
+  });
+}

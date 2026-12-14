@@ -128,6 +128,7 @@ export const vcardQrCode = defineTool({
     ],
     ui: {
       outputRenderer: "html",
+      downloadFormat: "svg",
     },
   },
   inputSchema,

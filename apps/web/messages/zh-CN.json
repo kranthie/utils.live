@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "编码检测输入方式",
+      "pastedText": "粘贴的文本",
+      "originalFile": "原始文件",
+      "textHint": "粘贴文本可以检查字符与编码的兼容性。要查看编码所用的实际字节，请选择原始文件。",
+      "originalTextFile": "原始文本文件",
+      "fileHint": "文件仅在当前浏览器中处理。字节顺序标记可以指明 Unicode 编码，其他文件可能有多种有效的解读方式。",
+      "tooLarge": "请选择不超过 {count, number} 字节的文件。",
+      "reading": "正在读取文件…",
+      "readError": "无法读取文件，请重新选择。",
+      "byteCount": "{count, number} 字节",
+      "firstBytes": "起始字节",
+      "chooseEncoding": "选择用于导出的源编码",
+      "emptyFile": "（空文件）",
+      "previewHint": "预览最多显示 {count, number} 个字符。下载文件以 UTF-8 保存完整的解码文本。",
+      "downloadText": "下载 UTF-8 文本",
+      "evidence": {
+        "validMark": "检测到 {encoding} 字节顺序标记。所有字节均已成功解码。",
+        "unsupportedMark": "检测到 {encoding} 字节顺序标记。暂不支持预览或导出 UTF-32 文件。",
+        "invalidMark": "检测到 {encoding} 字节顺序标记。标记后的字节序列对于该编码无效。",
+        "validUtf8": "未检测到字节顺序标记。此文件是有效的 UTF-8 文件。请比较预览，选择符合预期的文本。",
+        "invalidUtf8": "未检测到字节顺序标记。文件包含无效的 UTF-8 字节序列，Windows-1252 是一种可能的解读方式。",
+        "identicalText": "未检测到字节顺序标记。使用 UTF-8 和 Windows-1252 解码这些字节会得到相同的文本。"
+      }
+    },
     "shell": {
       "factorNumber": "分解这个数",
       "filterRows": "筛选这些行",
@@ -252,6 +277,8 @@
       "loadingImage": "加载图像预览中...",
       "loadingColor": "加载颜色中...",
       "loadingColors": "加载颜色中...",
+      "validInput": "输入有效",
+      "invalidInput": "输入无效",
       "statusProcessing": "处理中...",
       "statusComplete": "执行完成。",
       "statusProcessedIn": " 处理耗时 {time}。",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIF 读取器",
-        "description": "免费在线 EXIF 读取器 — 在浏览器中即时从 JPEG 图像中提取包括相机品牌、型号、曝光、ISO、GPS 坐标和时间戳等元数据。无数据存储。显示所有 EXIF、IPTC 和 XMP 标签。"
+        "description": "在浏览器本地查看 JPEG 图像尺寸，以及 EXIF 中的相机、方向、日期和曝光信息。可检查图像是否包含 GPS 信息，具体坐标不会显示。"
       },
       "exif-remover": {
         "name": "EXIF 移除器",

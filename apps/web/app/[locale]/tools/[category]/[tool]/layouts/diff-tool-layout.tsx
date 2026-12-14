@@ -9,7 +9,7 @@ import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { getFileExtension } from "./utils";
+import { getToolDownload } from "./utils";
 
 interface DiffToolLayoutProps {
   tool: ToolMeta;
@@ -207,12 +207,10 @@ export function DiffToolLayout({
     [reset]
   );
 
-  const downloadFilename = useMemo(() => {
+  const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
-    const slug = tool.name.toLowerCase().replace(/\s+/g, "-");
-    const ext = getFileExtension(ui.outputLanguage ?? ui.inputLanguage);
-    return `${slug}-output-${Date.now()}${ext}`;
-  }, [tool.name, ui.outputLanguage, ui.inputLanguage, result]);
+    return getToolDownload(tool.name, ui);
+  }, [tool.name, ui, result]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -252,7 +250,8 @@ export function DiffToolLayout({
           isLoading={isExecuting}
           isAutoMode={tool.tier === ToolTier.CLIENT}
           htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
-          downloadFilename={downloadFilename}
+          downloadFilename={download.filename}
+          downloadMimeType={download.mimeType}
           onCopy={onCopy}
         />
       </div>

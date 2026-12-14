@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "Kodlama tespiti için giriş biçimi",
+      "pastedText": "Yapıştırılan metin",
+      "originalFile": "Özgün dosya",
+      "textHint": "Yapıştırılan metin, karakterlerin hangi kodlamalarla uyumlu olduğunu gösterir. Kodlamayı bayt düzeyinde incelemek için özgün dosyayı kullanın.",
+      "originalTextFile": "Özgün metin dosyası",
+      "fileHint": "Dosyalar bu tarayıcıda kalır. Bayt sırası işareti Unicode kodlamasını belirtebilir. Diğer dosyalar birden fazla geçerli şekilde yorumlanabilir.",
+      "tooLarge": "En fazla {count, number} bayt boyutunda bir dosya seçin.",
+      "reading": "Dosya okunuyor…",
+      "readError": "Dosya okunamadı. Dosyayı yeniden seçin.",
+      "byteCount": "{count, number} bayt",
+      "firstBytes": "İlk baytlar",
+      "chooseEncoding": "Dışa aktarma için kaynak kodlamayı seçin",
+      "emptyFile": "(boş dosya)",
+      "previewHint": "Önizlemeler en fazla {count, number} karakter gösterir. İndirilen dosya, çözümlenen metnin tamamını UTF-8 biçiminde içerir.",
+      "downloadText": "Metni UTF-8 olarak indir",
+      "evidence": {
+        "validMark": "{encoding} bayt sırası işareti bulundu. Tüm baytlar başarıyla çözümlendi.",
+        "unsupportedMark": "{encoding} bayt sırası işareti bulundu. UTF-32 dosyaları için önizleme ve dışa aktarma kullanılamıyor.",
+        "invalidMark": "{encoding} bayt sırası işareti bulundu. İşaretten sonraki bayt dizisi bu kodlamada geçersiz.",
+        "validUtf8": "Bayt sırası işareti yok. Dosya geçerli UTF-8 içeriyor. Önizlemeleri karşılaştırıp beklediğiniz metni seçin.",
+        "invalidUtf8": "Bayt sırası işareti yok. Dosya geçersiz bir UTF-8 dizisi içeriyor. Windows-1252 olası yorumlardan biri.",
+        "identicalText": "Bayt sırası işareti yok. Bu baytlar UTF-8 ve Windows-1252 ile aynı metni verir."
+      }
+    },
     "shell": {
       "factorNumber": "Bu sayıyı çarpanlarına ayır",
       "filterRows": "Bu satırları filtrele",
@@ -252,6 +277,8 @@
       "loadingImage": "Resim önizlemesi yükleniyor...",
       "loadingColor": "Renk yükleniyor...",
       "loadingColors": "Renkler yükleniyor...",
+      "validInput": "Geçerli girdi",
+      "invalidInput": "Geçersiz girdi",
       "statusProcessing": "İşleniyor...",
       "statusComplete": "Yürütme tamamlandı.",
       "statusProcessedIn": " {time} içinde işlendi.",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIF Okuyucu",
-        "description": "Ücretsiz çevrimiçi EXIF okuyucu — kamera meta verilerini (marka, model, pozlama, ISO, GPS koordinatları ve zaman damgaları) JPEG görüntülerinden anında tarayıcıda çıkartın. Hiçbir veri depolanmaz. Tüm EXIF, IPTC ve XMP etiketlerini görüntüler."
+        "description": "JPEG görselinin boyutlarını ve kamera, yön, tarih ve pozlamaya ilişkin EXIF bilgilerini tarayıcınızda inceleyin. Koordinatları göstermeden GPS verilerinin bulunup bulunmadığını kontrol edin."
       },
       "exif-remover": {
         "name": "EXIF Kaldırıcı",
