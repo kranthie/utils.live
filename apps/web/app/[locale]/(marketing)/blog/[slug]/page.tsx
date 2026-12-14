@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/lib/alternates";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -36,9 +37,7 @@ export async function generateMetadata({
       type: "article",
       publishedTime: post.publishedAt,
     },
-    alternates: {
-      canonical: `https://utils.live/blog/${post.slug}`,
-    },
+    alternates: buildAlternates(locale, `/blog/${post.slug}`),
   };
 }
 

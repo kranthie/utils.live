@@ -1,67 +1,30 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "@playwright/test";
 
-/**
- * E2E tests for tool execution.
- *
- * All tested tools are CLIENT tier with auto-execution on a 300ms debounce.
- * Input is provided via the Monaco editor (contenteditable lines within
- * a div[role="textbox"]).  Output appears in a second Monaco editor inside
- * the output panel after the debounce fires and execution completes.
- */
+import { readFile } from "node:fs/promises";
 
-/** Helper: type text into the Monaco input editor and wait for output. */
 async function typeInputAndWaitForOutput(
   page: Page,
   text: string
 ): Promise<void> {
-  // The input panel's Monaco editor is wrapped in a div with role="textbox"
-  // whose aria-label starts with "Enter".  The output editor is read-only
-  // and its wrapper has aria-readonly="true".
-  const inputEditor = page
-    .locator(
-      '[role="textbox"][aria-readonly="false"], [role="textbox"]:not([aria-readonly])'
-    )
-    .first();
-
-  // Click into the input editor to focus it.
-  // force: true is needed because Monaco's view-lines and the sticky header
-  // can intercept pointer events during Playwright's actionability checks.
-  await inputEditor.click({ force: true });
-
-  // Select all existing text and replace it
+  const editor = page.locator(".monaco-editor").first();
+  await editor.locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.type(text, { delay: 5 });
-
-  // Wait for the debounce (300ms) + execution time.  We detect completion
-  // by looking for the "Success" status badge in the output panel header.
-  await expect(page.locator("text=Success").first()).toBeVisible({
-    timeout: 10000,
-  });
+  await page.keyboard.insertText(text);
+  await expect(page.locator(".output-status-success")).toBeVisible();
 }
 
-/** Helper: extract the text content visible in the output Monaco editor. */
-async function getOutputText(page: Page): Promise<string | null> {
-  // The output panel is the second editor-wrapper; its Monaco view-lines
-  // hold the rendered output.  We grab all visible lines.
-  const outputWrapper = page.locator(".editor-wrapper").nth(1);
-  const viewLines = outputWrapper.locator(".view-lines");
-  await expect(viewLines).toBeVisible({ timeout: 10000 });
-  return viewLines.textContent();
+async function getOutputText(page: Page): Promise<string> {
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download", exact: true }).click();
+  const path = await (await downloaded).path();
+  if (!path) throw new Error("Missing output download");
+  return readFile(path, "utf8");
 }
-
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
 
 test.describe("Tool Execution", () => {
   test("JSON Formatter: pretty-prints minified JSON", async ({ page }) => {
-    await page.goto("/tools/json/formatter");
-
-    // Wait for the Monaco editor to load
-    await expect(page.locator('[role="textbox"]').first()).toBeVisible({
-      timeout: 15000,
-    });
+    await page.goto("/en/tools/json/formatter");
 
     await typeInputAndWaitForOutput(page, '{"name":"test","value":123}');
 
@@ -75,11 +38,7 @@ test.describe("Tool Execution", () => {
   });
 
   test("Base64 Encode: encodes text to base64", async ({ page }) => {
-    await page.goto("/tools/encoding/base64-encode");
-
-    await expect(page.locator('[role="textbox"]').first()).toBeVisible({
-      timeout: 15000,
-    });
+    await page.goto("/en/tools/encoding/base64-encode");
 
     await typeInputAndWaitForOutput(page, "Hello World");
 
@@ -89,11 +48,7 @@ test.describe("Tool Execution", () => {
   });
 
   test("Text Statistics: counts words correctly", async ({ page }) => {
-    await page.goto("/tools/text/statistics");
-
-    await expect(page.locator('[role="textbox"]').first()).toBeVisible({
-      timeout: 15000,
-    });
+    await page.goto("/en/tools/text/statistics");
 
     await typeInputAndWaitForOutput(
       page,
@@ -102,16 +57,12 @@ test.describe("Tool Execution", () => {
 
     const output = await getOutputText(page);
 
-    // Should report 9 words somewhere in the JSON output
+    // The statistics report includes a word count.
     expect(output).toContain("9");
   });
 
   test("URL Encode: encodes special characters", async ({ page }) => {
-    await page.goto("/tools/encoding/url-encode");
-
-    await expect(page.locator('[role="textbox"]').first()).toBeVisible({
-      timeout: 15000,
-    });
+    await page.goto("/en/tools/encoding/url-encode");
 
     await typeInputAndWaitForOutput(page, "hello world & foo=bar");
 
@@ -122,4 +73,29 @@ test.describe("Tool Execution", () => {
     expect(output).toContain("%26");
     expect(output).toContain("%3D");
   });
+});
+
+test("structured samples retain every required field", async ({ page }) => {
+  await page.goto("/en/tools/text/find-replace");
+  await page.getByRole("button", { name: "Load sample data" }).click();
+  expect(await getOutputText(page)).toBe(
+    "The quick brown cat jumps over the lazy cat."
+  );
+});
+
+test("text diff displays both sides of a comparison", async ({ page }) => {
+  await page.goto("/en/tools/text/diff");
+  await page.getByRole("button", { name: "Load Example" }).first().click();
+  await expect(
+    page.getByRole("region", { name: "Original content" })
+  ).toContainText("The quick brown fox");
+  await expect(
+    page.getByRole("region", { name: "Modified content" })
+  ).toContainText("The slow brown cat");
+});
+
+test("a generator can run immediately with defaults", async ({ page }) => {
+  await page.goto("/en/tools/identifiers/ksuid-generator");
+  await page.getByRole("button", { name: /^Generate.*Enter$/ }).click();
+  expect(await getOutputText(page)).toMatch(/^[0-9A-Za-z]{27}$/);
 });

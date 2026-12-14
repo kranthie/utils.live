@@ -242,7 +242,9 @@ function getDefaultIcon(categoryId: string): string {
  */
 function convertSchema(schema: ZodType): Record<string, unknown> {
   try {
-    const rawSchema = toJSONSchema(schema) as Record<string, unknown>;
+    const rawSchema = toJSONSchema(schema, {
+      unrepresentable: "any",
+    }) as Record<string, unknown>;
 
     // Serialize to plain object — toJSONSchema may return objects with
     // non-serializable properties (classes/methods) that Next.js rejects

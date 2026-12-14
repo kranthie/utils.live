@@ -23,6 +23,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo typecheck
+      - run: pnpm exec tsc -p functions/tsconfig.json
 
   lint:
     name: Lint
@@ -36,6 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo lint
+      - run: pnpm exec eslint functions/api apps/web/functions
 
   test:
     name: Test
@@ -49,10 +51,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo test
+      - run: node --experimental-strip-types --test functions/tests/*.test.mjs
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    # Match the OS supported by the pinned Playwright Chromium build.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -62,6 +66,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo build
+      - run: pnpm --filter @utils-live/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @utils-live/web test:e2e
+        env:
+          PLAYWRIGHT_STATIC_EXPORT: "1"
       - uses: actions/upload-artifact@v4
         with:
           name: web-out

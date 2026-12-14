@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { getFileExtension, getSampleData } from "./utils";
 
 interface StandardToolLayoutProps {
+  structuredInput: boolean;
   tool: ToolMeta;
   ui: ToolUIConfig;
   options: Record<string, unknown>;
@@ -32,6 +33,7 @@ interface StandardToolLayoutProps {
 }
 
 export function StandardToolLayout({
+  structuredInput,
   tool,
   ui,
   options,
@@ -71,7 +73,9 @@ export function StandardToolLayout({
 
       const result = await executeTool(
         toolInstance,
-        { input: inputText },
+        structuredInput
+          ? (JSON.parse(inputText) as unknown)
+          : { input: inputText },
         opts
       );
 
@@ -85,7 +89,7 @@ export function StandardToolLayout({
       if (typeof data.markdown === "string") return data.markdown;
       return JSON.stringify(data, null, 2);
     },
-    [tool.id]
+    [tool.id, structuredInput]
   );
 
   const { result, isExecuting, execute, reset } = useToolExecution(
@@ -183,7 +187,7 @@ export function StandardToolLayout({
         <InputPanel
           value={input}
           onChange={handleInputChange}
-          language={ui.inputLanguage}
+          language={structuredInput ? "json" : ui.inputLanguage}
           placeholder={t("inputPlaceholder", {
             toolName: tool.name.toLowerCase(),
           })}

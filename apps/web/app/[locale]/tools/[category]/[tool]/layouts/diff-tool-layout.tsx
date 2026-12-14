@@ -103,7 +103,7 @@ export function DiffToolLayout({
 
       // For diff renderer, return structured data so DiffViewer gets original/modified
       if (ui.outputRenderer === "diff") {
-        return data;
+        return { original: parsed.input1, modified: parsed.input2, ...data };
       }
 
       if (typeof data.output === "string") return data.output;
@@ -190,21 +190,21 @@ export function DiffToolLayout({
   const handleInput1Change = useCallback(
     (value: string) => {
       setInput1(value);
-      if (!value.trim() && !input2.trim()) {
+      if (!value.trim()) {
         reset();
       }
     },
-    [input2, reset]
+    [reset]
   );
 
   const handleInput2Change = useCallback(
     (value: string) => {
       setInput2(value);
-      if (!value.trim() && !input1.trim()) {
+      if (!value.trim()) {
         reset();
       }
     },
-    [input1, reset]
+    [reset]
   );
 
   const downloadFilename = useMemo(() => {

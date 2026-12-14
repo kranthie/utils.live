@@ -21,7 +21,14 @@ interface ToolStats {
  */
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const url = new URL(request.url);
-  const days = Math.min(parseInt(url.searchParams.get("days") ?? "7", 10), 90);
+  const requestedDays = Number(url.searchParams.get("days") ?? "7");
+  if (!Number.isSafeInteger(requestedDays) || requestedDays < 1) {
+    return Response.json(
+      { error: "days must be a positive integer" },
+      { status: 400 }
+    );
+  }
+  const days = Math.min(requestedDays, 90);
 
   const dates: string[] = [];
   const now = new Date();
@@ -32,37 +39,46 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   // List all keys for the date range
-  const toolStats: Record<string, EventCounts> = {};
+  const toolStats = new Map<string, EventCounts>();
 
   for (const date of dates) {
     const prefix = `stats:${date}:`;
-    const list = await env.ANALYTICS_KV.list({ prefix });
-    for (const key of list.keys) {
-      const toolId = key.name.slice(prefix.length);
-      const raw = await env.ANALYTICS_KV.get(key.name);
-      if (!raw) continue;
-      const counts = JSON.parse(raw) as EventCounts;
-      if (!toolStats[toolId]) {
-        toolStats[toolId] = { views: 0, executions: 0, copies: 0 };
+    let cursor: string | undefined;
+    do {
+      const list = await env.ANALYTICS_KV.list(
+        cursor ? { prefix, cursor } : { prefix }
+      );
+      for (let i = 0; i < list.keys.length; i += 100) {
+        const keys = list.keys.slice(i, i + 100).map((key) => key.name);
+        const values = await env.ANALYTICS_KV.get<EventCounts>(keys, "json");
+        for (const [key, counts] of values) {
+          if (!counts) continue;
+          const toolId = key.slice(prefix.length);
+          const total = toolStats.get(toolId) ?? {
+            views: 0,
+            executions: 0,
+            copies: 0,
+          };
+          total.views += counts.views;
+          total.executions += counts.executions;
+          total.copies += counts.copies;
+          toolStats.set(toolId, total);
+        }
       }
-      toolStats[toolId]!.views += counts.views;
-      toolStats[toolId]!.executions += counts.executions;
-      toolStats[toolId]!.copies += counts.copies;
-    }
+      cursor = list.list_complete ? undefined : list.cursor;
+    } while (cursor);
   }
 
-  const sorted: ToolStats[] = Object.entries(toolStats)
-    .map(([toolId, counts]) => ({ toolId, ...counts }))
-    .sort((a, b) => b.executions - a.executions);
+  const sorted: ToolStats[] = Array.from(toolStats, ([toolId, counts]) => ({
+    toolId,
+    ...counts,
+  })).sort((a, b) => b.executions - a.executions);
 
-  return new Response(
-    JSON.stringify({ days, tools: sorted }, null, 2),
-    {
-      headers: {
-        "Content-Type": "application/json",
-        "Access-Control-Allow-Origin": "https://utils.live",
-        "Cache-Control": "public, max-age=300",
-      },
-    }
-  );
+  return new Response(JSON.stringify({ days, tools: sorted }, null, 2), {
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "https://utils.live",
+      "Cache-Control": "public, max-age=300",
+    },
+  });
 };

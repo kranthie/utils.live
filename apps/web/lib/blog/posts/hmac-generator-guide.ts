@@ -8,9 +8,7 @@ export const hmacGeneratorGuide: BlogPost = {
   publishedAt: "2026-03-30",
   readingTimeMinutes: 9,
   category: "Crypto",
-  ctaTools: [
-    { name: "HMAC Generator", href: "/tools/crypto/hmac-generator" },
-  ],
+  ctaTools: [{ name: "HMAC Generator", href: "/tools/crypto/hmac-sha256" }],
   content: `## What Is HMAC?
 
 HMAC — Hash-based Message Authentication Code — is a specific construction for creating a Message Authentication Code (MAC) using a cryptographic hash function and a secret key. It was defined in [RFC 2104](https://www.rfc-editor.org/rfc/rfc2104) in 1997 and remains a foundational security primitive in modern web development.

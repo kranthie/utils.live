@@ -9,8 +9,8 @@ export const jsonFormatterValidatorGuide: BlogPost = {
   readingTimeMinutes: 9,
   category: "JSON",
   ctaTools: [
-    { name: "JSON Formatter", href: "/tools/json/json-formatter" },
-    { name: "JSON Validator", href: "/tools/json/json-validator" },
+    { name: "JSON Formatter", href: "/tools/json/formatter" },
+    { name: "JSON Validator", href: "/tools/json/validator" },
   ],
   content: `## What Is JSON?
 

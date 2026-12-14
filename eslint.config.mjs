@@ -21,7 +21,6 @@ export default tseslint.config(
       "**/out/**",
       "build/**",
       "next-env.d.ts",
-      "apps/web/functions/**",
     ],
   },
 
@@ -50,6 +49,7 @@ export default tseslint.config(
       parserOptions: {
         project: [
           "./tsconfig.json",
+          "./functions/tsconfig.json",
           "./apps/*/tsconfig.json",
           "./packages/*/tsconfig.json",
         ],
