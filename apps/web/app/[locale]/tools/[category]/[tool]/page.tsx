@@ -77,19 +77,22 @@ export async function generateMetadata({
     name: toolMessages?.name ?? meta.name,
     description: toolMessages?.description ?? meta.description,
   };
-  const seoDescription = getToolSeoDescription(
-    localizedMeta,
-    categoryInfo?.name ?? category
-  );
+  const seoDescription =
+    toolMessages?.seoDescription ??
+    getToolSeoDescription(localizedMeta, categoryInfo?.name ?? category);
 
   const localizedName = localizedMeta.name;
 
+  const title =
+    toolMessages?.seoTitle ??
+    `${localizedName} Online - Free ${categoryInfo?.name ?? category}`;
+
   return {
-    title: `${localizedName} Online - Free ${categoryInfo?.name ?? category}`,
+    title,
     description: seoDescription,
     keywords: meta.keywords,
     openGraph: {
-      title: `${localizedName} Online - Free ${categoryInfo?.name ?? category} | utils.live`,
+      title: `${title} | utils.live`,
       description: seoDescription,
       type: "website",
       url: `https://utils.live/tools/${category}/${toolSlug}`,
@@ -104,7 +107,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${localizedName} Online - Free ${categoryInfo?.name ?? category} | utils.live`,
+      title: `${title} | utils.live`,
       description: seoDescription,
       images: [
         {

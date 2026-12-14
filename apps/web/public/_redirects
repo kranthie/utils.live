@@ -1,3 +1,7 @@
+/en/tools/encoding/html-encode  /en/tools/encoding/html-entity-encode  301
+/en/tools/encoding/html-decode  /en/tools/encoding/html-entity-decode  301
+/en/tools/json/json-validator   /en/tools/json/validator               301
+/en/tools/json/json-formatter   /en/tools/json/formatter               301
 /tools/*    /en/tools/:splat    301
 /tools      /en/tools           301
 /about      /en/about           301

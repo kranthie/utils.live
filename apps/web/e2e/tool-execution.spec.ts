@@ -112,3 +112,20 @@ test("regex tester explains anchors beside the pattern field", async ({
   await typeInputAndWaitForOutput(page, "abc");
   expect(await getOutputText(page)).toContain('Match 1: "abc" (position 0-3)');
 });
+
+test("prime number checker explains a composite and links to factorization", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/math/prime-checker");
+  await expect(page).toHaveTitle(/Prime Number Checker – Is My Number Prime\?/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Prime Number Checker"
+  );
+  await typeInputAndWaitForOutput(page, "91");
+  expect(await getOutputText(page)).toBe(
+    "91 is not a prime number. 91 = 7 × 13."
+  );
+  await expect(
+    page.getByRole("link", { name: /^Prime Factorization/ })
+  ).toHaveAttribute("href", /\/tools\/math\/prime-factorization\/?$/);
+});

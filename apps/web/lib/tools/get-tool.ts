@@ -132,12 +132,25 @@ export const getRelatedTools = cache(
     const tool = getToolById(toolId);
     if (!tool) return [];
 
-    // Get tools in same category, excluding current tool
-    const categoryTools = getToolsByCategory(tool.meta.category)
-      .filter((t) => t.meta.id !== toolId)
-      .slice(0, limit);
-
-    return categoryTools.map((t) => toolToCardData(t));
+    const keywords = new Set(tool.meta.keywords);
+    return getToolsByCategory(tool.meta.category)
+      .filter((candidate) => candidate.meta.id !== toolId)
+      .map((candidate) => ({
+        candidate,
+        sharedKeywords: candidate.meta.keywords.filter((word) =>
+          keywords.has(word)
+        ).length,
+        sameSubgroup: Boolean(
+          tool.meta.subgroup && candidate.meta.subgroup === tool.meta.subgroup
+        ),
+      }))
+      .sort(
+        (a, b) =>
+          b.sharedKeywords - a.sharedKeywords ||
+          Number(b.sameSubgroup) - Number(a.sameSubgroup)
+      )
+      .slice(0, limit)
+      .map(({ candidate }) => toolToCardData(candidate));
   }
 );
 

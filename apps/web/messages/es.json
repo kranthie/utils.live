@@ -2880,6 +2880,8 @@
       },
       "prime-checker": {
         "name": "Verificador de Números Primos",
+        "seoTitle": "Comprobador de números primos – ¿Es primo mi número?",
+        "seoDescription": "Introduce un entero para saber si es primo. Si es compuesto, verás su menor factor primo y dos factores cuyo producto es el número. Funciona en tu navegador.",
         "description": "Verificador de Números Primos en línea gratuito — comprueba si un número es primo al instante en tu navegador. Ningún dato se almacena. Prueba de primalidad rápida para cualquier entero hasta el número entero más seguro."
       },
       "prime-factorization": {

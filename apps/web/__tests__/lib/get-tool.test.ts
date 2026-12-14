@@ -80,6 +80,13 @@ describe("getRelatedTools", () => {
     expect(related.every((t) => t.id !== "json/formatter")).toBe(true);
   });
 
+  it.each([
+    ["math/prime-checker", "math/prime-factorization"],
+    ["encoding/html-entity-encode", "encoding/html-entity-decode"],
+  ])("suggests the companion for %s first", (source, companion) => {
+    expect(getRelatedTools(source, 1)[0]?.id).toBe(companion);
+  });
+
   it("should respect the limit parameter", () => {
     const related = getRelatedTools("json/formatter", 2);
     expect(related.length).toBeLessThanOrEqual(2);
