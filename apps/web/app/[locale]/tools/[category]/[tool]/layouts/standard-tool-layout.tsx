@@ -9,7 +9,7 @@ import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
 import { presentStandardResult } from "@/lib/tools/standard-result";
-import { startToolHandoff } from "@/lib/tools/tool-handoff";
+import { startToolHandoff, type ToolHandoff } from "@/lib/tools/tool-handoff";
 import { InputPanel } from "@/components/editor/input-panel";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
@@ -118,7 +118,12 @@ export function StandardToolLayout({
         tool.id === "json/path-query" && typeof data.pointer === "string"
           ? data.pointer
           : undefined;
-      return { ...presentStandardResult(data), removal, pointer };
+      const hasRows =
+        pointer !== undefined &&
+        data.type === "array" &&
+        typeof data.output === "string" &&
+        !/^\[\s*\]$/.test(data.output);
+      return { ...presentStandardResult(data), removal, pointer, hasRows };
     },
     [tool.id, structuredInput]
   );
@@ -230,6 +235,12 @@ export function StandardToolLayout({
     result.sourceOptions === options
       ? result
       : null;
+  function openHandoff(transfer: ToolHandoff): void {
+    const fragment = startToolHandoff(transfer);
+    router.push(`/tools/${transfer.destination}${fragment}`);
+  }
+  const selectedRows =
+    current?.success && run?.data?.hasRows ? current.data : undefined;
   const removal = current?.success ? run?.data?.removal : undefined;
   const pointer = current?.success ? run?.data?.pointer : undefined;
   let mobileStatus: string | undefined;
@@ -288,7 +299,9 @@ export function StandardToolLayout({
           />
           <OutputPanel
             result={
-              tool.id === "image/exif-remover" || tool.id === "json/path-query"
+              tool.id === "image/exif-remover" ||
+              tool.id === "json/path-query" ||
+              tool.id === "json/to-csv"
                 ? current
                 : result
             }
@@ -304,16 +317,33 @@ export function StandardToolLayout({
         </ToolLayout>
       </div>
       {pointer !== undefined && (
-        <div
-          role="group"
-          aria-label="JSON Pointer"
-          className="flex flex-wrap items-center gap-2 text-sm"
-        >
-          <span>JSON Pointer</span>
-          <code className="break-all whitespace-pre-wrap">
-            {pointer || t("jsonPathRoot")}
-          </code>
-          <CopyButton size="sm" value={pointer} />
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <div
+            role="group"
+            aria-label="JSON Pointer"
+            className="flex min-w-0 flex-wrap items-center gap-2"
+          >
+            <span>JSON Pointer</span>
+            <code className="break-all whitespace-pre-wrap">
+              {pointer || t("jsonPathRoot")}
+            </code>
+            <CopyButton size="sm" value={pointer} />
+          </div>
+          {selectedRows !== undefined && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                openHandoff({
+                  destination: "json/to-csv",
+                  input: selectedRows,
+                  options: {},
+                })
+              }
+            >
+              {t("exportRowsAsCsv")}
+            </Button>
+          )}
         </div>
       )}
       {removal && (
@@ -334,10 +364,7 @@ export function StandardToolLayout({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
-              const fragment = startToolHandoff(handoff);
-              router.push(`/tools/${handoff.destination}${fragment}`);
-            }}
+            onClick={() => openHandoff(handoff)}
           >
             {handoff.destination === "math/prime-factorization"
               ? t("factorNumber")

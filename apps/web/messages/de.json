@@ -158,6 +158,7 @@
     "shell": {
       "jsonPathLabel": "Abfragepfad",
       "jsonPathHelp": "Mit $, .name oder [0] einen Wert auswählen. Schlüssel mit Satzzeichen in Anführungszeichen setzen, z. B. [\"a.b\"]. Der Download enthält den ausgewählten JSON-Text im Original.",
+      "exportRowsAsCsv": "Diese Zeilen als CSV exportieren",
       "jsonPathRoot": "Wurzel (leerer Zeiger)",
       "metadataAppearance": "Prüfe Ausrichtung und Farben in der Vorschau.",
       "metadataRemoved": "{bytes, number} Byte entfernt · {sections}",
