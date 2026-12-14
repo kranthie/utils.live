@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "{shortcut} を押すと、Tab キーの動作がインデントとフォーカス移動の間で切り替わります。",
+      "inputLabel": "エディター入力。{hint}"
+    },
     "input": {
       "goToProblem": "{line} 行 {column} 列に移動 — {message}",
       "title": "入力",

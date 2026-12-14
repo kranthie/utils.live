@@ -62,7 +62,14 @@ export function EditorFallback({
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       // Handle Tab key for indentation
-      if (e.key === "Tab") {
+      if (
+        e.key === "Tab" &&
+        !readOnly &&
+        !e.shiftKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
         e.preventDefault();
         const textarea = textareaRef.current;
         if (!textarea) return;
@@ -80,7 +87,7 @@ export function EditorFallback({
         });
       }
     },
-    [value, onChange]
+    [value, onChange, readOnly]
   );
 
   return (

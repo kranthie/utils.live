@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "{shortcut} 키를 눌러 Tab 키의 동작을 들여쓰기와 포커스 이동 사이에서 전환하세요.",
+      "inputLabel": "편집기 입력. {hint}"
+    },
     "input": {
       "goToProblem": "{line}행 {column}열로 이동 — {message}",
       "title": "입력",

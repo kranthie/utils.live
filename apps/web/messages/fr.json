@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Appuyez sur {shortcut} pour utiliser Tab pour indenter ou déplacer le focus.",
+      "inputLabel": "Saisie dans l’éditeur. {hint}"
+    },
     "input": {
       "goToProblem": "Aller à la ligne {line}, colonne {column} — {message}",
       "title": "Entrée",

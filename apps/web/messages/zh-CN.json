@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "按 {shortcut} 可在缩进和移动焦点之间切换 Tab 键的功能。",
+      "inputLabel": "编辑器输入。{hint}"
+    },
     "input": {
       "goToProblem": "转到第 {line} 行第 {column} 列 — {message}",
       "title": "输入",

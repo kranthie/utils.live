@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Pressione {shortcut} para alternar a função de Tab entre recuar o texto e mover o foco.",
+      "inputLabel": "Entrada do editor. {hint}"
+    },
     "input": {
       "goToProblem": "Ir para a linha {line}, coluna {column} — {message}",
       "title": "Entrada",

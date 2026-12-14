@@ -287,6 +287,10 @@
     }
   },
   "editor": {
+    "keyboard": {
+      "tabHint": "Нажмите {shortcut}, чтобы переключить Tab между отступом и перемещением фокуса.",
+      "inputLabel": "Поле редактора. {hint}"
+    },
     "input": {
       "goToProblem": "Перейти к строке {line}, столбцу {column} — {message}",
       "title": "Входные данные",
