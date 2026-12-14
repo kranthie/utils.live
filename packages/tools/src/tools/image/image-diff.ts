@@ -1,3 +1,4 @@
+import { samplePng, sampleChangedPng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -126,14 +127,12 @@ export const imageDiff = defineTool({
     examples: [
       {
         title: "Compare Screenshots",
-        description:
-          "Compare two screenshots and highlight pixel differences in red",
+        description: "Compare two test cards that differ inside one rectangle.",
         input: {
-          input1: "data:image/png;base64,iVBORw0KGgo... (first image)",
-          input2: "data:image/png;base64,iVBORw0KGgo... (second image)",
+          input1: samplePng,
+          input2: sampleChangedPng,
         },
-        output:
-          "data:image/png;base64,... (diff visualization with red-highlighted changes)",
+        output: "A PNG comparison highlighting the changed rectangle in red.",
       },
     ],
   },

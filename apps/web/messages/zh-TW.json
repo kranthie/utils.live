@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "分解這個數",
+      "filterRows": "篩選這些列",
+      "convertRows": "將篩選後的列轉換為 JSON",
       "options": "選項",
       "optionsCount": "({count})",
       "resetToDefaults": "重設為預設值",

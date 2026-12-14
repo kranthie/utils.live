@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -79,7 +80,7 @@ export const roundCorners = defineTool({
       {
         title: "Round Image Corners",
         description: "Apply 20px rounded corners to an image",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Image with rounded corners as data URL",
       },
     ],

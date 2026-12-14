@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -69,7 +70,7 @@ export const posterize = defineTool({
       {
         title: "Posterize Image",
         description: "Reduce image colors to create a poster-like effect",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Posterized image with reduced color levels",
       },
     ],

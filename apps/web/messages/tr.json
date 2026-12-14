@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "Bu sayıyı çarpanlarına ayır",
+      "filterRows": "Bu satırları filtrele",
+      "convertRows": "Filtrelenen satırları JSON’a dönüştür",
       "options": "Seçenekler",
       "optionsCount": "({count})",
       "resetToDefaults": "Varsayılan ayarlara sıfırla",

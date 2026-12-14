@@ -211,6 +211,7 @@ export default async function ToolPage({
 
         {/* Tool interface (client component) */}
         <ToolPageClient
+          key={meta.id}
           tool={meta}
           ui={ui}
           inputSchema={inputSchema}

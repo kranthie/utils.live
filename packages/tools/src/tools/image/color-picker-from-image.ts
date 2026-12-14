@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -140,9 +141,9 @@ export const colorPickerFromImage = defineTool({
       {
         title: "Sample Pixel Color",
         description: "Pick a color from specific coordinates in an image",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
+        input: samplePng,
         output:
-          "Color Picker\n============\n\nCoordinates: (0, 0)\nSample size: 1x1px\n\nColor Values:\n  HEX: #ff6b6b\n  RGB: rgb(255, 107, 107)\n  RGBA: rgba(255, 107, 107, 1.00)\n  HSL: hsl(0, 100%, 71%)",
+          "Color Picker\n============\n\nCoordinates: (0, 0)\nSample size: 1x1px\nImage size: 96x64px\n\nColor Values:\n  HEX: #214761\n  RGB: rgb(33, 71, 97)\n  RGBA: rgba(33, 71, 97, 1.00)\n  HSL: hsl(204, 49%, 25%)",
       },
     ],
   },

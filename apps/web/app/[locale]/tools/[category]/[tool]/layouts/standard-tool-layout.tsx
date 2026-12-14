@@ -4,6 +4,10 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
+import { useRouter } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
+import { getCsvHandoff } from "@/lib/tools/csv-handoff";
+import { startToolHandoff } from "@/lib/tools/tool-handoff";
 import { InputPanel } from "@/components/editor/input-panel";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
@@ -22,6 +26,7 @@ interface StandardToolLayoutProps {
   exampleInput?: string;
   exampleInputSeq?: number;
   sampleData?: string;
+  onLoadSample?: (() => void) | undefined;
   onCopy?: () => void;
   onExecuteReady: (fns: {
     execute: () => void;
@@ -42,10 +47,12 @@ export function StandardToolLayout({
   exampleInput,
   exampleInputSeq,
   sampleData: sampleDataProp,
+  onLoadSample,
   onCopy,
   onExecuteReady,
 }: StandardToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
+  const router = useRouter();
   const isMobile = useIsMobile();
   const [input, setInput] = useState("");
 
@@ -171,49 +178,92 @@ export function StandardToolLayout({
     return `${slug}-output-${Date.now()}${ext}`;
   }, [tool.name, ui.outputLanguage, ui.inputLanguage, result]);
 
+  const handoff = useMemo(() => {
+    if (
+      !result?.success ||
+      result.sourceInput !== input ||
+      result.sourceOptions !== options ||
+      typeof result.data !== "string"
+    )
+      return;
+    if (tool.id === "math/prime-checker" && Number(input) >= 2) {
+      return {
+        destination: "math/prime-factorization",
+        input: String(Number(input)),
+        options: {},
+      };
+    }
+    return getCsvHandoff(tool.id, input, result.data, options);
+  }, [result, input, options, tool.id]);
+
   return (
-    <div
-      className={cn(
-        "h-[calc(100vh-380px)] max-h-[700px] min-h-[400px]",
-        isMobile && "h-[50vh] max-h-[500px] min-h-[300px]"
-      )}
-    >
-      <ToolLayout
-        tool={{
-          id: tool.id,
-          name: tool.name,
-          description: tool.description,
-          icon: tool.icon ?? "🔧",
-          tier: tool.tier,
-        }}
-        inputLabel={inputLabel}
-        outputLabel={outputLabel}
+    <>
+      <div
+        className={cn(
+          "h-[calc(100vh-380px)] max-h-[700px] min-h-[400px]",
+          isMobile && "h-[50vh] max-h-[500px] min-h-[300px]"
+        )}
       >
-        <InputPanel
-          value={input}
-          onChange={handleInputChange}
-          language={structuredInput ? "json" : ui.inputLanguage}
-          placeholder={t("inputPlaceholder", {
-            toolName: tool.name.toLowerCase(),
-          })}
-          allowFileUpload={ui.allowFileUpload}
-          acceptedFileTypes={ui.acceptedFileTypes}
-          maxFileSize={ui.maxFileSize}
-          sampleData={
-            sampleDataProp ?? getSampleData(ui.inputLanguage, tool.category)
-          }
-        />
-        <OutputPanel
-          result={result}
-          rendererType={ui.outputRenderer}
-          language={ui.outputLanguage ?? ui.inputLanguage}
-          isLoading={isExecuting}
-          isAutoMode
-          htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
-          downloadFilename={downloadFilename}
-          onCopy={onCopy}
-        />
-      </ToolLayout>
-    </div>
+        <ToolLayout
+          tool={{
+            id: tool.id,
+            name: tool.name,
+            description: tool.description,
+            icon: tool.icon ?? "🔧",
+            tier: tool.tier,
+          }}
+          inputLabel={inputLabel}
+          outputLabel={outputLabel}
+        >
+          <InputPanel
+            value={input}
+            onChange={handleInputChange}
+            language={structuredInput ? "json" : ui.inputLanguage}
+            placeholder={t("inputPlaceholder", {
+              toolName: tool.name.toLowerCase(),
+            })}
+            onLoadSample={onLoadSample}
+            fileAsDataUrl={tool.category === "image" && !structuredInput}
+            allowFileUpload={
+              ui.allowFileUpload &&
+              !(tool.category === "image" && structuredInput)
+            }
+            acceptedFileTypes={ui.acceptedFileTypes}
+            maxFileSize={ui.maxFileSize}
+            sampleData={
+              sampleDataProp ?? getSampleData(ui.inputLanguage, tool.category)
+            }
+          />
+          <OutputPanel
+            result={result}
+            rendererType={ui.outputRenderer}
+            language={ui.outputLanguage ?? ui.inputLanguage}
+            isLoading={isExecuting}
+            isAutoMode
+            htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
+            downloadFilename={downloadFilename}
+            onCopy={onCopy}
+          />
+        </ToolLayout>
+      </div>
+      {handoff && (
+        <div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              const fragment = startToolHandoff(handoff);
+              router.push(`/tools/${handoff.destination}${fragment}`);
+            }}
+          >
+            {handoff.destination === "math/prime-factorization"
+              ? t("factorNumber")
+              : handoff.destination === "csv/filter"
+                ? t("filterRows")
+                : t("convertRows")}
+          </Button>
+        </div>
+      )}
+    </>
   );
 }

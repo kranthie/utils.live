@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
+import { ToolPreferenceMigration } from "@/components/providers/tool-preference-migration";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { KeyboardProvider } from "@/components/providers/keyboard-provider";
@@ -151,6 +152,7 @@ export default async function LocaleLayout({
           Skip to main content
         </a>
         <NextIntlClientProvider locale={locale} messages={messages}>
+          <ToolPreferenceMigration />
           <ThemeProvider>
             <KeyboardProvider>
               {children}

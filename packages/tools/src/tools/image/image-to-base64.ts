@@ -1,3 +1,4 @@
+import { samplePng, samplePngBase64 } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -49,8 +50,8 @@ export const imageToBase64 = defineTool({
       {
         title: "Extract Base64 from Data URL",
         description: "Extract the base64 string from an image data URL",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
-        output: "iVBORw0KGgo=",
+        input: { input: samplePng },
+        output: samplePngBase64,
       },
     ],
   },

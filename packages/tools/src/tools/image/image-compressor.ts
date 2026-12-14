@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -89,8 +90,8 @@ export const imageCompressor = defineTool({
         title: "Compress for Web",
         description:
           "Compress an image to 70% JPEG quality for faster web loading",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/jpeg;base64,... (compressed JPEG data URL)",
+        input: samplePng,
+        output: "A JPEG version of the test card.",
       },
     ],
   },

@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -52,8 +53,8 @@ export const imageToWebp = defineTool({
       {
         title: "Convert Image to WebP",
         description: "Convert an image to WebP format for smaller file sizes",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
-        output: "data:image/webp;base64,...",
+        input: { input: samplePng },
+        output: "A 96 × 64 WebP of the test card.",
       },
     ],
   },

@@ -1,3 +1,4 @@
+import { sampleJpeg } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -31,10 +32,9 @@ export const exifReader = defineTool({
     examples: [
       {
         title: "Read JPEG Metadata",
-        description: "Extract EXIF data from a JPEG photo",
-        input: "data:image/jpeg;base64,/9j/4AAQ... (JPEG image data URL)",
-        output:
-          "EXIF Reader\n===========\n\nReads EXIF metadata from JPEG images.\n\nSupported fields:\n  - Camera make/model\n  - Date taken\n  - Exposure settings\n  - GPS coordinates\n  - Image dimensions\n  - Color space\n  - Software\n\nInput: 56 chars\n\nNote: Full EXIF parsing requires binary data access available in the browser.",
+        description: "Load a small JPEG into the metadata reader.",
+        input: sampleJpeg,
+        output: `EXIF Reader\n===========\n\nReads EXIF metadata from JPEG images.\n\nSupported fields:\n  - Camera make/model\n  - Date taken\n  - Exposure settings\n  - GPS coordinates\n  - Image dimensions\n  - Color space\n  - Software\n\nInput: ${sampleJpeg.length} chars\n\nNote: Full EXIF parsing requires binary data access available in the browser.`,
       },
     ],
   },

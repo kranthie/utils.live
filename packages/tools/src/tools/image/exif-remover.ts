@@ -1,3 +1,4 @@
+import { sampleJpeg } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -222,10 +223,9 @@ export const exifRemover = defineTool({
     examples: [
       {
         title: "Strip JPEG Metadata",
-        description:
-          "Remove GPS location and camera info from a JPEG for privacy",
-        input: "data:image/jpeg;base64,/9j/4AAQ... (JPEG image data URL)",
-        output: "data:image/jpeg;base64,... (JPEG with metadata stripped)",
+        description: "Remove a synthetic Software tag from a JPEG.",
+        input: sampleJpeg,
+        output: "A JPEG with the synthetic Software tag removed.",
       },
     ],
   },

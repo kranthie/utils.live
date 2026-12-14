@@ -152,3 +152,53 @@ test("prime factorization explains the divisions and rejects partial integers", 
     page.getByText(/Enter a whole number from 2/).first()
   ).toBeVisible();
 });
+
+test("prime checker carries the original integer to factorization", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/math/prime-checker");
+  await typeInputAndWaitForOutput(page, "221");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Factor this number" }).click();
+  await expect(page).toHaveURL(/\/tools\/math\/prime-factorization\/?$/);
+  await expect(page.locator(".output-status-success")).toBeVisible();
+  expect(await getOutputText(page)).toContain("221 = 13 × 17");
+});
+
+test("image resizer sample downloads the actual 48 by 32 PNG", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/image/image-resizer");
+  await page.getByRole("button", { name: "Load sample data" }).click();
+  await expect(page.getByAltText("Output", { exact: true })).toBeVisible();
+  const file = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download", exact: true }).click();
+  const data = await readFile(await (await file).path());
+  expect(data.subarray(1, 4).toString()).toBe("PNG");
+  expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([48, 32]);
+});
+
+test("CSV handoff carries rows and preserves leading zeroes", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/csv/viewer");
+  await expect(page.locator(".monaco-editor").first()).toBeVisible();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "input.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("id,name\n001,Ada\n002,Eli"),
+    });
+  await page.getByRole("button", { name: "Filter these rows" }).click();
+  await expect(page).toHaveURL(/\/tools\/csv\/filter\/?$/);
+  await page
+    .getByRole("button", { name: "Convert filtered rows to JSON" })
+    .click();
+  await expect(page).toHaveURL(/\/tools\/csv\/to-json\/?$/);
+  await expect(page.locator(".output-status-success")).toBeVisible();
+  expect(JSON.parse(await getOutputText(page))).toEqual([
+    { id: "001", name: "Ada" },
+    { id: "002", name: "Eli" },
+  ]);
+});

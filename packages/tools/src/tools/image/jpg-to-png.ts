@@ -1,3 +1,4 @@
+import { sampleJpeg } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -46,8 +47,8 @@ export const jpgToPng = defineTool({
       {
         title: "Convert JPG to PNG",
         description: "Convert a JPEG image to lossless PNG format",
-        input: { input: "data:image/jpeg;base64,/9j/4AAQ..." },
-        output: "data:image/png;base64,...",
+        input: { input: sampleJpeg },
+        output: "A 96 × 64 PNG decoded from the JPEG test card.",
       },
     ],
   },

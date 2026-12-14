@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "Factorizar este número",
+      "filterRows": "Filtrar estas filas",
+      "convertRows": "Convertir las filas filtradas a JSON",
       "options": "Opciones",
       "optionsCount": "({count})",
       "resetToDefaults": "Restablecer valores predeterminados",

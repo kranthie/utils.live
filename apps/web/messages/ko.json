@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "이 수를 소인수분해",
+      "filterRows": "이 행 필터링",
+      "convertRows": "필터링한 행을 JSON으로 변환",
       "options": "옵션",
       "optionsCount": "({count})",
       "resetToDefaults": "기본값으로 재설정",

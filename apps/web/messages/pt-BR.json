@@ -106,6 +106,9 @@
   },
   "tools": {
     "shell": {
+      "factorNumber": "Fatorar este número",
+      "filterRows": "Filtrar estas linhas",
+      "convertRows": "Converter as linhas filtradas em JSON",
       "options": "Opções",
       "optionsCount": "({count})",
       "resetToDefaults": "Redefinir para padrões",

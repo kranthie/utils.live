@@ -55,7 +55,7 @@ export const RelatedTools = memo(function RelatedTools({
       <h3 className="text-lg font-semibold">{t("title")}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {filteredTools.map((tool) => (
-          <Link key={tool.id} href={`/tools/${tool.id}`}>
+          <Link key={tool.id} href={`/tools/${tool.id}`} className="min-w-0">
             <Card className="hover:border-primary/50 group transition-colors">
               <CardContent className="flex items-center gap-3 p-3">
                 <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">

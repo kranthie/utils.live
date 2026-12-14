@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -52,7 +53,7 @@ export const invertColors = defineTool({
       {
         title: "Invert Image Colors",
         description: "Create a color-negative version of an image",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Color-inverted image as data URL",
       },
     ],

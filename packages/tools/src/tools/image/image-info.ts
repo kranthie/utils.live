@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -73,9 +74,9 @@ export const imageInfo = defineTool({
       {
         title: "Inspect Image",
         description: "Get dimensions, format, and file size of an image",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
+        input: samplePng,
         output:
-          "Image Info\n==========\n\nMIME type: image/png\nFormat: PNG\nBase64 length: 1234 chars\nEstimated file size: 0.9 KB\n\nWidth: 200px\nHeight: 150px\nAspect ratio: 1.3333",
+          "Image Info\n==========\n\nMIME type: image/png\nFormat: PNG\nBase64 length: 276 chars\nEstimated file size: 207 B\nData URL length: 298 chars\n\nWidth: 96px\nHeight: 64px\nAspect ratio: 1.5000\nTotal pixels: 6,144",
       },
     ],
   },

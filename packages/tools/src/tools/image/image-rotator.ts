@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -78,7 +79,7 @@ export const imageRotator = defineTool({
       {
         title: "Rotate Image 90 Degrees",
         description: "Rotate an image 90 degrees clockwise",
-        input: { input: "data:image/png;base64,iVBORw0KGgo=" },
+        input: { input: samplePng },
         output: "Rotated image as data URL",
       },
     ],

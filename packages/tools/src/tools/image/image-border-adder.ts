@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -113,8 +114,8 @@ export const imageBorderAdder = defineTool({
       {
         title: "Black Photo Border",
         description: "Add a 10px black solid border around an image",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (bordered image data URL)",
+        input: samplePng,
+        output: "A 116 × 84 PNG with a 10 px black border.",
       },
     ],
   },

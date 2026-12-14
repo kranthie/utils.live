@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -138,9 +139,9 @@ export const imageHistogram = defineTool({
         title: "Analyze Color Distribution",
         description:
           "Generate a color histogram showing RGB channel statistics",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
+        input: samplePng,
         output:
-          "Image Histogram\n===============\n\nImage: 800x600px (480,000 pixels)\n\nChannel Statistics:\n  Red      : min=0, max=255, mean=128.5, mode=140\n  Green    : min=12, max=245, mean=115.2, mode=120",
+          "Image Histogram\n===============\n\nImage: 96x64px (6,144 pixels)\n\nChannel Statistics:\n  Red      : min=33, max=225, mean=106.0, mode=131\n  Green    : min=71, max=186, mean=141.4, mode=186\n  Blue     : min=87, max=174, mean=134.3, mode=174\n  Luminance: min=63, max=179, mean=130.0, mode=168",
       },
     ],
   },

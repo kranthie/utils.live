@@ -1,3 +1,4 @@
+import { samplePngBase64, samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -63,8 +64,8 @@ export const imageToDataUrl = defineTool({
         title: "Create Data URL from Base64",
         description:
           "Wrap a base64 string in a complete data URL with MIME type",
-        input: { input: "iVBORw0KGgo=" },
-        output: "data:image/png;base64,iVBORw0KGgo=",
+        input: { input: samplePngBase64 },
+        output: samplePng,
       },
     ],
   },

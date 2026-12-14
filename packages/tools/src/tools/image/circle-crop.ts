@@ -1,3 +1,4 @@
+import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -72,8 +73,8 @@ export const circleCrop = defineTool({
       {
         title: "Profile Avatar",
         description: "Crop a photo into a circular shape for a profile avatar",
-        input: "data:image/png;base64,iVBORw0KGgo... (image data URL)",
-        output: "data:image/png;base64,... (circle-cropped image data URL)",
+        input: samplePng,
+        output: "A PNG with a circular crop and transparent corners.",
       },
     ],
   },

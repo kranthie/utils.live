@@ -29,6 +29,10 @@ const optionsSchema = z.object({
     .boolean()
     .default(true)
     .describe("Convert numbers and booleans"),
+  trimValues: z
+    .boolean()
+    .default(true)
+    .describe("Trim spaces around headers and cell values"),
   skipEmptyLines: z.boolean().default(true).describe("Skip empty lines"),
 });
 
@@ -51,8 +55,10 @@ function execute(input: Input, options?: Options): Output {
       header,
       dynamicTyping,
       skipEmptyLines,
-      transformHeader: (h: string) => h.trim(),
-      transform: (v: string) => v.trim(),
+      ...((options?.trimValues ?? true) && {
+        transformHeader: (h: string) => h.trim(),
+        transform: (v: string) => v.trim(),
+      }),
     };
 
     if (delimiter) {
