@@ -1,13 +1,10 @@
-import { parseTree, type Node } from "jsonc-parser";
+import type { Node } from "jsonc-parser";
+import { parseSourceTree } from "./parse-source-tree";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import {
-  JSON_PARSE_ERROR,
-  JSON_INVALID_PATH,
-  JSON_PATH_NOT_FOUND,
-} from "../../core/error-codes";
+import { JSON_INVALID_PATH, JSON_PATH_NOT_FOUND } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("JSON string to query"),
@@ -115,22 +112,7 @@ function select(node: Node, segment: string | number, path: string): Node {
 
 function execute(input: Input, options?: Options): Output {
   const source = input.input;
-  let root: Node | undefined;
-  try {
-    // Validate strict JSON before locating offsets with the tolerant syntax tree.
-    JSON.parse(source);
-    root = parseTree(source);
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-  if (!root)
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: "Expected a JSON value.",
-    });
+  const root = parseSourceTree(source);
   const query = options?.query ?? "$";
   const segments = parsePath(query);
   let node = root;

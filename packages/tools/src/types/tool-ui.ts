@@ -60,7 +60,7 @@ export interface ToolUIConfig {
   outputLanguage?: MonacoLanguage;
 
   /** File format produced by the tool when it differs from the editor language. */
-  downloadFormat?: "ics" | "vcf" | "svg" | "json";
+  downloadFormat?: "ics" | "vcf" | "svg" | "json" | "csv";
 
   /**
    * Enable file upload in input panel.

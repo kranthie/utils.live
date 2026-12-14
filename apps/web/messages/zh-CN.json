@@ -158,6 +158,7 @@
     "shell": {
       "jsonPathLabel": "查询路径",
       "jsonPathHelp": "使用 $、.name 或 [0] 选择单个值。含标点的键请加引号，如 [\"a.b\"]。下载时保留所选 JSON 的原始文本。",
+      "exportRowsAsCsv": "将这些行导出为 CSV",
       "jsonPathRoot": "根节点（空指针）",
       "metadataAppearance": "请在预览中检查方向和颜色。",
       "metadataRemoved": "已移除 {bytes, number} 字节 · {sections}",
