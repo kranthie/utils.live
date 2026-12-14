@@ -1477,7 +1477,7 @@
       },
       "openapi-validator": {
         "name": "OpenAPI Validator",
-        "description": "Free online OpenAPI validator — check OpenAPI and Swagger specifications for structural errors, missing fields, and best-practice warnings instantly in your browser. No data is stored. Reports path count, operation count, and schema statistics."
+        "description": "Check JSON or YAML OpenAPI contracts for document, operation and response structure and unresolved local JSON Pointers. Review warnings for external references and jump to the original error in JSON."
       },
       "openapi-formatter": {
         "name": "OpenAPI Formatter",
