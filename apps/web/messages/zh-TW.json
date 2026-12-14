@@ -146,6 +146,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "請在預覽中檢查方向和色彩。",
+      "metadataRemoved": "已移除 {bytes, number} 位元組 · {sections}",
+      "noRemovableMetadata": "找不到可移除的中繼資料。",
       "checkDigit": "檢查碼",
       "factorNumber": "分解這個數",
       "filterRows": "篩選這些列",
@@ -2604,7 +2607,7 @@
       },
       "exif-remover": {
         "name": "EXIF 移除器",
-        "description": "免費線上 EXIF 移除器 — 在瀏覽器中立即從 JPEG 影像移除所有中繼資料以保護隱私。無資料儲存。移除相機資訊、GPS 位置、時間戳和軟體標籤。"
+        "description": "在本機移除 JPEG 和 PNG 檔案中內嵌的 EXIF、文字和 ICC 設定檔等中繼資料。影像資料保持壓縮狀態。移除方向資訊和色彩設定檔可能會改變顯示效果。"
       },
       "color-picker-from-image": {
         "name": "從影像取色",

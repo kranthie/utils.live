@@ -146,6 +146,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "プレビューで向きと色を確認してください。",
+      "metadataRemoved": "{bytes, number} バイトを削除 · {sections}",
+      "noRemovableMetadata": "削除対象のメタデータはありません。",
       "checkDigit": "チェックディジット",
       "factorNumber": "この数を素因数分解",
       "filterRows": "この行を絞り込む",
@@ -2604,7 +2607,7 @@
       },
       "exif-remover": {
         "name": "EXIF削除ツール",
-        "description": "無料オンラインEXIF削除ツール — JPEGからすべてのメタデータを削除してプライバシーを保護します。データは保存されません。カメラ情報、GPS位置、タイムスタンプ、ソフトウェアタグを削除。"
+        "description": "JPEG・PNG ファイルに埋め込まれた EXIF、テキスト、ICC プロファイルなどのメタデータをローカルで削除します。画像データは圧縮状態のままです。向き情報やカラープロファイルを削除すると、表示が変わる場合があります。"
       },
       "color-picker-from-image": {
         "name": "画像からのカラーピッカー",

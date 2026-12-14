@@ -101,7 +101,19 @@ export function StandardToolLayout({
         throw new Error(result.error?.message ?? "Tool execution failed");
       }
 
-      return presentStandardResult(result.data as Record<string, unknown>);
+      const data = result.data as Record<string, unknown>;
+      const removal =
+        tool.id === "image/exif-remover" &&
+        typeof data.bytesRemoved === "number" &&
+        Array.isArray(data.removedSections)
+          ? {
+              bytes: data.bytesRemoved,
+              sections: data.removedSections.filter(
+                (s): s is string => typeof s === "string"
+              ),
+            }
+          : undefined;
+      return { ...presentStandardResult(data), removal };
     },
     [tool.id, structuredInput]
   );
@@ -213,6 +225,7 @@ export function StandardToolLayout({
     result.sourceOptions === options
       ? result
       : null;
+  const removal = current?.success ? run?.data?.removal : undefined;
   let mobileStatus: string | undefined;
   if (current?.validation) {
     mobileStatus = outputText(
@@ -255,6 +268,7 @@ export function StandardToolLayout({
               toolName: tool.name.toLowerCase(),
             })}
             onLoadSample={onLoadSample}
+            clearOnFileSelection={tool.id === "image/exif-remover"}
             fileAsDataUrl={tool.category === "image" && !structuredInput}
             allowFileUpload={
               ui.allowFileUpload &&
@@ -267,7 +281,7 @@ export function StandardToolLayout({
             }
           />
           <OutputPanel
-            result={result}
+            result={tool.id === "image/exif-remover" ? current : result}
             rendererType={ui.outputRenderer}
             language={ui.outputLanguage ?? ui.inputLanguage}
             isLoading={isExecuting}
@@ -279,6 +293,19 @@ export function StandardToolLayout({
           />
         </ToolLayout>
       </div>
+      {removal && (
+        <p role="status" className="text-muted-foreground mt-2 text-sm">
+          {removal.sections.length
+            ? t("metadataRemoved", {
+                bytes: removal.bytes,
+                sections: removal.sections.join(", "),
+              })
+            : t("noRemovableMetadata")}
+          {removal.sections.some((section) =>
+            ["EXIF", "eXIf", "ICC", "iCCP"].includes(section)
+          ) && " " + t("metadataAppearance")}
+        </p>
+      )}
       {handoff && (
         <div>
           <Button

@@ -146,6 +146,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "Prüfe Ausrichtung und Farben in der Vorschau.",
+      "metadataRemoved": "{bytes, number} Byte entfernt · {sections}",
+      "noRemovableMetadata": "Keine entfernbaren Metadaten gefunden.",
       "checkDigit": "Prüfziffer",
       "factorNumber": "Diese Zahl faktorisieren",
       "filterRows": "Diese Zeilen filtern",
@@ -2604,7 +2607,7 @@
       },
       "exif-remover": {
         "name": "EXIF-Entferner",
-        "description": "Kostenloses Online-EXIF-Entfernungswerkzeug — entfernen Sie alle Metadaten aus JPEG-Bildern zum Schutz der Privatsphäre sofort in Ihrem Browser. Keine Daten werden gespeichert. Entfernt Kamerainformationen, GPS-Standort, Zeitstempel und Software-Tags."
+        "description": "Entferne eingebettete Metadaten aus JPEG- und PNG-Dateien lokal, einschließlich EXIF, Text und ICC-Profilen. Die Bilddaten bleiben komprimiert. Ohne Ausrichtungsdaten oder Farbprofile kann die Darstellung abweichen."
       },
       "color-picker-from-image": {
         "name": "Farbwähler aus Bild",

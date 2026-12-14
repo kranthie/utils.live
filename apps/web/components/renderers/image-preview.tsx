@@ -137,7 +137,7 @@ export function ImagePreview({
     >
       {/* Toolbar */}
       {showToolbar && (
-        <div className="bg-muted flex items-center justify-between border-b px-3 py-2">
+        <div className="bg-muted flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <span>{Math.round(zoom * 100)}%</span>
             {imageSize && (
@@ -146,7 +146,7 @@ export function ImagePreview({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex max-w-full flex-wrap items-center gap-1">
             {interactive && (
               <>
                 <Button

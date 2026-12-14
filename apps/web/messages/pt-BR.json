@@ -146,6 +146,9 @@
       }
     },
     "shell": {
+      "metadataAppearance": "Confira a orientação e as cores na prévia.",
+      "metadataRemoved": "{bytes, number} bytes removidos · {sections}",
+      "noRemovableMetadata": "Nenhum metadado removível encontrado.",
       "checkDigit": "Dígito verificador",
       "factorNumber": "Fatorar este número",
       "filterRows": "Filtrar estas linhas",
@@ -2604,7 +2607,7 @@
       },
       "exif-remover": {
         "name": "Removedor EXIF",
-        "description": "Removedor EXIF online gratuito — remova todos os metadados de imagens JPEG para proteger a privacidade instantaneamente no seu navegador. Nenhum dado é armazenado. Remove informações da câmera, localização GPS, timestamps e tags de software."
+        "description": "Remova localmente metadados incorporados em arquivos JPEG e PNG, como EXIF, texto e perfis ICC. Os dados da imagem permanecem compactados. A remoção da orientação e dos perfis de cores pode alterar a exibição."
       },
       "color-picker-from-image": {
         "name": "Seletor de Cor da Imagem",
