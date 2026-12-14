@@ -9,8 +9,8 @@ export const htmlEncoderDecoderGuide: BlogPost = {
   readingTimeMinutes: 8,
   category: "Encoding",
   ctaTools: [
-    { name: "HTML Encoder", href: "/tools/encoding/html-encode" },
-    { name: "HTML Decoder", href: "/tools/encoding/html-decode" },
+    { name: "HTML Encoder", href: "/tools/encoding/html-entity-encode" },
+    { name: "HTML Decoder", href: "/tools/encoding/html-entity-decode" },
   ],
   content: `## What Is HTML Encoding?
 

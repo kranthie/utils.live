@@ -9,7 +9,7 @@ export const colorPickerConverterGuide: BlogPost = {
   readingTimeMinutes: 9,
   category: "Color",
   ctaTools: [
-    { name: "Color Converter", href: "/tools/color/color-converter" },
+    { name: "Color Converter", href: "/tools/color/all-color-formats" },
   ],
   content: `## How Computers Represent Color
 
