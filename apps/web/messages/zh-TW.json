@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Cron 後續執行次數",
-        "description": "免費線上 cron 後續執行次數計算機 — 在瀏覽器中即時預覽任何 cron 運算式的後續執行時間。無資料儲存。顯示後續 N 次排定的執行次數及日期。"
+        "description": "指定起始時刻與 IANA 時區，預覽五欄位數字 Unix cron 表達式的執行排程。對照當地時間與 UTC，查看日光節約時間切換的影響。"
       },
       "cron-validator": {
         "name": "Cron 驗證工具",

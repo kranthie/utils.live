@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Cron 下次运行时间",
-        "description": "免费在线 cron 下次运行计算器 — 在浏览器中预览任何 cron 表达式的即将执行时间。不存储任何数据。显示后续 N 个计划运行及其日期。"
+        "description": "指定起始时刻和 IANA 时区，预览五字段数字 Unix cron 表达式的运行计划。对照当地时间和 UTC，查看夏令时切换的影响。"
       },
       "cron-validator": {
         "name": "Cron 验证器",

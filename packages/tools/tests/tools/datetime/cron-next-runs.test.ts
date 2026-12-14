@@ -141,4 +141,103 @@ describe("Cron Next Runs", () => {
       vi.useRealTimers();
     }
   });
+
+  it.each([
+    [
+      "0 0 29 2 *",
+      "2026-01-01T00:00:00Z",
+      "UTC",
+      [
+        "2028-02-29T00:00:00.000Z",
+        "2032-02-29T00:00:00.000Z",
+        "2036-02-29T00:00:00.000Z",
+      ],
+    ],
+    [
+      "0 0 1 1 *",
+      "2098-01-01T00:00:00Z",
+      "UTC",
+      [
+        "2099-01-01T00:00:00.000Z",
+        "2100-01-01T00:00:00.000Z",
+        "2101-01-01T00:00:00.000Z",
+      ],
+    ],
+    ["0 0 29 2 *", "2096-02-29T00:00:00Z", "UTC", ["2104-02-29T00:00:00.000Z"]],
+    [
+      "30 2 * * *",
+      "2026-03-07T08:00:00Z",
+      "America/New_York",
+      ["2026-03-09T06:30:00.000Z"],
+    ],
+    [
+      "30 1 * * *",
+      "2026-11-01T01:30:00-04:00",
+      "America/New_York",
+      ["2026-11-01T06:30:00.000Z"],
+    ],
+    [
+      "45,15 1 * * *",
+      "2026-11-01T04:00:00Z",
+      "America/New_York",
+      [
+        "2026-11-01T05:15:00.000Z",
+        "2026-11-01T05:45:00.000Z",
+        "2026-11-01T06:15:00.000Z",
+        "2026-11-01T06:45:00.000Z",
+      ],
+    ],
+    [
+      "0 0 * * *",
+      "2026-12-14T00:00:00Z",
+      "Asia/Kathmandu",
+      ["2026-12-14T18:15:00.000Z"],
+    ],
+    [
+      "0 0 * * *",
+      "2011-12-29T20:00:00Z",
+      "Pacific/Apia",
+      ["2011-12-30T10:00:00.000Z", "2011-12-31T10:00:00.000Z"],
+    ],
+  ] as const)(
+    "finds the next %s after %s in %s",
+    async (input, startAfter, timeZone, expected) => {
+      const result = await executeTool(
+        cronNextRuns,
+        { input },
+        { startAfter, timeZone, count: expected.length }
+      );
+      expect(result).toMatchObject({
+        success: true,
+        data: { nextRuns: expected },
+      });
+      if (result.success) expect(result.data.output).toContain(expected[0]);
+    }
+  );
+
+  it("distinguishes an impossible calendar date from an annual schedule", async () => {
+    const result = await executeTool(
+      cronNextRuns,
+      { input: "0 0 31 2 *" },
+      { timeZone: "UTC", startAfter: "2026-01-01T00:00:00Z" }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: { nextRuns: [] },
+    });
+    if (result.success) expect(result.data.output).toContain("400-year");
+  });
+
+  it.each([
+    { timeZone: "Moon/Base" },
+    { startAfter: "2026-11-01T01:30" },
+    { startAfter: "2025-02-29T00:00:00Z" },
+  ])("rejects invalid preview options %o", async (options) => {
+    const result = await executeTool(
+      cronNextRuns,
+      { input: "* * * * *" },
+      options
+    );
+    expect(result.success).toBe(false);
+  });
 });

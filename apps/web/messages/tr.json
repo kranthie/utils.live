@@ -2183,7 +2183,7 @@
       },
       "cron-next-runs": {
         "name": "Cron Next Runs",
-        "description": "Ücretsiz çevrimiçi cron sonraki çalışmalar hesaplayıcı — herhangi bir cron ifadesi için yaklaşan yürütme zamanlarını önizleyin anında tarayıcınızda. Veri depolanmaz. Sonraki N planlanan çalışmaları tarihlerle gösterir."
+        "description": "Beş sayısal alanlı Unix cron ifadelerinin sonraki çalışma zamanlarını seçtiğiniz başlangıç anı ve IANA saat dilimine göre görüntüleyin. Saat değişimlerinde yerel saati UTC ile karşılaştırın."
       },
       "cron-validator": {
         "name": "Cron Validator",
