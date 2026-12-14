@@ -70,6 +70,7 @@ export const vcardGenerator = defineTool({
     subgroup: "Calendar",
     tier: ToolTier.CLIENT,
     keywords: ["vcard", "vcf", "contact", "generate", "address book"],
+    ui: { downloadFormat: "vcf" },
     examples: [
       {
         title: "Business Contact",

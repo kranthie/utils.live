@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "文字コード判定の入力方法",
+      "pastedText": "貼り付けたテキスト",
+      "originalFile": "元のファイル",
+      "textHint": "貼り付けたテキストでは、文字が各文字コードで表現できるかを確認できます。文字コードをバイト単位で調べるには、元のファイルを選択してください。",
+      "originalTextFile": "元のテキストファイル",
+      "fileHint": "ファイルはこのブラウザー内で処理されます。バイト順マークがあれば Unicode の符号化形式を識別できます。マークのないファイルは複数の文字コードで解釈できる場合があります。",
+      "tooLarge": "{count, number} バイト以下のファイルを選択してください。",
+      "reading": "ファイルを読み込んでいます…",
+      "readError": "ファイルを読み込めませんでした。もう一度選択してください。",
+      "byteCount": "{count, number} バイト",
+      "firstBytes": "先頭のバイト",
+      "chooseEncoding": "エクスポートに使用する元の文字コードを選択",
+      "emptyFile": "（空のファイル）",
+      "previewHint": "プレビューには先頭の {count, number} 文字まで表示します。ダウンロードにはデコードした全文が UTF-8 で保存されます。",
+      "downloadText": "UTF-8 テキストをダウンロード",
+      "evidence": {
+        "validMark": "{encoding} のバイト順マークがあります。すべてのバイトを正常にデコードできました。",
+        "unsupportedMark": "{encoding} のバイト順マークがあります。UTF-32 のプレビューとエクスポートには対応していません。",
+        "invalidMark": "{encoding} のバイト順マークがあります。マークに続くバイト列はこの文字コードでは無効です。",
+        "validUtf8": "バイト順マークはありません。有効な UTF-8 です。プレビューを比較して意図したテキストを選択してください。",
+        "invalidUtf8": "バイト順マークはありません。無効な UTF-8 バイト列が含まれています。Windows-1252 として解釈できる可能性があります。",
+        "identicalText": "バイト順マークはありません。このバイト列は UTF-8 と Windows-1252 のどちらでも同じテキストになります。"
+      }
+    },
     "shell": {
       "factorNumber": "この数を素因数分解",
       "filterRows": "この行を絞り込む",
@@ -252,6 +277,8 @@
       "loadingImage": "画像プレビューを読み込み中...",
       "loadingColor": "色を読み込み中...",
       "loadingColors": "色を読み込み中...",
+      "validInput": "有効な入力",
+      "invalidInput": "無効な入力",
       "statusProcessing": "処理中...",
       "statusComplete": "実行が完了しました。",
       "statusProcessedIn": " {time}で処理されました。",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIFリーダー",
-        "description": "無料オンラインEXIFリーダー — JPEG画像からカメラメタデータ（メーカー、モデル、露出、ISO、GPS座標、タイムスタンプ）を即座に抽出します。データは保存されません。すべてのEXIF、IPTC、XMPタグを表示。"
+        "description": "ブラウザー内で JPEG 画像のサイズと、カメラ、画像の向き、日時、露出に関する EXIF 情報を確認できます。GPS 情報の有無だけを表示し、座標は表示しません。"
       },
       "exif-remover": {
         "name": "EXIF削除ツール",

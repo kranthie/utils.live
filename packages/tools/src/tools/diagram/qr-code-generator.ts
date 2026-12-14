@@ -1,5 +1,6 @@
 import { z } from "zod";
 import QRCode from "qrcode";
+import { modulesToSvg } from "./qr-svg";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -29,35 +30,6 @@ const outputSchema = z.object({
 
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
-
-/**
- * Convert the QR code module data from the qrcode library into an SVG string.
- */
-function modulesToSvg(
-  modules: { data: Uint8Array; size: number },
-  size: number,
-  darkColor: string,
-  lightColor: string
-): string {
-  const moduleCount = modules.size;
-  const moduleSize = Math.max(1, Math.floor(size / (moduleCount + 8)));
-  const quietZone = moduleSize * 4;
-  const totalSize = moduleCount * moduleSize + quietZone * 2;
-
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalSize} ${totalSize}" width="${size}" height="${size}">`;
-  svg += `<rect width="${totalSize}" height="${totalSize}" fill="${lightColor}"/>`;
-
-  for (let row = 0; row < moduleCount; row++) {
-    for (let col = 0; col < moduleCount; col++) {
-      if (modules.data[row * moduleCount + col]) {
-        svg += `<rect x="${quietZone + col * moduleSize}" y="${quietZone + row * moduleSize}" width="${moduleSize}" height="${moduleSize}" fill="${darkColor}"/>`;
-      }
-    }
-  }
-
-  svg += "</svg>";
-  return svg;
-}
 
 function execute(input: Input): Output {
   if (!input.text) {
@@ -105,6 +77,7 @@ export const qrCodeGenerator = defineTool({
     ],
     ui: {
       outputRenderer: "html",
+      downloadFormat: "svg",
     },
   },
   inputSchema,

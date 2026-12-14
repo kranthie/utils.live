@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "Eingabemodus zur Kodierungserkennung",
+      "pastedText": "Eingefügter Text",
+      "originalFile": "Originaldatei",
+      "textHint": "Mit eingefügtem Text lässt sich die Zeichenkompatibilität prüfen. Verwende die Originaldatei, um ihre Kodierung anhand der Bytes zu untersuchen.",
+      "originalTextFile": "Originaltextdatei",
+      "fileHint": "Die Dateien bleiben in diesem Browser. Eine Bytereihenfolge-Markierung (BOM) kann die Unicode-Kodierung kennzeichnen. Bei anderen Dateien sind mehrere gültige Interpretationen möglich.",
+      "tooLarge": "Wähle eine Datei mit höchstens {count, number} Byte.",
+      "reading": "Datei wird gelesen…",
+      "readError": "Die Datei konnte nicht gelesen werden. Wähle sie erneut aus.",
+      "byteCount": "{count, number} Byte",
+      "firstBytes": "Erste Bytes",
+      "chooseEncoding": "Quellkodierung für den Export auswählen",
+      "emptyFile": "(leere Datei)",
+      "previewHint": "Die Vorschau zeigt bis zu {count, number} Zeichen. Der Download enthält die vollständig dekodierte Datei in UTF-8.",
+      "downloadText": "UTF-8-Text herunterladen",
+      "evidence": {
+        "validMark": "BOM für {encoding} erkannt. Alle Bytes lassen sich dekodieren.",
+        "unsupportedMark": "BOM für {encoding} erkannt. Vorschau und Export sind für UTF-32 nicht verfügbar.",
+        "invalidMark": "BOM für {encoding} erkannt. Die Bytefolge nach der Markierung ist für diese Kodierung ungültig.",
+        "validUtf8": "Keine BOM erkannt. Die Datei ist gültiges UTF-8. Vergleiche die Vorschauen und wähle den erwarteten Text.",
+        "invalidUtf8": "Keine BOM erkannt. Die Datei enthält ungültiges UTF-8. Windows-1252 ist eine mögliche Interpretation.",
+        "identicalText": "Keine BOM erkannt. UTF-8 und Windows-1252 ergeben für diese Bytes denselben Text."
+      }
+    },
     "shell": {
       "factorNumber": "Diese Zahl faktorisieren",
       "filterRows": "Diese Zeilen filtern",
@@ -252,6 +277,8 @@
       "loadingImage": "Bildvorschau wird geladen...",
       "loadingColor": "Farbe wird geladen...",
       "loadingColors": "Farben werden geladen...",
+      "validInput": "Gültige Eingabe",
+      "invalidInput": "Ungültige Eingabe",
       "statusProcessing": "Verarbeitung läuft...",
       "statusComplete": "Ausführung abgeschlossen.",
       "statusProcessedIn": " Verarbeitet in {time}.",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIF-Leser",
-        "description": "Kostenloses Online-EXIF-Lesewerkzeug — extrahieren Sie Kamerametadaten einschließlich Hersteller, Modell, Belichtung, ISO, GPS-Koordinaten und Zeitstempel aus JPEG-Bildern sofort in Ihrem Browser. Keine Daten werden gespeichert. Zeigt alle EXIF-, IPTC- und XMP-Tags an."
+        "description": "Prüfen Sie die Abmessungen von JPEG-Bildern und lesen Sie EXIF-Angaben zu Kamera, Ausrichtung, Datum und Belichtung direkt im Browser. Sie sehen, ob GPS-Daten vorhanden sind. Die Koordinaten bleiben verborgen."
       },
       "exif-remover": {
         "name": "EXIF-Entferner",

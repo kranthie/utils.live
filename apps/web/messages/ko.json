@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "인코딩 감지 입력 방식",
+      "pastedText": "붙여넣은 텍스트",
+      "originalFile": "원본 파일",
+      "textHint": "붙여넣은 텍스트로는 문자 호환성을 확인할 수 있습니다. 인코딩을 바이트 단위로 살펴보려면 원본 파일을 사용하세요.",
+      "originalTextFile": "원본 텍스트 파일",
+      "fileHint": "파일은 이 브라우저 안에서 처리됩니다. 바이트 순서 표시로 유니코드 인코딩을 식별할 수 있습니다. 그 외의 파일은 여러 방식으로 해석될 수 있습니다.",
+      "tooLarge": "{count, number}바이트 이하의 파일을 선택하세요.",
+      "reading": "파일을 읽는 중…",
+      "readError": "파일을 읽을 수 없습니다. 다시 선택하세요.",
+      "byteCount": "{count, number}바이트",
+      "firstBytes": "첫 바이트",
+      "chooseEncoding": "내보내기에 사용할 원본 인코딩 선택",
+      "emptyFile": "(빈 파일)",
+      "previewHint": "미리보기에는 최대 {count, number}자가 표시됩니다. 다운로드 파일에는 디코딩한 전체 텍스트가 UTF-8로 저장됩니다.",
+      "downloadText": "UTF-8 텍스트 다운로드",
+      "evidence": {
+        "validMark": "{encoding} 바이트 순서 표시가 있습니다. 모든 바이트를 정상적으로 디코딩했습니다.",
+        "unsupportedMark": "{encoding} 바이트 순서 표시가 있습니다. UTF-32 파일의 미리보기와 내보내기는 지원되지 않습니다.",
+        "invalidMark": "{encoding} 바이트 순서 표시가 있습니다. 표시 뒤의 바이트열은 이 인코딩에서 유효하지 않습니다.",
+        "validUtf8": "바이트 순서 표시가 없습니다. 파일은 유효한 UTF-8입니다. 미리보기를 비교한 뒤 의도한 텍스트를 선택하세요.",
+        "invalidUtf8": "바이트 순서 표시가 없습니다. 파일에 유효하지 않은 UTF-8 바이트열이 있습니다. Windows-1252로 해석할 수 있습니다.",
+        "identicalText": "바이트 순서 표시가 없습니다. 이 바이트열은 UTF-8과 Windows-1252에서 같은 텍스트로 해석됩니다."
+      }
+    },
     "shell": {
       "factorNumber": "이 수를 소인수분해",
       "filterRows": "이 행 필터링",
@@ -252,6 +277,8 @@
       "loadingImage": "이미지 미리보기 로드 중...",
       "loadingColor": "색상 로드 중...",
       "loadingColors": "색상 로드 중...",
+      "validInput": "유효한 입력",
+      "invalidInput": "잘못된 입력",
       "statusProcessing": "처리 중...",
       "statusComplete": "실행 완료.",
       "statusProcessedIn": " {time}에 처리됨.",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIF 리더",
-        "description": "무료 온라인 EXIF 리더 — JPEG 이미지에서 카메라 제조사, 모델, 노출, ISO, GPS 좌표 및 타임스탐프를 포함한 메타데이터를 브라우저에서 즉시 추출합니다. 데이터는 저장되지 않습니다. 모든 EXIF, IPTC 및 XMP 태그를 표시합니다."
+        "description": "브라우저에서 JPEG 이미지의 크기와 카메라, 방향, 날짜, 노출에 관한 EXIF 정보를 확인하세요. GPS 정보는 포함 여부만 표시하며 좌표는 공개하지 않습니다."
       },
       "exif-remover": {
         "name": "EXIF 제거기",

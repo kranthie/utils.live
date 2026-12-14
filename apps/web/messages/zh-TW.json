@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "編碼偵測輸入方式",
+      "pastedText": "貼上的文字",
+      "originalFile": "原始檔案",
+      "textHint": "貼上文字可以檢查字元與編碼的相容性。如要查看編碼使用的實際位元組，請選擇原始檔案。",
+      "originalTextFile": "原始文字檔",
+      "fileHint": "檔案只會在這個瀏覽器中處理。位元組順序記號可用來辨識 Unicode 編碼，其他檔案則可能有多種有效的解讀方式。",
+      "tooLarge": "請選擇不超過 {count, number} 位元組的檔案。",
+      "reading": "正在讀取檔案…",
+      "readError": "無法讀取檔案，請重新選擇。",
+      "byteCount": "{count, number} 位元組",
+      "firstBytes": "開頭的位元組",
+      "chooseEncoding": "選擇匯出時使用的來源編碼",
+      "emptyFile": "（空白檔案）",
+      "previewHint": "預覽最多顯示 {count, number} 個字元。下載的檔案會以 UTF-8 儲存完整的解碼文字。",
+      "downloadText": "下載 UTF-8 文字",
+      "evidence": {
+        "validMark": "偵測到 {encoding} 位元組順序記號。所有位元組都已成功解碼。",
+        "unsupportedMark": "偵測到 {encoding} 位元組順序記號。目前無法預覽或匯出 UTF-32 檔案。",
+        "invalidMark": "偵測到 {encoding} 位元組順序記號。記號後的位元組序列在此編碼中無效。",
+        "validUtf8": "未偵測到位元組順序記號。這是有效的 UTF-8 檔案。請比較預覽並選擇符合預期的文字。",
+        "invalidUtf8": "未偵測到位元組順序記號。檔案包含無效的 UTF-8 位元組序列，Windows-1252 是一種可能的解讀方式。",
+        "identicalText": "未偵測到位元組順序記號。使用 UTF-8 或 Windows-1252 解碼這些位元組會得到相同的文字。"
+      }
+    },
     "shell": {
       "factorNumber": "分解這個數",
       "filterRows": "篩選這些列",
@@ -252,6 +277,8 @@
       "loadingImage": "載入圖片預覽中...",
       "loadingColor": "載入顏色中...",
       "loadingColors": "載入顏色中...",
+      "validInput": "輸入有效",
+      "invalidInput": "輸入無效",
       "statusProcessing": "處理中...",
       "statusComplete": "執行完成。",
       "statusProcessedIn": "已在 {time} 內完成處理。",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "EXIF 讀取器",
-        "description": "免費線上 EXIF 讀取器 — 在瀏覽器中立即從 JPEG 影像提取相機中繼資料，包括製造商、型號、曝光、ISO、GPS 座標和時間戳。無資料儲存。顯示所有 EXIF、IPTC 和 XMP 標籤。"
+        "description": "在瀏覽器本機查看 JPEG 影像尺寸，以及 EXIF 中的相機、方向、日期和曝光資訊。可檢查影像是否含有 GPS 資訊，實際座標不會顯示。"
       },
       "exif-remover": {
         "name": "EXIF 移除器",

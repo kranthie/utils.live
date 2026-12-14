@@ -1,4 +1,4 @@
-import type { ToolMeta } from "@utils-live/tools/constants";
+import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 
 /**
  * Name patterns that indicate a generator/structured-input tool.
@@ -137,6 +137,27 @@ export function getFileExtension(lang: string): string {
     plaintext: ".txt",
   };
   return extensions[lang] ?? ".txt";
+}
+
+const downloadMimeTypes = {
+  ics: "text/calendar;charset=utf-8",
+  vcf: "text/vcard;charset=utf-8",
+  svg: "image/svg+xml",
+};
+
+export function getToolDownload(
+  toolName: string,
+  ui: ToolUIConfig
+): { filename: string; mimeType: string } {
+  const slug = toolName.toLowerCase().replace(/\s+/g, "-");
+  const format = ui.downloadFormat;
+  const extension = format
+    ? `.${format}`
+    : getFileExtension(ui.outputLanguage ?? ui.inputLanguage);
+  return {
+    filename: `${slug}-output-${Date.now()}${extension}`,
+    mimeType: format ? downloadMimeTypes[format] : "text/plain",
+  };
 }
 
 /**

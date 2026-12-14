@@ -24,6 +24,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { CharsetDetectorModes } from "@/components/tools/charset-detector-modes";
 import { ToolDocumentation } from "@/components/tools/tool-documentation";
 import { takeToolHandoff } from "@/lib/tools/tool-handoff";
 import { RelatedTools } from "@/components/tools/related-tools";
@@ -66,7 +67,18 @@ interface ToolPageClientProps {
   examples: ToolExample[];
 }
 
-export function ToolPageClient({
+export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
+  if (props.tool.id === "encoding/charset-detector") {
+    return (
+      <CharsetDetectorModes maxFileSize={props.ui.maxFileSize}>
+        <ToolPageBody {...props} ui={{ ...props.ui, allowFileUpload: false }} />
+      </CharsetDetectorModes>
+    );
+  }
+  return <ToolPageBody {...props} />;
+}
+
+function ToolPageBody({
   tool,
   ui,
   inputSchema,

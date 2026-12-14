@@ -1,5 +1,6 @@
 import { z } from "zod";
 import QRCode from "qrcode";
+import { escapeAttribute } from "./qr-svg";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -49,23 +50,25 @@ function execute(input: Input): Output {
   const quietZone = moduleSize * 4;
   const totalSize = moduleCount * moduleSize + quietZone * 2;
 
+  const foreground = escapeAttribute(input.foreground);
+  const background = escapeAttribute(input.background);
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalSize} ${totalSize}" width="${input.size}" height="${input.size}">`;
-  svg += `<rect width="${totalSize}" height="${totalSize}" fill="${input.background}"/>`;
+  svg += `<rect width="${totalSize}" height="${totalSize}" fill="${background}"/>`;
 
   function drawModule(x: number, y: number, size: number): string {
     switch (input.moduleShape) {
       case "rounded":
-        return `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.3}" fill="${input.foreground}"/>`;
+        return `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.3}" fill="${foreground}"/>`;
       case "dots":
-        return `<circle cx="${x + size / 2}" cy="${y + size / 2}" r="${size * 0.4}" fill="${input.foreground}"/>`;
+        return `<circle cx="${x + size / 2}" cy="${y + size / 2}" r="${size * 0.4}" fill="${foreground}"/>`;
       case "diamond": {
         const cx = x + size / 2;
         const cy = y + size / 2;
         const h = size * 0.45;
-        return `<polygon points="${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}" fill="${input.foreground}"/>`;
+        return `<polygon points="${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}" fill="${foreground}"/>`;
       }
       default:
-        return `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="${input.foreground}"/>`;
+        return `<rect x="${x}" y="${y}" width="${size}" height="${size}" fill="${foreground}"/>`;
     }
   }
 
@@ -73,18 +76,18 @@ function execute(input: Input): Output {
     let p = "";
     const s = moduleSize;
     if (input.finderShape === "circle") {
-      p += `<circle cx="${px + 3.5 * s}" cy="${py + 3.5 * s}" r="${3.5 * s}" fill="${input.foreground}"/>`;
-      p += `<circle cx="${px + 3.5 * s}" cy="${py + 3.5 * s}" r="${2.5 * s}" fill="${input.background}"/>`;
-      p += `<circle cx="${px + 3.5 * s}" cy="${py + 3.5 * s}" r="${1.5 * s}" fill="${input.foreground}"/>`;
+      p += `<circle cx="${px + 3.5 * s}" cy="${py + 3.5 * s}" r="${3.5 * s}" fill="${foreground}"/>`;
+      p += `<circle cx="${px + 3.5 * s}" cy="${py + 3.5 * s}" r="${2.5 * s}" fill="${background}"/>`;
+      p += `<circle cx="${px + 3.5 * s}" cy="${py + 3.5 * s}" r="${1.5 * s}" fill="${foreground}"/>`;
     } else if (input.finderShape === "rounded") {
       const r = s;
-      p += `<rect x="${px}" y="${py}" width="${7 * s}" height="${7 * s}" rx="${r}" fill="${input.foreground}"/>`;
-      p += `<rect x="${px + s}" y="${py + s}" width="${5 * s}" height="${5 * s}" rx="${r * 0.7}" fill="${input.background}"/>`;
-      p += `<rect x="${px + 2 * s}" y="${py + 2 * s}" width="${3 * s}" height="${3 * s}" rx="${r * 0.5}" fill="${input.foreground}"/>`;
+      p += `<rect x="${px}" y="${py}" width="${7 * s}" height="${7 * s}" rx="${r}" fill="${foreground}"/>`;
+      p += `<rect x="${px + s}" y="${py + s}" width="${5 * s}" height="${5 * s}" rx="${r * 0.7}" fill="${background}"/>`;
+      p += `<rect x="${px + 2 * s}" y="${py + 2 * s}" width="${3 * s}" height="${3 * s}" rx="${r * 0.5}" fill="${foreground}"/>`;
     } else {
-      p += `<rect x="${px}" y="${py}" width="${7 * s}" height="${7 * s}" fill="${input.foreground}"/>`;
-      p += `<rect x="${px + s}" y="${py + s}" width="${5 * s}" height="${5 * s}" fill="${input.background}"/>`;
-      p += `<rect x="${px + 2 * s}" y="${py + 2 * s}" width="${3 * s}" height="${3 * s}" fill="${input.foreground}"/>`;
+      p += `<rect x="${px}" y="${py}" width="${7 * s}" height="${7 * s}" fill="${foreground}"/>`;
+      p += `<rect x="${px + s}" y="${py + s}" width="${5 * s}" height="${5 * s}" fill="${background}"/>`;
+      p += `<rect x="${px + 2 * s}" y="${py + 2 * s}" width="${3 * s}" height="${3 * s}" fill="${foreground}"/>`;
     }
     return p;
   }
@@ -148,6 +151,7 @@ export const styledQrCode = defineTool({
     ],
     ui: {
       outputRenderer: "html",
+      downloadFormat: "svg",
     },
   },
   inputSchema,

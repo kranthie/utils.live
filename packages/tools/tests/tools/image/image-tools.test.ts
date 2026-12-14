@@ -725,9 +725,11 @@ describe("EXIF Reader", () => {
     expect(exifReader.meta.category).toBe("image");
   });
 
-  it("should process EXIF read request", async () => {
+  it("should identify an unsupported PNG", async () => {
     const result = await executeTool(exifReader, { input: SAMPLE_BASE64 });
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.message).toContain("Unsupported image format");
   });
 
   it("should reject empty input", async () => {

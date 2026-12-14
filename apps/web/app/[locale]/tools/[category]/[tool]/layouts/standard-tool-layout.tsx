@@ -7,6 +7,7 @@ import { ToolLayout } from "@/components/tools/tool-layout";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
+import { presentStandardResult } from "@/lib/tools/standard-result";
 import { startToolHandoff } from "@/lib/tools/tool-handoff";
 import { InputPanel } from "@/components/editor/input-panel";
 import { OutputPanel } from "@/components/editor/output-panel";
@@ -14,7 +15,7 @@ import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
-import { getFileExtension, getSampleData } from "./utils";
+import { getToolDownload, getSampleData } from "./utils";
 
 interface StandardToolLayoutProps {
   structuredInput: boolean;
@@ -37,6 +38,10 @@ interface StandardToolLayoutProps {
   }) => void;
 }
 
+const getOutputText = (
+  data: ReturnType<typeof presentStandardResult>
+): string => data.output;
+
 export function StandardToolLayout({
   structuredInput,
   tool,
@@ -52,6 +57,7 @@ export function StandardToolLayout({
   onExecuteReady,
 }: StandardToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
+  const outputText = useTranslations("editor.output");
   const router = useRouter();
   const isMobile = useIsMobile();
   const [input, setInput] = useState("");
@@ -95,18 +101,25 @@ export function StandardToolLayout({
         throw new Error(result.error?.message ?? "Tool execution failed");
       }
 
-      const data = result.data as Record<string, unknown>;
-      if (typeof data.output === "string") return data.output;
-      if (data.output !== undefined) return JSON.stringify(data.output);
-      if (typeof data.markdown === "string") return data.markdown;
-      return JSON.stringify(data, null, 2);
+      return presentStandardResult(result.data as Record<string, unknown>);
     },
     [tool.id, structuredInput]
   );
 
-  const { result, isExecuting, execute, reset } = useToolExecution(
-    tool.id,
-    executeClientTool
+  const {
+    result: run,
+    isExecuting,
+    execute,
+    reset,
+  } = useToolExecution(tool.id, executeClientTool, { getOutputText });
+  const result = useMemo(
+    () =>
+      run && {
+        ...run,
+        data: run.data?.output,
+        validation: run.data?.validation,
+      },
+    [run]
   );
 
   // Track debounce state
@@ -171,12 +184,10 @@ export function StandardToolLayout({
   // when the output was produced, not when the component last rendered.
   // Intentional dep on `result`: the identity changes each execution, which
   // is when we want a fresh timestamp. `result` isn't otherwise read here.
-  const downloadFilename = useMemo(() => {
+  const download = useMemo(() => {
     void result;
-    const slug = tool.name.toLowerCase().replace(/\s+/g, "-");
-    const ext = getFileExtension(ui.outputLanguage ?? ui.inputLanguage);
-    return `${slug}-output-${Date.now()}${ext}`;
-  }, [tool.name, ui.outputLanguage, ui.inputLanguage, result]);
+    return getToolDownload(tool.name, ui);
+  }, [tool.name, ui, result]);
 
   const handoff = useMemo(() => {
     if (
@@ -196,6 +207,25 @@ export function StandardToolLayout({
     return getCsvHandoff(tool.id, input, result.data, options);
   }, [result, input, options, tool.id]);
 
+  const current =
+    !isExecuting &&
+    result?.sourceInput === input &&
+    result.sourceOptions === options
+      ? result
+      : null;
+  let mobileStatus: string | undefined;
+  if (current?.validation) {
+    mobileStatus = outputText(
+      current.validation.valid ? "validInput" : "invalidInput"
+    );
+    if (current.validation.diagnostic)
+      mobileStatus += ". " + current.validation.diagnostic;
+  } else if (current?.error) {
+    mobileStatus = outputText("statusFailed", {
+      message: current.error.message,
+    });
+  }
+
   return (
     <>
       <div
@@ -214,6 +244,7 @@ export function StandardToolLayout({
           }}
           inputLabel={inputLabel}
           outputLabel={outputLabel}
+          mobileStatus={mobileStatus}
         >
           <InputPanel
             value={input}
@@ -241,7 +272,8 @@ export function StandardToolLayout({
             isLoading={isExecuting}
             isAutoMode
             htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
-            downloadFilename={downloadFilename}
+            downloadFilename={download.filename}
+            downloadMimeType={download.mimeType}
             onCopy={onCopy}
           />
         </ToolLayout>

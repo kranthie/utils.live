@@ -89,6 +89,7 @@ export const icalGenerator = defineTool({
     subgroup: "Calendar",
     tier: ToolTier.CLIENT,
     keywords: ["ical", "ics", "calendar", "event", "generate"],
+    ui: { downloadFormat: "ics" },
     examples: [
       {
         title: "Team Meeting Event",

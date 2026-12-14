@@ -25,7 +25,8 @@ interface ToolResult<T> {
 
 type ExecutionStatus = "idle" | "executing" | "success" | "error";
 
-interface UseToolExecutionOptions {
+interface UseToolExecutionOptions<T> {
+  getOutputText?: (data: T) => string;
   /**
    * Callback when execution starts
    */
@@ -83,9 +84,9 @@ export function useToolExecution<T = unknown>(
     options?: Record<string, unknown>,
     signal?: AbortSignal
   ) => Promise<T> | T,
-  options: UseToolExecutionOptions = {}
+  options: UseToolExecutionOptions<T> = {}
 ): UseToolExecutionReturn<T> {
-  const { onStart, onSuccess, onError } = options;
+  const { onStart, onSuccess, onError, getOutputText } = options;
 
   const [result, setResult] = useState<ToolResult<T> | null>(null);
   const [status, setStatus] = useState<ExecutionStatus>("idle");
@@ -129,8 +130,11 @@ export function useToolExecution<T = unknown>(
         }
 
         const executionTime = performance.now() - startTime;
-        const outputStr =
-          typeof data === "string" ? data : JSON.stringify(data);
+        const outputStr = getOutputText
+          ? getOutputText(data)
+          : typeof data === "string"
+            ? data
+            : JSON.stringify(data);
 
         const toolResult: ToolResult<T> = {
           success: true,
@@ -172,6 +176,8 @@ export function useToolExecution<T = unknown>(
 
         const toolResult: ToolResult<T> = {
           success: false,
+          sourceInput: input,
+          sourceOptions: toolOptions,
           error: {
             code: isToolError
               ? (err as { code: string }).code
@@ -191,7 +197,7 @@ export function useToolExecution<T = unknown>(
         onError?.(error);
       }
     },
-    [executeFn, onStart, onSuccess, onError]
+    [executeFn, onStart, onSuccess, onError, getOutputText]
   );
 
   const reset = useCallback(() => {

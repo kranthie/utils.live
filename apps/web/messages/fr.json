@@ -105,6 +105,31 @@
     }
   },
   "tools": {
+    "charsetFile": {
+      "modeLabel": "Mode de saisie pour la détection de l’encodage",
+      "pastedText": "Texte collé",
+      "originalFile": "Fichier d’origine",
+      "textHint": "Le texte collé permet de vérifier la compatibilité des caractères. Utilisez le fichier d’origine pour examiner les octets de son encodage.",
+      "originalTextFile": "Fichier texte d’origine",
+      "fileHint": "Les fichiers restent dans ce navigateur. Une marque d’ordre des octets peut identifier un encodage Unicode. Les autres fichiers peuvent admettre plusieurs interprétations valides.",
+      "tooLarge": "Choisissez un fichier de {count, plural, one {# octet} other {# octets}} au maximum.",
+      "reading": "Lecture du fichier…",
+      "readError": "Impossible de lire le fichier. Sélectionnez-le à nouveau.",
+      "byteCount": "{count, plural, one {# octet} other {# octets}}",
+      "firstBytes": "Premiers octets",
+      "chooseEncoding": "Choisir l’encodage source pour l’exportation",
+      "emptyFile": "(fichier vide)",
+      "previewHint": "Les aperçus affichent jusqu’à {count, number} caractères. Le téléchargement contient le fichier décodé en entier et enregistré en UTF-8.",
+      "downloadText": "Télécharger le texte en UTF-8",
+      "evidence": {
+        "validMark": "Marque d’ordre des octets pour {encoding}. Tous les octets sont décodés correctement.",
+        "unsupportedMark": "Marque d’ordre des octets pour {encoding}. L’aperçu et l’exportation en UTF-32 ne sont pas disponibles.",
+        "invalidMark": "Marque d’ordre des octets pour {encoding}. La suite d’octets après la marque est invalide pour cet encodage.",
+        "validUtf8": "Aucune marque d’ordre des octets. Le fichier est un texte UTF-8 valide. Comparez les aperçus et choisissez le texte attendu.",
+        "invalidUtf8": "Aucune marque d’ordre des octets. Le fichier contient une séquence UTF-8 invalide. Windows-1252 est une interprétation possible.",
+        "identicalText": "Aucune marque d’ordre des octets. UTF-8 et Windows-1252 produisent le même texte pour ces octets."
+      }
+    },
     "shell": {
       "factorNumber": "Factoriser ce nombre",
       "filterRows": "Filtrer ces lignes",
@@ -252,6 +277,8 @@
       "loadingImage": "Chargement de l'aperçu d'image...",
       "loadingColor": "Chargement de la couleur...",
       "loadingColors": "Chargement des couleurs...",
+      "validInput": "Entrée valide",
+      "invalidInput": "Entrée non valide",
       "statusProcessing": "Traitement en cours...",
       "statusComplete": "Exécution terminée.",
       "statusProcessedIn": " Traité en {time}.",
@@ -2513,7 +2540,7 @@
       },
       "exif-reader": {
         "name": "Lecteur EXIF",
-        "description": "Lecteur EXIF gratuit en ligne — extrayez les métadonnées de l'appareil photo, y compris la marque, le modèle, l'exposition, l'ISO, les coordonnées GPS et les horodatages des images JPEG instantanément dans votre navigateur. Aucune donnée n'est stockée. Affiche tous les tags EXIF, IPTC et XMP."
+        "description": "Consultez les dimensions d’une image JPEG et ses données EXIF sur l’appareil photo, l’orientation, la date et l’exposition dans votre navigateur. Vérifiez la présence de données GPS sans afficher les coordonnées."
       },
       "exif-remover": {
         "name": "Suppression EXIF",
