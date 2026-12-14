@@ -126,3 +126,78 @@ test("UPC-E exports a barcode that scans and rejects an edited check digit", asy
     page.getByRole("button", { name: "Download", exact: true })
   ).toHaveCount(0);
 });
+
+test("OpenAPI JSON and YAML downloads preserve the API contract through a round trip", async ({
+  page,
+}) => {
+  const yamlPath = "/en/tools/api/openapi-to-json";
+  const yamlSource = `openapi: 3.1.0
+info:
+  title: Inventory
+  version: "001"
+  description: |
+    Inventory service.
+    Returns stock levels.
+servers:
+  - url: https://example.test
+x-controls: {"row\\tlabel": "before\\u0085after"}
+paths:
+  /items:
+    get:
+      responses:
+        '200': &success {description: OK, x-id: 9007199254740993}
+        default: *success
+`;
+  const upload = async (file: {
+    name: string;
+    mimeType: string;
+    buffer: Buffer;
+  }): Promise<void> => {
+    await expect(inputEditor(page)).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles(file);
+    await expect(page.locator(".output-status-success")).toBeVisible();
+  };
+
+  await page.goto(yamlPath);
+  await upload({
+    name: "inventory.yaml",
+    mimeType: "application/yaml",
+    buffer: Buffer.from(yamlSource),
+  });
+  const jsonFile = await readDownload(page, "json", "application/json");
+  const json = jsonFile.buffer.toString("utf8");
+  expect(JSON.parse(json) as unknown).toMatchObject({
+    info: {
+      title: "Inventory",
+      version: "001",
+      description: "Inventory service.\nReturns stock levels.\n",
+    },
+    servers: [{ url: "https://example.test" }],
+    "x-controls": { "row\tlabel": "before\u0085after" },
+    paths: {
+      "/items": { get: { responses: { default: { description: "OK" } } } },
+    },
+  });
+  expect(json.match(/9007199254740993/g)).toHaveLength(2);
+
+  await page.goto("/en/tools/api/json-to-openapi");
+  await upload({ ...jsonFile, mimeType: "application/json" });
+  const yamlFile = await readDownload(page, "yaml", "application/yaml");
+  const yamlText = yamlFile.buffer.toString("utf8");
+  expect(yamlText).toContain("openapi: 3.1.0");
+  expect(yamlText).toContain('"row\\tlabel": "before\\u0085after"');
+  await page.goto(yamlPath);
+  await upload({ ...yamlFile, mimeType: "application/yaml" });
+  const roundTrip = await readDownload(page, "json", "application/json");
+  expect(roundTrip.buffer.toString("utf8")).toBe(json);
+
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "invalid.yaml",
+    mimeType: "application/yaml",
+    buffer: Buffer.from("paths: ["),
+  });
+  await expect(page.getByText(/at line 1, column/i).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download", exact: true })
+  ).toHaveCount(0);
+});

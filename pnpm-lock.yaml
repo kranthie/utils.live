@@ -391,6 +391,9 @@ importers:
       turndown:
         specifier: 7.2.0
         version: 7.2.0
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
       zod:
         specifier: "catalog:"
         version: 4.6.7
@@ -9708,6 +9711,14 @@ packages:
     engines: { node: ">= 14.6" }
     hasBin: true
 
+  yaml@2.9.1:
+    resolution:
+      {
+        integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==,
+      }
+    engines: { node: ">= 14.6" }
+    hasBin: true
+
   yargs-parser@18.1.3:
     resolution:
       {
@@ -15638,6 +15649,8 @@ snapshots:
   yallist@3.1.1: {}
 
   yaml@2.8.2: {}
+
+  yaml@2.9.1: {}
 
   yargs-parser@18.1.3:
     dependencies:
