@@ -1,9 +1,16 @@
+import { findNodeAtLocation, parseTree, type Node } from "jsonc-parser";
+import { sourcePosition } from "../../core/errors";
+import {
+  checkOpenapiReferences,
+  isObject,
+  pointer,
+} from "./openapi-references";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  input: z.string().describe("OpenAPI spec in JSON format"),
+  input: z.string().describe("OpenAPI or Swagger document in JSON or YAML"),
 });
 
 const outputSchema = z.object({
@@ -11,6 +18,11 @@ const outputSchema = z.object({
   version: z.string().optional().describe("Detected OpenAPI/Swagger version"),
   errors: z.array(z.string()).describe("Validation errors"),
   warnings: z.array(z.string()).describe("Validation warnings"),
+  sourceDiagnostics: z
+    .array(
+      z.object({ message: z.string(), line: z.number(), column: z.number() })
+    )
+    .optional(),
   stats: z
     .object({
       paths: z.number(),
@@ -22,156 +34,230 @@ const outputSchema = z.object({
 });
 
 type Input = z.infer<typeof inputSchema>;
-type Output = z.infer<typeof outputSchema>;
+export type OpenapiValidationReport = z.infer<typeof outputSchema>;
 
-function execute(input: Input): Output {
+async function execute(input: Input): Promise<OpenapiValidationReport> {
   if (!input.input.trim()) {
     throw new Error("Input cannot be empty");
   }
 
-  let spec: Record<string, unknown>;
+  const stats = { paths: 0, operations: 0, schemas: 0, parameters: 0 };
+  const warnings: string[] = [];
+  const errors: string[] = [];
+  let document: unknown;
+  let isJson = false;
   try {
-    spec = JSON.parse(input.input) as Record<string, unknown>;
-  } catch {
+    // Validate both input formats with the same rules as the converter.
+    const { openapiYamlToJson } = await import("./openapi-serialization");
+    document = JSON.parse(openapiYamlToJson(input.input));
+    if (input.input.trimStart().startsWith("{")) {
+      try {
+        JSON.parse(input.input);
+        isJson = true;
+      } catch {
+        /* YAML flow mapping */
+      }
+    }
+  } catch (cause) {
+    const message =
+      cause instanceof Error ? cause.message : "Unable to read document";
+    const detail = `Invalid JSON or YAML: ${message}`;
+    const location =
+      isObject(cause) &&
+      typeof cause.line === "number" &&
+      typeof cause.column === "number" &&
+      cause.line > 0 &&
+      cause.column > 0
+        ? [{ message: detail, line: cause.line, column: cause.column }]
+        : undefined;
     return {
       valid: false,
-      errors: ["Invalid JSON: Could not parse the input as JSON"],
-      warnings: [],
-      stats: { paths: 0, operations: 0, schemas: 0, parameters: 0 },
+      errors: [detail],
+      warnings,
+      stats,
+      ...(location ? { sourceDiagnostics: location } : {}),
     };
   }
-
-  const errors: string[] = [];
-  const warnings: string[] = [];
-  let version: string | undefined;
-
-  // Detect version
-  if (spec.openapi) {
-    version = String(spec.openapi as string | number);
-    if (!version.startsWith("3.")) {
-      warnings.push(`Unusual OpenAPI version: ${version}`);
-    }
-  } else if (spec.swagger) {
-    const swaggerVersion = String(spec.swagger as string | number);
-    version = `Swagger ${swaggerVersion}`;
-    if (swaggerVersion !== "2.0") {
-      warnings.push(`Unusual Swagger version: ${swaggerVersion}`);
-    }
-  } else {
-    errors.push("Missing 'openapi' or 'swagger' version field");
+  if (!isObject(document)) {
+    return {
+      valid: false,
+      errors: ["Expected an OpenAPI object at the document root"],
+      warnings,
+      stats,
+    };
   }
-
-  // Validate info
-  if (!spec.info) {
-    errors.push("Missing required 'info' object");
-  } else {
-    const info = spec.info as Record<string, unknown>;
-    if (!info.title) errors.push("Missing required 'info.title'");
-    if (!info.version) errors.push("Missing required 'info.version'");
-    if (!info.description)
+  const spec = document;
+  const diagnostics: NonNullable<OpenapiValidationReport["sourceDiagnostics"]> =
+    [];
+  let tree: Node | undefined;
+  function error(path: (string | number)[], detail: string): void {
+    const message = path.length ? `${pointer(path)} — ${detail}` : detail;
+    errors.push(message);
+    if (isJson && diagnostics.length < 20) {
+      tree ??= parseTree(input.input);
+      const node = tree && findNodeAtLocation(tree, path);
+      if (node)
+        diagnostics.push({
+          message,
+          ...sourcePosition(input.input, node.offset),
+        });
+    }
+  }
+  const swagger = spec.swagger === "2.0";
+  const version =
+    typeof spec.openapi === "string"
+      ? spec.openapi
+      : swagger
+        ? "Swagger 2.0"
+        : undefined;
+  const modern =
+    typeof spec.openapi === "string" && /^3\.[12]\.\d+$/.test(spec.openapi);
+  const extended =
+    typeof spec.openapi === "string" && /^3\.2\./.test(spec.openapi);
+  if (spec.openapi !== undefined && spec.swagger !== undefined)
+    error([], "Use one version field, 'openapi' or 'swagger'");
+  if (
+    !swagger &&
+    !modern &&
+    !(typeof spec.openapi === "string" && /^3\.0\.\d+$/.test(spec.openapi))
+  ) {
+    error(
+      [],
+      "Expected an 'openapi' version in 3.0, 3.1 or 3.2, or 'swagger' set to the string '2.0'"
+    );
+  }
+  if (!isObject(spec.info)) error([], "Missing or invalid 'info' object");
+  else {
+    for (const key of ["title", "version"]) {
+      if (typeof spec.info[key] !== "string" || !spec.info[key].trim())
+        error(["info"], `Expected a nonempty string for info.${key}`);
+    }
+    if (!spec.info.description)
       warnings.push("Missing recommended 'info.description'");
-    if (!info.contact) warnings.push("Missing recommended 'info.contact'");
+    if (!spec.info.contact) warnings.push("Missing recommended 'info.contact'");
   }
 
-  // Validate paths
-  let pathCount = 0;
-  let operationCount = 0;
-  const validMethods = [
+  const methods = new Set([
     "get",
     "post",
     "put",
-    "delete",
     "patch",
-    "options",
+    "delete",
     "head",
-    "trace",
-  ];
+    "options",
+  ]);
+  if (!swagger) methods.add("trace");
+  if (extended) methods.add("query");
 
-  if (!spec.paths) {
-    warnings.push("No paths defined");
-  } else {
-    const paths = spec.paths as Record<string, unknown>;
-    pathCount = Object.keys(paths).length;
-
-    for (const [path, methods] of Object.entries(paths)) {
-      if (!path.startsWith("/")) {
-        errors.push(`Path '${path}' must start with '/'`);
-      }
-
-      if (typeof methods === "object" && methods !== null) {
-        for (const [method, operation] of Object.entries(
-          methods as Record<string, unknown>
-        )) {
-          if (method.startsWith("x-")) continue;
-          if (
-            method === "parameters" ||
-            method === "summary" ||
-            method === "description"
-          )
-            continue;
-
-          if (!validMethods.includes(method.toLowerCase())) {
-            errors.push(`Invalid HTTP method '${method}' in path '${path}'`);
-            continue;
-          }
-
-          operationCount++;
-          if (typeof operation === "object" && operation !== null) {
-            const op = operation as Record<string, unknown>;
-            if (!op.responses) {
-              errors.push(
-                `Missing 'responses' in ${method.toUpperCase()} ${path}`
-              );
-            }
-            if (!op.operationId) {
-              warnings.push(
-                `Missing 'operationId' in ${method.toUpperCase()} ${path}`
-              );
-            }
-          }
-        }
+  type Path = (string | number)[];
+  function checkOperation(value: unknown, path: Path): void {
+    if (!isObject(value)) return error(path, "Operation must be an object");
+    const topLevel =
+      (path[0] === "paths" || path[0] === "webhooks") &&
+      (path.length === 3 ||
+        (path.length === 4 && path[2] === "additionalOperations"));
+    if (topLevel) stats.operations++;
+    const label = topLevel
+      ? `${String(path.at(-1)).toUpperCase()} ${path[1]}`
+      : pointer(path);
+    if (!value.operationId) warnings.push(`Missing 'operationId' in ${label}`);
+    if (modern && value.responses === undefined) return;
+    if (!isObject(value.responses))
+      return error(path, `Expected a responses object in ${label}`);
+    const codes = Object.keys(value.responses).filter(
+      (code) => !code.startsWith("x-")
+    );
+    if (!codes.length)
+      error([...path, "responses"], "Define at least one response");
+    for (const code of codes) {
+      if (
+        code !== "default" &&
+        !(/^[1-5]\d{2}$/.test(code) || (!swagger && /^[1-5]XX$/.test(code)))
+      ) {
+        error([...path, "responses", code], `Invalid response code ${code}`);
       }
     }
   }
-
-  // Count schemas
-  let schemaCount = 0;
-  let parameterCount = 0;
-
-  if (spec.components && typeof spec.components === "object") {
-    const components = spec.components as Record<string, unknown>;
-    if (components.schemas && typeof components.schemas === "object") {
-      schemaCount = Object.keys(
-        components.schemas as Record<string, unknown>
-      ).length;
+  function checkPathItem(item: unknown, path: Path): void {
+    if (path[0] === "paths" && path.length === 2) {
+      stats.paths++;
+      if (!String(path[1]).startsWith("/"))
+        error(path, `Path '${path[1]}' must start with '/'`);
     }
-    if (components.parameters && typeof components.parameters === "object") {
-      parameterCount = Object.keys(
-        components.parameters as Record<string, unknown>
-      ).length;
+    if (!isObject(item)) return error(path, "Path item must be an object");
+    for (const [method, value] of Object.entries(item)) {
+      if (
+        methods.has(method) ||
+        method.startsWith("x-") ||
+        method === "$ref" ||
+        method === "parameters"
+      )
+        continue;
+      if (!swagger && ["summary", "description", "servers"].includes(method))
+        continue;
+      const location = [...path, method];
+      if (extended && method === "additionalOperations") {
+        if (!isObject(value))
+          error(location, "additionalOperations must be an object");
+        else
+          for (const verb of Object.keys(value)) {
+            if (methods.has(verb.toLowerCase()))
+              error(
+                [...location, verb],
+                "Use the corresponding fixed HTTP method field"
+              );
+          }
+      } else error(location, `Unknown path item field '${method}'`);
     }
-  } else if (spec.definitions && typeof spec.definitions === "object") {
-    schemaCount = Object.keys(
-      spec.definitions as Record<string, unknown>
-    ).length;
   }
-
-  // Servers validation (OpenAPI 3.x)
-  if (version && version.startsWith("3.") && !spec.servers) {
+  if (spec.paths !== undefined && !isObject(spec.paths))
+    error(["paths"], "paths must be an object");
+  if (spec.paths === undefined && !modern)
+    error([], "Missing required 'paths' object");
+  if (
+    modern &&
+    spec.paths === undefined &&
+    spec.components === undefined &&
+    spec.webhooks === undefined
+  )
+    error([], "Expected paths, components or webhooks");
+  if (modern && spec.webhooks !== undefined && !isObject(spec.webhooks))
+    error(["webhooks"], "webhooks must be an object");
+  if (spec.components !== undefined && !isObject(spec.components))
+    error(["components"], "components must be an object");
+  const catalog = isObject(spec.components) ? spec.components : {};
+  const schemas = swagger ? spec.definitions : catalog.schemas;
+  const parameters = swagger ? spec.parameters : catalog.parameters;
+  if (isObject(schemas)) stats.schemas = Object.keys(schemas).length;
+  if (isObject(parameters)) stats.parameters = Object.keys(parameters).length;
+  if (!swagger && version && !spec.servers)
     warnings.push("Missing 'servers' array (recommended for OpenAPI 3.x)");
-  }
-
+  checkOpenapiReferences(
+    spec,
+    error,
+    (path, message) => warnings.push(`${pointer(path)} — ${message}`),
+    (kind, value, path) => {
+      if (kind === "path") checkPathItem(value, path);
+      if (kind === "operation") checkOperation(value, path);
+      if (kind === "response") {
+        if (!isObject(value))
+          error(path, "Response must be an object or a reference");
+        else if (
+          !Object.hasOwn(value, "$ref") &&
+          (!extended || value.description !== undefined) &&
+          typeof value.description !== "string"
+        )
+          error(path, "Response needs a string description");
+      }
+    }
+  );
   return {
-    valid: errors.length === 0,
+    valid: !errors.length,
     version,
     errors,
     warnings,
-    stats: {
-      paths: pathCount,
-      operations: operationCount,
-      schemas: schemaCount,
-      parameters: parameterCount,
-    },
+    stats,
+    ...(diagnostics.length ? { sourceDiagnostics: diagnostics } : {}),
   };
 }
 
@@ -180,9 +266,23 @@ export const openapiValidator = defineTool({
     id: "api/openapi-validator",
     name: "OpenAPI Validator",
     description:
-      "Free online OpenAPI validator — check OpenAPI and Swagger specifications for structural errors, missing fields, and best-practice warnings instantly in your browser. No data is stored. Reports path count, operation count, and schema statistics.",
+      "Check JSON or YAML OpenAPI contracts for document, operation and response structure and unresolved local JSON Pointers. Review warnings for external references and jump to the original error in JSON.",
     category: "api",
     subgroup: "OpenAPI",
+    ui: {
+      inputLanguage: "yaml",
+      outputLanguage: "json",
+      downloadFormat: "json",
+      acceptedFileTypes: [
+        ".json",
+        ".yaml",
+        ".yml",
+        "application/json",
+        "application/yaml",
+        "text/yaml",
+        "text/plain",
+      ],
+    },
     tier: ToolTier.CLIENT,
     keywords: [
       "openapi",
