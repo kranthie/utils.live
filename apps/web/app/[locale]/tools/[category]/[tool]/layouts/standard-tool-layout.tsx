@@ -5,6 +5,7 @@ import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
 import { useRouter } from "@/i18n/navigation";
+import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
 import { presentStandardResult } from "@/lib/tools/standard-result";
@@ -113,7 +114,11 @@ export function StandardToolLayout({
               ),
             }
           : undefined;
-      return { ...presentStandardResult(data), removal };
+      const pointer =
+        tool.id === "json/path-query" && typeof data.pointer === "string"
+          ? data.pointer
+          : undefined;
+      return { ...presentStandardResult(data), removal, pointer };
     },
     [tool.id, structuredInput]
   );
@@ -226,6 +231,7 @@ export function StandardToolLayout({
       ? result
       : null;
   const removal = current?.success ? run?.data?.removal : undefined;
+  const pointer = current?.success ? run?.data?.pointer : undefined;
   let mobileStatus: string | undefined;
   if (current?.validation) {
     mobileStatus = outputText(
@@ -281,7 +287,11 @@ export function StandardToolLayout({
             }
           />
           <OutputPanel
-            result={tool.id === "image/exif-remover" ? current : result}
+            result={
+              tool.id === "image/exif-remover" || tool.id === "json/path-query"
+                ? current
+                : result
+            }
             rendererType={ui.outputRenderer}
             language={ui.outputLanguage ?? ui.inputLanguage}
             isLoading={isExecuting}
@@ -293,6 +303,19 @@ export function StandardToolLayout({
           />
         </ToolLayout>
       </div>
+      {pointer !== undefined && (
+        <div
+          role="group"
+          aria-label="JSON Pointer"
+          className="flex flex-wrap items-center gap-2 text-sm"
+        >
+          <span>JSON Pointer</span>
+          <code className="break-all whitespace-pre-wrap">
+            {pointer || t("jsonPathRoot")}
+          </code>
+          <CopyButton size="sm" value={pointer} />
+        </div>
+      )}
       {removal && (
         <p role="status" className="text-muted-foreground mt-2 text-sm">
           {removal.sections.length
