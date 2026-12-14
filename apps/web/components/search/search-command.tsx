@@ -181,6 +181,10 @@ export function SearchCommand({
             <button
               type="button"
               className="text-primary min-h-11 px-3 underline"
+              onKeyDown={(event) => {
+                // Let the native button handle Enter before the palette selects a result.
+                if (event.key === "Enter") event.stopPropagation();
+              }}
               onClick={() => {
                 input.current?.focus();
                 onRetry();
