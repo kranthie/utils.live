@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { Resvg } from "@resvg/resvg-js";
 import jsQR from "jsqr";
+import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 
 async function readDownload(
   page: Page,
@@ -88,3 +89,37 @@ for (const { tool, extension, mimeType, fields } of [
     );
   });
 }
+
+test("UPC-E exports a barcode that scans and rejects an edited check digit", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/diagram/upc-e-generator");
+  await page.getByRole("button", { name: "Load Example", exact: true }).click();
+  await expect(page.getByText("042100005264", { exact: true })).toBeVisible();
+  const file = await readDownload(page, "svg", "image/svg+xml");
+  const image = new Resvg(file.buffer, {
+    fitTo: { mode: "zoom", value: 3 },
+  }).render();
+  const wasm = await readFile(
+    require.resolve("zxing-wasm/reader/zxing_reader.wasm")
+  );
+  prepareZXingModule({
+    overrides: { wasmBinary: Uint8Array.from(wasm).buffer },
+  });
+  const scanned = await readBarcodes(image.asPng(), { formats: ["UPC-E"] });
+  // The reader normalizes the scanned UPC-E to its full GTIN-13.
+  expect(scanned).toHaveLength(1);
+  expect(scanned[0]?.text).toBe("0042100005264");
+  await expect(page.getByText("04252614", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: /Digits/i }).fill("04252615");
+  await expect(
+    page.getByRole("button", { name: "Download", exact: true })
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: /^Generate.*Enter$/ }).click();
+  await expect(
+    page.getByText(/Invalid check digit.*Expected 4/i).first()
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Download", exact: true })
+  ).toHaveCount(0);
+});

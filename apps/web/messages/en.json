@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "Check digit",
       "factorNumber": "Factor this number",
       "filterRows": "Filter these rows",
       "convertRows": "Convert filtered rows to JSON",

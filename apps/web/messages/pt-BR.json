@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "Dígito verificador",
       "factorNumber": "Fatorar este número",
       "filterRows": "Filtrar estas linhas",
       "convertRows": "Converter as linhas filtradas em JSON",

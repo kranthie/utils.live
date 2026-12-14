@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "검사 숫자",
       "factorNumber": "이 수를 소인수분해",
       "filterRows": "이 행 필터링",
       "convertRows": "필터링한 행을 JSON으로 변환",

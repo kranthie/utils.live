@@ -131,6 +131,7 @@
       }
     },
     "shell": {
+      "checkDigit": "校验位",
       "factorNumber": "分解这个数",
       "filterRows": "筛选这些行",
       "convertRows": "将筛选后的行转换为 JSON",
