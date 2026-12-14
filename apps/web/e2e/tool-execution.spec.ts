@@ -23,6 +23,30 @@ async function getOutputText(page: Page): Promise<string> {
   return readFile(path, "utf8");
 }
 
+// Include the editor and all first-run chunks in the optimized build's budget.
+async function expectFirstRunScriptBudget(page: Page): Promise<void> {
+  if (
+    !process.env.PLAYWRIGHT_STATIC_EXPORT &&
+    !page.url().startsWith("https://")
+  )
+    return;
+  const decodedBytes = await page.evaluate(() => {
+    const resources = performance.getEntriesByType(
+      "resource"
+    ) as PerformanceResourceTiming[];
+    return resources.reduce((bytes, resource) => {
+      const url = new URL(resource.name);
+      return url.origin === location.origin &&
+        url.pathname.startsWith("/_next/static/") &&
+        url.pathname.endsWith(".js")
+        ? bytes + resource.decodedBodySize
+        : bytes;
+    }, 0);
+  });
+  expect(decodedBytes).toBeGreaterThan(0);
+  expect(decodedBytes).toBeLessThan(2_500_000);
+}
+
 test.describe("Tool Execution", () => {
   test("JSON Formatter: pretty-prints minified JSON", async ({ page }) => {
     await page.goto("/en/tools/json/formatter");
@@ -36,6 +60,7 @@ test.describe("Tool Execution", () => {
     expect(output).toContain('"test"');
     expect(output).toContain('"value"');
     expect(output).toContain("123");
+    await expectFirstRunScriptBudget(page);
   });
 
   test("Base64 Encode: encodes text to base64", async ({ page }) => {
@@ -93,12 +118,14 @@ test("text diff displays both sides of a comparison", async ({ page }) => {
   await expect(
     page.getByRole("region", { name: "Modified content" })
   ).toContainText("The slow brown cat");
+  await expectFirstRunScriptBudget(page);
 });
 
 test("a generator can run immediately with defaults", async ({ page }) => {
   await page.goto("/en/tools/identifiers/ksuid-generator");
   await page.getByRole("button", { name: /^Generate.*Enter$/ }).click();
   expect(await getOutputText(page)).toMatch(/^[0-9A-Za-z]{27}$/);
+  await expectFirstRunScriptBudget(page);
 });
 
 test("regex tester explains anchors beside the pattern field", async ({

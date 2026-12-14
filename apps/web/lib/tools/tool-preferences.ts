@@ -91,8 +91,8 @@ export async function migrateLegacyPreferences(): Promise<void> {
     );
     if (!keys.length) return;
     // Only returning clients with old settings need schemas for tools they haven't reopened.
-    const [{ getToolById }, { toJSONSchema }] = await Promise.all([
-      import("@utils-live/tools"),
+    const [{ loadToolById }, { toJSONSchema }] = await Promise.all([
+      import("@utils-live/tools/runtime"),
       import("zod"),
     ]);
     for (const oldKey of keys) {
@@ -100,7 +100,7 @@ export async function migrateLegacyPreferences(): Promise<void> {
         ? "inputs"
         : "options";
       const id = oldKey.slice(legacyPrefixes[kind].length);
-      const tool = getToolById(id);
+      const tool = await loadToolById(id);
       const schema =
         kind === "inputs" ? tool?.inputSchema : tool?.optionsSchema;
       readPreferences(

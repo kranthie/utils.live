@@ -1,12 +1,16 @@
 import { beforeEach, expect, it } from "vitest";
-// Load the real catalog during collection. The migration assertions exercise
-// storage and schema filtering independently of the test runner's cold module load.
-import "@utils-live/tools";
+import { loadToolById } from "@utils-live/tools/runtime";
 import {
   migrateLegacyPreferences,
   readPreferences,
   savePreferences,
 } from "@/lib/tools/tool-preferences";
+
+// The migration test exercises storage and schema filtering with the actual definitions.
+await Promise.all([
+  loadToolById("jwt/jwt-encoder"),
+  loadToolById("network/curl-builder"),
+]);
 
 const secret = "synthetic-private-value";
 const schema = {
