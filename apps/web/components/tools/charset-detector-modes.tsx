@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { DownloadButton } from "@/components/shared/download-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -148,7 +148,7 @@ export function CharsetDetectorModes({
   children,
   maxFileSize,
 }: {
-  children: ReactNode;
+  children: (active: boolean) => ReactNode;
   maxFileSize: number;
 }): React.ReactElement {
   const t = useTranslations("tools.charsetFile");
@@ -160,15 +160,11 @@ export function CharsetDetectorModes({
         <TabsTrigger value="file">{t("originalFile")}</TabsTrigger>
       </TabsList>
       <TabsContent value="text" forceMount hidden={mode !== "text"}>
-        <Activity mode={mode === "text" ? "visible" : "hidden"}>
-          <p className="text-muted-foreground mb-3 text-sm">{t("textHint")}</p>
-          {children}
-        </Activity>
+        <p className="text-muted-foreground mb-3 text-sm">{t("textHint")}</p>
+        {children(mode === "text")}
       </TabsContent>
       <TabsContent value="file" forceMount hidden={mode !== "file"}>
-        <Activity mode={mode === "file" ? "visible" : "hidden"}>
-          <FileInspector maxFileSize={maxFileSize} />
-        </Activity>
+        <FileInspector maxFileSize={maxFileSize} />
       </TabsContent>
     </Tabs>
   );

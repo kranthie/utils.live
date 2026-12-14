@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -363,7 +363,8 @@ export function RegexTesterModes({
   children,
 }: {
   children: (
-    rememberOptions: (values: Record<string, unknown>) => void
+    rememberOptions: (values: Record<string, unknown>) => void,
+    active: boolean
   ) => ReactNode;
 }): React.ReactElement {
   const t = useTranslations("tools.regexSuite");
@@ -390,9 +391,7 @@ export function RegexTesterModes({
         <TabsTrigger value="suite">{t("suite")}</TabsTrigger>
       </TabsList>
       <TabsContent value="single" forceMount hidden={mode !== "single"}>
-        <Activity mode={mode === "single" ? "visible" : "hidden"}>
-          {children(rememberOptions)}
-        </Activity>
+        {children(rememberOptions, mode === "single")}
       </TabsContent>
       <TabsContent value="suite" forceMount hidden={mode !== "suite"}>
         {initial && <SuiteEditor initial={initial} />}

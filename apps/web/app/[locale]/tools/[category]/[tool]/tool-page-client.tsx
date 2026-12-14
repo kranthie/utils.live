@@ -78,15 +78,25 @@ export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
   if (props.tool.id === "encoding/charset-detector") {
     return (
       <CharsetDetectorModes maxFileSize={props.ui.maxFileSize}>
-        <ToolPageBody {...props} ui={{ ...props.ui, allowFileUpload: false }} />
+        {(active) => (
+          <ToolPageBody
+            {...props}
+            shortcutsEnabled={active}
+            ui={{ ...props.ui, allowFileUpload: false }}
+          />
+        )}
       </CharsetDetectorModes>
     );
   }
   if (props.tool.id === "regex/regex-tester") {
     return (
       <RegexTesterModes>
-        {(rememberOptions) => (
-          <ToolPageBody {...props} onRegexOptionsChange={rememberOptions} />
+        {(rememberOptions, active) => (
+          <ToolPageBody
+            {...props}
+            shortcutsEnabled={active}
+            onRegexOptionsChange={rememberOptions}
+          />
         )}
       </RegexTesterModes>
     );
@@ -103,8 +113,10 @@ function ToolPageBody({
   relatedTools,
   examples,
   onRegexOptionsChange,
+  shortcutsEnabled = true,
 }: ToolPageClientProps & {
   onRegexOptionsChange?: (options: Record<string, unknown>) => void;
+  shortcutsEnabled?: boolean;
 }): React.ReactElement {
   const t = useTranslations("tools.shell");
   // Determine tool variant
@@ -291,7 +303,7 @@ function ToolPageBody({
     () => {
       handleExecute();
     },
-    { preventDefault: true }
+    { preventDefault: true, enabled: shortcutsEnabled }
   );
 
   // Keep plain Escape available to dismiss editors, menus and dialogs.
@@ -300,7 +312,7 @@ function ToolPageBody({
     () => {
       resetFnRef.current();
     },
-    { preventDefault: false }
+    { preventDefault: false, enabled: shortcutsEnabled }
   );
 
   // Options schema formatting
