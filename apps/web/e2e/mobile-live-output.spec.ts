@@ -36,3 +36,20 @@ test("mobile live output updates inline and jumps only when requested", async ({
   await expect(editor.locator(".view-lines")).toContainText("1024");
   await expect(editor).toBeInViewport();
 });
+
+test("mobile live output recovers when the same input is restored immediately", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/json/formatter");
+  const editor = inputEditor(page);
+  const output = page.getByRole("region", { name: "Output", exact: true });
+  const text = "7";
+  await editor.locator(".view-lines").tap();
+  await page.keyboard.insertText(text);
+  await expect(output.locator(".view-lines")).toHaveText(text);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.insertText(text);
+  await expect(editor.locator(".view-lines")).toHaveText(text);
+  await expect(output.locator(".view-lines")).toHaveText(text);
+  await expect(output.getByRole("button", { name: "Download" })).toBeVisible();
+});

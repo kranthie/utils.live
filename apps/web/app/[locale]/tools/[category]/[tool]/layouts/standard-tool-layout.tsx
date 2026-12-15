@@ -144,12 +144,13 @@ export function StandardToolLayout({
   // Track debounce state
   const isDebouncing = input.trim() !== "" && input !== debouncedInput;
 
-  // Auto-execute on input change
+  // A quick clear and restore can leave the debounced value unchanged.
+  // Recheck the current input too, and never run an older value on an option edit.
   useEffect(() => {
-    if (debouncedInput.trim()) {
+    if (input === debouncedInput && input.trim()) {
       void execute(debouncedInput, options);
     }
-  }, [debouncedInput, options, execute]);
+  }, [input, debouncedInput, options, execute]);
 
   // Store latest values in refs to avoid re-render loop
   const inputRef = useRef(input);
