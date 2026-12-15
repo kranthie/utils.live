@@ -119,7 +119,7 @@ test("regex workspace separates adjacent matches and wraps long matches on a pho
   await page.goto(route);
   await page
     .getByRole("textbox", { name: "Pattern", exact: true })
-    .fill("a|b+\\nc");
+    .fill("a|b+\\r?\\nc");
   const source = "aa" + "b".repeat(70) + "\nc";
   await inputEditor(page).locator(".view-lines").click();
   await page.keyboard.insertText(source);
@@ -147,7 +147,8 @@ test("regex workspace separates adjacent matches and wraps long matches on a pho
   expect(first!.right).toBeLessThanOrEqual(second!.left);
   expect(long!.height).toBeGreaterThan(first!.height);
   expect(long!.overflows).toBe(false);
-  expect(long!.text).toBe(source.slice(2));
+  // Monaco uses the platform line ending when editing an empty model.
+  expect(long!.text).toMatch(/^b{70}\r?\nc$/);
   await matches.nth(1).click();
   await expect(view).toContainText("Position 1–2");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
