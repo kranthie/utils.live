@@ -101,7 +101,10 @@ export function ShareButton({
               aria-label="Share"
             >
               {shared ? (
-                <Check className="text-green-500" size={iconSize} />
+                <Check
+                  className="text-green-700 dark:text-green-300"
+                  size={iconSize}
+                />
               ) : (
                 <Share2 size={iconSize} />
               )}
@@ -126,7 +129,10 @@ export function ShareButton({
           aria-label="Share"
         >
           {copied ? (
-            <Check className="text-green-500" size={iconSize} />
+            <Check
+              className="text-green-700 dark:text-green-300"
+              size={iconSize}
+            />
           ) : (
             <Share2 size={iconSize} />
           )}

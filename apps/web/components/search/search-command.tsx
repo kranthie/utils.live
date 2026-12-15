@@ -210,12 +210,14 @@ export function SearchCommand({
               >
                 <Search className="text-muted-foreground mr-2 h-4 w-4" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate">{result.tool.name}</span>
+                  <span className="min-w-0 wrap-anywhere">
+                    {result.tool.name}
+                  </span>
                   <span className="text-muted-foreground truncate text-xs">
                     {toolIntro(result.tool.description)}
                   </span>
                 </div>
-                <ArrowRight className="ml-2 h-4 w-4 opacity-50" />
+                <ArrowRight className="text-muted-foreground ml-2 h-4 w-4" />
               </CommandItem>
             ))}
           </CommandGroup>
@@ -231,8 +233,8 @@ export function SearchCommand({
                 onSelect={(): void => handleToolSelect(tool)}
               >
                 <Clock className="text-muted-foreground mr-2 h-4 w-4" />
-                <span className="truncate">{tool.name}</span>
-                <ArrowRight className="ml-auto h-4 w-4 opacity-50" />
+                <span className="min-w-0 wrap-anywhere">{tool.name}</span>
+                <ArrowRight className="text-muted-foreground ml-auto h-4 w-4" />
               </CommandItem>
             ))}
           </CommandGroup>
@@ -251,12 +253,12 @@ export function SearchCommand({
                 >
                   <Star className="text-muted-foreground mr-2 h-4 w-4" />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate">{tool.name}</span>
+                    <span className="min-w-0 wrap-anywhere">{tool.name}</span>
                     <span className="text-muted-foreground truncate text-xs">
                       {toolIntro(tool.description)}
                     </span>
                   </div>
-                  <ArrowRight className="ml-2 h-4 w-4 opacity-50" />
+                  <ArrowRight className="text-muted-foreground ml-2 h-4 w-4" />
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -276,7 +278,7 @@ export function SearchCommand({
                 >
                   <LucideIcon name={category.icon} className="mr-2 h-5 w-5" />
                   <span>{category.name}</span>
-                  <ArrowRight className="ml-auto h-4 w-4 opacity-50" />
+                  <ArrowRight className="text-muted-foreground ml-auto h-4 w-4" />
                 </CommandItem>
               ))}
             </CommandGroup>

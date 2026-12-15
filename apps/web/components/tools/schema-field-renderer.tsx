@@ -83,8 +83,11 @@ export function SchemaFieldRenderer({
   // Boolean field - render as switch
   if (field.type === "boolean") {
     return (
-      <div key={fieldKey} className="flex items-center justify-between py-2">
-        <div className="space-y-0.5">
+      <div
+        key={fieldKey}
+        className="flex items-center justify-between gap-3 py-2"
+      >
+        <div className="min-w-0 space-y-0.5 wrap-anywhere">
           <label htmlFor={id} className="cursor-pointer text-sm font-medium">
             {label}
             {isRequired && <span className="text-destructive ml-1">*</span>}

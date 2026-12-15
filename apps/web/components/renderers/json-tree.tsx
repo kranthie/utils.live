@@ -56,40 +56,21 @@ export function JsonTree({
     }
   }, [parsedData]);
 
-  // Custom styles to match our theme
-  const customStyles = isDark
-    ? {
-        ...darkStyles,
-        container: "bg-transparent",
-        basicChildStyle: "pl-4",
-        label: "text-purple-400 mr-2",
-        nullValue: "text-gray-500",
-        undefinedValue: "text-gray-500",
-        stringValue: "text-green-400",
-        booleanValue: "text-blue-400",
-        numberValue: "text-yellow-400",
-        otherValue: "text-gray-400",
-        punctuation: "text-gray-500",
-        collapseIcon: "text-gray-400 cursor-pointer",
-        expandIcon: "text-gray-400 cursor-pointer",
-        collapsedContent: "text-gray-500",
-      }
-    : {
-        ...defaultStyles,
-        container: "bg-transparent",
-        basicChildStyle: "pl-4",
-        label: "text-purple-600 mr-2",
-        nullValue: "text-gray-500",
-        undefinedValue: "text-gray-500",
-        stringValue: "text-green-600",
-        booleanValue: "text-blue-600",
-        numberValue: "text-yellow-600",
-        otherValue: "text-gray-600",
-        punctuation: "text-gray-500",
-        collapseIcon: "text-gray-600 cursor-pointer",
-        expandIcon: "text-gray-600 cursor-pointer",
-        collapsedContent: "text-gray-500",
-      };
+  // Keep the library's disclosure arrows and ellipses. Its stylesheet
+  // provides those via pseudo-elements on the original icon classes.
+  const customStyles = {
+    ...(isDark ? darkStyles : defaultStyles),
+    container: "bg-transparent wrap-anywhere",
+    basicChildStyle: "pl-4",
+    label: "mr-2 text-purple-700 dark:text-purple-300",
+    nullValue: "text-muted-foreground",
+    undefinedValue: "text-muted-foreground",
+    stringValue: "text-green-800 dark:text-green-300",
+    booleanValue: "text-blue-700 dark:text-blue-300",
+    numberValue: "text-amber-800 dark:text-amber-300",
+    otherValue: "text-muted-foreground",
+    punctuation: "text-muted-foreground",
+  };
 
   return (
     <div

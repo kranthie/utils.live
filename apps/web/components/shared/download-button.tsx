@@ -96,7 +96,10 @@ export function DownloadButton({
             aria-label={downloaded ? "Downloaded" : "Download"}
           >
             {downloaded ? (
-              <Check className="text-green-500" size={iconSize} />
+              <Check
+                className="text-green-700 dark:text-green-300"
+                size={iconSize}
+              />
             ) : (
               <Download size={iconSize} />
             )}

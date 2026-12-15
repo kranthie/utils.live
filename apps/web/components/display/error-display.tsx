@@ -77,7 +77,7 @@ export function ErrorDisplay({
   return (
     <Alert
       variant={variants[type]}
-      className={cn("relative", className)}
+      className={cn("relative wrap-anywhere", className)}
       role={announce ? "alert" : "group"}
     >
       <Icon className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function ErrorDisplay({
         <div className="space-y-2">
           <p>{message}</p>
           {details && (details.line !== undefined || details.path) && (
-            <div className="font-mono text-xs opacity-75">
+            <div className="text-muted-foreground font-mono text-xs">
               {details.path && <span>Path: {details.path}</span>}
               {details.line !== undefined && (
                 <span className="ml-2">

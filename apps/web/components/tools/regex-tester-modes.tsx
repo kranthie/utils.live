@@ -303,16 +303,16 @@ function SuiteEditor({
               </label>
             )}
             {result && (
-              <div className="border-t pt-2 text-sm">
+              <div className="border-t pt-2 text-sm wrap-anywhere">
                 <strong>{result.passed ? t("pass") : t("fail")}</strong>
                 {result.actual ? (
                   <>
-                    <p className="break-words">
+                    <p>
                       {t("actual", { index: result.actual.index })}{" "}
                       <code>{JSON.stringify(result.actual.text)}</code>
                     </p>
                     {result.actual.captureCount > 0 && (
-                      <p className="break-words">
+                      <p>
                         {t("actualCaptures", { n: result.actual.captureCount })}{" "}
                         <code>{JSON.stringify(result.actual.captures)}</code>
                         {result.actual.captureCount >
@@ -342,7 +342,11 @@ function SuiteEditor({
           {t("add")}
         </Button>
       </div>
-      <p role="status" aria-atomic="true" className="min-h-5 text-sm">
+      <p
+        role="status"
+        aria-atomic="true"
+        className="min-h-5 text-sm wrap-anywhere"
+      >
         {status}
       </p>
       <div className="grid gap-2 border-t pt-3">

@@ -21,6 +21,26 @@ function defineThemes(monaco: MonacoInstance): void {
       base: dark ? "vs-dark" : "vs",
       inherit: true,
       rules: [
+        // A few inherited Monaco colors disappear against the light canvas,
+        // including SQL operators, HTML attributes and YAML numbers.
+        { token: "comment", foreground: dark ? "93b884" : "226735" },
+        { token: "number", foreground: dark ? "b5cea8" : "067454" },
+        { token: "constant", foreground: dark ? "79b7f0" : "b91c35" },
+        { token: "attribute.name", foreground: dark ? "9cdcfe" : "b91c35" },
+        {
+          token: "attribute.value.number",
+          foreground: dark ? "b5cea8" : "067454",
+        },
+        {
+          token: "attribute.value.unit",
+          foreground: dark ? "b5cea8" : "067454",
+        },
+        { token: "string.sql", foreground: dark ? "ffa38f" : "b91c35" },
+        { token: "operator.sql", foreground: dark ? "a6b2c9" : "505c75" },
+        { token: "predefined.sql", foreground: dark ? "e79aee" : "9535a5" },
+        { token: "metatag", foreground: dark ? "ffa38f" : "b91c35" },
+        { token: "metatag.html", foreground: dark ? "79b7f0" : "505c75" },
+        { token: "metatag.xml", foreground: dark ? "79b7f0" : "505c75" },
         { token: "string.key.json", foreground: dark ? "9facff" : "3148ce" },
         { token: "string.value.json", foreground: dark ? "54deb3" : "067454" },
         { token: "number.json", foreground: dark ? "e79aee" : "9535a5" },
@@ -29,7 +49,12 @@ function defineThemes(monaco: MonacoInstance): void {
       colors: {
         "editor.background": dark ? "#10131b" : "#ffffff",
         "editor.foreground": dark ? "#eff3ff" : "#121828",
-        "editorLineNumber.foreground": dark ? "#96a4bf" : "#687289",
+        "editorLineNumber.foreground": dark ? "#96a4bf" : "#606a80",
+        "editorLineNumber.dimmedForeground": dark ? "#96a4bf" : "#606a80",
+        "editorBracketHighlight.foreground2": dark ? "#da70d6" : "#187037",
+        "editorBracketHighlight.unexpectedBracket.foreground": dark
+          ? "#ff8f9e"
+          : "#b91c35",
         "editorLineNumber.activeForeground": dark ? "#d9e0ff" : "#3148ce",
         "editor.lineHighlightBackground": dark ? "#171c27" : "#f6f8fc",
         "editor.lineHighlightBorder": "#00000000",

@@ -94,7 +94,7 @@ export function HomeSearch({
   return (
     <div
       role="search"
-      className="bg-card border-brand/25 text-muted-foreground focus-within:border-brand focus-within:ring-brand/15 mt-5 flex h-[52px] max-w-[604px] items-center gap-2.5 rounded-xl border px-3 shadow-[0_6px_20px_#192f7409,0_1px_4px_#263d8609] focus-within:ring-4 sm:mt-6 sm:h-[54px] sm:rounded-[14px] md:mt-[30px] md:h-[62px] md:gap-3.5 md:px-[18px]"
+      className="bg-card border-primary/25 text-muted-foreground focus-within:border-ring focus-within:ring-ring/15 mt-5 flex h-[52px] max-w-[604px] items-center gap-2.5 rounded-xl border px-3 shadow-[0_6px_20px_#192f7409,0_1px_4px_#263d8609] focus-within:ring-4 sm:mt-6 sm:h-[54px] sm:rounded-[14px] md:mt-[30px] md:h-[62px] md:gap-3.5 md:px-[18px]"
     >
       <label
         htmlFor="home-search"

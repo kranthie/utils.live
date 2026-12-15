@@ -28,7 +28,7 @@ export async function CategoryShowcase({
         >
           <LucideIcon
             name={icon}
-            className="text-muted-foreground group-hover:text-brand size-5 shrink-0"
+            className="text-muted-foreground group-hover:text-primary size-5 shrink-0"
             aria-hidden="true"
           />
           <span className="flex-1 text-sm font-medium wrap-anywhere">

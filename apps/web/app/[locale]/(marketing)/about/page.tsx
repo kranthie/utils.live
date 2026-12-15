@@ -64,9 +64,7 @@ export default async function AboutPage({
       <div className="mx-auto mb-16 max-w-3xl text-center">
         <h1 className="mb-6 text-3xl font-bold sm:text-4xl lg:text-5xl">
           {t("hero.headingPrefix")}{" "}
-          <span className="from-primary to-primary/60 bg-gradient-to-r bg-clip-text text-transparent">
-            {t("hero.gradientText")}
-          </span>
+          <span className="text-primary">{t("hero.gradientText")}</span>
         </h1>
         <p className="text-muted-foreground text-lg leading-relaxed">
           {t("hero.description")}
@@ -125,9 +123,7 @@ export default async function AboutPage({
       <div className="mt-20 text-center">
         <h2 className="mb-4 text-2xl font-bold sm:text-3xl">
           {t("team.headingPrefix")}{" "}
-          <span className="from-primary to-primary/60 bg-gradient-to-r bg-clip-text text-transparent">
-            {t("team.gradientText")}
-          </span>
+          <span className="text-primary">{t("team.gradientText")}</span>
         </h2>
         <p className="text-muted-foreground mx-auto max-w-2xl">
           {t("team.description")}
