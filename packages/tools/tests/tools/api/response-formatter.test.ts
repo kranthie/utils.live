@@ -66,6 +66,41 @@ describe("responseFormatter", () => {
     }
   });
 
+  it.each([false, true])(
+    "preserves exact numeric tokens with sorting set to %s",
+    async (sortKeys) => {
+      const result = await executeTool(
+        responseFormatter,
+        { input: '{"z":9007199254740993,"__proto__":{"a":1.00e+2,"b":-0}}' },
+        { sortKeys }
+      );
+      expect(result.success).toBe(true);
+      if (!result.success) return;
+      const output = (result.data as { output: string }).output;
+      expect(output).toContain('"z": 9007199254740993');
+      expect(output).toContain('"__proto__": {');
+      expect(output).toContain('"a": 1.00e+2');
+      expect(output).toContain('"b": -0');
+    }
+  );
+
+  it("keeps duplicate members unless sorting is requested", async () => {
+    const input = '{"a":1,"\\u0061":2}';
+    const formatted = await executeTool(responseFormatter, { input });
+    expect(formatted).toMatchObject({
+      success: true,
+      data: { output: '{\n  "a": 1,\n  "\\u0061": 2\n}' },
+    });
+    const sorted = await executeTool(
+      responseFormatter,
+      { input },
+      { sortKeys: true }
+    );
+    expect(sorted.success).toBe(false);
+    if (!sorted.success)
+      expect(sorted.error.message).toContain("Cannot sort duplicate key");
+  });
+
   it("should format XML", async () => {
     const xml = "<root><name>Alice</name><age>30</age></root>";
     const result = await executeTool(responseFormatter, { input: xml });
