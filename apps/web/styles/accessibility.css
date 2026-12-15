@@ -33,6 +33,12 @@
     scroll-behavior: auto !important;
   }
 
+  /* Mermaid measures transformed nodes before inserting the final SVG.
+     Even a brief transition can leave labels outside the measured viewBox. */
+  svg[id^="mermaid-"] * {
+    transition: none !important;
+  }
+
   /* Disable specific animations */
   .animate-spin,
   .animate-pulse,

@@ -40,20 +40,43 @@ test("editor theme keeps Mermaid labels visible and changes contrast without los
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/en/tools/diagram/mermaid-renderer");
   const lines = inputEditor(page).locator(".view-lines");
   await lines.click();
-  await page.keyboard.insertText("graph TD\n A[Start] -->|OK| B[Finish]");
+  await page.keyboard.insertText(
+    "graph TD\n A[Start] --> B{Ready}\n B -->|OK| C[Finish]"
+  );
   const diagram = page.getByRole("img", { name: "Mermaid diagram" });
+  const expectDiagramFits = async (): Promise<void> => {
+    // Text nodes can be present but clipped by the SVG viewport.
+    const fits = await diagram
+      .locator("svg")
+      .first()
+      .evaluate((node) => {
+        const svg = node as SVGSVGElement;
+        const box = svg.getBBox();
+        const view = svg.viewBox.baseVal;
+        return (
+          box.x >= view.x - 1 &&
+          box.y >= view.y - 1 &&
+          box.x + box.width <= view.x + view.width + 1 &&
+          box.y + box.height <= view.y + view.height + 1
+        );
+      });
+    expect(fits).toBe(true);
+  };
   const label = diagram
     .locator("svg text")
     .filter({ hasText: "Start" })
     .first();
   await expect(label).toBeVisible();
+  await expectDiagramFits();
   const fill = await label.evaluate((node) => getComputedStyle(node).fill);
   await chooseTheme(page, "Dark");
   await expect(label).toBeVisible();
   await expect(label).not.toHaveCSS("fill", fill);
+  await expectDiagramFits();
   await expect(diagram.locator("foreignObject")).toHaveCount(0);
   await expect(
     diagram.locator("svg text").filter({ hasText: "Finish" }).first()
