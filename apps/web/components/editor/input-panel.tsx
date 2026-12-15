@@ -7,6 +7,7 @@ import type { SourceDiagnostic } from "@/lib/tools/standard-result";
 import { Upload, FileText, Trash2, AlertCircle, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useFullscreenEditor } from "./use-fullscreen-editor";
 import { EditorFallback } from "./editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,10 @@ export function InputPanel({
   const t = useTranslations("editor.input");
   const [inputEditor, setInputEditor] =
     useState<editor.IStandaloneCodeEditor | null>(null);
+  const { panelProps, toggle, fullscreen } = useFullscreenEditor(
+    inputEditor,
+    t("title")
+  );
   const readSequence = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFile, setUploadedFile] = useState<{
@@ -257,6 +262,7 @@ export function InputPanel({
 
   return (
     <div
+      {...panelProps}
       className={cn("editor-wrapper relative", className)}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
@@ -282,11 +288,11 @@ export function InputPanel({
               size="sm"
               onClick={handleLoadSample}
               disabled={disabled}
-              className="text-muted-foreground hover:text-foreground gap-1 px-1.5"
+              className="editor-compact-action text-muted-foreground hover:text-foreground gap-1 px-1.5"
               aria-label={t("loadSampleAriaLabel")}
             >
               <BookOpen className="editor-action-icon" />
-              {t("sampleButton")}
+              <span>{t("sampleButton")}</span>
             </Button>
           )}
           {allowFileUpload && (
@@ -304,13 +310,13 @@ export function InputPanel({
               <Button
                 variant="ghost"
                 size="sm"
-                className="gap-1 px-1.5"
+                className="editor-compact-action gap-1 px-1.5"
                 disabled={disabled}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label={t("uploadButton")}
               >
                 <Upload className="editor-action-icon" />
-                {t("uploadButton")}
+                <span>{t("uploadButton")}</span>
               </Button>
             </>
           )}
@@ -322,13 +328,14 @@ export function InputPanel({
                 size="sm"
                 onClick={handleClear}
                 disabled={disabled}
-                className="text-muted-foreground hover:text-destructive w-11"
+                className="editor-clear-input text-muted-foreground hover:text-destructive w-11"
                 aria-label={t("clearAriaLabel")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
             </>
           )}
+          {toggle}
         </div>
       </div>
 
@@ -383,6 +390,7 @@ export function InputPanel({
         <CodeEditor
           minHeight="0px"
           onMount={setInputEditor}
+          fontSize={fullscreen ? 16 : 14}
           value={value}
           onChange={handleEditorChange}
           language={language}

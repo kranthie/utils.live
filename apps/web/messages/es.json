@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "Ir a la línea {line}, columna {column} — {message}",
       "title": "Entrada",
+      "fullScreen": "Editar en pantalla completa",
+      "exitFullScreen": "Salir de pantalla completa",
+      "done": "Listo",
+      "viewOutput": "Ver salida",
       "loadSampleAriaLabel": "Cargar datos de ejemplo",
       "sampleButton": "Ejemplo",
       "uploadButton": "Subir",

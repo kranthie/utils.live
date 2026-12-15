@@ -134,3 +134,66 @@
   flex: none;
   height: clamp(9rem, 22svh, 15rem);
 }
+
+/* Keep the touch targets on one row when copy and clear become available. */
+@container (width < 23rem) {
+  .editor-header-actions:has(.editor-fullscreen-trigger) .editor-action-icon {
+    display: none;
+  }
+}
+
+@container (width < 19.5rem) {
+  .editor-header-actions:has(.editor-fullscreen-trigger) {
+    gap: 0;
+  }
+
+  .editor-header-actions:has(.editor-fullscreen-trigger):has(.editor-clear-input) {
+    .editor-compact-action {
+      width: 2.75rem;
+      padding-inline: 0;
+    }
+    .editor-action-icon {
+      display: block;
+      margin: 0;
+    }
+    .editor-compact-action > span {
+      @apply sr-only;
+    }
+  }
+}
+
+/* Full screen is an explicit view of the same editor. Keep the action row
+   above the keyboard even on browsers where the layout viewport stays tall. */
+html:has(.editor-wrapper[aria-modal="true"]),
+body:has(.editor-wrapper[aria-modal="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.editor-wrapper[aria-modal="true"] {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--editor-top, 0px);
+  height: var(--editor-height, 100dvh);
+  z-index: 100;
+  border: none;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.editor-wrapper[aria-modal="true"] .editor-content {
+  flex: 1;
+  height: auto;
+}
+
+.editor-wrapper[aria-modal="true"] .editor-header-actions > :not(.editor-fullscreen-actions) {
+  display: none;
+}
+
+.editor-wrapper[aria-modal="true"] .editor-header-title {
+  @apply truncate;
+}
+
+.editor-wrapper[aria-modal="true"] .editor-header {
+  @apply flex-nowrap gap-2 px-3;
+}

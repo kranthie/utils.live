@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "{line} 行 {column} 列に移動 — {message}",
       "title": "入力",
+      "fullScreen": "全画面で編集",
+      "exitFullScreen": "全画面を終了",
+      "done": "完了",
+      "viewOutput": "出力を見る",
       "loadSampleAriaLabel": "サンプルデータを読み込む",
       "sampleButton": "サンプル",
       "uploadButton": "アップロード",

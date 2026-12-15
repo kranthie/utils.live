@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "Перейти к строке {line}, столбцу {column} — {message}",
       "title": "Входные данные",
+      "fullScreen": "Редактировать на весь экран",
+      "exitFullScreen": "Выйти из полноэкранного режима",
+      "done": "Готово",
+      "viewOutput": "Показать вывод",
       "loadSampleAriaLabel": "Загрузить пример данных",
       "sampleButton": "Пример",
       "uploadButton": "Загрузить",

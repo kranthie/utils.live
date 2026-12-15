@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "Zu Zeile {line}, Spalte {column} springen – {message}",
       "title": "Eingabe",
+      "fullScreen": "Im Vollbild bearbeiten",
+      "exitFullScreen": "Vollbild beenden",
+      "done": "Fertig",
+      "viewOutput": "Ausgabe ansehen",
       "loadSampleAriaLabel": "Beispieldaten laden",
       "sampleButton": "Beispiel",
       "uploadButton": "Hochladen",
