@@ -1,0 +1,92 @@
+import { expect, test } from "@playwright/test";
+
+test("the mobile menu opens one focused search with results that fit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/en/tools/json/formatter");
+  const header = page.getByRole("banner");
+  await expect(header.getByText("utils.live")).toBeVisible();
+  const menu = header.getByRole("button", { name: "Open menu" });
+  await menu.click();
+  const drawer = page.getByRole("dialog", { name: "utils.live" });
+  await expect(drawer.getByRole("link", { name: "Guides" })).toHaveAttribute(
+    "href",
+    "/en/blog"
+  );
+  await drawer.getByRole("button", { name: "Search tools" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search tools" });
+  const search = dialog.getByRole("combobox", { name: "Search tools" });
+  await expect(search).toBeFocused();
+  await expect(drawer).toHaveCount(0);
+  const close = dialog.getByRole("button", { name: "Close" });
+  await expect(close).toHaveCSS("width", "44px");
+  await search.fill("next cron run");
+  const first = dialog.getByRole("option").first();
+  await expect(first).toContainText("Cron Next Runs");
+  expect(await first.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true
+  );
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/en\/tools\/datetime\/cron-next-runs\/?$/);
+  await page.keyboard.press("Control+k");
+  await expect(
+    dialog.getByRole("group", { name: "Recent" }).getByRole("option")
+  ).toHaveText(["Cron Next Runs", "JSON Formatter"]);
+  await expect(
+    dialog.getByRole("option", { name: /JSON Formatter/ })
+  ).toHaveCount(1);
+
+  await search.press("Escape");
+  await menu.click();
+  await expect(drawer).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/tools\/json\/formatter\/?$/);
+  await expect(drawer).toHaveCount(0);
+});
+
+test("direct visits can be reopened, cleared and disabled from search", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/json/to-csv");
+  const header = page.getByRole("banner");
+  await expect(
+    header.getByRole("link", { name: "Tools", exact: true })
+  ).toHaveAttribute("aria-current", "location");
+  await expect(header.getByRole("link", { name: "Guides" })).toHaveAttribute(
+    "href",
+    "/en/blog"
+  );
+  await header.getByRole("link", { name: "Tools", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Recently Used" })
+  ).toBeVisible();
+  await page.reload();
+  await page.getByRole("link", { name: "JSON to CSV", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/tools\/json\/to-csv\/?$/);
+  const open = header.getByRole("button", { name: "Search tools" });
+  await open.focus();
+  await open.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Search tools" });
+  const recent = dialog.getByRole("group", { name: "Recent" });
+  await expect(recent.getByRole("option")).toHaveText(["JSON to CSV"]);
+  const clear = dialog.getByRole("button", { name: "Clear recent tools" });
+  await clear.press("Enter");
+  await expect(recent).toHaveCount(0);
+  await expect(dialog.getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await open.press("Enter");
+  const remember = dialog.getByRole("checkbox", {
+    name: /Remember recent tools/,
+  });
+  await remember.uncheck();
+  await page.goto("/en/tools/json/formatter");
+  await open.click();
+  await expect(remember).not.toBeChecked();
+  await expect(dialog.getByRole("group", { name: "Popular" })).toBeVisible();
+  await expect(recent).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("utils.live:recent-tools"))
+  ).toBeNull();
+});

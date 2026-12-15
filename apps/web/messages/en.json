@@ -3,6 +3,7 @@
     "nav": {
       "home": "Home",
       "tools": "Tools",
+      "guides": "Guides",
       "blog": "Blog",
       "about": "About",
       "contact": "Contact"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "Free & Open Source",
       "headline": "Developer utilities, instantly",
-      "subheadline": "JSON formatters, encoders, converters, hash generators, and more. Free tools that run entirely in your browser.",
-      "searchPlaceholder": "Search {toolCountLabel} developer tools...",
+      "subheadline": "Free, open-source tools that run in your browser. No sign-up.",
+      "quickAccess": "Quick access",
+      "recentTools": "Recent tools",
+      "browseAll": "All {count, number} tools",
+      "searchPlaceholder": "Search {toolCountLabel} tools by name or task",
       "searchAriaLabel": "Search developer tools"
     },
     "features": {
@@ -67,15 +71,15 @@
       "heading": "Why developers choose utils.live",
       "instantResults": {
         "title": "Instant Results",
-        "description": "Client-side tools run in your browser with zero latency. No waiting, no server round-trips."
+        "description": "Edit a value and see the result update as you type. Copy or download it when you're done."
       },
       "privacyFirst": {
         "title": "Privacy First",
-        "description": "Your data never leaves your device. We don't track, store, or analyze your tool inputs."
+        "description": "Tools process your input in your browser. You can clear or turn off recent tools from search."
       },
       "freeOpenSource": {
         "title": "Free & Open Source",
-        "description": "Every tool is completely free to use. No accounts, no paywalls, no usage limits. Fully open source."
+        "description": "Use the tools without an account. Read the source code or suggest changes on GitHub."
       },
       "toolsCount": {
         "title": "{toolCountLabel} Tools",
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "See it in action",
-      "subheading": "Watch tools transform your data in real time",
+      "subheading": "Choose an example to compare the input and output.",
+      "chooseExample": "Choose an example",
+      "openTool": "Open {tool}",
       "inputLabel": "Input",
       "outputLabel": "Output"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "Explore Tools",
-      "subheading": "{count, number} free developer tools at your fingertips",
+      "subheading": "{count, number} free tools across {categories, number} categories",
+      "directoryField": "Search all tools",
+      "directoryHint": "Search by name or task",
+      "clearSearch": "Clear search",
       "searchResults": "Results",
       "recent": "Recent",
+      "rememberRecent": "Remember recent tools on this device",
+      "clearRecent": "Clear recent tools",
       "popular": "Popular",
       "categories": "Categories",
       "loadingIndex": "Loading tools…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "No categories found. Try a different search term or group.",
       "resultsFor": "{count, plural, one {# result} other {# results}} for \"{query}\"",
       "resultsForInCategory": "{count, plural, one {# result} other {# results}} for \"{query}\" in {category}",
-      "noResultsForQuery": "No tools found matching \"{query}\". Try a different search term."
+      "filterCategory": "Filter results by category",
+      "allCategories": "All categories",
+      "noResultsForQuery": "Try a shorter name or describe a task like “JSON to CSV”.",
+      "resetSearch": "Clear and browse tools",
+      "showMore": "Show {count, plural, one {# more result} other {# more results}}",
+      "showLess": "Show fewer results"
     },
     "popularTools": {
       "topPicks": "Top Picks",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "Developer Tools",
         "freeCoreTools": "Free Core Tools",
-        "dataCollected": "Data Collected",
+        "dataCollected": "Tool Inputs Collected",
         "avgResponseTime": "Avg Response Time"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "Privacy by Design",
-          "description": "Your data stays on your device. We don't track, store, or analyze your tool inputs."
+          "description": "Tool inputs stay on your device. This browser remembers the last 10 tools you open by ID only. Open search to clear or turn off recent tools."
         },
         "developerExperience": {
           "title": "Developer Experience",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "Open menu",
     "searchLabel": "Search tools",
-    "searchPlaceholder": "Search tools...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "Main",
     "searchToolsPlaceholder": "Search tools...",
     "searchAriaLabel": "Search tools",
     "searchMobileAriaLabel": "Search",

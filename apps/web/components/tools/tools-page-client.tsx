@@ -1,7 +1,10 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useMemo } from "react";
+import { Suspense, useDeferredValue, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Search, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { searchTools } from "@/lib/tool-search";
 import { PopularTools } from "@/components/tools/popular-tools";
 import { RecentlyUsedTools } from "@/components/tools/recently-used-tools";
@@ -40,12 +43,39 @@ function ToolsPageContent({
   categories,
   categoryNames,
 }: ToolsPageClientProps): React.ReactElement {
-  const searchParams = useSearchParams();
-  const searchQuery = searchParams.get("q") ?? "";
+  const t = useTranslations("tools.search");
+  const linkedQuery = useSearchParams().get("q");
+  const [draft, setDraft] = useState<string | null>(null);
+  const [previousLink, setPreviousLink] = useState(linkedQuery);
+  // A new incoming link overrides a local draft. Removing the old link below
+  // must not overwrite keystrokes while the router processes replaceState.
+  if (previousLink !== linkedQuery) {
+    setPreviousLink(linkedQuery);
+    if (linkedQuery !== null) setDraft(null);
+  }
+  const query = draft ?? linkedQuery ?? "";
+  const input = useRef<HTMLInputElement>(null);
+  const searchQuery = useDeferredValue(query.trim());
+
+  function editSearch(value: string): void {
+    setDraft(value);
+    // Honor incoming search links. Keep edits local and remove the stale query
+    // so it doesn't return on refresh or get sent with later requests.
+    if (linkedQuery !== null && draft === null) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      window.history.replaceState(null, "", url);
+    }
+  }
+
+  function clearSearch(): void {
+    editSearch("");
+    input.current?.focus();
+  }
 
   const results = useMemo(
     () =>
-      searchQuery.trim()
+      searchQuery
         ? searchTools(tools, searchQuery, { limit: tools.length }).map(
             (match) => match.tool
           )
@@ -53,21 +83,60 @@ function ToolsPageContent({
     [tools, searchQuery]
   );
 
-  if (searchQuery.trim()) {
-    return (
-      <SearchResultsClient
-        results={results}
-        query={searchQuery}
-        categoryNames={categoryNames}
-      />
-    );
-  }
-
   return (
     <>
-      <RecentlyUsedTools tools={tools} maxItems={6} />
-      <PopularTools tools={tools} />
-      <BrowseCategories categories={categories} />
+      <div role="search" className="relative">
+        <Search
+          aria-hidden="true"
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2"
+        />
+        <Input
+          ref={input}
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label={t("directoryField")}
+          placeholder={t("directoryHint")}
+          value={query}
+          onChange={(event) => editSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+              clearSearch();
+            }
+          }}
+          className="bg-card focus-visible:ring-brand h-12 rounded-xl pr-12 pl-12 text-base shadow-sm [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label={t("clearSearch")}
+            onClick={clearSearch}
+            className="text-muted-foreground hover:bg-muted hover:text-foreground absolute top-0.5 right-0.5 grid size-11 place-items-center rounded-lg"
+          >
+            <X aria-hidden="true" className="size-5" />
+          </button>
+        )}
+        <span role="status" className="sr-only">
+          {searchQuery ? t("resultsFound", { count: results.length }) : ""}
+        </span>
+      </div>
+      <div className="col-span-full flex flex-col gap-8">
+        {searchQuery ? (
+          <SearchResultsClient
+            key={searchQuery}
+            results={results}
+            query={searchQuery}
+            categoryNames={categoryNames}
+            onClear={clearSearch}
+          />
+        ) : (
+          <>
+            <RecentlyUsedTools tools={tools} maxItems={6} />
+            <PopularTools tools={tools} />
+            <BrowseCategories categories={categories} />
+          </>
+        )}
+      </div>
     </>
   );
 }

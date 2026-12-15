@@ -3,6 +3,7 @@
     "nav": {
       "home": "首頁",
       "tools": "工具",
+      "guides": "指南",
       "blog": "部落格",
       "about": "關於",
       "contact": "聯絡"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "免費且開源",
       "headline": "開發者工具，立即可用",
-      "subheadline": "JSON 格式化工具、編碼器、轉換器、雜湊產生器等。完全在瀏覽器中執行的免費工具。",
-      "searchPlaceholder": "搜尋 {toolCountLabel} 個開發者工具...",
+      "subheadline": "免費的開放原始碼工具，直接在瀏覽器中執行，無須註冊。",
+      "quickAccess": "快速存取",
+      "recentTools": "最近使用的工具",
+      "browseAll": "全部 {count, number} 個工具",
+      "searchPlaceholder": "依名稱或工作內容搜尋 {toolCountLabel} 個工具",
       "searchAriaLabel": "搜尋開發者工具"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "看看它的實際運作",
-      "subheading": "觀看工具即時轉換您的資料",
+      "subheading": "選擇範例，比較輸入與輸出。",
+      "chooseExample": "選擇範例",
+      "openTool": "開啟「{tool}」",
       "inputLabel": "輸入",
       "outputLabel": "輸出"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "探索工具",
-      "subheading": "{count, number} 個免費開發者工具唾手可得",
+      "subheading": "共 {categories, number} 個類別，{count, number} 個免費工具",
+      "directoryField": "搜尋所有工具",
+      "directoryHint": "依名稱或工作內容搜尋",
+      "clearSearch": "清除搜尋",
       "searchResults": "結果",
       "recent": "最近",
+      "rememberRecent": "在這部裝置上記住最近使用的工具",
+      "clearRecent": "清除最近使用的工具清單",
       "popular": "熱門",
       "categories": "分類",
       "loadingIndex": "正在載入工具…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "未找到分類。請嘗試不同的搜尋詞或群組。",
       "resultsFor": "{count, plural, one {# 個結果} other {# 個結果}}，查詢：\"{query}\"",
       "resultsForInCategory": "{count, plural, one {# 個結果} other {# 個結果}}，查詢：\"{query}\" 在 {category}",
-      "noResultsForQuery": "未找到符合 \"{query}\" 的工具。請嘗試不同的搜尋詞。"
+      "filterCategory": "依類別篩選結果",
+      "allCategories": "所有類別",
+      "noResultsForQuery": "試試較短的名稱，或描述要完成的工作，例如「將 JSON 轉成 CSV」。",
+      "resetSearch": "清除搜尋並瀏覽工具",
+      "showMore": "{count, plural, other {再顯示 # 筆結果}}",
+      "showLess": "顯示較少結果"
     },
     "popularTools": {
       "topPicks": "精選推薦",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "開發者工具",
         "freeCoreTools": "免費核心工具",
-        "dataCollected": "蒐集的資料",
+        "dataCollected": "收集的工具輸入資料筆數",
         "avgResponseTime": "平均回應時間"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "隱私優先設計",
-          "description": "你的資料留在你的裝置上。我們不追蹤、儲存或分析你的工具輸入。"
+          "description": "你輸入的資料會保留在裝置上。瀏覽器只會記錄最近開啟的 10 個工具的 ID。開啟搜尋視窗即可清除或停用最近使用的工具清單。"
         },
         "developerExperience": {
           "title": "開發者體驗",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "開啟選單",
     "searchLabel": "搜尋工具",
-    "searchPlaceholder": "搜尋工具...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "主導覽",
     "searchToolsPlaceholder": "搜尋工具...",
     "searchAriaLabel": "搜尋工具",
     "searchMobileAriaLabel": "搜尋",

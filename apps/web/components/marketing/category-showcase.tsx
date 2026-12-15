@@ -1,126 +1,74 @@
-"use client";
-
+import { ChevronDown } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { m } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { LucideIcon } from "@/components/shared/lucide-icon";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { fadeInUp, staggerContainer, VIEWPORT_ONCE } from "@/lib/animation";
-import { cn } from "@/lib/utils";
 
 interface Category {
   id: string;
   name: string;
-  description: string;
   icon: string;
   toolCount: number;
   href: string;
 }
 
-interface CategoryShowcaseProps {
-  /**
-   * Categories to display
-   */
-  categories: Category[];
-  /**
-   * Section title
-   * @default "Browse by Category"
-   */
-  title?: string;
-  /**
-   * Maximum number of categories to show
-   * @default 8
-   */
-  maxCategories?: number;
-  /**
-   * Additional CSS classes
-   */
-  className?: string;
-}
-
-export function CategoryShowcase({
+export async function CategoryShowcase({
   categories,
-  title,
-  maxCategories = 8,
-  className,
-}: CategoryShowcaseProps): React.ReactElement {
-  const t = useTranslations("home.categoryShowcase");
-  const displayCategories = categories.slice(0, maxCategories);
-  const displayTitle = title ?? t("heading");
-
-  return (
-    <section className={cn("py-12 sm:py-16", className)}>
-      <div className="container">
-        <p className="text-brand mb-3 text-center text-xs font-semibold tracking-widest uppercase">
-          {t("eyebrow")}
-        </p>
-        <h2 className="mb-3 text-center text-2xl font-bold sm:text-3xl">
-          {displayTitle}
-        </h2>
-        <p className="text-muted-foreground mb-8 text-center text-lg">
-          {t("subheading")}
-        </p>
-
-        <m.div
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
+}: {
+  categories: Category[];
+}): Promise<React.ReactElement> {
+  const t = await getTranslations("home.categoryShowcase");
+  const renderGrid = (items: Category[]): React.ReactElement => (
+    <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map(({ id, href, icon, name, toolCount }) => (
+        <Link
+          key={id}
+          href={href}
+          prefetch={false}
+          className="group hover:bg-muted focus-visible:ring-ring flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors focus-visible:ring-2"
         >
-          {displayCategories.map((category) => (
-            <m.div key={category.id} variants={fadeInUp}>
-              <Link href={category.href}>
-                <Card className="group bg-card/80 hover:bg-card hover:ring-brand/20 h-full border-transparent shadow-sm transition-all hover:shadow-md hover:ring-1">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-lg transition-transform group-hover:scale-110">
-                        <LucideIcon name={category.icon} className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <CardTitle className="group-hover:text-primary text-lg">
-                          {category.name}
-                        </CardTitle>
-                        <p className="text-muted-foreground text-xs">
-                          {t("toolsCount", { count: category.toolCount })}
-                        </p>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="line-clamp-2">
-                      {category.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              </Link>
-            </m.div>
-          ))}
-        </m.div>
-
-        <div className="mt-8 flex items-center justify-center gap-6">
-          <Link
-            href="/tools"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm font-medium transition-colors"
-          >
-            {t("viewAllTools")}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/tools#categories"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm font-medium transition-colors"
-          >
-            {t("viewAllCategories")}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+          <LucideIcon
+            name={icon}
+            className="text-muted-foreground group-hover:text-brand size-5 shrink-0"
+            aria-hidden="true"
+          />
+          <span className="flex-1 text-sm font-medium wrap-anywhere">
+            {name}
+          </span>
+          <span className="text-muted-foreground text-xs tabular-nums">
+            <span aria-hidden="true">{toolCount}</span>
+            <span className="sr-only">
+              {t("toolsCount", { count: toolCount })}
+            </span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+  return (
+    <section
+      aria-labelledby="home-categories"
+      className="bg-card/60 border-y py-8 sm:py-10"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <h2
+          id="home-categories"
+          className="mb-3 text-xl font-semibold tracking-tight sm:text-2xl"
+        >
+          {t("heading")}
+        </h2>
+        {renderGrid(categories.slice(0, 8))}
+        {categories.length > 8 && (
+          <details className="group/more">
+            <summary className="mt-2 flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300 [&::-webkit-details-marker]:hidden">
+              {t("viewAllCategories")}
+              <ChevronDown
+                className="size-4 group-open/more:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            {renderGrid(categories.slice(8))}
+          </details>
+        )}
       </div>
     </section>
   );

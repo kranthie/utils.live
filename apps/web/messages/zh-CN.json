@@ -3,6 +3,7 @@
     "nav": {
       "home": "主页",
       "tools": "工具",
+      "guides": "指南",
       "blog": "博客",
       "about": "关于",
       "contact": "联系"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "免费开源",
       "headline": "开发者工具，即时可用",
-      "subheadline": "JSON 格式化、编码、转换、哈希生成器等工具。完全在浏览器中运行的免费工具。",
-      "searchPlaceholder": "搜索 {toolCountLabel} 个开发者工具...",
+      "subheadline": "免费开源工具，直接在浏览器中运行，无需注册。",
+      "quickAccess": "快速访问",
+      "recentTools": "最近使用的工具",
+      "browseAll": "全部 {count, number} 个工具",
+      "searchPlaceholder": "按名称或任务搜索 {toolCountLabel} 个工具",
       "searchAriaLabel": "搜索开发者工具"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "实际应用演示",
-      "subheading": "观看工具实时转换数据",
+      "subheading": "选择示例，比较输入和输出。",
+      "chooseExample": "选择示例",
+      "openTool": "打开“{tool}”",
       "inputLabel": "输入",
       "outputLabel": "输出"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "探索工具",
-      "subheading": "{count, number} 个免费开发者工具触手可及",
+      "subheading": "共 {categories, number} 个类别，{count, number} 个免费工具",
+      "directoryField": "搜索所有工具",
+      "directoryHint": "按名称或任务搜索",
+      "clearSearch": "清空搜索",
       "searchResults": "搜索结果",
       "recent": "最近",
+      "rememberRecent": "在此设备上记住最近使用的工具",
+      "clearRecent": "清空最近使用的工具列表",
       "popular": "热门",
       "categories": "分类",
       "loadingIndex": "正在加载工具…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "未找到分类。请尝试其他搜索词或组。",
       "resultsFor": "{count, plural, one {# 个结果} other {# 个结果}}匹配\"{query}\"",
       "resultsForInCategory": "{count, plural, one {# 个结果} other {# 个结果}}匹配\"{query}\"（在 {category} 中）",
-      "noResultsForQuery": "未找到与\"{query}\"匹配的工具。请尝试其他搜索词。"
+      "filterCategory": "按类别筛选结果",
+      "allCategories": "所有类别",
+      "noResultsForQuery": "试试更短的名称，或描述要完成的任务，例如“JSON 转 CSV”。",
+      "resetSearch": "清空搜索并浏览工具",
+      "showMore": "{count, plural, other {再显示 # 条结果}}",
+      "showLess": "显示较少结果"
     },
     "popularTools": {
       "topPicks": "精选推荐",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "开发者工具",
         "freeCoreTools": "免费核心工具",
-        "dataCollected": "收集的数据",
+        "dataCollected": "收集的工具输入数据条数",
         "avgResponseTime": "平均响应时间"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "隐私优先设计",
-          "description": "您的数据保留在您的设备上。我们不会追踪、存储或分析您的工具输入。"
+          "description": "输入的数据保留在您的设备上。浏览器只记录最近打开的 10 个工具的 ID。打开搜索窗口即可清空或停用最近使用的工具列表。"
         },
         "developerExperience": {
           "title": "开发者体验",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "打开菜单",
     "searchLabel": "搜索工具",
-    "searchPlaceholder": "搜索工具...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "主导航",
     "searchToolsPlaceholder": "搜索工具...",
     "searchAriaLabel": "搜索工具",
     "searchMobileAriaLabel": "搜索",

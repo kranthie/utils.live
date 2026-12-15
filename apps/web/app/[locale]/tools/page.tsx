@@ -97,9 +97,13 @@ export default async function AllToolsPage({
     <>
       <JsonLdMultiple items={jsonLdItems} />
 
-      <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-2 md:gap-6">
         {/* Breadcrumb navigation */}
-        <Breadcrumb items={breadcrumbs} includeJsonLd={false} />
+        <Breadcrumb
+          items={breadcrumbs}
+          includeJsonLd={false}
+          className="col-span-full"
+        />
 
         {/* Page header */}
         <div>
@@ -107,7 +111,10 @@ export default async function AllToolsPage({
             {t("search.heading")}
           </h1>
           <p className="text-muted-foreground mt-1">
-            {t("search.subheading", { count: tools.length })}
+            {t("search.subheading", {
+              count: tools.length,
+              categories: categories.length,
+            })}
           </p>
         </div>
 

@@ -3,6 +3,7 @@
     "nav": {
       "home": "Inicio",
       "tools": "Herramientas",
+      "guides": "Guías",
       "blog": "Blog",
       "about": "Acerca de",
       "contact": "Contacto"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "Gratis y de Código Abierto",
       "headline": "Herramientas para desarrolladores, al instante",
-      "subheadline": "Formateadores JSON, codificadores, conversores, generadores de hash y más. Herramientas gratuitas que se ejecutan completamente en tu navegador.",
-      "searchPlaceholder": "Buscar {toolCountLabel} herramientas para desarrolladores...",
+      "subheadline": "Herramientas gratuitas y de código abierto que funcionan en tu navegador. Sin registro.",
+      "quickAccess": "Acceso rápido",
+      "recentTools": "Herramientas recientes",
+      "browseAll": "Todas las herramientas ({count, number})",
+      "searchPlaceholder": "Buscar por nombre o tarea entre {toolCountLabel} herramientas",
       "searchAriaLabel": "Buscar herramientas para desarrolladores"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "Míralo en acción",
-      "subheading": "Observa cómo las herramientas transforman tus datos en tiempo real",
+      "subheading": "Elige un ejemplo para comparar la entrada y la salida.",
+      "chooseExample": "Elige un ejemplo",
+      "openTool": "Abrir {tool}",
       "inputLabel": "Entrada",
       "outputLabel": "Salida"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "Explorar herramientas",
-      "subheading": "{count, number} herramientas gratuitas para desarrolladores al alcance de tu mano",
+      "subheading": "{count, number} herramientas gratuitas en {categories, number} categorías",
+      "directoryField": "Buscar en todas las herramientas",
+      "directoryHint": "Buscar por nombre o tarea",
+      "clearSearch": "Borrar búsqueda",
       "searchResults": "Resultados",
       "recent": "Reciente",
+      "rememberRecent": "Recordar las herramientas recientes en este dispositivo",
+      "clearRecent": "Borrar la lista de herramientas recientes",
       "popular": "Popular",
       "categories": "Categorías",
       "loadingIndex": "Cargando herramientas…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "No se encontraron categorías. Intenta con un término de búsqueda o grupo diferente.",
       "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para \"{query}\"",
       "resultsForInCategory": "{count, plural, one {# resultado} other {# resultados}} para \"{query}\" en {category}",
-      "noResultsForQuery": "No se encontraron herramientas que coincidan con \"{query}\". Intenta con un término de búsqueda diferente."
+      "filterCategory": "Filtrar los resultados por categoría",
+      "allCategories": "Todas las categorías",
+      "noResultsForQuery": "Prueba con un nombre más corto o describe una tarea como «convertir JSON a CSV».",
+      "resetSearch": "Borrar la búsqueda y explorar las herramientas",
+      "showMore": "Mostrar {count, plural, one {# resultado más} other {# resultados más}}",
+      "showLess": "Mostrar menos resultados"
     },
     "popularTools": {
       "topPicks": "Principales selecciones",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "Herramientas para Desarrolladores",
         "freeCoreTools": "Herramientas Núcleo Gratuitas",
-        "dataCollected": "Datos Recopilados",
+        "dataCollected": "Entradas recopiladas de las herramientas",
         "avgResponseTime": "Tiempo de Respuesta Promedio"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "Privacidad por Diseño",
-          "description": "Tus datos permanecen en tu dispositivo. No rastreamos, almacenamos ni analizamos tus entradas de herramientas."
+          "description": "Los datos que introduces se quedan en tu dispositivo. Este navegador solo guarda los identificadores de las últimas 10 herramientas que abriste. Abre el buscador para borrar o desactivar la lista de herramientas recientes."
         },
         "developerExperience": {
           "title": "Experiencia del Desarrollador",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "Abrir menú",
     "searchLabel": "Buscar herramientas",
-    "searchPlaceholder": "Buscar herramientas...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "Navegación principal",
     "searchToolsPlaceholder": "Buscar herramientas...",
     "searchAriaLabel": "Buscar herramientas",
     "searchMobileAriaLabel": "Buscar",

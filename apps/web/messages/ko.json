@@ -3,6 +3,7 @@
     "nav": {
       "home": "홈",
       "tools": "도구",
+      "guides": "가이드",
       "blog": "블로그",
       "about": "소개",
       "contact": "연락처"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "무료 & 오픈소스",
       "headline": "개발자 유틸리티, 즉시 사용 가능",
-      "subheadline": "JSON 포매터, 인코더, 컨버터, 해시 생성기 등. 브라우저에서 완전히 실행되는 무료 도구들.",
-      "searchPlaceholder": "{toolCountLabel}개의 개발자 도구 검색...",
+      "subheadline": "브라우저에서 실행되는 무료 오픈 소스 도구입니다. 가입 없이 사용할 수 있습니다.",
+      "quickAccess": "빠른 접근",
+      "recentTools": "최근 사용한 도구",
+      "browseAll": "전체 도구 {count, number}개",
+      "searchPlaceholder": "이름이나 작업으로 도구 {toolCountLabel}개 검색",
       "searchAriaLabel": "개발자 도구 검색"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "실제 작동 확인",
-      "subheading": "도구가 실시간으로 데이터를 변환하는 과정을 보세요",
+      "subheading": "예제를 선택해 입력과 출력을 비교하세요.",
+      "chooseExample": "예제 선택",
+      "openTool": "{tool} 열기",
       "inputLabel": "입력",
       "outputLabel": "출력"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "도구 탐색",
-      "subheading": "당신의 손끝에서 {count, number}개의 무료 개발자 도구",
+      "subheading": "{categories, number}개 카테고리의 무료 도구 {count, number}개",
+      "directoryField": "모든 도구 검색",
+      "directoryHint": "이름이나 작업으로 검색",
+      "clearSearch": "검색어 지우기",
       "searchResults": "결과",
       "recent": "최근",
+      "rememberRecent": "이 기기에 최근 사용한 도구 기억하기",
+      "clearRecent": "최근 사용한 도구 목록 지우기",
       "popular": "인기",
       "categories": "카테고리",
       "loadingIndex": "도구를 불러오는 중…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "카테고리를 찾을 수 없습니다. 다른 검색어 또는 그룹을 시도해주세요.",
       "resultsFor": "\"{query}\"에 대한 {count, plural, one {# 개 결과} other {# 개 결과}}",
       "resultsForInCategory": "{category}에서 \"{query}\"에 대한 {count, plural, one {# 개 결과} other {# 개 결과}}",
-      "noResultsForQuery": "\"{query}\"와 일치하는 도구를 찾을 수 없습니다. 다른 검색어를 시도해주세요."
+      "filterCategory": "카테고리별로 결과 필터링",
+      "allCategories": "모든 카테고리",
+      "noResultsForQuery": "더 짧은 이름을 입력하거나 ‘JSON을 CSV로 변환’처럼 작업을 설명해 보세요.",
+      "resetSearch": "검색어를 지우고 도구 둘러보기",
+      "showMore": "{count, plural, other {결과 #개 더 보기}}",
+      "showLess": "결과 접기"
     },
     "popularTools": {
       "topPicks": "인기 추천",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "개발자 도구",
         "freeCoreTools": "무료 핵심 도구",
-        "dataCollected": "수집된 데이터",
+        "dataCollected": "수집된 도구 입력 데이터 수",
         "avgResponseTime": "평균 응답 시간"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "설계 기반 개인정보 보호",
-          "description": "데이터는 장치에 남아있습니다. 우리는 도구 입력을 추적, 저장 또는 분석하지 않습니다."
+          "description": "입력한 내용은 기기에만 남습니다. 이 브라우저는 최근에 연 도구 10개의 ID만 저장합니다. 검색창을 열어 최근 사용한 도구 목록을 지우거나 기록을 끌 수 있습니다."
         },
         "developerExperience": {
           "title": "개발자 경험",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "메뉴 열기",
     "searchLabel": "도구 검색",
-    "searchPlaceholder": "도구 검색...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "기본 탐색",
     "searchToolsPlaceholder": "도구 검색...",
     "searchAriaLabel": "도구 검색",
     "searchMobileAriaLabel": "검색",

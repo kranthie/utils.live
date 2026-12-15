@@ -48,6 +48,7 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
 import { readPreferences, savePreferences } from "@/lib/tools/tool-preferences";
 import { useAnalytics } from "@/hooks/use-analytics";
+import { useRecordRecentTool } from "@/hooks/use-recent-tools";
 import type { ToolCardData } from "@/lib/tools/get-tool";
 import { cn } from "@/lib/utils";
 import {
@@ -92,6 +93,7 @@ interface ToolPageClientProps {
 }
 
 export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
+  useRecordRecentTool(props.tool.id);
   if (props.tool.id === "web/sri-hash-generator") {
     return (
       <SriFileModes maxFileSize={props.ui.maxFileSize}>
