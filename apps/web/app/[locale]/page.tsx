@@ -13,8 +13,7 @@ import {
 import { JsonLdMultiple } from "@/components/seo/json-ld";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { HeroSection } from "@/components/marketing/hero-section";
-import { QuickAccess } from "@/components/marketing/quick-access";
+import { HomeToolbox } from "@/components/marketing/home-toolbox";
 import { ToolDemo } from "@/components/marketing/tool-demo";
 import { CategoryShowcase } from "@/components/marketing/category-showcase";
 import { FeatureCards } from "@/components/marketing/feature-cards";
@@ -23,17 +22,25 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 
 const toolCountLabel = getToolCountLabel();
 
-// Resolve just these shortcuts on the server. The complete catalog stays on demand.
+// Render useful links in the HTML. Load the rest of the catalog on demand.
 const shortcuts = [
-  ["json", "formatter"],
-  ["regex", "regex-tester"],
-  ["text", "diff"],
-  ["jwt", "jwt-decoder"],
-  ["datetime", "unix-timestamp"],
-  ["encoding", "charset-detector"],
-  ["math", "prime-checker"],
-  ["identifiers", "uuid-v4-generator"],
-] as const;
+  "json/formatter",
+  "math/prime-factorization",
+  "datetime/unix-timestamp",
+  "identifiers/uuid-v4-generator",
+  "regex/regex-tester",
+  "encoding/base64-decode",
+  "text/diff",
+  "jwt/jwt-decoder",
+  "json/validator",
+  "color/color-picker",
+  "crypto/sha256-hash",
+  "datetime/cron-next-runs",
+  "encoding/url-encode",
+  "encoding/charset-detector",
+  "image/exif-remover",
+  "math/prime-checker",
+];
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -66,14 +73,14 @@ export default async function HomePage({
   const translated = messages.toolMeta as
     | Record<string, Record<string, { name?: string }>>
     | undefined;
-  const quickTools = shortcuts.map(([category, slug]) => {
-    const card = cards.get(`${category}/${slug}`);
-    if (!card) throw new Error(`Unknown homepage tool ${category}/${slug}`);
+  const quickTools = shortcuts.map((id) => {
+    const card = cards.get(id);
+    if (!card) throw new Error("Unknown homepage tool " + id);
+    const slug = id.slice(card.category.length + 1);
     return {
-      category,
-      icon: card.icon,
-      href: card.href,
-      name: translated?.[category]?.[slug]?.name ?? card.name,
+      id,
+      category: card.category,
+      name: translated?.[card.category]?.[slug]?.name ?? card.name,
     };
   });
   const categoryMetaMessages = messages.categoryMeta as
@@ -101,8 +108,11 @@ export default async function HomePage({
       <Header />
 
       <main id="main-content" className="flex-1">
-        <HeroSection toolCountLabel={toolCountLabel} />
-        <QuickAccess tools={quickTools} count={getToolCount()} />
+        <HomeToolbox
+          shortcuts={quickTools}
+          categories={showcaseCategories}
+          count={getToolCount()}
+        />
         <CategoryShowcase categories={showcaseCategories} />
         <ToolDemo toolCount={getToolCount()} />
         <FeatureCards toolCountLabel={toolCountLabel} />

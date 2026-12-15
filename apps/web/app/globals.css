@@ -4,6 +4,9 @@
 @import "../styles/accessibility.css";
 @import "../styles/touch.css";
 
+/* Follow the theme selected in the site menu, even when the OS differs. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Custom theme configuration (migrated from tailwind.config.js)
  */
@@ -216,65 +219,46 @@
  */
 @layer base {
   :root {
-    /*
-     * Light theme using neutral grays
-     * Hierarchy: background (off-white) > card/editor (white) > muted/headers (light gray)
-     */
-    --background: 0 0% 96%; /* #F5F5F5 - page background */
-    --foreground: 0 0% 9%; /* #171717 */
-    --card: 0 0% 100%; /* #FFFFFF - matches Monaco vs theme */
-    --card-foreground: 0 0% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 93%; /* #EDEDED - headers, subtle backgrounds */
-    --muted-foreground: 0 0% 38%; /* #616161 — WCAG AA on --muted (5.7:1) */
-    --muted-foreground-dim: 0 0% 35%;
-    --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 90%; /* #E5E5E5 */
-    --input: 0 0% 90%;
-    --ring: 0 0% 9%;
-    --radius: 0.5rem;
-    --brand: 239 84% 67%;          /* #6366F1 - Indigo 500 */
-    --brand-foreground: 0 0% 100%; /* White text on brand */
-
+    --background: 0 0% 100%;
+    --foreground: 224 38% 11%;
+    --card: var(--background);
+    --card-foreground: var(--foreground);
+    --popover: var(--background);
+    --popover-foreground: var(--foreground);
+    --primary: 232 78% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 43% 97%;
+    --secondary-foreground: var(--foreground);
+    --muted: 220 43% 97%;
+    --muted-foreground: 219 16% 42%;
+    --muted-foreground-dim: var(--muted-foreground);
+    --accent: 229 100% 97%;
+    --accent-foreground: 232 69% 45%;
+    --destructive: 353 68% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 32% 90%;
+    --input: 219 24% 82%;
+    --ring: var(--primary);
+    --radius: 0.75rem;
+    --brand: 232 88% 58%;
+    --brand-foreground: 0 0% 100%;
   }
 
   .dark {
-    /*
-     * Dark theme using neutral grays
-     * Hierarchy: background (darkest) < card/editor < muted/headers (lightest)
-     * This creates visual depth where content areas "pop"
-     */
-    --background: 0 0% 5%; /* #0D0D0D - page background (darkest) */
-    --foreground: 0 0% 93%; /* #EDEDED */
-    --card: 0 0% 12%; /* #1E1E1E - matches Monaco vs-dark */
-    --card-foreground: 0 0% 93%;
-    --popover: 0 0% 12%;
-    --popover-foreground: 0 0% 93%;
-    --primary: 0 0% 93%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 15%; /* #262626 */
-    --secondary-foreground: 0 0% 93%;
-    --muted: 0 0% 15%; /* #262626 - headers, subtle backgrounds */
-    --muted-foreground: 0 0% 64%;
-    --muted-foreground-dim: 0 0% 50%;
-    --accent: 0 0% 15%;
-    --accent-foreground: 0 0% 93%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 93%;
-    --border: 0 0% 20%; /* #333333 */
-    --input: 0 0% 15%;
-    --ring: 0 0% 64%;
-    --brand: 239 84% 67%;          /* #6366F1 - same in dark */
-
-    --brand-foreground: 0 0% 100%; /* White text on brand */
+    --background: 224 25% 8%;
+    --foreground: 221 100% 97%;
+    --card: 225 24% 10%;
+    --popover: 222 26% 13%;
+    --primary: 232 100% 81%;
+    --primary-foreground: 233 50% 14%;
+    --secondary: 219 24% 16%;
+    --muted: 221 26% 12%;
+    --muted-foreground: 219 24% 72%;
+    --accent: 228 37% 22%;
+    --accent-foreground: 230 100% 87%;
+    --destructive: 350 60% 44%;
+    --border: 219 21% 24%;
+    --input: 219 20% 35%;
   }
 }
 
@@ -321,10 +305,3 @@
 /* Skip link styles defined in styles/accessibility.css */
 
 /* Reduced motion styles defined in styles/accessibility.css */
-
-/* Keep the search area quiet, with a static pattern fading at the edges. */
-.home-dot-grid {
-  background-image: radial-gradient(hsl(var(--brand) / 0.25) 1px, transparent 1px);
-  background-size: 20px 20px;
-  mask-image: radial-gradient(ellipse 72% 100% at 50% 45%, transparent 20%, #000 64%, transparent 96%);
-}

@@ -1,5 +1,5 @@
 import { Link } from "@/i18n/navigation";
-import { Terminal } from "lucide-react";
+import { Wordmark } from "./wordmark";
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
 
@@ -31,14 +31,13 @@ export async function Footer({
 
   return (
     <footer className={cn("bg-muted/30 border-t", className)}>
-      <div className="container mx-auto px-4 py-8 md:py-10">
+      <div className="mx-auto w-[calc(100%-2rem)] max-w-[1196px] py-8 md:w-[90%] md:py-10">
         {/* Main footer content */}
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:gap-12">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="mb-4 flex items-center gap-2">
-              <Terminal className="text-brand h-6 w-6" />
-              <span className="text-xl font-bold">utils.live</span>
+              <Wordmark />
             </Link>
             <p className="text-muted-foreground mb-4 max-w-xs text-sm">
               {t("tagline")}

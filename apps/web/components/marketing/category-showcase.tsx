@@ -47,9 +47,9 @@ export async function CategoryShowcase({
   return (
     <section
       aria-labelledby="home-categories"
-      className="bg-card/60 border-y py-8 sm:py-10"
+      className="bg-muted border-y py-8 sm:py-10"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto w-[calc(100%-2rem)] max-w-[1196px] md:w-[90%]">
         <h2
           id="home-categories"
           className="mb-3 text-xl font-semibold tracking-tight sm:text-2xl"

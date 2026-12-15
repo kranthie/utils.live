@@ -7,7 +7,9 @@ test("the mobile menu opens one focused search with results that fit", async ({
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/en/tools/json/formatter");
   const header = page.getByRole("banner");
-  await expect(header.getByText("utils.live")).toBeVisible();
+  await expect(
+    header.getByRole("link", { name: "utils.live home" })
+  ).toBeVisible();
   const menu = header.getByRole("button", { name: "Open menu" });
   await menu.click();
   const drawer = page.getByRole("dialog", { name: "utils.live" });
