@@ -97,10 +97,17 @@ export default async function BlogPostPage({
         <hr className="border-border mb-10" />
 
         {/* Markdown content */}
-        <div className="prose max-w-none">
+        <div className="guide-prose prose max-w-none wrap-anywhere">
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight]}
+            components={{
+              table: ({ children }) => (
+                <div className="my-8 overflow-x-auto">
+                  <table className="my-0 wrap-normal">{children}</table>
+                </div>
+              ),
+            }}
           >
             {post.content}
           </ReactMarkdown>

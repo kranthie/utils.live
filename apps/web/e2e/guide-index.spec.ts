@@ -44,3 +44,66 @@ test("the guide index links every article directly and opens its tool on a phone
   await back.click();
   await expect(page).toHaveURL(/\/en\/blog\/regex-tester-guide\/?$/);
 });
+
+test("guide text follows a manually selected theme and switches back without reloading", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/en/blog/json-formatter-validator-guide");
+  const article = page.locator("main .prose");
+  await expect(article.getByRole("heading").first()).toBeVisible();
+
+  for (const theme of ["Dark", "Light"]) {
+    await page.getByRole("button", { name: "Toggle theme" }).first().click();
+    await page.getByRole("menuitem", { name: theme, exact: true }).click();
+    await expect(page.locator("html")).toHaveClass(
+      new RegExp(theme.toLowerCase())
+    );
+    const colors = await article.evaluate((element) => {
+      const color = (selector: string, pseudo?: string): string => {
+        const node = element.querySelector(selector);
+        if (!node) throw new Error(`Missing guide content ${selector}`);
+        return getComputedStyle(node, pseudo).color;
+      };
+      return {
+        foreground: getComputedStyle(document.body).color,
+        text: ["p", "h2", "strong", "li", "p code", "pre code", "th", "td"].map(
+          (selector) => color(selector)
+        ),
+        link: color("a"),
+        marker: color("ul li", "::marker"),
+        primary: getComputedStyle(
+          document.querySelector("main header .text-primary")!
+        ).color,
+        muted: getComputedStyle(document.querySelector("main header p")!).color,
+      };
+    });
+    for (const color of colors.text) expect(color).toBe(colors.foreground);
+    expect(colors.link).toBe(colors.primary);
+    expect(colors.marker).toBe(colors.muted);
+  }
+});
+
+test("guide tables keep long method names within the phone viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/en/blog/url-encoder-decoder-guide");
+  const table = page
+    .getByRole("table")
+    .filter({ hasText: "URI.encode_www_form_component()" });
+  await expect(table).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+  // Long API names remain intact and can be scrolled into view locally.
+  const method = table
+    .getByRole("cell")
+    .filter({ hasText: "URI.decode_www_form_component()" });
+  await method.scrollIntoViewIfNeeded();
+  await expect(method).toBeInViewport();
+  expect(
+    await table.evaluate((node) => (node.parentElement?.scrollLeft ?? 0) > 0)
+  ).toBe(true);
+});
