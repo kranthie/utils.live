@@ -1,15 +1,7 @@
 import { locales, defaultLocale } from "@/i18n/config";
+import { pageUrl } from "@/lib/page-url";
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://utils.live";
-
-/**
- * Builds `alternates` metadata for hreflang tags.
- *
- * Usage in generateMetadata:
- * ```ts
- * return { alternates: buildAlternates(locale, '/tools/') };
- * ```
- */
+/** Use the same canonical and hreflang targets in page metadata and the sitemap. */
 export function buildAlternates(
   currentLocale: string,
   path: string
@@ -18,15 +10,8 @@ export function buildAlternates(
   languages: Record<string, string>;
 } {
   const languages: Record<string, string> = {};
+  for (const locale of locales) languages[locale] = pageUrl(locale, path);
+  languages["x-default"] = pageUrl(defaultLocale, path);
 
-  for (const locale of locales) {
-    languages[locale] = `${BASE_URL}/${locale}${path}`;
-  }
-  // x-default points to the default locale variant
-  languages["x-default"] = `${BASE_URL}/${defaultLocale}${path}`;
-
-  return {
-    canonical: `${BASE_URL}/${currentLocale}${path}`,
-    languages,
-  };
+  return { canonical: pageUrl(currentLocale, path), languages };
 }

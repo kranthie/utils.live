@@ -3,7 +3,6 @@ import type {
   BreadcrumbListSchema,
   WebsiteSchema,
   OrganizationSchema,
-  FAQPageSchema,
   ItemListSchema,
 } from "@/lib/seo/json-ld";
 
@@ -12,7 +11,6 @@ type JsonLdData =
   | BreadcrumbListSchema
   | WebsiteSchema
   | OrganizationSchema
-  | FAQPageSchema
   | ItemListSchema
   | Record<string, unknown>;
 

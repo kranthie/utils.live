@@ -146,6 +146,25 @@ describe("task searches against the English catalog", () => {
       searchTools(catalog, query, { limit: 3 }).map((r) => r.tool.id)
     ).toContain(expected);
   });
+  it("distinguishes schema documents from data in search and registry names", () => {
+    const schema = "json/json-schema-validator-api";
+    const data = "json/json-schema-validator-tool";
+    const results = searchTools(catalog, "JSON Schema Validator", { limit: 2 });
+    expect(results.map(({ tool }) => tool.id)).toEqual(
+      expect.arrayContaining([schema, data])
+    );
+    expect(results[0]!.tool.name).not.toBe(results[1]!.tool.name);
+    for (const { tool } of results) {
+      expect(getSearchTools().find((item) => item.id === tool.id)?.name).toBe(
+        tool.name
+      );
+    }
+    expect(searchTools(catalog, "check JSON schema")[0]?.tool.id).toBe(schema);
+    expect(searchTools(catalog, "JSON data validator")[0]?.tool.id).toBe(data);
+    expect(
+      searchTools(catalog, "validate JSON against a schema")[0]?.tool.id
+    ).toBe(data);
+  });
   it("preserves converter direction and exact-name ranking", () => {
     for (const [query, id] of [
       ["CSV to JSON", "csv/to-json"],

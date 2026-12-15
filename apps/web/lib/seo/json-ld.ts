@@ -1,4 +1,5 @@
 import type { ToolMeta } from "@utils-live/tools";
+import { pageUrl, siteOrigin } from "@/lib/page-url";
 import { getToolCountLabel } from "@/lib/tools/get-tool";
 
 /**
@@ -16,8 +17,8 @@ export interface SoftwareApplicationSchema {
     price: "0";
     priceCurrency: "USD";
   };
-  url?: string;
-  screenshot?: string;
+  url: string;
+  image: string;
 }
 
 /**
@@ -71,31 +72,12 @@ export interface OrganizationSchema {
 }
 
 /**
- * FAQPage JSON-LD schema for tool pages.
- */
-export interface FAQPageSchema {
-  "@context": "https://schema.org";
-  "@type": "FAQPage";
-  mainEntity: Array<{
-    "@type": "Question";
-    name: string;
-    acceptedAnswer: {
-      "@type": "Answer";
-      text: string;
-    };
-  }>;
-}
-
-const BASE_URL = "https://utils.live";
-
-/**
  * Generate SoftwareApplication JSON-LD for a tool.
  */
-export function generateToolJsonLd(tool: ToolMeta): SoftwareApplicationSchema {
-  const parts = tool.id.split("/");
-  const category = parts[0] ?? "";
-  const slug = parts[1] ?? "";
-
+export function generateToolJsonLd(
+  locale: string,
+  tool: Pick<ToolMeta, "id" | "name" | "description">
+): SoftwareApplicationSchema {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -108,8 +90,8 @@ export function generateToolJsonLd(tool: ToolMeta): SoftwareApplicationSchema {
       price: "0",
       priceCurrency: "USD",
     },
-    url: `${BASE_URL}/tools/${category}/${slug}`,
-    screenshot: `${BASE_URL}/og/${category}/${slug}.png`,
+    url: pageUrl(locale, `/tools/${tool.id}`),
+    image: `${siteOrigin}/og/${tool.id}.png`,
   };
 }
 
@@ -117,6 +99,7 @@ export function generateToolJsonLd(tool: ToolMeta): SoftwareApplicationSchema {
  * Generate BreadcrumbList JSON-LD for a page.
  */
 export function generateBreadcrumbJsonLd(
+  locale: string,
   items: Array<{ label: string; href?: string }>
 ): BreadcrumbListSchema {
   return {
@@ -126,7 +109,7 @@ export function generateBreadcrumbJsonLd(
       "@type": "ListItem" as const,
       position: index + 1,
       name: item.label,
-      ...(item.href && { item: `${BASE_URL}${item.href}` }),
+      ...(item.href && { item: pageUrl(locale, item.href) }),
     })),
   };
 }
@@ -134,18 +117,18 @@ export function generateBreadcrumbJsonLd(
 /**
  * Generate Website JSON-LD with search action.
  */
-export function generateWebsiteJsonLd(): WebsiteSchema {
+export function generateWebsiteJsonLd(locale: string): WebsiteSchema {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "utils.live",
     description: `${getToolCountLabel()} free online developer tools. JSON formatters, encoders, converters, and more.`,
-    url: BASE_URL,
+    url: pageUrl(locale, "/"),
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${BASE_URL}/tools?q={search_term_string}`,
+        urlTemplate: `${pageUrl(locale, "/tools")}?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -155,12 +138,12 @@ export function generateWebsiteJsonLd(): WebsiteSchema {
 /**
  * Generate Organization JSON-LD.
  */
-export function generateOrganizationJsonLd(): OrganizationSchema {
+export function generateOrganizationJsonLd(locale: string): OrganizationSchema {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "utils.live",
-    url: BASE_URL,
+    url: pageUrl(locale, "/"),
   };
 }
 
@@ -178,46 +161,6 @@ export function getToolBreadcrumbs(
     { label: categoryName, href: `/tools/${category}` },
     { label: toolName },
   ];
-}
-
-/**
- * Generate FAQPage JSON-LD for a tool page.
- */
-export function generateToolFAQJsonLd(
-  toolName: string,
-  toolDescription: string,
-  categoryName: string
-): FAQPageSchema {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `What is ${toolName}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${toolName} is a free online tool that lets you ${toolDescription.toLowerCase().replace(/\.$/, "")}. It runs entirely in your browser, ensuring your data stays private and secure.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Is ${toolName} free to use?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Yes, ${toolName} is completely free to use. No sign-up, no account, and no usage limits. It's part of utils.live's collection of free ${categoryName.toLowerCase()}.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Is my data safe when using ${toolName}?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Absolutely. ${toolName} runs entirely in your browser using client-side JavaScript. No data is ever sent to our servers, making it completely private and secure.`,
-        },
-      },
-    ],
-  };
 }
 
 /**
@@ -243,6 +186,7 @@ export interface ItemListSchema {
  * Generate ItemList JSON-LD for a category page.
  */
 export function generateCategoryItemListJsonLd(
+  locale: string,
   categoryId: string,
   categoryName: string,
   categoryDescription: string,
@@ -251,20 +195,17 @@ export function generateCategoryItemListJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `Free Online ${categoryName}`,
+    name: categoryName,
     description: categoryDescription,
-    url: `${BASE_URL}/tools/${categoryId}`,
+    url: pageUrl(locale, `/tools/${categoryId}`),
     numberOfItems: tools.length,
-    itemListElement: tools.slice(0, 20).map((tool, index) => {
-      const parts = tool.id.split("/");
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        name: tool.name,
-        description: tool.description,
-        url: `${BASE_URL}/tools/${parts[0] ?? ""}/${parts[1] ?? ""}`,
-      };
-    }),
+    itemListElement: tools.slice(0, 20).map((tool, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: tool.name,
+      description: tool.description,
+      url: pageUrl(locale, `/tools/${tool.id}`),
+    })),
   };
 }
 

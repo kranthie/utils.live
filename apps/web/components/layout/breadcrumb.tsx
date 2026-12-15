@@ -11,6 +11,7 @@ interface BreadcrumbItem {
 }
 
 interface BreadcrumbProps {
+  locale: string;
   /**
    * Breadcrumb items from root to current page
    */
@@ -37,6 +38,7 @@ interface BreadcrumbProps {
 }
 
 export function Breadcrumb({
+  locale,
   items,
   separator,
   showHomeIcon = true,
@@ -48,7 +50,9 @@ export function Breadcrumb({
   );
 
   // Generate JSON-LD data
-  const jsonLdData = includeJsonLd ? generateBreadcrumbJsonLd(items) : null;
+  const jsonLdData = includeJsonLd
+    ? generateBreadcrumbJsonLd(locale, items)
+    : null;
 
   return (
     <>

@@ -1,82 +1,86 @@
-"use client";
-
-import { useState } from "react";
+import { ArrowRight, Clock } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Clock, Calendar, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import type { BlogPost } from "@/lib/blog";
-
-const POSTS_PER_PAGE = 6;
-
-function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
+import { cn } from "@/lib/utils";
 
 interface BlogPostsGridProps {
   posts: BlogPost[];
 }
 
-export function BlogPostsGrid({
+// Keep article bodies on the server and every guide link in the initial HTML.
+export async function BlogPostsGrid({
   posts,
-}: BlogPostsGridProps): React.ReactElement {
-  const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE);
-  const visiblePosts = posts.slice(0, visibleCount);
-  const hasMore = visibleCount < posts.length;
+}: BlogPostsGridProps): Promise<React.ReactElement> {
+  const t = await getTranslations("blog.page");
+  const format = await getFormatter();
 
   return (
-    <div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {visiblePosts.map((post) => (
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-5">
+      {posts.map((post, index) => {
+        const featured = index === 0;
+        const titleId = "guide-" + post.slug;
+        return (
           <article
             key={post.slug}
-            className="bg-card border-border overflow-hidden rounded-2xl border transition-shadow hover:shadow-md"
+            className={cn("min-w-0", featured && "sm:col-span-2")}
           >
-            <div className="from-primary to-primary/40 h-1 bg-gradient-to-r" />
-            <Link href={`/blog/${post.slug}`} className="group block p-6">
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-semibold">
+            <Link
+              href={"/blog/" + post.slug}
+              prefetch={false}
+              aria-labelledby={titleId}
+              className={cn(
+                "group bg-card hover:border-brand/50 focus-visible:ring-ring flex h-full flex-col rounded-xl border p-4 transition-colors focus-visible:ring-2 sm:p-6",
+                featured && "border-brand/30 bg-brand/5 sm:p-8"
+              )}
+            >
+              <div className="mb-2 flex flex-wrap items-center gap-3 text-xs sm:mb-3">
+                <span className="bg-brand/10 rounded-full px-2 py-1 font-semibold text-indigo-700 dark:text-indigo-300">
                   {post.category}
                 </span>
-                <span className="text-muted-foreground flex items-center gap-1 text-xs">
-                  <Clock className="h-3 w-3" />
-                  {post.readingTimeMinutes} min read
+                <span className="text-muted-foreground inline-flex items-center gap-1">
+                  <Clock aria-hidden="true" className="size-3.5" />
+                  {t("minRead", { count: post.readingTimeMinutes })}
                 </span>
               </div>
-              <h2 className="group-hover:text-primary mb-2 text-lg leading-snug font-semibold transition-colors">
+              <h2
+                id={titleId}
+                className={cn(
+                  "mb-2 leading-snug font-semibold tracking-tight wrap-anywhere",
+                  featured ? "text-xl sm:text-3xl" : "text-base sm:text-lg"
+                )}
+              >
                 {post.title}
               </h2>
-              <p className="text-muted-foreground mb-4 line-clamp-2 text-sm leading-relaxed">
+              <p
+                className={cn(
+                  "text-muted-foreground mb-3 text-sm sm:mb-5",
+                  featured ? "max-w-3xl sm:text-base" : "line-clamp-2"
+                )}
+              >
                 {post.description}
               </p>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground flex items-center gap-1 text-xs">
-                  <Calendar className="h-3 w-3" />
-                  {formatDate(post.publishedAt)}
-                </span>
-                <span className="text-primary flex items-center gap-1 text-xs font-medium">
-                  Read article
-                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <time
+                  className="text-muted-foreground"
+                  dateTime={post.publishedAt}
+                >
+                  {format.dateTime(new Date(post.publishedAt), {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC",
+                  })}
+                </time>
+                <span className="inline-flex items-center gap-1 font-medium text-indigo-700 group-hover:underline dark:text-indigo-300">
+                  {t("readArticle")}
+                  <ArrowRight aria-hidden="true" className="size-4" />
                 </span>
               </div>
             </Link>
           </article>
-        ))}
-      </div>
-
-      {hasMore && (
-        <div className="mt-10 flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => setVisibleCount((c) => c + POSTS_PER_PAGE)}
-          >
-            Load more articles
-          </Button>
-        </div>
-      )}
+        );
+      })}
     </div>
   );
 }

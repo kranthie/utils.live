@@ -184,10 +184,13 @@ export function ToolLayout({
     React.ReactNode,
   ];
 
+  // Keep the same keyed sections around each editor across orientation changes.
+  // Otherwise React remounts Monaco and discards focus, selection and undo history.
   if (isMobile) {
     return (
       <div className="flex min-w-0 flex-col gap-3">
         <section
+          key="input"
           id="panel-input"
           aria-label={inputLabel}
           tabIndex={-1}
@@ -199,6 +202,7 @@ export function ToolLayout({
           {firstPanel}
         </section>
         <section
+          key="output"
           id="panel-output"
           aria-label={outputLabel}
           tabIndex={-1}
@@ -230,7 +234,9 @@ export function ToolLayout({
       )}
     >
       {/* First Panel (Input) */}
-      <div
+      <section
+        key="input"
+        aria-label={inputLabel}
         className="min-h-0 min-w-0 overflow-hidden"
         style={{
           [orientation === "horizontal" ? "width" : "height"]:
@@ -238,7 +244,7 @@ export function ToolLayout({
         }}
       >
         {firstPanel}
-      </div>
+      </section>
 
       {/* Resize Handle */}
       {resizable && (
@@ -287,7 +293,9 @@ export function ToolLayout({
       )}
 
       {/* Second Panel (Output) */}
-      <div
+      <section
+        key="output"
+        aria-label={outputLabel}
         className="min-h-0 min-w-0 flex-1 overflow-hidden"
         style={{
           [orientation === "horizontal" ? "width" : "height"]:
@@ -295,7 +303,7 @@ export function ToolLayout({
         }}
       >
         {secondPanel}
-      </div>
+      </section>
     </div>
   );
 }

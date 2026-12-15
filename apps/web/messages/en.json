@@ -520,7 +520,7 @@
       "postNotFound": "Post Not Found"
     },
     "page": {
-      "heading": "Developer Tools Blog",
+      "heading": "Developer Tool Guides",
       "gradientText": "Blog",
       "description": "Practical guides on encoding, hashing, tokens, and more. Understand the tools you use every day.",
       "readArticle": "Read article",
@@ -754,12 +754,12 @@
         "description": "Free online JSON Schema to TypeScript converter — generate TypeScript interfaces from JSON Schema definitions instantly in your browser. No data is stored. Handles refs, enums, allOf/oneOf, and nested types."
       },
       "json-schema-validator-api": {
-        "name": "JSON Schema Validator",
-        "description": "Free online JSON Schema validator — validate the structure of a JSON Schema document instantly in your browser. No data is stored. Checks types, formats, required fields, and detects draft version."
+        "name": "JSON Schema Structure Checker",
+        "description": "Check a JSON Schema document for common mistakes in type names, formats and lists of required properties."
       },
       "json-schema-validator-tool": {
-        "name": "JSON Schema Validator",
-        "description": "Free online JSON data validator — validate JSON data against a JSON Schema with side-by-side view instantly in your browser. No data is stored. Checks types, required fields, patterns, and constraints."
+        "name": "Validate JSON Data Against a Schema",
+        "description": "Check JSON data against common schema rules for types, required fields, string patterns and numeric limits."
       },
       "json-schema-faker": {
         "name": "JSON Schema Faker",

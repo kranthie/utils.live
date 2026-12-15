@@ -12,14 +12,16 @@ import {
   getCategoryInfo,
   getAllToolCards,
 } from "@/lib/tools/get-tool";
-import { generateToolJsonLd, generateToolFAQJsonLd } from "@/lib/seo/json-ld";
+import { generateToolJsonLd } from "@/lib/seo/json-ld";
 import { getToolSeoDescription } from "@/lib/seo/description-helper";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { LucideIcon } from "@/components/shared/lucide-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { ToolPageClient } from "./tool-page-client";
-import { buildAlternates } from "@/lib/alternates";
+import { Link } from "@/i18n/navigation";
+import { allPosts } from "@/lib/blog";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 interface ToolPageParams {
   locale: string;
@@ -88,39 +90,14 @@ export async function generateMetadata({
     toolMessages?.seoTitle ??
     `${localizedName} Online - Free ${categoryInfo?.name ?? category}`;
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/tools/${category}/${toolSlug}`,
     title,
     description: seoDescription,
     keywords: meta.keywords,
-    openGraph: {
-      title: `${title} | utils.live`,
-      description: seoDescription,
-      type: "website",
-      url: `https://utils.live/tools/${category}/${toolSlug}`,
-      images: [
-        {
-          url: "https://utils.live/og/default.png",
-          width: 1200,
-          height: 630,
-          alt: `${localizedName} - Free Online Tool`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${title} | utils.live`,
-      description: seoDescription,
-      images: [
-        {
-          url: "https://utils.live/og/default.png",
-          width: 1200,
-          height: 630,
-          alt: `${localizedName} - Free Online Tool`,
-        },
-      ],
-    },
-    alternates: buildAlternates(locale, `/tools/${category}/${toolSlug}/`),
-  };
+    image: `/og/${meta.id}.png`,
+  });
 }
 
 export default async function ToolPage({
@@ -146,6 +123,11 @@ export default async function ToolPage({
   const toolMessages = categoryMessages?.[toolSlug];
   const toolName = toolMessages?.name ?? meta.name;
   const toolDescription = toolMessages?.description ?? meta.description;
+
+  const guides = allPosts.filter((post) =>
+    post.ctaTools.some((link) => link.href === `/tools/${meta.id}`)
+  );
+  const nav = await getTranslations("common.nav");
 
   // Get related tools with localized names
   const relatedToolsRaw = getRelatedTools(meta.id);
@@ -178,21 +160,20 @@ export default async function ToolPage({
   ];
 
   // Generate JSON-LD
-  const jsonLd = generateToolJsonLd(meta);
-  const faqJsonLd = generateToolFAQJsonLd(
-    toolName,
-    toolDescription,
-    localizedCategoryName
-  );
+  const jsonLd = generateToolJsonLd(locale, {
+    id: meta.id,
+    name: toolName,
+    description: toolIntro(toolDescription),
+  });
 
   return (
     <>
       <JsonLd data={jsonLd} />
-      <JsonLd data={faqJsonLd} />
 
       <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
         {/* Breadcrumb navigation */}
         <Breadcrumb
+          locale={locale}
           items={breadcrumbs}
           className="max-sm:[&_li:last-child]:sr-only"
         />
@@ -225,6 +206,24 @@ export default async function ToolPage({
           relatedTools={relatedTools}
           examples={examples}
         />
+        {guides.length > 0 && (
+          <section aria-labelledby="tool-guides" className="grid gap-2">
+            <h2 id="tool-guides" className="text-lg font-semibold">
+              {nav("guides")}
+            </h2>
+            {guides.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                prefetch={false}
+                className="bg-card hover:border-brand/60 focus-visible:ring-brand flex min-h-12 items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm font-medium transition-colors focus-visible:ring-2"
+              >
+                <span className="wrap-anywhere">{post.title}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </section>
+        )}
       </div>
     </>
   );

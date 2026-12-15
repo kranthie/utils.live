@@ -53,3 +53,28 @@ test("mobile live output recovers when the same input is restored immediately", 
   await expect(output.locator(".view-lines")).toHaveText(text);
   await expect(output.getByRole("button", { name: "Download" })).toBeVisible();
 });
+
+test("mobile live output keeps the caret and undo history when rotating through desktop width", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/json/formatter");
+  const editor = inputEditor(page);
+  const output = page.getByRole("region", { name: "Output", exact: true });
+  await editor.locator(".view-lines").tap();
+  await page.keyboard.insertText('{"id":123}');
+  await expect(output.locator(".view-lines")).toContainText("123");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await page.setViewportSize({ width: 812, height: 375 });
+  await expect(
+    page.getByRole("separator", { name: "Resize panels" })
+  ).toBeVisible();
+  await expect(editor.locator(":focus").first()).toBeFocused();
+  await page.keyboard.insertText("4");
+  await expect(output.locator(".view-lines")).toContainText("1243");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByRole("button", { name: "Live output" })).toBeVisible();
+  await expect(editor.locator(":focus").first()).toBeFocused();
+  await page.keyboard.press("Control+z");
+  await expect(output.locator(".view-lines")).toContainText("123");
+});

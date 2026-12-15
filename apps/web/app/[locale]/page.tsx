@@ -19,7 +19,7 @@ import { ToolDemo } from "@/components/marketing/tool-demo";
 import { CategoryShowcase } from "@/components/marketing/category-showcase";
 import { FeatureCards } from "@/components/marketing/feature-cards";
 import { CTASection } from "@/components/marketing/cta-section";
-import { buildAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 const toolCountLabel = getToolCountLabel();
 
@@ -44,11 +44,12 @@ export async function generateMetadata({
 }: HomePageProps): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
-  return {
-    title: "utils.live | Free Developer Tools & Utilities",
+  return pageMetadata({
+    locale,
+    path: "/",
+    title: "Free Developer Tools & Utilities",
     description: `${toolCountLabel} free developer tools in one place. JSON formatters, encoders, converters, hash generators, and more. Fast, free, and privacy-focused.`,
-    alternates: buildAlternates(locale, "/"),
-  };
+  });
 }
 
 export default async function HomePage({
@@ -89,7 +90,10 @@ export default async function HomePage({
   }));
 
   // JSON-LD structured data for home page
-  const jsonLdItems = [generateWebsiteJsonLd(), generateOrganizationJsonLd()];
+  const jsonLdItems = [
+    generateWebsiteJsonLd(locale),
+    generateOrganizationJsonLd(locale),
+  ];
 
   return (
     <div className="flex min-h-screen flex-col">
