@@ -54,6 +54,12 @@ describe("formatDuration", () => {
     expect(formatDuration(500)).toBe("500ms");
   });
 
+  it("keeps high-resolution execution times readable", () => {
+    expect(formatDuration(0)).toBe("0ms");
+    expect(formatDuration(0.3999999999)).toBe("<1ms");
+    expect(formatDuration(158.79999999701977)).toBe("159ms");
+  });
+
   it("should format seconds", () => {
     expect(formatDuration(1500)).toBe("1.5s");
   });

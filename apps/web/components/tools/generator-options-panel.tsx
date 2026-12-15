@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { Play, Settings2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Settings2 } from "lucide-react";
 import type { SchemaField } from "./schema-field-renderer";
 import { SchemaFieldRenderer } from "./schema-field-renderer";
 import { cn } from "@/lib/utils";
@@ -44,10 +43,6 @@ interface GeneratorOptionsPanelProps {
    */
   onOptionChange: (values: Record<string, unknown>) => void;
   /**
-   * Callback to trigger execution
-   */
-  onExecute: () => void;
-  /**
    * Whether the tool is currently executing
    * @default false
    */
@@ -80,7 +75,6 @@ export function GeneratorOptionsPanel({
   optionValues,
   onInputChange,
   onOptionChange,
-  onExecute,
   isExecuting = false,
   disabled = false,
   toolName: _toolName,
@@ -130,17 +124,6 @@ export function GeneratorOptionsPanel({
       <div className="editor-header">
         <div className="flex items-center gap-2">
           <span className="editor-header-title">Configure</span>
-        </div>
-        <div className="editor-header-actions">
-          <Button
-            onClick={onExecute}
-            disabled={isDisabled}
-            size="sm"
-            className="h-7"
-          >
-            <Play className="mr-1 h-3.5 w-3.5" />
-            {isExecuting ? "Generating..." : "Generate"}
-          </Button>
         </div>
       </div>
 

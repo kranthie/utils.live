@@ -31,6 +31,7 @@ const MarkdownPreview = dynamic(
 );
 import { CodeEditor } from "@/components/editor/code-editor";
 import { CopyButton } from "@/components/shared/copy-button";
+import { toolIntro } from "@/lib/tools/tool-intro";
 import { cn } from "@/lib/utils";
 
 interface Example {
@@ -142,12 +143,14 @@ export const ToolDocumentation = memo(function ToolDocumentation({
         <CollapsibleContent>
           <div className="space-y-6 border-t p-4">
             {/* Overview */}
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
               <h3 className="flex items-center gap-2 text-sm font-medium">
                 <Info className="h-4 w-4" />
                 {t("overview")}
               </h3>
-              <p className="text-muted-foreground text-sm">{description}</p>
+              <p className="text-muted-foreground text-sm">
+                {toolIntro(description)}
+              </p>
               {longDescription && (
                 <div className="mt-4">
                   <MarkdownPreview content={longDescription} />
@@ -179,9 +182,13 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                   {t("examples")}
                 </h3>
                 <Tabs defaultValue="0">
-                  <TabsList>
+                  <TabsList className="h-auto max-w-full flex-wrap justify-start">
                     {examples.map((example, i) => (
-                      <TabsTrigger key={i} value={i.toString()}>
+                      <TabsTrigger
+                        className="min-h-10 min-w-0 [overflow-wrap:anywhere] whitespace-normal"
+                        key={i}
+                        value={i.toString()}
+                      >
                         {example.title}
                       </TabsTrigger>
                     ))}
@@ -199,7 +206,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                       )}
                       <div className="grid gap-4 md:grid-cols-2">
                         {/* Input */}
-                        <div className="space-y-2">
+                        <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
                           <div className="flex items-center justify-between">
                             <label className="text-muted-foreground text-xs font-medium">
                               {t("input")}
@@ -234,7 +241,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                           </div>
                         </div>
                         {/* Output */}
-                        <div className="space-y-2">
+                        <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
                           <div className="flex items-center justify-between">
                             <label className="text-muted-foreground text-xs font-medium">
                               {t("output")}
@@ -260,7 +267,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                       </div>
                       {example.options &&
                         Object.keys(example.options).length > 0 && (
-                          <div className="space-y-2">
+                          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
                             <label className="text-muted-foreground text-xs font-medium">
                               {t("options")}
                             </label>

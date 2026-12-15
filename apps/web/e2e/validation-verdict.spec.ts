@@ -49,24 +49,23 @@ test("mobile validation feedback remains visible while editing, and runtime erro
   await page.setViewportSize({ width: 360, height: 844 });
   await page.goto("/en/tools/validation/email-validator");
   await enter(page, "bad email fixture");
+  const output = page.getByRole("region", { name: "Output", exact: true });
+  const focused = (): Promise<boolean> =>
+    inputEditor(page).evaluate((el) => el.contains(document.activeElement));
+  await expect(output.locator(".output-status-error")).toHaveText(
+    "Invalid input"
+  );
   await expect(
     page.getByRole("status").filter({ hasText: /Invalid input/ })
-  ).toBeVisible();
-  await expect(
-    page.getByRole("tab", { name: "Input", exact: true })
-  ).toHaveAttribute("aria-selected", "true");
-  expect(
-    await page.evaluate(
-      () => !!document.activeElement?.closest(".monaco-editor")
-    )
-  ).toBe(true);
+  ).toHaveCount(1);
+  expect(await focused()).toBe(true);
 
   await page.goto("/en/tools/json/formatter");
   await enter(page, "invalid JSON fixture");
+  await expect(output.locator(".output-status-error")).toHaveText("Error");
   await expect(
-    page.getByRole("status").filter({ hasText: /Execution failed/ })
-  ).toBeVisible();
-  await expect(
-    page.getByRole("tab", { name: "Input", exact: true })
-  ).toHaveAttribute("aria-selected", "true");
+    output.getByRole("status").filter({ hasText: /Execution failed/ })
+  ).toHaveCount(1);
+  await expect(output.getByRole("alert")).toHaveCount(0);
+  expect(await focused()).toBe(true);
 });

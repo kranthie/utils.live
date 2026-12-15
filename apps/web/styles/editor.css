@@ -14,7 +14,8 @@
 
 /* Editor header - slightly lighter than editor content */
 .editor-header {
-  @apply flex items-center justify-between px-4 border-b border-border bg-muted h-11;
+  container-type: inline-size;
+  @apply flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-1 border-b border-border bg-muted px-2 py-1;
 }
 
 .editor-header-title {
@@ -22,7 +23,16 @@
 }
 
 .editor-header-actions {
-  @apply flex items-center gap-1;
+  @apply ml-auto flex max-w-full flex-wrap items-center justify-end gap-1;
+}
+
+/* A resized split panel can be narrower than a phone. Keep the action labels
+   and verdict visible before making room for decoration or execution time. */
+@container (width < 20rem) {
+  .editor-action-icon,
+  .output-duration {
+    display: none;
+  }
 }
 
 /* Editor content area - transparent to let Monaco show through */
@@ -76,15 +86,25 @@
 
 /* Output panel status indicators */
 .output-status {
-  @apply flex items-center gap-2 text-xs text-muted-foreground;
+  @apply flex items-center gap-1.5 text-xs text-muted-foreground;
 }
 
 .output-status-success {
-  @apply text-green-500;
+  @apply text-green-800;
 }
 
-.output-status-error {
-  @apply text-destructive;
+.dark .output-status-success {
+  @apply text-green-300;
+}
+
+.output-status-error,
+.editor-error {
+  @apply text-red-700;
+}
+
+.dark .output-status-error,
+.dark .editor-error {
+  @apply text-red-300;
 }
 
 .output-status-loading {
@@ -102,4 +122,15 @@
 
 .panel-empty-state-text {
   @apply text-sm text-muted-foreground;
+}
+
+/* Keep a usable typing area when filenames or inline diagnostics appear.
+   Only the editor body scrolls, so the output follows the input naturally. */
+.mobile-editor-input > .editor-wrapper {
+  height: auto;
+}
+
+.mobile-editor-input .editor-content {
+  flex: none;
+  height: clamp(9rem, 22svh, 15rem);
 }

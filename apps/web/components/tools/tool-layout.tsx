@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, type ReactNode } from "react";
-import { GripVertical, GripHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { ArrowUp, GripVertical, GripHorizontal } from "lucide-react";
 import type { ToolTierValue } from "@utils-live/tools/constants";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
@@ -38,22 +39,18 @@ interface ToolLayoutProps {
    * @default true
    */
   resizable?: boolean;
-  /**
-   * Whether to show panel toggle on mobile
-   * @default true
-   */
-  showMobileToggle?: boolean;
-  /**
-   * Label for the input panel tab on mobile
-   * @default "Input"
-   */
+  /** Accessible names for the stacked mobile regions. */
   inputLabel?: string;
-  /**
-   * Label for the output panel tab on mobile
-   * @default "Output"
-   */
   outputLabel?: string;
-  mobileStatus?: string | undefined;
+  isGenerator?: boolean;
+  isImage?: boolean;
+}
+
+/** A jump is explicit. Results never move the page or steal editing focus. */
+export function jumpToPanel(target: "input" | "output"): void {
+  const panel = document.getElementById("panel-" + target);
+  panel?.focus({ preventScroll: true });
+  panel?.scrollIntoView({ block: "start" });
 }
 
 export function ToolLayout({
@@ -62,11 +59,12 @@ export function ToolLayout({
   orientation: orientationProp,
   defaultSplitRatio = 0.5,
   resizable = true,
-  showMobileToggle = true,
   inputLabel = "Input",
   outputLabel = "Output",
-  mobileStatus,
+  isGenerator = false,
+  isImage = false,
 }: ToolLayoutProps): React.ReactElement {
+  const t = useTranslations("tools.shell");
   const isMobile = useIsMobile();
   const orientation = orientationProp ?? (isMobile ? "vertical" : "horizontal");
 
@@ -91,19 +89,15 @@ export function ToolLayout({
     return defaultSplitRatio;
   });
   const [isResizing, setIsResizing] = useState(false);
-  const [mobileActivePanel, setMobileActivePanel] = useState<
-    "input" | "output"
-  >("input");
-
   // Persist split ratio to localStorage when it changes
   useEffect(() => {
-    if (!resizable) return;
+    if (!resizable || isMobile) return;
     try {
       localStorage.setItem(splitStorageKey, String(splitRatio));
     } catch {
       // localStorage unavailable
     }
-  }, [splitRatio, splitStorageKey, resizable]);
+  }, [splitRatio, splitStorageKey, resizable, isMobile]);
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
@@ -190,102 +184,39 @@ export function ToolLayout({
     React.ReactNode,
   ];
 
-  // Mobile tabbed view for small screens
-  if (isMobile && showMobileToggle) {
+  if (isMobile) {
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        {/* Mobile panel toggle */}
-        <div
-          className="bg-muted/30 flex flex-shrink-0 border-b"
-          role="tablist"
-          aria-label="Editor panels"
+      <div className="flex min-w-0 flex-col gap-3">
+        <section
+          id="panel-input"
+          aria-label={inputLabel}
+          tabIndex={-1}
+          className={cn(
+            "focus-visible:ring-ring min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
+            isGenerator ? "max-h-[60svh] overflow-auto" : "mobile-editor-input"
+          )}
         >
-          <button
-            type="button"
-            role="tab"
-            id="tab-input"
-            aria-selected={mobileActivePanel === "input"}
-            aria-controls="panel-input"
-            tabIndex={mobileActivePanel === "input" ? 0 : -1}
-            className={cn(
-              "flex-1 touch-manipulation px-4 py-3 text-sm font-medium transition-colors",
-              mobileActivePanel === "input"
-                ? "bg-background border-primary text-primary border-b-2"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-            onClick={() => setMobileActivePanel("input")}
-            onKeyDown={(e: React.KeyboardEvent) => {
-              if (e.key === "ArrowRight") {
-                e.preventDefault();
-                setMobileActivePanel("output");
-                document.getElementById("tab-output")?.focus();
-              }
-            }}
-          >
-            {inputLabel}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-output"
-            aria-selected={mobileActivePanel === "output"}
-            aria-controls="panel-output"
-            tabIndex={mobileActivePanel === "output" ? 0 : -1}
-            className={cn(
-              "flex-1 touch-manipulation px-4 py-3 text-sm font-medium transition-colors",
-              mobileActivePanel === "output"
-                ? "bg-background border-primary text-primary border-b-2"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-            onClick={() => setMobileActivePanel("output")}
-            onKeyDown={(e: React.KeyboardEvent) => {
-              if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                setMobileActivePanel("input");
-                document.getElementById("tab-input")?.focus();
-              }
-            }}
-          >
-            {outputLabel}
-          </button>
-        </div>
-
-        {mobileActivePanel === "input" && (
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            className="shrink-0"
-          >
-            {mobileStatus && (
-              <p className="line-clamp-2 px-3 py-1 text-sm break-words">
-                {mobileStatus}
-              </p>
-            )}
-          </div>
-        )}
-
-        {/* Panel content */}
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <div
-            id="panel-input"
-            role="tabpanel"
-            aria-labelledby="tab-input"
-            aria-hidden={mobileActivePanel !== "input"}
-            className={cn(mobileActivePanel !== "input" && "hidden", "h-full")}
-          >
-            {firstPanel}
-          </div>
-          <div
-            id="panel-output"
-            role="tabpanel"
-            aria-labelledby="tab-output"
-            aria-hidden={mobileActivePanel !== "output"}
-            className={cn(mobileActivePanel !== "output" && "hidden", "h-full")}
-          >
-            {secondPanel}
-          </div>
-        </div>
+          {firstPanel}
+        </section>
+        <section
+          id="panel-output"
+          aria-label={outputLabel}
+          tabIndex={-1}
+          className={cn(
+            "focus-visible:ring-ring min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
+            isImage ? "h-[max(28rem,55svh)]" : "h-[clamp(18rem,39svh,26rem)]"
+          )}
+        >
+          {secondPanel}
+        </section>
+        <button
+          type="button"
+          className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm font-medium"
+          onClick={() => jumpToPanel("input")}
+        >
+          <ArrowUp className="size-4" />
+          {t("backToInput")}
+        </button>
       </div>
     );
   }

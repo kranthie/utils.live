@@ -110,6 +110,7 @@ export function CodeEditor({
         scrollBeyondLastLine: false,
         automaticLayout: true,
         scrollbar: {
+          alwaysConsumeMouseWheel: false,
           vertical: "auto",
           horizontal: "auto",
           useShadows: false,
@@ -201,8 +202,8 @@ export function CodeEditor({
           onMount={handleEditorDidMount}
           options={editorOptions}
           loading={
-            <div className="flex h-full min-h-[200px] flex-col items-center justify-center gap-2 p-4">
-              <Skeleton className="h-full min-h-[200px] w-full" />
+            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-2 p-4">
+              <Skeleton className="min-h-0 w-full flex-1" />
               <span className="text-muted-foreground text-sm">
                 Loading editor...
               </span>
@@ -211,7 +212,7 @@ export function CodeEditor({
         />
       </div>
       {!readOnly && (
-        <p className="text-muted-foreground border-border hidden shrink-0 border-t px-3 py-1 text-xs group-focus-within/editor:block">
+        <p className="text-muted-foreground border-border hidden shrink-0 border-t px-3 py-1 text-xs group-focus-within/editor:block [@media(pointer:coarse)]:group-focus-within/editor:sr-only">
           {tabHint}
         </p>
       )}

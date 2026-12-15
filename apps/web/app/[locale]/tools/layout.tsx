@@ -20,7 +20,7 @@ export default async function ToolsLayout({
       <Header />
       <main
         id="main-content"
-        className="container flex-1 px-4 py-6 sm:px-6 sm:py-8"
+        className="container min-w-0 flex-1 px-4 py-2 sm:px-6 sm:py-8"
       >
         {children}
       </main>

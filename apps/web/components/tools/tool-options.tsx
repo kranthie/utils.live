@@ -85,7 +85,13 @@ export function ToolOptions<
           <span>{t("title")}</span>
         </div>
       )}
-      <div className="space-y-4">
+      <div
+        className={cn(
+          "grid min-w-0 items-start gap-x-8 gap-y-4 [overflow-wrap:anywhere] [&>*]:min-w-0",
+          fields.length === 2 && "md:grid-cols-2",
+          fields.length === 3 && "lg:grid-cols-3"
+        )}
+      >
         {fields.map(({ key, field, isRequired, value }) => (
           <SchemaFieldRenderer
             key={key}

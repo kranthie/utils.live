@@ -17,8 +17,8 @@ test("epoch conversion exports the selected unit at nanosecond precision on a ph
   await page.getByRole("option", { name: "nanoseconds", exact: true }).click();
   await editor.locator(".view-lines").click();
   await page.keyboard.insertText("-1");
-  await page.getByRole("tab", { name: "Converted", exact: true }).click();
-  await expect(page.locator(".output-status-success")).toBeVisible();
+  const output = page.getByRole("region", { name: "Converted", exact: true });
+  await expect(output.locator(".output-status-success")).toBeVisible();
   const downloadable = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download", exact: true }).click();
   const path = await (await downloadable).path();
@@ -28,17 +28,16 @@ test("epoch conversion exports the selected unit at nanosecond precision on a ph
   expect(report).toContain("Input unit: nanoseconds (selected)");
   expect(report).toContain("Seconds:      -0.000000001");
 
-  await page.getByRole("tab", { name: "Source", exact: true }).click();
   await editor.locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.insertText("0.1");
   await expect(
-    page.getByRole("status").filter({ hasText: /whole nanoseconds/i })
-  ).toBeVisible();
-  await page.getByRole("tab", { name: /^Converted/ }).click();
-  await expect(
-    page.getByRole("button", { name: "Download", exact: true })
-  ).toHaveCount(0);
+    output.getByRole("status").filter({ hasText: /whole nanoseconds/i })
+  ).toHaveCount(1);
+  await expect(output.locator(".editor-content")).toContainText(
+    /whole nanoseconds/i
+  );
+  await expect(output.locator(".editor-header button")).toHaveCount(0);
 });
 
 test("Unix timestamp explains its estimate and recomputes the same input in the chosen unit", async ({

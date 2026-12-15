@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface ErrorDisplayProps {
+  /** Disable the alert when the parent already announces execution errors. */
+  announce?: boolean;
   /**
    * Error type/severity
    * @default "error"
@@ -60,6 +62,7 @@ const defaultTitles = {
 };
 
 export function ErrorDisplay({
+  announce = true,
   type = "error",
   title,
   message,
@@ -75,7 +78,7 @@ export function ErrorDisplay({
     <Alert
       variant={variants[type]}
       className={cn("relative", className)}
-      role="alert"
+      role={announce ? "alert" : "group"}
     >
       <Icon className="h-4 w-4" />
       <AlertTitle>{displayTitle}</AlertTitle>

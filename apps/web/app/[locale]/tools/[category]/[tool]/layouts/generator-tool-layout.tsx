@@ -8,8 +8,6 @@ import { OutputPanel } from "@/components/editor/output-panel";
 import { GeneratorOptionsPanel } from "@/components/tools/generator-options-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { presentStandardResult } from "@/lib/tools/standard-result";
-import { useIsMobile } from "@/hooks/use-media-query";
-import { cn } from "@/lib/utils";
 import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
 
@@ -54,7 +52,6 @@ export function GeneratorToolLayout({
   onExecuteReady,
 }: GeneratorToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
-  const isMobile = useIsMobile();
 
   const executeFormBasedTool = useCallback(
     async (
@@ -169,20 +166,16 @@ export function GeneratorToolLayout({
   }, [tool.name, ui, result]);
 
   const currentResult =
-    tool.id === "diagram/upc-e-generator" &&
-    result?.sourceInput !== JSON.stringify(buildStructuredInput())
-      ? null
-      : result;
+    !isExecuting &&
+    result?.sourceInput === JSON.stringify(buildStructuredInput()) &&
+    result.sourceOptions === options
+      ? result
+      : null;
   const barcode = currentResult?.data?.barcode;
 
   return (
     <>
-      <div
-        className={cn(
-          "h-[calc(100vh-380px)] max-h-[700px] min-h-[400px]",
-          isMobile && "h-[50vh] max-h-[500px] min-h-[300px]"
-        )}
-      >
+      <div className="md:h-[calc(100vh-380px)] md:max-h-[700px] md:min-h-[400px]">
         <ToolLayout
           tool={{
             id: tool.id,
@@ -193,6 +186,8 @@ export function GeneratorToolLayout({
           }}
           inputLabel={t("configureLabel")}
           outputLabel={t("outputLabel")}
+          isGenerator
+          isImage={ui.outputRenderer === "image"}
         >
           <GeneratorOptionsPanel
             inputSchema={inputSchemaFormatted}
@@ -201,7 +196,6 @@ export function GeneratorToolLayout({
             optionValues={options}
             onInputChange={onGeneratorInputChange}
             onOptionChange={onOptionsChange}
-            onExecute={handleFormBasedExecute}
             isExecuting={isExecuting}
             toolName={tool.name}
           />

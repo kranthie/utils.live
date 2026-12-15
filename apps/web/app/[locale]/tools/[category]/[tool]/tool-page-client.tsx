@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Play,
+  SlidersHorizontal,
+  ArrowDown,
   ChevronDown,
   ChevronUp,
   RotateCcw,
@@ -19,6 +21,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { jumpToPanel } from "@/components/tools/tool-layout";
 import { ToolOptions } from "@/components/tools/tool-options";
 import {
   Collapsible,
@@ -41,6 +44,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useIsMobile } from "@/hooks/use-media-query";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
 import { readPreferences, savePreferences } from "@/lib/tools/tool-preferences";
 import { useAnalytics } from "@/hooks/use-analytics";
@@ -363,7 +367,25 @@ function ToolPageBody({
     ? Object.keys(optionsSchemaFormatted.properties).length
     : 0;
 
-  const [optionsOpen, setOptionsOpen] = useState(() => optionsCount <= 3);
+  // Keep free-text controls (such as a regex pattern) and missing required
+  // values in view. Compact settings with usable defaults on narrow screens.
+  const isMobile = useIsMobile();
+  const fields = Object.entries(optionsSchemaFormatted.properties ?? {});
+  const needsEntry = fields.some(
+    ([key, field]) =>
+      (field.type === "string" && !field.enum) ||
+      (field.default === undefined &&
+        optionsSchemaFormatted.required?.includes(key))
+  );
+  const modified = fields.some(
+    ([key, field]) =>
+      options[key] !== undefined && options[key] !== field.default
+  );
+  const [expanded, setExpanded] = useState<boolean>();
+  const optionsOpen =
+    expanded ?? (optionsCount <= 3 && (!isMobile || needsEntry));
+  const showOptions =
+    hasOptions && variant !== "generator" && tool.id !== "json/path-query";
 
   // Determine mobile tab labels
   const { inputLabel, outputLabel } = useMemo(() => {
@@ -429,7 +451,7 @@ function ToolPageBody({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-3 sm:gap-5">
       {/* Options panel — collapsible, above the editor (non-generator only) */}
       {tool.id === "json/path-query" && (
         <div className="grid gap-2">
@@ -452,139 +474,155 @@ function ToolPageBody({
           </p>
         </div>
       )}
-      {hasOptions &&
-        variant !== "generator" &&
-        tool.id !== "json/path-query" && (
-          <Collapsible open={optionsOpen} onOpenChange={setOptionsOpen}>
-            <div className="rounded-lg border">
-              <CollapsibleTrigger asChild>
-                <button
-                  type="button"
-                  className="hover:bg-muted/50 flex w-full items-center justify-between px-4 py-3 transition-colors"
-                >
-                  <span className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
-                    {t("options")}
-                    <span className="text-muted-foreground/60 text-xs">
-                      {t("optionsCount", { count: optionsCount })}
-                    </span>
-                  </span>
-                  {optionsOpen ? (
-                    <ChevronUp className="text-muted-foreground h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="text-muted-foreground h-4 w-4" />
-                  )}
-                </button>
-              </CollapsibleTrigger>
-              <CollapsibleContent>
-                <div className="border-t px-4 pt-2 pb-4">
-                  <div className="mb-2 flex justify-end">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleResetOptions}
-                      disabled={
-                        isExecuting || Object.keys(options).length === 0
-                      }
-                      className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs"
-                      aria-label={t("resetAriaLabel")}
+      <Collapsible open={optionsOpen} onOpenChange={setExpanded}>
+        <div className="flex flex-wrap items-center gap-2">
+          {showOptions && (
+            <CollapsibleTrigger asChild>
+              <button
+                type="button"
+                className="bg-card hover:border-brand/50 focus-visible:ring-ring flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:ring-2"
+              >
+                <SlidersHorizontal className="text-muted-foreground size-4" />
+                {t("options")}
+                <span className="text-muted-foreground text-xs">
+                  {modified
+                    ? t("optionsChanged")
+                    : t("optionsCount", { count: optionsCount })}
+                </span>
+                {optionsOpen ? (
+                  <ChevronUp className="size-4" />
+                ) : (
+                  <ChevronDown className="size-4" />
+                )}
+              </button>
+            </CollapsibleTrigger>
+          )}
+          {/* Action buttons */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1 md:gap-2">
+            {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
+            {variant !== "generator" && (!isMobile || variant === "diff") && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge
+                      variant="secondary"
+                      className="flex cursor-default items-center gap-1.5 text-xs"
                     >
-                      <RotateCcw className="h-3 w-3" />
-                      {t("resetToDefaults")}
-                    </Button>
-                  </div>
-                  <ToolOptions
-                    schema={optionsSchemaFormatted}
-                    values={options}
-                    onChange={handleOptionsChange}
-                    disabled={isExecuting}
-                    showHeader={false}
-                  />
-                </div>
-              </CollapsibleContent>
-            </div>
-          </Collapsible>
-        )}
-
-      {/* Action buttons */}
-      <div className="flex items-center justify-end gap-2">
-        {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
-        {variant !== "generator" && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge
-                  variant="secondary"
-                  className="flex cursor-default items-center gap-1.5 text-xs"
-                >
-                  <span
-                    className={cn(
-                      "inline-block h-1.5 w-1.5 rounded-full",
-                      isDebouncing
-                        ? "animate-pulse bg-yellow-500"
-                        : isExecuting
-                          ? "animate-pulse bg-blue-500"
-                          : "bg-green-500"
-                    )}
-                    aria-hidden="true"
-                  />
-                  {t("auto")}
-                  <span className="sr-only">
-                    {isDebouncing
-                      ? t("autoWaiting")
-                      : isExecuting
-                        ? t("autoExecuting")
-                        : t("autoReady")}
-                  </span>
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>{t("autoTooltip")}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        )}
-        {variant === "generator" && (
-          <Button onClick={handleExecute} disabled={isExecuting || !hasInput}>
-            <Play className="mr-2 h-4 w-4" />
-            {isExecuting ? t("generating") : t("generate")}
-            <span className="text-muted-foreground ml-1 text-xs opacity-70">
-              {modKey}+Enter
-            </span>
-          </Button>
-        )}
-        {/* Keyboard shortcuts popover (UTI-64) */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground h-7 w-7 p-0"
-              aria-label={t("keyboardShortcutsAriaLabel")}
-            >
-              <Keyboard className="h-4 w-4" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-56" align="end">
-            <p className="mb-2 text-sm font-medium">{t("keyboardShortcuts")}</p>
-            <ul className="space-y-1.5 text-sm">
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">
-                  {t("shortcutExecute")}
-                </span>
-                <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
+                      <span
+                        className={cn(
+                          "inline-block h-1.5 w-1.5 rounded-full",
+                          isDebouncing
+                            ? "animate-pulse bg-yellow-500"
+                            : isExecuting
+                              ? "animate-pulse bg-blue-500"
+                              : "bg-green-500"
+                        )}
+                        aria-hidden="true"
+                      />
+                      {t("auto")}
+                      <span className="sr-only">
+                        {isDebouncing
+                          ? t("autoWaiting")
+                          : isExecuting
+                            ? t("autoExecuting")
+                            : t("autoReady")}
+                      </span>
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>{t("autoTooltip")}</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            {variant === "generator" && (
+              <Button
+                className="min-h-11"
+                onClick={handleExecute}
+                disabled={isExecuting || !hasInput}
+              >
+                <Play className="mr-2 h-4 w-4" />
+                {isExecuting ? t("generating") : t("generate")}
+                <span className="ml-1 hidden text-xs md:inline">
                   {modKey}+Enter
-                </kbd>
-              </li>
-              <li className="flex items-center justify-between">
-                <span className="text-muted-foreground">
-                  {t("shortcutClear")}
                 </span>
-                <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-                  Alt+Shift+Backspace
-                </kbd>
-              </li>
-            </ul>
-          </PopoverContent>
-        </Popover>
-      </div>
+              </Button>
+            )}
+            {isMobile && variant !== "diff" && (
+              <button
+                type="button"
+                onClick={() => jumpToPanel("output")}
+                className="inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+              >
+                {variant === "generator" ? t("viewResult") : t("liveOutput")}
+                <ArrowDown className="size-4" />
+              </button>
+            )}
+            {/* Keyboard shortcuts popover (UTI-64) */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9"
+                  aria-label={t("keyboardShortcutsAriaLabel")}
+                >
+                  <Keyboard className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56" align="end">
+                <p className="mb-2 text-sm font-medium">
+                  {t("keyboardShortcuts")}
+                </p>
+                <ul className="space-y-1.5 text-sm">
+                  <li className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      {t("shortcutExecute")}
+                    </span>
+                    <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
+                      {modKey}+Enter
+                    </kbd>
+                  </li>
+                  <li className="flex items-center justify-between">
+                    <span className="text-muted-foreground">
+                      {t("shortcutClear")}
+                    </span>
+                    <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
+                      Alt+Shift+Backspace
+                    </kbd>
+                  </li>
+                </ul>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
+        {showOptions && (
+          <CollapsibleContent>
+            <div className="bg-card mt-2 rounded-lg border p-4">
+              <ToolOptions
+                schema={optionsSchemaFormatted}
+                values={options}
+                onChange={handleOptionsChange}
+                disabled={isExecuting}
+                showHeader={false}
+              />
+              {modified && (
+                <div className="mt-2 flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleResetOptions}
+                    disabled={isExecuting || Object.keys(options).length === 0}
+                    className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs"
+                    aria-label={t("resetAriaLabel")}
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    {t("resetToDefaults")}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CollapsibleContent>
+        )}
+      </Collapsible>
 
       {/* Main tool layout - variant-specific */}
       {variant === "diff" && (
