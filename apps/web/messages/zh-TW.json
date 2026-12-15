@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "前往第 {line} 行第 {column} 欄 — {message}",
       "title": "輸入",
+      "fullScreen": "全螢幕編輯",
+      "exitFullScreen": "退出全螢幕",
+      "done": "完成",
+      "viewOutput": "查看輸出",
       "loadSampleAriaLabel": "載入範例資料",
       "sampleButton": "範例",
       "uploadButton": "上傳",

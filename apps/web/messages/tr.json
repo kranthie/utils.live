@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "{line}. satıra, {column}. sütuna git — {message}",
       "title": "Giriş",
+      "fullScreen": "Tam ekranda düzenle",
+      "exitFullScreen": "Tam ekrandan çık",
+      "done": "Bitti",
+      "viewOutput": "Çıkışı göster",
       "loadSampleAriaLabel": "Örnek verileri yükle",
       "sampleButton": "Örnek",
       "uploadButton": "Yükle",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useTranslations } from "next-intl";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { ToolTier } from "@utils-live/tools/constants";
 import { DualInputLayout } from "@/components/tools/dual-input-layout";
@@ -37,6 +38,7 @@ export function DiffToolLayout({
   onExecuteReady,
 }: DiffToolLayoutProps): React.ReactElement {
   const isMobile = useIsMobile();
+  const outputText = useTranslations("editor.output");
   const validatesData = tool.id === "json/json-schema-validator-tool";
   const [input1, setInput1] = useState("");
   const [input2, setInput2] = useState("");
@@ -121,26 +123,28 @@ export function DiffToolLayout({
     executeDiffTool
   );
 
-  // Track debounce state
-  const isDebouncing =
-    tool.tier === ToolTier.CLIENT &&
-    (input1.trim() !== "" || input2.trim() !== "") &&
-    (input1 !== debouncedInput1 || input2 !== debouncedInput2);
+  const hasInput = Boolean(input1.trim() && input2.trim());
+  const pending = input1 !== debouncedInput1 || input2 !== debouncedInput2;
+  const isDebouncing = tool.tier === ToolTier.CLIENT && hasInput && pending;
 
-  // Auto-execute on input change for client-tier tools
+  // Hide stale downloads immediately, but only serialize once both inputs settle.
+  // Returning to the same text after a quick clear must also trigger a new run.
+  const combined = useMemo(
+    () => (hasInput && !pending ? JSON.stringify({ input1, input2 }) : null),
+    [hasInput, pending, input1, input2]
+  );
   useEffect(() => {
-    if (
-      tool.tier === ToolTier.CLIENT &&
-      debouncedInput1.trim() &&
-      debouncedInput2.trim()
-    ) {
-      const combined = JSON.stringify({
-        input1: debouncedInput1,
-        input2: debouncedInput2,
-      });
+    if (tool.tier === ToolTier.CLIENT && combined !== null) {
       void execute(combined, options);
     }
-  }, [debouncedInput1, debouncedInput2, options, tool.tier, execute]);
+  }, [combined, options, tool.tier, execute]);
+
+  const current =
+    !isExecuting &&
+    result?.sourceInput === combined &&
+    result.sourceOptions === options
+      ? result
+      : null;
 
   // Store latest values in refs to avoid re-render loop
   const input1Ref = useRef(input1);
@@ -177,13 +181,12 @@ export function DiffToolLayout({
       reset: stableReset,
       isExecuting,
       isDebouncing,
-      hasInput: input1.trim() !== "" && input2.trim() !== "",
+      hasInput,
     });
   }, [
     isExecuting,
     isDebouncing,
-    input1,
-    input2,
+    hasInput,
     onExecuteReady,
     stableExecute,
     stableReset,
@@ -239,26 +242,29 @@ export function DiffToolLayout({
         />
       </div>
 
-      <div
+      <section
+        id="panel-output"
+        aria-label={outputText("title")}
+        tabIndex={-1}
         className={cn(
-          "min-h-[200px]",
+          "focus-visible:ring-ring min-h-[200px] min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
           isMobile
             ? "h-[30vh] max-h-[350px]"
             : "h-[calc(50vh-200px)] max-h-[400px]"
         )}
       >
         <OutputPanel
-          result={result}
+          result={current}
           rendererType={ui.outputRenderer}
           language={ui.outputLanguage ?? ui.inputLanguage}
-          isLoading={isExecuting}
+          isLoading={isExecuting || isDebouncing}
           isAutoMode={tool.tier === ToolTier.CLIENT}
           htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
           downloadFilename={download.filename}
           downloadMimeType={download.mimeType}
           onCopy={onCopy}
         />
-      </div>
+      </section>
     </div>
   );
 }

@@ -295,8 +295,10 @@ export function ToolLayout({
       {/* Second Panel (Output) */}
       <section
         key="output"
+        id="panel-output"
+        tabIndex={-1}
         aria-label={outputLabel}
-        className="min-h-0 min-w-0 flex-1 overflow-hidden"
+        className="min-h-0 min-w-0 flex-1 scroll-mt-20 overflow-hidden"
         style={{
           [orientation === "horizontal" ? "width" : "height"]:
             `calc(${(1 - splitRatio) * 100}% - 0.25rem)`,

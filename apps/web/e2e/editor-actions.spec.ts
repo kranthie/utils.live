@@ -42,7 +42,7 @@ test.describe("Editor actions on a phone", () => {
     const input = page.getByRole("region", { name: "Input", exact: true });
     const header = input.locator(".editor-header");
     await expect(inputEditor(page)).toBeVisible();
-    await expectActionsInside(header, 2);
+    await expectActionsInside(header, 3);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBe(320);
@@ -53,7 +53,7 @@ test.describe("Editor actions on a phone", () => {
       buffer: Buffer.from('{"a":1}'),
     });
     await expect(input.getByTitle(name)).toBeVisible();
-    await expectActionsInside(header, 4);
+    await expectActionsInside(header, 5);
 
     const output = page.getByRole("region", { name: "Output", exact: true });
     await expect(output.locator(".output-status-success")).toBeVisible();
@@ -71,7 +71,7 @@ test.describe("Editor actions on a phone", () => {
     await header.getByRole("button", { name: "Clear input" }).tap();
     await expect(input.getByTitle(name)).toHaveCount(0);
     await expectActionsInside(output.locator(".editor-header"), 0);
-    await expectActionsInside(header, 2);
+    await expectActionsInside(header, 3);
   });
 });
 

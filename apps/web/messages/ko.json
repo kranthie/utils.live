@@ -354,6 +354,10 @@
     "input": {
       "goToProblem": "{line}행 {column}열로 이동 — {message}",
       "title": "입력",
+      "fullScreen": "전체 화면에서 편집",
+      "exitFullScreen": "전체 화면 종료",
+      "done": "완료",
+      "viewOutput": "출력 보기",
       "loadSampleAriaLabel": "샘플 데이터 로드",
       "sampleButton": "샘플",
       "uploadButton": "업로드",
