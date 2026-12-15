@@ -330,7 +330,10 @@ export function OutputPanel({
     // Loading state
     if (isLoading) {
       return (
-        <div className="flex h-full items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="flex h-full items-center justify-center"
+        >
           <LoadingSpinner label={t("processing")} />
         </div>
       );
@@ -355,6 +358,7 @@ export function OutputPanel({
       return (
         <div className="h-full overflow-auto p-4">
           <ErrorDisplay
+            announce={false}
             className="editor-error wrap-anywhere [&>svg]:text-current"
             type="error"
             title={result.error.code}

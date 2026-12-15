@@ -39,10 +39,13 @@ test.describe("Editor actions on a phone", () => {
     page,
   }) => {
     await page.goto("/en/tools/json/formatter");
-    const input = page.getByRole("tabpanel", { name: "Input", exact: true });
+    const input = page.getByRole("region", { name: "Input", exact: true });
     const header = input.locator(".editor-header");
     await expect(inputEditor(page)).toBeVisible();
     await expectActionsInside(header, 2);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(320);
     const name = "product-specifications-".repeat(5) + "data.json";
     await input.locator('input[type="file"]').setInputFiles({
       name,
@@ -52,17 +55,22 @@ test.describe("Editor actions on a phone", () => {
     await expect(input.getByTitle(name)).toBeVisible();
     await expectActionsInside(header, 4);
 
-    await page.getByRole("tab", { name: "Output", exact: true }).tap();
-    const output = page.getByRole("tabpanel", { name: "Output", exact: true });
+    const output = page.getByRole("region", { name: "Output", exact: true });
     await expect(output.locator(".output-status-success")).toBeVisible();
     await expectActionsInside(output.locator(".editor-header"), 2);
+    await page.getByRole("button", { name: "Live output" }).tap();
+    await expect(output).toBeFocused();
+    await expect(output.locator(".editor-header")).toBeInViewport();
     const downloading = page.waitForEvent("download");
     await output.getByRole("button", { name: "Download" }).tap();
     expect((await downloading).suggestedFilename()).toMatch(/\.json$/);
 
-    await page.getByRole("tab", { name: "Input", exact: true }).tap();
+    await page.getByRole("button", { name: "Back to input" }).tap();
+    await expect(input).toBeFocused();
+    await expect(header).toBeInViewport();
     await header.getByRole("button", { name: "Clear input" }).tap();
     await expect(input.getByTitle(name)).toHaveCount(0);
+    await expectActionsInside(output.locator(".editor-header"), 0);
     await expectActionsInside(header, 2);
   });
 });

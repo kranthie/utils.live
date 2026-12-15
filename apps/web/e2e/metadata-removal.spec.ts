@@ -80,8 +80,8 @@ test("keeps the download reachable on a narrow phone screen", async ({
     mimeType: "image/jpeg",
     buffer: Buffer.from(sampleMetadataJpeg.split(",")[1]!, "base64"),
   });
-  await page.getByRole("tab", { name: "Preview", exact: true }).click();
-  const save = page.getByRole("link", { name: "Download", exact: true });
+  const preview = page.getByRole("region", { name: "Preview", exact: true });
+  const save = preview.getByRole("link", { name: "Download", exact: true });
   await expect(save).toBeVisible();
   await save.evaluate((link) =>
     window.scrollBy(0, link.getBoundingClientRect().y - window.innerHeight / 2)

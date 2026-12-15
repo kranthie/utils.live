@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Play,
   SlidersHorizontal,
+  ArrowDown,
   ChevronDown,
   ChevronUp,
   RotateCcw,
@@ -20,6 +21,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { jumpToPanel } from "@/components/tools/tool-layout";
 import { ToolOptions } from "@/components/tools/tool-options";
 import {
   Collapsible,
@@ -496,9 +498,9 @@ function ToolPageBody({
             </CollapsibleTrigger>
           )}
           {/* Action buttons */}
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1 md:gap-2">
             {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
-            {variant !== "generator" && (
+            {variant !== "generator" && (!isMobile || variant === "diff") && (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -544,13 +546,23 @@ function ToolPageBody({
                 </span>
               </Button>
             )}
+            {isMobile && variant !== "diff" && (
+              <button
+                type="button"
+                onClick={() => jumpToPanel("output")}
+                className="inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+              >
+                {variant === "generator" ? t("viewResult") : t("liveOutput")}
+                <ArrowDown className="size-4" />
+              </button>
+            )}
             {/* Keyboard shortcuts popover (UTI-64) */}
             <Popover>
               <PopoverTrigger asChild>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground size-11 p-0 md:size-9"
+                  className="text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9"
                   aria-label={t("keyboardShortcutsAriaLabel")}
                 >
                   <Keyboard className="h-4 w-4" />

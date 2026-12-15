@@ -17,20 +17,11 @@ export function ToolLayoutSkeleton({
   const isMobile = useIsMobile();
   const orientation = orientationProp ?? (isMobile ? "vertical" : "horizontal");
 
-  // Mobile tabbed layout skeleton
   if (isMobile) {
     return (
-      <div className="flex h-full min-h-0 flex-col">
-        {/* Tab bar skeleton */}
-        <div className="bg-muted/30 flex flex-shrink-0 gap-1 border-b p-1">
-          <Skeleton className="h-10 flex-1" />
-          <Skeleton className="h-10 flex-1" />
-        </div>
-
-        {/* Panel content skeleton */}
-        <div className="min-h-0 flex-1 p-4">
-          <Skeleton className="h-full min-h-[300px] w-full rounded-lg" />
-        </div>
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-56 w-full rounded-lg" />
+        <Skeleton className="h-72 w-full rounded-lg" />
       </div>
     );
   }

@@ -381,6 +381,7 @@ export function InputPanel({
       {/* Editor */}
       <div className="editor-content">
         <CodeEditor
+          minHeight="0px"
           onMount={setInputEditor}
           value={value}
           onChange={handleEditorChange}

@@ -14,8 +14,6 @@ import { InputPanel } from "@/components/editor/input-panel";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useIsMobile } from "@/hooks/use-media-query";
-import { cn } from "@/lib/utils";
 import { getToolDownload, getSampleData } from "./utils";
 
 interface StandardToolLayoutProps {
@@ -58,9 +56,7 @@ export function StandardToolLayout({
   onExecuteReady,
 }: StandardToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
-  const outputText = useTranslations("editor.output");
   const router = useRouter();
-  const isMobile = useIsMobile();
   const [input, setInput] = useState("");
 
   // Load example input when provided.
@@ -244,27 +240,9 @@ export function StandardToolLayout({
     current?.success && run?.data?.hasRows ? current.data : undefined;
   const removal = current?.success ? run?.data?.removal : undefined;
   const pointer = current?.success ? run?.data?.pointer : undefined;
-  let mobileStatus: string | undefined;
-  if (current?.validation) {
-    mobileStatus = outputText(
-      current.validation.valid ? "validInput" : "invalidInput"
-    );
-    if (current.validation.diagnostic)
-      mobileStatus += ". " + current.validation.diagnostic;
-  } else if (current?.error) {
-    mobileStatus = outputText("statusFailed", {
-      message: current.error.message,
-    });
-  }
-
   return (
     <>
-      <div
-        className={cn(
-          "h-[calc(100vh-380px)] max-h-[700px] min-h-[400px]",
-          isMobile && "h-[50vh] max-h-[500px] min-h-[300px]"
-        )}
-      >
+      <div className="md:h-[calc(100vh-380px)] md:max-h-[700px] md:min-h-[400px]">
         <ToolLayout
           tool={{
             id: tool.id,
@@ -275,7 +253,7 @@ export function StandardToolLayout({
           }}
           inputLabel={inputLabel}
           outputLabel={outputLabel}
-          mobileStatus={mobileStatus}
+          isImage={ui.outputRenderer === "image"}
         >
           <InputPanel
             sourceDiagnostics={current?.validation?.sourceDiagnostics}
@@ -299,16 +277,10 @@ export function StandardToolLayout({
             }
           />
           <OutputPanel
-            result={
-              tool.id === "image/exif-remover" ||
-              tool.id === "json/path-query" ||
-              tool.id === "json/to-csv"
-                ? current
-                : result
-            }
+            result={current}
             rendererType={ui.outputRenderer}
             language={ui.outputLanguage ?? ui.inputLanguage}
-            isLoading={isExecuting}
+            isLoading={isExecuting || isDebouncing}
             isAutoMode
             htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
             downloadFilename={download.filename}

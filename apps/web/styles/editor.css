@@ -123,3 +123,14 @@
 .panel-empty-state-text {
   @apply text-sm text-muted-foreground;
 }
+
+/* Keep a usable typing area when filenames or inline diagnostics appear.
+   Only the editor body scrolls, so the output follows the input naturally. */
+.mobile-editor-input > .editor-wrapper {
+  height: auto;
+}
+
+.mobile-editor-input .editor-content {
+  flex: none;
+  height: clamp(9rem, 22svh, 15rem);
+}
