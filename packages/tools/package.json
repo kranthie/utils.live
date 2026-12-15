@@ -18,6 +18,8 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
+    "./json-source-tree": "./src/tools/json/parse-source-tree.ts",
+    "./regex-worker": "./src/regex-worker.ts",
     "./runtime": "./src/runtime.ts",
     "./subresource-integrity": "./src/core/subresource-integrity.ts",
     "./base64": "./src/core/base64-bytes.ts",

@@ -89,4 +89,84 @@ describe("Regex Tester", () => {
     );
     expect(result.success).toBe(false);
   });
+
+  it("keeps group offsets distinct for empty and absent captures", async () => {
+    const result = await executeTool(
+      regexTester,
+      { input: "😀 X-23 X" },
+      { pattern: "(?<token>X)(?:-(\\d+))?()", flags: "gud" }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        flags: "gud",
+        matchCount: 2,
+        preview: [
+          {
+            start: 3,
+            end: 7,
+            captures: [
+              { index: 1, name: "token", range: [3, 4] },
+              { index: 2, range: [5, 7] },
+              { index: 3, range: [7, 7] },
+            ],
+          },
+          {
+            start: 8,
+            end: 9,
+            captures: [
+              { index: 1, name: "token", range: [8, 9] },
+              { index: 2, range: null },
+              { index: 3, range: [9, 9] },
+            ],
+          },
+        ],
+      },
+    });
+  });
+
+  it("returns exact lookaround spans even beyond a zero-width match", async () => {
+    const result = await executeTool(
+      regexTester,
+      { input: "abc abc" },
+      { pattern: "(?<=(a))(?=(bc))", flags: "" }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        flags: "",
+        matches: [""],
+        preview: [
+          {
+            start: 1,
+            end: 1,
+            captures: [
+              { index: 1, range: [0, 1] },
+              { index: 2, range: [1, 3] },
+            ],
+          },
+        ],
+      },
+    });
+  });
+
+  it("bounds preview metadata while retaining the full text report", async () => {
+    const result = await executeTool<{
+      preview: { captures: unknown[] }[];
+      output: string;
+      matchCount: number;
+    }>(
+      regexTester,
+      { input: "x".repeat(1000) },
+      { pattern: "()".repeat(20) + "x", flags: "g" }
+    );
+    expect(result.success).toBe(true);
+    if (!result.success) return;
+    expect(result.data.matchCount).toBe(1000);
+    expect(result.data.output).toContain('Match 1000: "x" (position 999-1000)');
+    expect(result.data.preview).toHaveLength(200);
+    expect(
+      result.data.preview.every(({ captures }) => captures.length === 20)
+    ).toBe(true);
+  });
 });

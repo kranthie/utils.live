@@ -44,6 +44,7 @@ interface ToolLayoutProps {
   outputLabel?: string;
   isGenerator?: boolean;
   isImage?: boolean;
+  interactiveOutput?: boolean;
 }
 
 /** A jump is explicit. Results never move the page or steal editing focus. */
@@ -63,6 +64,7 @@ export function ToolLayout({
   outputLabel = "Output",
   isGenerator = false,
   isImage = false,
+  interactiveOutput = false,
 }: ToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
   const isMobile = useIsMobile();
@@ -208,7 +210,11 @@ export function ToolLayout({
           tabIndex={-1}
           className={cn(
             "focus-visible:ring-ring min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
-            isImage ? "h-[max(28rem,55svh)]" : "h-[clamp(18rem,39svh,26rem)]"
+            interactiveOutput
+              ? "h-[max(29rem,58svh)]"
+              : isImage
+                ? "h-[max(28rem,55svh)]"
+                : "h-[clamp(18rem,39svh,26rem)]"
           )}
         >
           {secondPanel}

@@ -8,6 +8,9 @@ const inputSchema = z.object({
 
 const outputSchema = z.object({
   output: z.string().describe("Prime factorization"),
+  factors: z
+    .array(z.number().int())
+    .describe("Prime factors with multiplicity"),
 });
 
 async function factorize(n: number, signal?: AbortSignal): Promise<number[]> {
@@ -39,7 +42,7 @@ export const primeFactorization = defineTool({
     id: "math/prime-factorization",
     name: "Prime Factorization",
     description:
-      "Free online Prime Factorization — factor any number into its prime factors instantly in your browser. No data is stored. Shows complete prime decomposition with exponent notation.",
+      "Find prime factors and exponents, explore an interactive factor tree, and follow the division steps for a whole number in your browser.",
     category: "math",
     subgroup: "Math Operations",
     tier: ToolTier.CLIENT,
@@ -79,6 +82,6 @@ export const primeFactorization = defineTool({
       dividend = quotient;
       return step;
     });
-    return { output: [equation, "", ...steps].join("\n") };
+    return { output: [equation, "", ...steps].join("\n"), factors };
   },
 });

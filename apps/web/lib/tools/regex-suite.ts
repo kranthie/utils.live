@@ -1,3 +1,4 @@
+import { requestRegexWorker } from "./run-regex";
 import { z } from "zod";
 
 export const suiteSizeLimit = 1024 * 1024;
@@ -95,35 +96,9 @@ export async function evaluateSuite(
   suite: RegexSuite,
   signal: AbortSignal
 ): Promise<SuiteReply> {
-  return new Promise((resolve, reject) => {
-    signal.throwIfAborted();
-    const worker = new Worker("/workers/regex-suite-v1.js");
-    function stop(): void {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", abort);
-      worker.terminate();
-    }
-    function abort(): void {
-      stop();
-      reject(new DOMException("Stopped", "AbortError"));
-    }
-    function fail(reason: string): void {
-      stop();
-      reject(new Error(reason));
-    }
-    let timer = setTimeout(() => fail("load"), 15000);
-    signal.addEventListener("abort", abort, { once: true });
-    worker.onerror = () => fail("load");
-    worker.onmessageerror = () => fail("load");
-    worker.onmessage = (event: MessageEvent<"ready" | SuiteReply>) => {
-      if (event.data === "ready") {
-        clearTimeout(timer);
-        timer = setTimeout(() => fail("timeout"), 2000);
-        worker.postMessage(suite);
-      } else {
-        stop();
-        resolve(event.data);
-      }
-    };
-  });
+  return requestRegexWorker<SuiteReply>(
+    () => new Worker("/workers/regex-suite-v1.js"),
+    suite,
+    signal
+  );
 }

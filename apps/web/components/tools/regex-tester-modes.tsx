@@ -23,7 +23,14 @@ import {
 
 const emptyCase: DraftCase = { input: "", match: true, captures: "" };
 
-function SuiteEditor({ initial }: { initial: DraftSuite }): React.ReactElement {
+function SuiteEditor({
+  initial,
+  single,
+}: {
+  initial: DraftSuite;
+  single: Pick<DraftSuite, "pattern" | "flags">;
+}): React.ReactElement {
+  const workspace = useTranslations("tools.regexWorkspace");
   const t = useTranslations("tools.regexSuite");
   const [draft, setDraft] = useState(initial);
   const [results, setResults] = useState<CaseResult[]>();
@@ -182,10 +189,17 @@ function SuiteEditor({ initial }: { initial: DraftSuite }): React.ReactElement {
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
         <label className="grid gap-1 text-sm">
           {t("pattern")}
-          <Input
+          <Textarea
+            rows={1}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                e.preventDefault();
+            }}
             spellCheck={false}
             autoComplete="off"
-            className="font-mono"
+            autoCapitalize="off"
+            autoCorrect="off"
+            className="field-sizing-content max-h-32 min-h-11 resize-y font-mono break-all"
             maxLength={maxPatternLength}
             value={draft.pattern}
             onChange={(event) =>
@@ -207,6 +221,17 @@ function SuiteEditor({ initial }: { initial: DraftSuite }): React.ReactElement {
           />
         </label>
       </div>
+      {(draft.pattern !== single.pattern || draft.flags !== single.flags) && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-auto min-h-11 whitespace-normal"
+          onClick={() => change({ ...draft, ...single })}
+        >
+          {workspace("reuse")}
+        </Button>
+      )}
       {draft.cases.map((item, index) => {
         const result = results?.[index];
         return (
@@ -369,6 +394,10 @@ export function RegexTesterModes({
 }): React.ReactElement {
   const t = useTranslations("tools.regexSuite");
   const [options, rememberOptions] = useState<Record<string, unknown>>({});
+  const single = {
+    pattern: typeof options.pattern === "string" ? options.pattern : "\\w+",
+    flags: typeof options.flags === "string" ? options.flags : "g",
+  };
   const [mode, setMode] = useState("single");
   const [initial, setInitial] = useState<DraftSuite | null>(null);
   return (
@@ -376,10 +405,8 @@ export function RegexTesterModes({
       value={mode}
       onValueChange={(next) => {
         if (next === "suite" && !initial) {
-          const { pattern, flags } = options;
           setInitial({
-            pattern: typeof pattern === "string" ? pattern : "\\w+",
-            flags: typeof flags === "string" ? flags : "g",
+            ...single,
             cases: [emptyCase],
           });
         }
@@ -394,7 +421,7 @@ export function RegexTesterModes({
         {children(rememberOptions, mode === "single")}
       </TabsContent>
       <TabsContent value="suite" forceMount hidden={mode !== "suite"}>
-        {initial && <SuiteEditor initial={initial} />}
+        {initial && <SuiteEditor initial={initial} single={single} />}
       </TabsContent>
     </Tabs>
   );

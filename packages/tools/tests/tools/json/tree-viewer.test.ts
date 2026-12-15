@@ -81,6 +81,63 @@ describe("jsonTreeViewer", () => {
       });
     });
 
+    it("preserves duplicate keys, lexical numbers and original string escapes in order", async () => {
+      const input = '{"x":9007199254740993,"x":-0,"a":[1.20e+4,"\\u0061"]}';
+      const result = await executeTool(jsonTreeViewer, { input });
+      expect(result).toMatchObject({
+        success: true,
+        data: {
+          nodeCount: 6,
+          output:
+            'Object{3}\n├── x: 9007199254740993 (number)\n├── x: -0 (number)\n└── a: Array[2]\n    ├── 1.20e+4 (number)\n    └── "\\u0061" (string)',
+        },
+      });
+    });
+
+    it("keeps hidden values out of arrays and the depth-limited text export", async () => {
+      const result = await executeTool(
+        jsonTreeViewer,
+        { input: '{"outer":[{"secret":"example"}],"flag":true}' },
+        { showValues: false, maxDepth: 1 }
+      );
+      expect(result).toMatchObject({
+        success: true,
+        data: {
+          output:
+            "Object{2}\n├── outer: Array[1]\n│   └── ... (max depth)\n└── flag: boolean",
+        },
+      });
+    });
+
+    it("stops oversized trees before creating all source nodes or joining the export", async () => {
+      const tooDeep = "[".repeat(10_000) + "0" + "]".repeat(10_000);
+      const tooWide = "[" + "0,".repeat(100_000) + "0]";
+      const expands =
+        "[".repeat(20) + "0,".repeat(16_000) + "0" + "]".repeat(20);
+      for (const [input, reason] of [
+        [tooDeep, "nested levels"],
+        [tooWide, "values"],
+        [expands, "Reduce the depth"],
+      ] as const) {
+        const result = await executeTool(
+          jsonTreeViewer,
+          { input },
+          { maxDepth: 20, indent: " ".repeat(16) }
+        );
+        expect(result).toMatchObject({
+          success: false,
+          error: { code: "LIMIT_SIZE" },
+        });
+        if (!result.success) expect(result.error.message).toContain(reason);
+      }
+      const invalidIndent = await executeTool(
+        jsonTreeViewer,
+        { input: "{}" },
+        { indent: " ".repeat(17) }
+      );
+      expect(invalidIndent.success).toBe(false);
+    });
+
     describe("tree structure characters", () => {
       it("should use tree connectors", async () => {
         const result = await executeTool<TreeViewerOutput>(jsonTreeViewer, {

@@ -79,6 +79,12 @@ const taskPhrases: Readonly<Record<string, string[]>> = {
   "image/exif-reader": ["read photo metadata", "inspect camera settings"],
   "json/path-query": ["extract a field from JSON", "get nested JSON value"],
   "json/formatter": ["pretty print JSON", "indent JSON"],
+  "json/tree-viewer": [
+    "JSON explorer",
+    "search nested JSON",
+    "copy a JSON pointer",
+    "visualize JSON as a tree",
+  ],
   "json/diff": ["compare two JSON responses"],
   "json/to-csv": ["export JSON records to CSV", "turn JSON into a spreadsheet"],
   "csv/to-json": ["convert spreadsheet rows to JSON"],
@@ -87,13 +93,21 @@ const taskPhrases: Readonly<Record<string, string[]>> = {
   "encoding/base64-encode": ["encode a file as base64"],
   "encoding/base64-decode": ["decode base64 to a file"],
   "math/prime-checker": ["is this number prime"],
-  "math/prime-factorization": ["find the prime factors of a number"],
+  "math/prime-factorization": [
+    "find the prime factors of a number",
+    "factor tree",
+    "prime decomposition",
+  ],
   "web/sri-hash-generator": [
     "verify a stylesheet integrity hash",
     "generate a script integrity hash",
   ],
   "diagram/url-qr-code": ["make a QR code for a link"],
-  "regex/regex-tester": ["test a regular expression"],
+  "regex/regex-tester": [
+    "test a regular expression",
+    "highlight regex matches",
+    "inspect regex capture groups",
+  ],
   "text/url-extractor": ["extract links from text"],
 };
 
