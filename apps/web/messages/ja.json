@@ -3,6 +3,7 @@
     "nav": {
       "home": "ホーム",
       "tools": "ツール",
+      "guides": "ガイド",
       "blog": "ブログ",
       "about": "について",
       "contact": "お問い合わせ"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "無料 & オープンソース",
       "headline": "開発者ユーティリティ、すぐに使える",
-      "subheadline": "JSON フォーマッタ、エンコーダ、コンバータ、ハッシュジェネレータなど。ブラウザで完全に動作する無料ツール。",
-      "searchPlaceholder": "{toolCountLabel} 個の開発者ツールを検索...",
+      "subheadline": "ブラウザで使える無料のオープンソースツールです。登録は不要です。",
+      "quickAccess": "クイックアクセス",
+      "recentTools": "最近使ったツール",
+      "browseAll": "すべてのツール（{count, number} 件）",
+      "searchPlaceholder": "{toolCountLabel} 個のツールを名前や用途で検索",
       "searchAriaLabel": "開発者ツールを検索"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "実際の動作を見る",
-      "subheading": "ツールがリアルタイムでデータを変換する様子を見てください",
+      "subheading": "例を選んで入力と出力を比較できます。",
+      "chooseExample": "例を選択",
+      "openTool": "{tool}を開く",
       "inputLabel": "入力",
       "outputLabel": "出力"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "ツールを探索",
-      "subheading": "{count, number} 個の無料開発者ツールが手のひらの中に",
+      "subheading": "{categories, number} カテゴリにわたる {count, number} 個の無料ツール",
+      "directoryField": "すべてのツールを検索",
+      "directoryHint": "名前や用途で検索",
+      "clearSearch": "検索をクリア",
       "searchResults": "結果",
       "recent": "最近使用したもの",
+      "rememberRecent": "最近使ったツールをこの端末に記録する",
+      "clearRecent": "最近使ったツールの履歴を消去",
       "popular": "人気",
       "categories": "カテゴリ",
       "loadingIndex": "ツールを読み込み中…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "カテゴリが見つかりません。別の検索キーワードまたはグループをお試しください。",
       "resultsFor": "{count, plural, one {# 件の結果} other {# 件の結果}}「{query}」に対する",
       "resultsForInCategory": "{count, plural, one {# 件の結果} other {# 件の結果}}「{query}」に対する（{category}内）",
-      "noResultsForQuery": "「{query}」に一致するツールが見つかりません。別の検索キーワードをお試しください。"
+      "filterCategory": "カテゴリで結果を絞り込む",
+      "allCategories": "すべてのカテゴリ",
+      "noResultsForQuery": "名前を短くするか、「JSON を CSV に変換」のように目的を入力してください。",
+      "resetSearch": "検索をクリアしてツール一覧を表示",
+      "showMore": "{count, plural, other {さらに # 件表示}}",
+      "showLess": "表示件数を減らす"
     },
     "popularTools": {
       "topPicks": "おすすめ",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "開発者ツール",
         "freeCoreTools": "無料コアツール",
-        "dataCollected": "収集されたデータ",
+        "dataCollected": "収集した入力データの件数",
         "avgResponseTime": "平均応答時間"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "デザイン優先のプライバシー",
-          "description": "あなたのデータはあなたのデバイスに留まります。私たちはツール入力を追跡、保存、分析しません。"
+          "description": "入力データは端末内に留まります。このブラウザには、直近に開いたツール 10 件の ID だけが記録されます。検索画面で履歴を消去したり、記録をオフにしたりできます。"
         },
         "developerExperience": {
           "title": "開発者体験",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "メニューを開く",
     "searchLabel": "ツールを検索",
-    "searchPlaceholder": "ツールを検索...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "メインナビゲーション",
     "searchToolsPlaceholder": "ツールを検索...",
     "searchAriaLabel": "ツールを検索",
     "searchMobileAriaLabel": "検索",

@@ -41,9 +41,24 @@ const CommandDialog = ({
   shouldFilter = true,
   ...props
 }: CommandDialogProps): React.ReactElement => {
+  // The palette can open via a shortcut or several buttons outside DialogTrigger.
+  const opener = React.useRef<HTMLElement | null>(null);
   return (
     <Dialog {...props}>
-      <DialogContent className="overflow-hidden p-0 shadow-lg">
+      <DialogContent
+        className="top-3 w-[calc(100%-1rem)] translate-y-0 overflow-hidden rounded-xl p-0 shadow-lg sm:top-[12vh] [&>button]:top-0.5 [&>button]:right-0.5 [&>button]:grid [&>button]:size-11 [&>button]:place-items-center"
+        onOpenAutoFocus={() => {
+          if (document.activeElement instanceof HTMLElement) {
+            opener.current = document.activeElement;
+          }
+        }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current?.isConnected) {
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
+      >
         <DialogTitle className="sr-only">
           {dialogTitle ?? "Search tools"}
         </DialogTitle>
@@ -51,6 +66,7 @@ const CommandDialog = ({
           {dialogDescription ?? "Search and navigate to developer tools"}
         </DialogDescription>
         <Command
+          label={dialogTitle ?? "Search tools"}
           shouldFilter={shouldFilter}
           className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5"
         >

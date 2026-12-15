@@ -321,3 +321,10 @@
 /* Skip link styles defined in styles/accessibility.css */
 
 /* Reduced motion styles defined in styles/accessibility.css */
+
+/* Keep the search area quiet, with a static pattern fading at the edges. */
+.home-dot-grid {
+  background-image: radial-gradient(hsl(var(--brand) / 0.25) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(ellipse 72% 100% at 50% 45%, transparent 20%, #000 64%, transparent 96%);
+}

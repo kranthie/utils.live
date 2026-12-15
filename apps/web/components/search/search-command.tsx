@@ -14,8 +14,9 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useRecentTools } from "@/hooks/use-recent-tools";
 import { reportPaletteOutcome } from "@/lib/search-outcome";
+import { toolIntro } from "@/lib/tools/tool-intro";
 import { searchTools } from "@/lib/tool-search";
 import type { SearchIndex } from "@/lib/search-data";
 
@@ -79,10 +80,13 @@ export function SearchCommand({
   const hasCurrentResults = Boolean(
     ready && debouncedQuery && debouncedQuery === searchTerm
   );
-  const [recentTools, setRecentTools] = useLocalStorage<string[]>(
-    "utils.live:recent-tools",
-    []
-  );
+  const {
+    recentIds,
+    clearRecentTools,
+    canRemember,
+    rememberRecentTools,
+    setRememberRecentTools,
+  } = useRecentTools();
 
   // One mounted palette is one search session. An early dismissal can precede
   // the debounced results, so classify the actual final input when it closes.
@@ -109,31 +113,27 @@ export function SearchCommand({
   }, [tools, debouncedQuery, hasCurrentResults]);
 
   const recentToolObjects = useMemo(() => {
-    return recentTools
+    return recentIds
       .map((id) => tools.find((t) => t.id === id))
       .filter((t): t is Tool => t !== undefined)
       .slice(0, 5);
-  }, [recentTools, tools]);
+  }, [recentIds, tools]);
 
   const popularToolObjects = useMemo(() => {
-    return POPULAR_TOOL_IDS.map((id) => tools.find((t) => t.id === id)).filter(
-      (t): t is Tool => t !== undefined
-    );
-  }, [tools]);
+    return POPULAR_TOOL_IDS.filter(
+      (id) => !recentToolObjects.some((tool) => tool.id === id)
+    )
+      .map((id) => tools.find((t) => t.id === id))
+      .filter((t): t is Tool => t !== undefined);
+  }, [tools, recentToolObjects]);
 
   const handleToolSelect = useCallback(
     (tool: Tool): void => {
-      // Add to recent tools
-      setRecentTools((prev) => {
-        const filtered = prev.filter((id) => id !== tool.id);
-        return [tool.id, ...filtered].slice(0, 10);
-      });
-
       onSelect?.(tool);
       router.push(`/tools/${tool.id}`);
       onOpenChange(false);
     },
-    [router, onOpenChange, onSelect, setRecentTools]
+    [router, onOpenChange, onSelect]
   );
 
   const handleCategorySelect = useCallback(
@@ -155,6 +155,7 @@ export function SearchCommand({
     >
       <CommandInput
         ref={input}
+        className="pr-10 text-base sm:text-sm"
         placeholder={t("placeholder")}
         value={query}
         onValueChange={(value) => {
@@ -169,7 +170,7 @@ export function SearchCommand({
             ? t("resultsFound", { count: searchResults.length })
             : ""}
       </span>
-      <CommandList>
+      <CommandList className="max-h-[min(20rem,calc(100dvh-10rem))]">
         {index === "loading" && (
           <div role="status" className="py-6 text-center text-sm">
             {t("loadingIndex")}
@@ -208,10 +209,10 @@ export function SearchCommand({
                 onSelect={(): void => handleToolSelect(result.tool)}
               >
                 <Search className="text-muted-foreground mr-2 h-4 w-4" />
-                <div className="flex flex-1 flex-col">
-                  <span>{result.tool.name}</span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate">{result.tool.name}</span>
                   <span className="text-muted-foreground truncate text-xs">
-                    {result.tool.description}
+                    {toolIntro(result.tool.description)}
                   </span>
                 </div>
                 <ArrowRight className="ml-2 h-4 w-4 opacity-50" />
@@ -230,7 +231,7 @@ export function SearchCommand({
                 onSelect={(): void => handleToolSelect(tool)}
               >
                 <Clock className="text-muted-foreground mr-2 h-4 w-4" />
-                <span>{tool.name}</span>
+                <span className="truncate">{tool.name}</span>
                 <ArrowRight className="ml-auto h-4 w-4 opacity-50" />
               </CommandItem>
             ))}
@@ -249,10 +250,10 @@ export function SearchCommand({
                   onSelect={(): void => handleToolSelect(tool)}
                 >
                   <Star className="text-muted-foreground mr-2 h-4 w-4" />
-                  <div className="flex flex-1 flex-col">
-                    <span>{tool.name}</span>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate">{tool.name}</span>
                     <span className="text-muted-foreground truncate text-xs">
-                      {tool.description}
+                      {toolIntro(tool.description)}
                     </span>
                   </div>
                   <ArrowRight className="ml-2 h-4 w-4 opacity-50" />
@@ -282,6 +283,37 @@ export function SearchCommand({
           </>
         )}
       </CommandList>
+      {!searchTerm && canRemember && (
+        <div
+          className="text-muted-foreground flex items-center justify-between gap-3 border-t px-3 text-xs"
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.stopPropagation();
+          }}
+        >
+          <label className="flex min-h-11 cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="accent-primary size-4 shrink-0"
+              checked={rememberRecentTools}
+              onChange={(event) => setRememberRecentTools(event.target.checked)}
+            />
+            {t("rememberRecent")}
+          </label>
+          {recentIds.length > 0 && (
+            <button
+              type="button"
+              className="text-foreground min-h-11 min-w-11 shrink-0 font-medium hover:underline"
+              aria-label={t("clearRecent")}
+              onClick={() => {
+                input.current?.focus();
+                clearRecentTools();
+              }}
+            >
+              {actions("clear")}
+            </button>
+          )}
+        </div>
+      )}
     </CommandDialog>
   );
 }

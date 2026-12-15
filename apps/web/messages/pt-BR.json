@@ -3,6 +3,7 @@
     "nav": {
       "home": "Início",
       "tools": "Ferramentas",
+      "guides": "Guias",
       "blog": "Blog",
       "about": "Sobre",
       "contact": "Contato"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "Gratuito e Open Source",
       "headline": "Utilitários para desenvolvedores, instantaneamente",
-      "subheadline": "Formatadores JSON, codificadores, conversores, geradores de hash e muito mais. Ferramentas gratuitas que funcionam totalmente no seu navegador.",
-      "searchPlaceholder": "Pesquisar {toolCountLabel} ferramentas de desenvolvimento...",
+      "subheadline": "Ferramentas gratuitas e de código aberto que funcionam no seu navegador. Sem cadastro.",
+      "quickAccess": "Acesso rápido",
+      "recentTools": "Ferramentas recentes",
+      "browseAll": "Todas as {count, number} ferramentas",
+      "searchPlaceholder": "Pesquisar por nome ou tarefa entre {toolCountLabel} ferramentas",
       "searchAriaLabel": "Pesquisar ferramentas de desenvolvimento"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "Veja em ação",
-      "subheading": "Veja as ferramentas transformarem seus dados em tempo real",
+      "subheading": "Escolha um exemplo para comparar a entrada e a saída.",
+      "chooseExample": "Escolha um exemplo",
+      "openTool": "Abrir {tool}",
       "inputLabel": "Entrada",
       "outputLabel": "Saída"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "Explorar Ferramentas",
-      "subheading": "{count, number} ferramentas gratuitas para desenvolvedores ao seu alcance",
+      "subheading": "{count, number} ferramentas gratuitas em {categories, number} categorias",
+      "directoryField": "Pesquisar em todas as ferramentas",
+      "directoryHint": "Pesquisar por nome ou tarefa",
+      "clearSearch": "Limpar pesquisa",
       "searchResults": "Resultados",
       "recent": "Recentes",
+      "rememberRecent": "Lembrar as ferramentas recentes neste dispositivo",
+      "clearRecent": "Limpar a lista de ferramentas recentes",
       "popular": "Populares",
       "categories": "Categorias",
       "loadingIndex": "Carregando ferramentas…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "Nenhuma categoria encontrada. Tente um termo de busca ou grupo diferente.",
       "resultsFor": "{count, plural, one {# resultado} other {# resultados}} para \"{query}\"",
       "resultsForInCategory": "{count, plural, one {# resultado} other {# resultados}} para \"{query}\" em {category}",
-      "noResultsForQuery": "Nenhuma ferramenta encontrada correspondendo a \"{query}\". Tente um termo de busca diferente."
+      "filterCategory": "Filtrar resultados por categoria",
+      "allCategories": "Todas as categorias",
+      "noResultsForQuery": "Tente um nome mais curto ou descreva uma tarefa como “converter JSON para CSV”.",
+      "resetSearch": "Limpar a pesquisa e explorar as ferramentas",
+      "showMore": "Mostrar mais {count, plural, one {# resultado} other {# resultados}}",
+      "showLess": "Mostrar menos resultados"
     },
     "popularTools": {
       "topPicks": "Destaques",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "Ferramentas para Desenvolvedores",
         "freeCoreTools": "Ferramentas Essenciais Gratuitas",
-        "dataCollected": "Dados Coletados",
+        "dataCollected": "Entradas coletadas das ferramentas",
         "avgResponseTime": "Tempo Médio de Resposta"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "Privacidade por Design",
-          "description": "Seus dados permanecem no seu dispositivo. Não rastreamos, armazenamos ou analisamos suas entradas."
+          "description": "Os dados que você insere ficam no seu dispositivo. Este navegador guarda apenas os IDs das últimas 10 ferramentas abertas. Abra a pesquisa para limpar ou desativar a lista de ferramentas recentes."
         },
         "developerExperience": {
           "title": "Experiência do Desenvolvedor",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "Abrir menu",
     "searchLabel": "Procurar ferramentas",
-    "searchPlaceholder": "Procurar ferramentas...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "Navegação principal",
     "searchToolsPlaceholder": "Procurar ferramentas...",
     "searchAriaLabel": "Procurar ferramentas",
     "searchMobileAriaLabel": "Procurar",

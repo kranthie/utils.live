@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Search, Terminal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ export function Header({
   className,
 }: HeaderProps): React.ReactElement {
   const t = useTranslations("header");
+  const pathname = usePathname();
+  const tNav = useTranslations("common.nav");
   const tBrand = useTranslations("common.brand");
   const { setSearchOpen } = useKeyboard();
   const handleSearchClick = onSearchClick ?? (() => setSearchOpen(true));
@@ -27,25 +29,57 @@ export function Header({
   return (
     <header
       className={cn(
-        "bg-background/60 sticky top-0 z-50 w-full backdrop-blur-xl",
+        "bg-background/90 sticky top-0 z-50 w-full border-b backdrop-blur-xl",
         className
       )}
     >
       <div className="container flex h-14 items-center justify-between px-4 sm:h-16 sm:px-6">
         {/* Left: Mobile nav + Logo + Nav links */}
-        <div className="flex items-center gap-4">
-          <MobileNav onSearch={handleSearchClick} />
+        <div className="flex items-center gap-2 md:gap-6">
+          <MobileNav key={pathname} onSearch={handleSearchClick} />
 
           <Link
             href="/"
+            prefetch={false}
             className="flex items-center gap-2"
             aria-label={tBrand("homeAriaLabel")}
           >
             <Terminal className="text-brand h-6 w-6" aria-hidden="true" />
-            <span className="hidden text-lg font-bold sm:inline-block sm:text-xl">
+            <span className="text-lg font-bold tracking-tight sm:text-xl">
               utils.live
             </span>
           </Link>
+          <nav aria-label={t("primaryNav")} className="hidden gap-1 md:flex">
+            {[
+              { href: "/tools", label: tNav("tools") },
+              { href: "/blog", label: tNav("guides") },
+            ].map(({ href, label }) => {
+              const active =
+                pathname === href || pathname.startsWith(href + "/");
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  prefetch={false}
+                  aria-current={
+                    active
+                      ? pathname === href
+                        ? "page"
+                        : "location"
+                      : undefined
+                  }
+                  className={cn(
+                    "hover:bg-muted hover:text-foreground inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-muted text-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
         {/* Right: Search + GitHub + Theme */}
@@ -72,7 +106,7 @@ export function Header({
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 touch-manipulation md:hidden"
+            className="h-11 w-11 touch-manipulation md:hidden"
             onClick={handleSearchClick}
             aria-label={t("searchMobileAriaLabel")}
             aria-haspopup="dialog"
@@ -80,7 +114,12 @@ export function Header({
             <Search className="h-5 w-5" />
           </Button>
 
-          <Button variant="ghost" size="sm" asChild>
+          <Button
+            className="hidden md:inline-flex"
+            variant="ghost"
+            size="sm"
+            asChild
+          >
             <a
               href="https://github.com/kranthie/utils.live"
               target="_blank"
@@ -97,7 +136,7 @@ export function Header({
               </svg>
             </a>
           </Button>
-          <ThemeToggle size="sm" />
+          <ThemeToggle />
         </div>
       </div>
     </header>

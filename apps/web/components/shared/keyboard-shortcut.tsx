@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 interface KeyboardShortcutProps {
@@ -45,6 +46,17 @@ export function KeyboardShortcut({
   size = "default",
   className,
 }: KeyboardShortcutProps): React.ReactElement {
+  const isMac = useSyncExternalStore(
+    () => () => {},
+    () =>
+      "userAgentData" in navigator && navigator.userAgentData
+        ? (navigator.userAgentData as { platform: string }).platform === "macOS"
+        : /mac/i.test(navigator.userAgent),
+    () => false
+  );
+  const displayKeys = keys.map((key) =>
+    key === "meta" && !isMac ? "ctrl" : key
+  );
   const sizeClasses = {
     sm: "text-[10px] px-1 py-0.5 min-w-[18px] gap-0.5",
     default: "text-xs px-1.5 py-0.5 min-w-[22px] gap-1",
@@ -54,9 +66,9 @@ export function KeyboardShortcut({
   return (
     <span
       className={cn("inline-flex items-center", className)}
-      aria-label={`Keyboard shortcut: ${keys.join(" + ")}`}
+      aria-label={`Keyboard shortcut: ${displayKeys.map(getKeySymbol).join(" + ")}`}
     >
-      {keys.map((key, index) => (
+      {displayKeys.map((key, index) => (
         <span key={index} className="contents">
           <kbd
             className={cn(

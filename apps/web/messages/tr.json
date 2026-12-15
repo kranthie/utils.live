@@ -3,6 +3,7 @@
     "nav": {
       "home": "Anasayfa",
       "tools": "Araçlar",
+      "guides": "Kılavuzlar",
       "blog": "Blog",
       "about": "Hakkında",
       "contact": "İletişim"
@@ -58,8 +59,11 @@
       },
       "openSourceBadge": "Ücretsiz & Açık Kaynak",
       "headline": "Geliştirici araçları, anında",
-      "subheadline": "JSON biçimlendirici, kodlayıcı, dönüştürücü, hash oluşturucu ve daha fazlası. Tarayıcınızda tamamen çalışan ücretsiz araçlar.",
-      "searchPlaceholder": "{toolCountLabel} geliştirici aracında ara...",
+      "subheadline": "Tarayıcınızda çalışan ücretsiz, açık kaynaklı araçlar. Kayıt gerekmez.",
+      "quickAccess": "Hızlı erişim",
+      "recentTools": "Son kullanılan araçlar",
+      "browseAll": "Tüm araçlar ({count, number})",
+      "searchPlaceholder": "{toolCountLabel} araçta ada veya göreve göre ara",
       "searchAriaLabel": "Geliştirici araçlarında ara"
     },
     "features": {
@@ -101,7 +105,9 @@
     },
     "toolDemo": {
       "heading": "Çalışırken görün",
-      "subheading": "Araçların verilerinizi gerçek zamanda nasıl dönüştürdüğünü izleyin",
+      "subheading": "Girdi ile çıktıyı karşılaştırmak için bir örnek seçin.",
+      "chooseExample": "Örnek seçin",
+      "openTool": "{tool} aracını aç",
       "inputLabel": "Girdi",
       "outputLabel": "Çıktı"
     },
@@ -210,9 +216,14 @@
     },
     "search": {
       "heading": "Araçları Keşfet",
-      "subheading": "{count, number} ücretsiz geliştirici aracı parmak ucunuzda",
+      "subheading": "{categories, number} kategoride {count, number} ücretsiz araç",
+      "directoryField": "Tüm araçlarda ara",
+      "directoryHint": "Ada veya göreve göre ara",
+      "clearSearch": "Aramayı temizle",
       "searchResults": "Sonuçlar",
       "recent": "Son Kullanılanlar",
+      "rememberRecent": "Son kullanılan araçları bu cihazda hatırla",
+      "clearRecent": "Son kullanılan araçlar listesini temizle",
       "popular": "Popüler",
       "categories": "Kategoriler",
       "loadingIndex": "Araçlar yükleniyor…",
@@ -257,7 +268,12 @@
       "noCategoriesFoundGroup": "Kategori bulunamadı. Farklı bir arama terimi veya grup deneyin.",
       "resultsFor": "{count, plural, one {# sonuç} other {# sonuç}} \"{query}\" için",
       "resultsForInCategory": "{count, plural, one {# sonuç} other {# sonuç}} \"{query}\" için {category} içinde",
-      "noResultsForQuery": "\"{query}\" ile eşleşen araç bulunamadı. Farklı bir arama terimi deneyin."
+      "filterCategory": "Sonuçları kategoriye göre filtrele",
+      "allCategories": "Tüm kategoriler",
+      "noResultsForQuery": "Daha kısa bir ad deneyin veya “JSON’u CSV’ye dönüştür” gibi bir görev yazın.",
+      "resetSearch": "Aramayı temizle ve araçlara göz at",
+      "showMore": "{count, plural, other {# sonuç daha göster}}",
+      "showLess": "Daha az sonuç göster"
     },
     "popularTools": {
       "topPicks": "Seçkin Araçlar",
@@ -401,7 +417,7 @@
       "stats": {
         "developerTools": "Geliştirici Araçları",
         "freeCoreTools": "Ücretsiz Temel Araçlar",
-        "dataCollected": "Toplanan Veri",
+        "dataCollected": "Toplanan araç girdileri",
         "avgResponseTime": "Ortalama Yanıt Süresi"
       },
       "values": {
@@ -412,7 +428,7 @@
         },
         "privacyByDesign": {
           "title": "Tasarımda Gizlilik",
-          "description": "Verileriniz cihazınızda kalır. Araç girdilerinizi izlemez, depolamaz veya analiz etmeyiz."
+          "description": "Girdiğiniz veriler cihazınızda kalır. Bu tarayıcı yalnızca açtığınız son 10 aracın kimliklerini saklar. Son kullanılan araçlar listesini temizlemek veya devre dışı bırakmak için aramayı açın."
         },
         "developerExperience": {
           "title": "Geliştirici Deneyimi",
@@ -599,7 +615,6 @@
   "mobileNav": {
     "openMenu": "Menüyü aç",
     "searchLabel": "Araçları ara",
-    "searchPlaceholder": "Araçları ara...",
     "title": "utils.live"
   },
   "forms": {
@@ -650,6 +665,7 @@
     }
   },
   "header": {
+    "primaryNav": "Ana menü",
     "searchToolsPlaceholder": "Araçları ara...",
     "searchAriaLabel": "Araçları ara",
     "searchMobileAriaLabel": "Ara",
