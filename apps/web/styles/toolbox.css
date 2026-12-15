@@ -1,6 +1,13 @@
 
 @reference "../app/globals.css";
 
+/* This fieldset only gates input during hydration. Keep the hero full bleed. */
+.home-toolbox {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .home-wrap {
   width: calc(100% - 2rem);
   max-width: 1196px;

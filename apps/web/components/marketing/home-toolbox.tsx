@@ -104,7 +104,7 @@ export function HomeToolbox({
   const waiting = (browsing || needsSaved) && index === "loading";
   const failed = (browsing || needsSaved) && index === "error";
   return (
-    <fieldset className="min-w-0" disabled={!interactive}>
+    <fieldset className="home-toolbox min-w-0" disabled={!interactive}>
       <HeroSection
         toolCountLabel={String(count)}
         query={query}
