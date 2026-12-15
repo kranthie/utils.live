@@ -19,9 +19,14 @@ import type {
 import { DIFF_TOOL_PATTERNS } from "@utils-live/tools/constants";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useMacShortcuts } from "@/components/shared/keyboard-shortcut";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { jumpToPanel } from "@/components/tools/tool-layout";
+import {
+  FormatControls,
+  getFormatSettings,
+} from "@/components/tools/format-controls";
 import { ToolOptions } from "@/components/tools/tool-options";
 import {
   Collapsible,
@@ -389,6 +394,10 @@ function ToolPageBody({
   const showOptions =
     hasOptions && variant !== "generator" && tool.id !== "json/path-query";
 
+  const formatSettings = showOptions
+    ? getFormatSettings(optionsSchemaFormatted.properties)
+    : null;
+
   // Determine mobile tab labels
   const { inputLabel, outputLabel } = useMemo(() => {
     if (variant === "generator") {
@@ -418,19 +427,7 @@ function ToolPageBody({
     return { inputLabel: t("inputLabel"), outputLabel: t("outputLabel") };
   }, [ui.outputRenderer, tool.name, variant, t]);
 
-  // Detect platform for shortcut display
-  const isMac = useMemo(() => {
-    if (typeof navigator === "undefined") return false;
-    // Use userAgentData when available, fall back to userAgent string
-    if ("userAgentData" in navigator && navigator.userAgentData) {
-      return (
-        (navigator.userAgentData as { platform: string }).platform === "macOS"
-      );
-    }
-    return /mac/i.test(navigator.userAgent);
-  }, []);
-
-  const modKey = isMac ? "\u2318" : "Ctrl";
+  const modKey = useMacShortcuts() ? "\u2318" : "Ctrl";
 
   // Compute sample data: prefer first example's input, fall back to generic category data
   const sampleInput = useMemo(() => {
@@ -453,7 +450,7 @@ function ToolPageBody({
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 sm:gap-5">
+    <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
       {/* Options panel — collapsible, above the editor (non-generator only) */}
       {tool.id === "json/path-query" && (
         <div className="grid gap-2">
@@ -477,12 +474,22 @@ function ToolPageBody({
         </div>
       )}
       <Collapsible open={optionsOpen} onOpenChange={setExpanded}>
-        <div className="flex flex-wrap items-center gap-2">
-          {showOptions && (
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">
+          {formatSettings && (
+            <FormatControls
+              settings={formatSettings}
+              jsonOnlySort={tool.id === "api/response-formatter"}
+              options={options}
+              onChange={handleOptionsChange}
+              modified={modified}
+              onReset={handleResetOptions}
+            />
+          )}
+          {showOptions && !formatSettings && (
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="bg-card hover:border-brand/50 focus-visible:ring-ring flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:ring-2"
+                className="bg-card hover:border-brand/50 focus-visible:ring-ring flex h-11 items-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:ring-2 md:h-10"
               >
                 <SlidersHorizontal className="text-muted-foreground size-4" />
                 {t("options")}
@@ -552,9 +559,13 @@ function ToolPageBody({
               <button
                 type="button"
                 onClick={() => jumpToPanel("output")}
-                className="inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+                className="text-primary inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg text-[13px] font-medium hover:underline"
               >
-                {variant === "generator" ? t("viewResult") : t("liveOutput")}
+                <span
+                  className={formatSettings ? "max-[359px]:sr-only" : undefined}
+                >
+                  {variant === "generator" ? t("viewResult") : t("liveOutput")}
+                </span>
                 <ArrowDown className="size-4" />
               </button>
             )}
@@ -564,7 +575,10 @@ function ToolPageBody({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9"
+                  className={cn(
+                    "text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9",
+                    formatSettings && "max-[480px]:hidden"
+                  )}
                   aria-label={t("keyboardShortcutsAriaLabel")}
                 >
                   <Keyboard className="h-4 w-4" />
@@ -596,9 +610,9 @@ function ToolPageBody({
             </Popover>
           </div>
         </div>
-        {showOptions && (
+        {showOptions && !formatSettings && (
           <CollapsibleContent>
-            <div className="bg-card mt-2 rounded-lg border p-4">
+            <div className="bg-card mt-2 rounded-2xl border p-4">
               <ToolOptions
                 schema={optionsSchemaFormatted}
                 values={options}

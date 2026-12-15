@@ -194,6 +194,13 @@
       }
     },
     "shell": {
+      "browser": "Tarayıcınızda çalışır",
+      "formatterIntro": "Özgün değerleri değiştirmeden JSON’u biçimlendirin.",
+      "indent": "Girinti",
+      "spaces": "{count} boşluk",
+      "minify": "Küçült",
+      "sortJsonKeys": "JSON anahtarlarını sırala",
+      "sortKeys": "Anahtarları sırala",
       "jsonPathLabel": "Sorgu yolu",
       "jsonPathHelp": "$, .name veya [0] ile tek bir değer seçin. Noktalama işareti içeren anahtarları [\"a.b\"] gibi tırnak içine alın. İndirilen dosya seçilen JSON metnini korur.",
       "exportRowsAsCsv": "Bu satırları CSV olarak dışa aktar",
@@ -378,6 +385,7 @@
       "inputLabel": "Düzenleyici girişi. {hint}"
     },
     "input": {
+      "typeOrPaste": "Buraya yazın veya yapıştırın",
       "goToProblem": "{line}. satıra, {column}. sütuna git — {message}",
       "title": "Giriş",
       "fullScreen": "Tam ekranda düzenle",
@@ -393,6 +401,8 @@
       "failedToRead": "Dosya okunamadı"
     },
     "output": {
+      "copy": "Kopyala",
+      "lines": "{count} satır",
       "title": "Çıkış",
       "processing": "İşleniyor...",
       "success": "Başarılı",

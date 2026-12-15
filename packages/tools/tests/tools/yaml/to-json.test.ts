@@ -151,6 +151,22 @@ describe("yamlToJson", () => {
       }
     });
 
+    it("keeps date values and special keys when sorting nested YAML", async () => {
+      const input = "items:\n  - z: 2026-12-14\n    __proto__: value";
+      const result = await executeTool(
+        yamlToJson,
+        { input },
+        { indent: 0, sortKeys: true }
+      );
+      expect(result).toMatchObject({
+        success: true,
+        data: {
+          output:
+            '{"items":[{"__proto__":"value","z":"2026-12-14T00:00:00.000Z"}]}',
+        },
+      });
+    });
+
     it("should preserve key order when sortKeys is false", async () => {
       const input = "zebra: 1\nalpha: 2\nmiddle: 3";
       const result = await executeTool(

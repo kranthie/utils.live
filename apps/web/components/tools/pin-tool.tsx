@@ -2,6 +2,7 @@
 
 import { Pin } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { usePinnedTools } from "@/hooks/use-pinned-tools";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ export function PinTool({
 }): React.ReactElement {
   const t = useTranslations("home.hero");
   const { pinnedIds, togglePin } = usePinnedTools();
+  const ready = useHydrated();
   const pinned = pinnedIds.includes(id);
   const label = t(pinned ? "unpin" : "pin", { name });
   return (
@@ -23,6 +25,7 @@ export function PinTool({
       type="button"
       title={label}
       aria-label={label}
+      disabled={!ready}
       aria-pressed={pinned}
       onClick={() => togglePin(id)}
       className={cn(

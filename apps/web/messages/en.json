@@ -194,6 +194,13 @@
       }
     },
     "shell": {
+      "browser": "Runs in your browser",
+      "formatterIntro": "Format JSON without changing the original values.",
+      "indent": "Indent",
+      "spaces": "{count, plural, one {# space} other {# spaces}}",
+      "minify": "Minify",
+      "sortJsonKeys": "Sort JSON keys",
+      "sortKeys": "Sort keys",
       "jsonPathLabel": "Query path",
       "jsonPathHelp": "Select one value with $, .name or [0]. Quote keys containing punctuation, like [\"a.b\"]. Downloads preserve the selected JSON text.",
       "exportRowsAsCsv": "Export these rows as CSV",
@@ -378,6 +385,7 @@
       "inputLabel": "Editor input. {hint}"
     },
     "input": {
+      "typeOrPaste": "Type or paste here",
       "goToProblem": "Go to line {line}, column {column} — {message}",
       "title": "Input",
       "fullScreen": "Edit full screen",
@@ -393,6 +401,8 @@
       "failedToRead": "Failed to read file"
     },
     "output": {
+      "copy": "Copy",
+      "lines": "{count, plural, one {# line} other {# lines}}",
       "title": "Output",
       "processing": "Processing...",
       "success": "Success",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatJsonSource } from "../json/format-source";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -14,18 +15,6 @@ const optionsSchema = z.object({
 const outputSchema = z.object({
   output: z.string().describe("Formatted response"),
 });
-
-function sortObjectKeys(obj: unknown): unknown {
-  if (Array.isArray(obj)) return obj.map(sortObjectKeys);
-  if (obj !== null && typeof obj === "object") {
-    const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(obj as Record<string, unknown>).sort()) {
-      sorted[key] = sortObjectKeys((obj as Record<string, unknown>)[key]);
-    }
-    return sorted;
-  }
-  return obj;
-}
 
 function formatXml(xml: string, indent: number): string {
   const pad = " ".repeat(indent);
@@ -60,21 +49,22 @@ function execute(
   const indent = options?.indent ?? 2;
   const sortKeys = options?.sortKeys ?? false;
 
-  // Try JSON first
-  try {
-    let parsed: unknown = JSON.parse(text);
-    if (sortKeys) parsed = sortObjectKeys(parsed);
-    return { output: JSON.stringify(parsed, null, indent) };
-  } catch {
-    // Not JSON
-  }
-
-  // Try XML
   if (text.startsWith("<")) {
     return { output: formatXml(text, indent) };
   }
 
-  throw new Error("Input is not valid JSON or XML");
+  try {
+    const output = formatJsonSource(
+      text,
+      Math.trunc(indent),
+      sortKeys ? (a, b) => (a < b ? -1 : a > b ? 1 : 0) : undefined
+    );
+    return { output };
+  } catch (error) {
+    // A duplicate-key sorting error is actionable even though the JSON is valid.
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new Error("Input is not valid JSON or XML");
+  }
 }
 
 export const responseFormatter = defineTool({

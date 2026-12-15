@@ -194,6 +194,13 @@
       }
     },
     "shell": {
+      "browser": "在浏览器中运行",
+      "formatterIntro": "格式化 JSON，保留原始值。",
+      "indent": "缩进",
+      "spaces": "{count} 个空格",
+      "minify": "压缩",
+      "sortJsonKeys": "对 JSON 键排序",
+      "sortKeys": "键排序",
       "jsonPathLabel": "查询路径",
       "jsonPathHelp": "使用 $、.name 或 [0] 选择单个值。含标点的键请加引号，如 [\"a.b\"]。下载时保留所选 JSON 的原始文本。",
       "exportRowsAsCsv": "将这些行导出为 CSV",
@@ -378,6 +385,7 @@
       "inputLabel": "编辑器输入。{hint}"
     },
     "input": {
+      "typeOrPaste": "在此输入或粘贴",
       "goToProblem": "转到第 {line} 行第 {column} 列 — {message}",
       "title": "输入",
       "fullScreen": "全屏编辑",
@@ -393,6 +401,8 @@
       "failedToRead": "文件读取失败"
     },
     "output": {
+      "copy": "复制",
+      "lines": "{count} 行",
       "title": "输出",
       "processing": "处理中...",
       "success": "成功",

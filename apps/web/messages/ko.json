@@ -194,6 +194,13 @@
       }
     },
     "shell": {
+      "browser": "브라우저에서 실행",
+      "formatterIntro": "원래 값을 변경하지 않고 JSON 서식을 지정합니다.",
+      "indent": "들여쓰기",
+      "spaces": "공백 {count}칸",
+      "minify": "압축",
+      "sortJsonKeys": "JSON 키 정렬",
+      "sortKeys": "키 정렬",
       "jsonPathLabel": "쿼리 경로",
       "jsonPathHelp": "$, .name 또는 [0]으로 값 하나를 선택하세요. 문장 부호가 있는 키는 [\"a.b\"]처럼 따옴표로 감싸세요. 선택한 JSON 텍스트를 그대로 다운로드할 수 있습니다.",
       "exportRowsAsCsv": "이 행들을 CSV로 내보내기",
@@ -378,6 +385,7 @@
       "inputLabel": "편집기 입력. {hint}"
     },
     "input": {
+      "typeOrPaste": "여기에 입력하거나 붙여넣기",
       "goToProblem": "{line}행 {column}열로 이동 — {message}",
       "title": "입력",
       "fullScreen": "전체 화면에서 편집",
@@ -393,6 +401,8 @@
       "failedToRead": "파일을 읽지 못했습니다"
     },
     "output": {
+      "copy": "복사",
+      "lines": "{count}줄",
       "title": "출력",
       "processing": "처리 중...",
       "success": "성공",

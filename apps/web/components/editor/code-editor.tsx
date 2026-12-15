@@ -1,15 +1,45 @@
 "use client";
 
-import { useRef, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import type * as Monaco from "monaco-editor";
 import Editor, { type OnMount, type OnChange } from "@monaco-editor/react";
-import type { editor } from "monaco-editor";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import "@/styles/editor.css";
 
-type MonacoInstance = Parameters<OnMount>[1];
+type MonacoInstance = typeof Monaco;
+
+// Monaco keeps one global theme registry. Define the palette once for all
+// input, output and documentation editors and switch via the existing prop.
+const themed = new WeakSet<MonacoInstance>();
+function defineThemes(monaco: MonacoInstance): void {
+  if (themed.has(monaco)) return;
+  for (const dark of [false, true]) {
+    monaco.editor.defineTheme(dark ? "utils-dark" : "utils-light", {
+      base: dark ? "vs-dark" : "vs",
+      inherit: true,
+      rules: [
+        { token: "string.key.json", foreground: dark ? "9facff" : "3148ce" },
+        { token: "string.value.json", foreground: dark ? "54deb3" : "067454" },
+        { token: "number.json", foreground: dark ? "e79aee" : "9535a5" },
+        { token: "keyword.json", foreground: dark ? "e79aee" : "9535a5" },
+      ],
+      colors: {
+        "editor.background": dark ? "#10131b" : "#ffffff",
+        "editor.foreground": dark ? "#eff3ff" : "#121828",
+        "editorLineNumber.foreground": dark ? "#96a4bf" : "#687289",
+        "editorLineNumber.activeForeground": dark ? "#d9e0ff" : "#3148ce",
+        "editor.lineHighlightBackground": dark ? "#171c27" : "#f6f8fc",
+        "editor.lineHighlightBorder": "#00000000",
+        "editor.selectionBackground": dark ? "#4156ac90" : "#a9bbff80",
+        "editor.placeholder.foreground": dark ? "#a6b2c9" : "#5d687d",
+      },
+    });
+  }
+  themed.add(monaco);
+}
 
 interface CodeEditorProps {
   /**
@@ -90,17 +120,15 @@ export function CodeEditor({
   onMount,
 }: CodeEditorProps): React.ReactElement {
   const { resolvedTheme } = useTheme();
-  const t = useTranslations("editor.keyboard");
+  const t = useTranslations("editor");
   const [shortcut, setShortcut] = useState("Ctrl+M");
-  const tabHint = t("tabHint", { shortcut });
-  const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const tabHint = t("keyboard.tabHint", { shortcut });
 
   const handleEditorDidMount: OnMount = useCallback(
     (
-      editorInstance: editor.IStandaloneCodeEditor,
+      editorInstance: Monaco.editor.IStandaloneCodeEditor,
       monaco: MonacoInstance
     ): void => {
-      editorRef.current = editorInstance;
       if (/Macintosh|Mac OS X/i.test(navigator.userAgent)) {
         setShortcut("Control+Shift+M");
       }
@@ -121,7 +149,6 @@ export function CodeEditor({
 
       // Add keyboard shortcuts — use monaco instance to avoid importing KeyMod/KeyCode at module level
       editorInstance.addCommand(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- monaco type not fully resolved by ts-eslint
         monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyA,
         (): void => {
           editorInstance.setSelection({
@@ -155,7 +182,13 @@ export function CodeEditor({
       readOnly,
       // A read-only result has no indentation operation to perform.
       tabFocusMode: readOnly,
-      ...(!readOnly && { ariaLabel: t("inputLabel", { hint: tabHint }) }),
+      ...(!readOnly && {
+        ariaLabel: t("keyboard.inputLabel", { hint: tabHint }),
+      }),
+      lineNumbersMinChars: 3,
+      renderLineHighlightOnlyWhenFocus: true,
+      lineHeight: Math.round(fontSize * 1.55),
+      placeholder: readOnly ? undefined : t("input.typeOrPaste"),
       lineNumbers: lineNumbers ? ("on" as const) : ("off" as const),
       minimap: { enabled: minimap },
       wordWrap,
@@ -174,7 +207,7 @@ export function CodeEditor({
         bracketPairs: true,
         indentation: true,
       },
-      padding: { top: 8, bottom: 8 },
+      padding: { top: 12, bottom: 12 },
       overviewRulerLanes: 0,
       hideCursorInOverviewRuler: true,
       overviewRulerBorder: false,
@@ -197,7 +230,8 @@ export function CodeEditor({
         <Editor
           value={value}
           language={language}
-          theme={resolvedTheme === "dark" ? "vs-dark" : "vs"}
+          beforeMount={defineThemes}
+          theme={resolvedTheme === "dark" ? "utils-dark" : "utils-light"}
           onChange={handleChange}
           onMount={handleEditorDidMount}
           options={editorOptions}
@@ -212,7 +246,7 @@ export function CodeEditor({
         />
       </div>
       {!readOnly && (
-        <p className="text-muted-foreground border-border hidden shrink-0 border-t px-3 py-1 text-xs group-focus-within/editor:block [@media(pointer:coarse)]:group-focus-within/editor:sr-only">
+        <p className="editor-keyboard-hint text-muted-foreground border-border hidden shrink-0 border-t px-3 py-1 text-xs group-focus-within/editor:block [@media(pointer:coarse)]:group-focus-within/editor:sr-only">
           {tabHint}
         </p>
       )}

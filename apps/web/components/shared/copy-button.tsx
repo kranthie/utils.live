@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -12,6 +13,8 @@ import { useClipboard } from "@/hooks/use-clipboard";
 import { cn } from "@/lib/utils";
 
 interface CopyButtonProps {
+  /** Show a primary action with a short visible label. */
+  label?: string;
   /**
    * The value to copy to clipboard
    */
@@ -32,12 +35,15 @@ interface CopyButtonProps {
 }
 
 export function CopyButton({
+  label,
   value,
   size = "default",
   onCopy,
   className,
 }: CopyButtonProps): React.ReactElement {
   const { copy, copied } = useClipboard();
+  const t = useTranslations("common.actions");
+  const hint = t(copied ? "copied" : "copy");
 
   const handleCopy = async (): Promise<void> => {
     const success = await copy(value);
@@ -54,27 +60,31 @@ export function CopyButton({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
-              variant="outline"
+              variant={label ? "default" : "outline"}
               size={size === "default" ? "icon" : size}
               onClick={(): void => void handleCopy()}
               className={cn("transition-colors", className)}
-              aria-label={copied ? "Copied" : "Copy to clipboard"}
+              aria-label={hint}
             >
               {copied ? (
-                <Check className="text-green-500" size={iconSize} />
+                <Check
+                  className={label ? undefined : "text-green-500"}
+                  size={iconSize}
+                />
               ) : (
                 <Copy size={iconSize} />
               )}
+              {label && <span>{label}</span>}
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>{copied ? "Copied!" : "Copy to clipboard"}</p>
+            <p>{hint}</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
       {/* ARIA live region for screen reader announcement */}
       <span aria-live="polite" aria-atomic="true" className="sr-only">
-        {copied ? "Copied to clipboard" : ""}
+        {copied ? hint : ""}
       </span>
     </>
   );

@@ -19,6 +19,7 @@ test("inline homepage search honors Enter during a cold catalog download", async
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/en");
   const input = page.getByRole("searchbox", { name: "Search developer tools" });
+  await expect(page.locator(".home-hero")).toHaveCSS("width", "320px");
   await input.fill("extract a field from JSON");
   await input.press("Enter");
   release();

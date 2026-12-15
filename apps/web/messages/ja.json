@@ -194,6 +194,13 @@
       }
     },
     "shell": {
+      "browser": "ブラウザ内で処理",
+      "formatterIntro": "元の値を変更せずに JSON を整形します。",
+      "indent": "インデント",
+      "spaces": "スペース{count}個",
+      "minify": "圧縮",
+      "sortJsonKeys": "JSON キーを並べ替え",
+      "sortKeys": "キーを並べ替え",
       "jsonPathLabel": "クエリパス",
       "jsonPathHelp": "$、.name、[0] で値を 1 つ選択します。記号を含むキーは [\"a.b\"] のように引用符で囲みます。選択した JSON テキストをそのままダウンロードできます。",
       "exportRowsAsCsv": "これらの行を CSV としてエクスポート",
@@ -378,6 +385,7 @@
       "inputLabel": "エディター入力。{hint}"
     },
     "input": {
+      "typeOrPaste": "ここに入力または貼り付け",
       "goToProblem": "{line} 行 {column} 列に移動 — {message}",
       "title": "入力",
       "fullScreen": "全画面で編集",
@@ -393,6 +401,8 @@
       "failedToRead": "ファイルの読み込みに失敗しました"
     },
     "output": {
+      "copy": "コピー",
+      "lines": "{count} 行",
       "title": "出力",
       "processing": "処理中...",
       "success": "成功",

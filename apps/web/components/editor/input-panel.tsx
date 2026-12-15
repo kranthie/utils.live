@@ -6,8 +6,10 @@ import type { editor } from "monaco-editor";
 import type { SourceDiagnostic } from "@/lib/tools/standard-result";
 import { Upload, FileText, Trash2, AlertCircle, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { useFullscreenEditor } from "./use-fullscreen-editor";
+import { EditorMetrics } from "./editor-metrics";
 import { EditorFallback } from "./editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
 import { cn } from "@/lib/utils";
@@ -25,6 +27,7 @@ const CodeEditor = dynamic(
 );
 
 interface InputPanelProps {
+  inputSize?: number | undefined;
   sourceDiagnostics?: SourceDiagnostic[] | undefined;
   /**
    * Current input value
@@ -81,6 +84,7 @@ interface InputPanelProps {
 }
 
 export function InputPanel({
+  inputSize,
   value,
   onChange,
   language = "plaintext",
@@ -98,6 +102,7 @@ export function InputPanel({
   className,
 }: InputPanelProps): React.ReactElement {
   const t = useTranslations("editor.input");
+  const ready = useHydrated();
   const [inputEditor, setInputEditor] =
     useState<editor.IStandaloneCodeEditor | null>(null);
   const { panelProps, toggle, fullscreen } = useFullscreenEditor(
@@ -287,7 +292,7 @@ export function InputPanel({
               variant="ghost"
               size="sm"
               onClick={handleLoadSample}
-              disabled={disabled}
+              disabled={disabled || !ready}
               className="editor-compact-action text-muted-foreground hover:text-foreground gap-1 px-1.5"
               aria-label={t("loadSampleAriaLabel")}
             >
@@ -303,15 +308,15 @@ export function InputPanel({
                 className="sr-only"
                 accept={acceptedFileTypes?.join(",")}
                 onChange={handleFileChange}
-                disabled={disabled}
+                disabled={disabled || !ready}
                 tabIndex={-1}
                 aria-hidden="true"
               />
               <Button
                 variant="ghost"
                 size="sm"
-                className="editor-compact-action gap-1 px-1.5"
-                disabled={disabled}
+                className="editor-compact-action editor-upload-action gap-1 px-1.5"
+                disabled={disabled || !ready}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label={t("uploadButton")}
               >
@@ -402,6 +407,9 @@ export function InputPanel({
           readOnly={disabled}
         />
       </div>
+      {!fullscreen && !fileAsDataUrl && (
+        <EditorMetrics value={value} bytes={inputSize} />
+      )}
     </div>
   );
 }

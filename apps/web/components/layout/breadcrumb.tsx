@@ -82,7 +82,7 @@ export function Breadcrumb({
                     prefetch={false}
                     className={cn(
                       "text-muted-foreground hover:text-foreground transition-colors",
-                      "flex items-center gap-1"
+                      "flex items-center gap-1 no-underline hover:underline"
                     )}
                   >
                     {isFirst && showHomeIcon && (

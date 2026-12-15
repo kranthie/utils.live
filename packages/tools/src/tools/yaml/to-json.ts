@@ -1,5 +1,6 @@
 import { z } from "zod";
 import yaml from "js-yaml";
+import { formatJsonSource } from "../json/format-source";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -28,21 +29,6 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-function sortObjectKeys(value: unknown): unknown {
-  if (value === null || typeof value !== "object") {
-    return value;
-  }
-  if (Array.isArray(value)) {
-    return value.map(sortObjectKeys);
-  }
-  const sortedKeys = Object.keys(value).sort();
-  const result: Record<string, unknown> = {};
-  for (const key of sortedKeys) {
-    result[key] = sortObjectKeys((value as Record<string, unknown>)[key]);
-  }
-  return result;
-}
-
 /**
  * Converts YAML to JSON format.
  */
@@ -52,8 +38,12 @@ function execute(input: Input, options?: Options): Output {
 
   try {
     const parsed = yaml.load(input.input);
-    const toStringify = shouldSortKeys ? sortObjectKeys(parsed) : parsed;
-    const output = JSON.stringify(toStringify, null, indent);
+    // Serialize first so YAML dates retain their ISO representation when sorted.
+    const json = JSON.stringify(parsed, null, shouldSortKeys ? 0 : indent);
+    const output =
+      shouldSortKeys && json !== undefined
+        ? formatJsonSource(json, indent, (a, b) => (a < b ? -1 : a > b ? 1 : 0))
+        : json;
 
     return { output };
   } catch (err) {

@@ -9,28 +9,48 @@
 
 /* Editor wrapper - uses card background to match Monaco */
 .editor-wrapper {
-  @apply relative flex flex-col h-full rounded-lg border border-border bg-card overflow-hidden;
+  @apply relative flex flex-col h-full rounded-2xl border border-border bg-card overflow-hidden shadow-xs;
 }
 
 /* Editor header - slightly lighter than editor content */
 .editor-header {
   container-type: inline-size;
-  @apply flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-1 border-b border-border bg-muted px-2 py-1;
+  @apply flex min-h-[54px] shrink-0 flex-wrap items-center justify-between gap-1 border-b border-border bg-muted px-2.5 py-1 md:min-h-14 md:px-4 md:py-2;
 }
 
 .editor-header-title {
-  @apply text-sm font-semibold text-foreground;
+  @apply text-[15px] font-semibold tracking-tight text-foreground md:text-base;
 }
 
 .editor-header-actions {
   @apply ml-auto flex max-w-full flex-wrap items-center justify-end gap-1;
 }
 
+.editor-header-actions > button:not(.editor-copy-output) {
+  @apply text-muted-foreground border-transparent bg-transparent hover:bg-card hover:text-foreground;
+}
+
+/* Keep the copy icon and its accessible name on very narrow panes. */
+@container (width < 17rem) {
+  .editor-copy-output {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+  .editor-copy-output > span {
+    display: none;
+  }
+}
+
+@container (width < 24rem) {
+  .output-duration {
+    display: none;
+  }
+}
+
 /* A resized split panel can be narrower than a phone. Keep the action labels
    and verdict visible before making room for decoration or execution time. */
 @container (width < 20rem) {
-  .editor-action-icon,
-  .output-duration {
+  .editor-action-icon {
     display: none;
   }
 }
@@ -43,15 +63,15 @@
 /* Panel resize handle */
 .panel-resize-handle {
   @apply relative flex items-center justify-center;
-  @apply bg-transparent hover:bg-accent transition-colors;
+  @apply bg-transparent text-muted-foreground hover:bg-accent transition-colors rounded-full;
 }
 
 .panel-resize-handle[data-orientation='horizontal'] {
-  @apply w-1 cursor-col-resize;
+  @apply w-2 cursor-col-resize;
 }
 
 .panel-resize-handle[data-orientation='vertical'] {
-  @apply h-1 cursor-row-resize;
+  @apply h-2 cursor-row-resize;
 }
 
 .panel-resize-handle::after {
@@ -124,6 +144,16 @@
   @apply text-sm text-muted-foreground;
 }
 
+.editor-wrapper:has(.editor-content :focus) {
+  @apply border-brand/60;
+}
+
+@media (pointer: fine) {
+  .editor-wrapper:has(.monaco-editor-container:focus-within .editor-keyboard-hint) .editor-metrics {
+    display: none;
+  }
+}
+
 /* Keep a usable typing area when filenames or inline diagnostics appear.
    Only the editor body scrolls, so the output follows the input naturally. */
 .mobile-editor-input > .editor-wrapper {
@@ -146,19 +176,24 @@
   .editor-header-actions:has(.editor-fullscreen-trigger) {
     gap: 0;
   }
+}
 
-  .editor-header-actions:has(.editor-fullscreen-trigger):has(.editor-clear-input) {
-    .editor-compact-action {
-      width: 2.75rem;
-      padding-inline: 0;
-    }
-    .editor-action-icon {
-      display: block;
-      margin: 0;
-    }
-    .editor-compact-action > span {
-      @apply sr-only;
-    }
+/* Keep the Sample label until even the upload icon leaves too little room. */
+@container (width < 23rem) {
+  .editor-header-actions:has(.editor-fullscreen-trigger) .editor-upload-action {
+    width: 2.75rem;
+    padding-inline: 0;
+    .editor-action-icon { display: block; }
+    > span { @apply sr-only; }
+  }
+}
+
+@container (width < 18rem) {
+  .editor-header-actions:has(.editor-fullscreen-trigger):has(.editor-clear-input) .editor-compact-action {
+    width: 2.75rem;
+    padding-inline: 0;
+    .editor-action-icon { display: block; }
+    > span { @apply sr-only; }
   }
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
 import {
   setRequestLocale,
@@ -16,6 +17,7 @@ import { generateToolJsonLd } from "@/lib/seo/json-ld";
 import { getToolSeoDescription } from "@/lib/seo/description-helper";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { PinTool } from "@/components/tools/pin-tool";
 import { LucideIcon } from "@/components/shared/lucide-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { ToolPageClient } from "./tool-page-client";
@@ -170,28 +172,39 @@ export default async function ToolPage({
     <>
       <JsonLd data={jsonLd} />
 
-      <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+      <div className="mx-auto flex w-full max-w-[1196px] min-w-0 flex-col gap-4 sm:gap-6">
         {/* Breadcrumb navigation */}
         <Breadcrumb
           locale={locale}
           items={breadcrumbs}
-          className="max-sm:[&_li:last-child]:sr-only"
+          className="text-[13px] font-medium [&_li:last-child]:sr-only"
         />
 
-        <div className="min-w-0 space-y-2">
-          <div className="flex items-center gap-2.5">
-            <span className="bg-brand/10 flex size-9 shrink-0 items-center justify-center rounded-lg text-indigo-700 dark:text-indigo-300">
+        <div className="min-w-0 space-y-2 md:space-y-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="bg-brand/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-12 sm:rounded-2xl">
               <LucideIcon
                 name={categoryInfo?.icon ?? "FileCode2"}
-                className="size-5"
+                className="size-5 sm:size-6"
               />
             </span>
-            <h1 className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
+            <h1 className="min-w-0 text-[clamp(1.25rem,6.2vw,1.5rem)] leading-tight font-[675] tracking-[-0.045em] wrap-anywhere sm:text-[clamp(1.625rem,3.1vw,2.375rem)]">
               {toolName}
             </h1>
+            <PinTool
+              id={meta.id}
+              name={toolName}
+              className="aria-pressed:bg-brand/10 aria-pressed:text-primary"
+            />
+            <span className="ml-auto hidden shrink-0 items-center gap-2 text-[13px] font-medium text-emerald-800 lg:inline-flex dark:text-emerald-300">
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              {t("shell.browser")}
+            </span>
           </div>
-          <p className="text-muted-foreground max-w-4xl text-sm leading-relaxed [overflow-wrap:anywhere] sm:text-base">
-            {toolIntro(toolDescription)}
+          <p className="text-muted-foreground max-w-4xl text-[13px] leading-relaxed wrap-anywhere sm:text-base">
+            {meta.id === "json/formatter"
+              ? t("shell.formatterIntro")
+              : toolIntro(toolDescription)}
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 
 interface KeyboardShortcutProps {
@@ -41,19 +41,21 @@ function getKeySymbol(key: string): string {
   return KEY_SYMBOLS[lowerKey] ?? key.toUpperCase();
 }
 
+// Match the server during hydration, then show the platform shortcut.
+export function useMacShortcuts(): boolean {
+  const ready = useHydrated();
+  if (!ready) return false;
+  return "userAgentData" in navigator && navigator.userAgentData
+    ? (navigator.userAgentData as { platform: string }).platform === "macOS"
+    : /mac/i.test(navigator.userAgent);
+}
+
 export function KeyboardShortcut({
   keys,
   size = "default",
   className,
 }: KeyboardShortcutProps): React.ReactElement {
-  const isMac = useSyncExternalStore(
-    () => () => {},
-    () =>
-      "userAgentData" in navigator && navigator.userAgentData
-        ? (navigator.userAgentData as { platform: string }).platform === "macOS"
-        : /mac/i.test(navigator.userAgent),
-    () => false
-  );
+  const isMac = useMacShortcuts();
   const displayKeys = keys.map((key) =>
     key === "meta" && !isMac ? "ctrl" : key
   );

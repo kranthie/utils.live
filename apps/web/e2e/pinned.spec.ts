@@ -81,3 +81,36 @@ test("homepage category filters and list view keep the same tool links", async (
     "/en/tools/regex/regex-tester"
   );
 });
+
+test("pinned shortcuts can be added and removed on a direct tool visit", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/en/tools/json/to-csv");
+  const pin = page.getByRole("button", {
+    name: "Pin JSON to CSV",
+    exact: true,
+  });
+  const unpin = page.getByRole("button", {
+    name: "Unpin JSON to CSV",
+    exact: true,
+  });
+  await expect(pin).toBeEnabled();
+  await pin.click();
+  await expect(unpin).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+  await page.goto("/en");
+  const quick = page.getByRole("region", { name: "Quick access" });
+  await expect(
+    quick.getByRole("button", { name: "Unpin JSON to CSV" })
+  ).toBeVisible();
+  await quick.getByRole("link", { name: "JSON to CSV", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/tools\/json\/to-csv$/);
+  await unpin.click();
+  await expect(pin).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(pin).toBeEnabled();
+  await expect(pin).toHaveAttribute("aria-pressed", "false");
+});
