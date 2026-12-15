@@ -199,6 +199,7 @@
       "indent": "Recuo",
       "spaces": "{count, plural, one {# espaço} other {# espaços}}",
       "minify": "Minificar",
+      "sortJsonKeys": "Ordenar chaves JSON",
       "sortKeys": "Ordenar chaves",
       "jsonPathLabel": "Caminho da consulta",
       "jsonPathHelp": "Selecione um valor com $, .name ou [0]. Use aspas para chaves com pontuação, como [\"a.b\"]. O download preserva o texto JSON selecionado.",

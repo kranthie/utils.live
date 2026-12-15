@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   ChevronDown,
@@ -14,6 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_PINNED_IDS, usePinnedTools } from "@/hooks/use-pinned-tools";
 import { useRecentTools } from "@/hooks/use-recent-tools";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useSearchIndex } from "@/hooks/use-search-index";
 import { searchTools } from "@/lib/tool-search";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,6 @@ import {
 import "@/styles/toolbox.css";
 
 const batchSize = 12;
-const subscribe = (): (() => void) => () => {};
 interface ToolboxProps {
   shortcuts: Shortcut[];
   categories: HomeCategory[];
@@ -42,11 +42,7 @@ export function HomeToolbox({
 }: ToolboxProps): React.ReactElement {
   // Until React attaches handlers, the browser can accept a search or a
   // selection that would immediately be overwritten. Links still work in HTML.
-  const interactive = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false
-  );
+  const interactive = useHydrated();
   const t = useTranslations("home.hero");
   const search = useTranslations("tools.search");
   const actions = useTranslations("common.actions");

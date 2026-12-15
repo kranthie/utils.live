@@ -199,6 +199,7 @@
       "indent": "Indent",
       "spaces": "{count, plural, one {# space} other {# spaces}}",
       "minify": "Minify",
+      "sortJsonKeys": "Sort JSON keys",
       "sortKeys": "Sort keys",
       "jsonPathLabel": "Query path",
       "jsonPathHelp": "Select one value with $, .name or [0]. Quote keys containing punctuation, like [\"a.b\"]. Downloads preserve the selected JSON text.",

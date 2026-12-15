@@ -199,6 +199,7 @@
       "indent": "Girinti",
       "spaces": "{count} boşluk",
       "minify": "Küçült",
+      "sortJsonKeys": "JSON anahtarlarını sırala",
       "sortKeys": "Anahtarları sırala",
       "jsonPathLabel": "Sorgu yolu",
       "jsonPathHelp": "$, .name veya [0] ile tek bir değer seçin. Noktalama işareti içeren anahtarları [\"a.b\"] gibi tırnak içine alın. İndirilen dosya seçilen JSON metnini korur.",

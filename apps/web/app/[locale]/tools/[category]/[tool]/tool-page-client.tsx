@@ -478,6 +478,7 @@ function ToolPageBody({
           {formatSettings && (
             <FormatControls
               settings={formatSettings}
+              jsonOnlySort={tool.id === "api/response-formatter"}
               options={options}
               onChange={handleOptionsChange}
               modified={modified}

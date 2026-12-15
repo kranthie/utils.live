@@ -199,6 +199,7 @@
       "indent": "Sangría",
       "spaces": "{count, plural, one {# espacio} other {# espacios}}",
       "minify": "Minificar",
+      "sortJsonKeys": "Ordenar claves JSON",
       "sortKeys": "Ordenar claves",
       "jsonPathLabel": "Ruta de consulta",
       "jsonPathHelp": "Selecciona un valor con $, .name o [0]. Usa comillas para claves con signos de puntuación, como [\"a.b\"]. La descarga conserva el texto JSON seleccionado.",

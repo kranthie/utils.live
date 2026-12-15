@@ -199,6 +199,7 @@
       "indent": "インデント",
       "spaces": "スペース{count}個",
       "minify": "圧縮",
+      "sortJsonKeys": "JSON キーを並べ替え",
       "sortKeys": "キーを並べ替え",
       "jsonPathLabel": "クエリパス",
       "jsonPathHelp": "$、.name、[0] で値を 1 つ選択します。記号を含むキーは [\"a.b\"] のように引用符で囲みます。選択した JSON テキストをそのままダウンロードできます。",

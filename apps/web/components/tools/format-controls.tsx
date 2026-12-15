@@ -42,12 +42,14 @@ export function getFormatSettings(
 
 export function FormatControls({
   settings,
+  jsonOnlySort,
   options,
   onChange,
   modified,
   onReset,
 }: {
   settings: FormatSettings;
+  jsonOnlySort: boolean;
   options: Record<string, unknown>;
   onChange: (values: Record<string, unknown>) => void;
   modified: boolean;
@@ -106,7 +108,7 @@ export function FormatControls({
               onChange({ ...options, sortKeys: event.target.checked })
             }
           />
-          {t("sortKeys")}
+          {t(jsonOnlySort ? "sortJsonKeys" : "sortKeys")}
         </label>
       )}
       <button

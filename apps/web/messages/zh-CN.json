@@ -199,6 +199,7 @@
       "indent": "缩进",
       "spaces": "{count} 个空格",
       "minify": "压缩",
+      "sortJsonKeys": "对 JSON 键排序",
       "sortKeys": "键排序",
       "jsonPathLabel": "查询路径",
       "jsonPathHelp": "使用 $、.name 或 [0] 选择单个值。含标点的键请加引号，如 [\"a.b\"]。下载时保留所选 JSON 的原始文本。",

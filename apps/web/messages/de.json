@@ -199,6 +199,7 @@
       "indent": "Einzug",
       "spaces": "{count, plural, one {# Leerzeichen} other {# Leerzeichen}}",
       "minify": "Minimieren",
+      "sortJsonKeys": "JSON-Schlüssel sortieren",
       "sortKeys": "Schlüssel sortieren",
       "jsonPathLabel": "Abfragepfad",
       "jsonPathHelp": "Mit $, .name oder [0] einen Wert auswählen. Schlüssel mit Satzzeichen in Anführungszeichen setzen, z. B. [\"a.b\"]. Der Download enthält den ausgewählten JSON-Text im Original.",

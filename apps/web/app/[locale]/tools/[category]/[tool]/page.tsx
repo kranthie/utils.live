@@ -17,6 +17,7 @@ import { generateToolJsonLd } from "@/lib/seo/json-ld";
 import { getToolSeoDescription } from "@/lib/seo/description-helper";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
+import { PinTool } from "@/components/tools/pin-tool";
 import { LucideIcon } from "@/components/shared/lucide-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { ToolPageClient } from "./tool-page-client";
@@ -190,6 +191,11 @@ export default async function ToolPage({
             <h1 className="min-w-0 text-[clamp(1.25rem,6.2vw,1.5rem)] leading-tight font-[675] tracking-[-0.045em] wrap-anywhere sm:text-[clamp(1.625rem,3.1vw,2.375rem)]">
               {toolName}
             </h1>
+            <PinTool
+              id={meta.id}
+              name={toolName}
+              className="aria-pressed:bg-brand/10 aria-pressed:text-primary"
+            />
             <span className="ml-auto hidden shrink-0 items-center gap-2 text-[13px] font-medium text-emerald-800 lg:inline-flex dark:text-emerald-300">
               <ShieldCheck className="size-4" aria-hidden="true" />
               {t("shell.browser")}

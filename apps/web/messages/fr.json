@@ -199,6 +199,7 @@
       "indent": "Retrait",
       "spaces": "{count, plural, one {# espace} other {# espaces}}",
       "minify": "Minifier",
+      "sortJsonKeys": "Trier les clés JSON",
       "sortKeys": "Trier les clés",
       "jsonPathLabel": "Chemin de requête",
       "jsonPathHelp": "Sélectionnez une valeur avec $, .name ou [0]. Placez les clés contenant des signes de ponctuation entre guillemets, comme [\"a.b\"]. Le téléchargement conserve le texte JSON sélectionné.",
