@@ -90,6 +90,22 @@ export function useKeyboardShortcut(
         (mainKey === "Tab" && event.key === "Tab");
 
       if ((keyMatches || keyCodeMatches) && modifiersMatch && ctrlMetaMatch) {
+        // Keep document shortcuts out of dialogs and menus. A key can
+        // dismiss an overlay before it bubbles up, so use the original path.
+        if (
+          event.currentTarget === document &&
+          event
+            .composedPath()
+            .some(
+              (node) =>
+                node instanceof Element &&
+                node.matches(
+                  'dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
+                )
+            )
+        ) {
+          return;
+        }
         if (preventDefault) {
           event.preventDefault();
         }

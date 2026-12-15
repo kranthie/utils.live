@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { inputEditor } from "./input-editor";
 
 test("the mobile menu opens one focused search with results that fit", async ({
   page,
@@ -89,4 +90,49 @@ test("direct visits can be reopened, cleared and disabled from search", async ({
   expect(
     await page.evaluate(() => localStorage.getItem("utils.live:recent-tools"))
   ).toBeNull();
+});
+
+test("search and mobile menus keep tool shortcuts out of the editor", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  let executions = 0;
+  await page.route("**/api/analytics", async (route) => {
+    if (route.request().postData()?.includes("tool_execute")) executions++;
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/en/tools/json/formatter");
+  const editor = inputEditor(page).locator(".view-lines");
+  const output = page.getByRole("region", { name: "Output", exact: true });
+  await editor.click();
+  await page.keyboard.insertText('{"id":12345}');
+  await expect(output.locator(".view-lines")).toContainText("12345");
+
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: "Search", exact: true }).click();
+  const palette = page.getByRole("dialog", { name: "Search tools" });
+  const query = palette.getByRole("combobox");
+  await query.fill("zz-no-such-tool");
+  await expect(palette.getByText("No tools found.")).toBeVisible();
+  await query.press("Control+Enter");
+  await query.press("Alt+Shift+Backspace");
+  await query.press("Escape");
+  await expect(editor).toContainText("12345");
+
+  await header.getByRole("button", { name: "Open menu" }).click();
+  const drawer = page.getByRole("dialog", { name: "utils.live" });
+  const menuSearch = drawer.getByRole("button", { name: "Search tools" });
+  await menuSearch.press("Alt+Shift+Backspace");
+  await menuSearch.press("Escape");
+  await expect(editor).toContainText("12345");
+  await expect(output.locator(".view-lines")).toContainText("12345");
+  expect(executions).toBe(0);
+
+  // Both shortcuts still work once focus returns to the tool.
+  await output.press("Control+Enter");
+  await expect.poll(() => executions).toBe(1);
+  await output.press("Alt+Shift+Backspace");
+  await expect(page.getByRole("button", { name: "Clear input" })).toHaveCount(
+    0
+  );
 });
