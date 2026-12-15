@@ -88,6 +88,9 @@ test("mobile tool workspace places generated output directly below configuration
     output.getByRole("button", { name: "Download", exact: true })
   ).toBeInViewport();
   await expect(output.locator(".view-lines")).toHaveText(/^[0-9A-Za-z]{27}$/);
+  await config.getByRole("slider", { name: /Count/ }).press("ArrowRight");
+  await expect(output.locator(".editor-header button")).toHaveCount(0);
+  await expect(output.locator(".output-status-success")).toHaveCount(0);
 });
 
 test("mobile tool workspace keeps typing focus and exposes the last line of long results by keyboard", async ({
