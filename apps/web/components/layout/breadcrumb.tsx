@@ -57,13 +57,16 @@ export function Breadcrumb({
         className={cn("flex items-center text-sm", className)}
         aria-label="Breadcrumb"
       >
-        <ol className="flex items-center gap-1.5">
+        <ol className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
           {items.map((item, index) => {
             const isFirst = index === 0;
             const isLast = index === items.length - 1;
 
             return (
-              <li key={item.label} className="flex items-center gap-1.5">
+              <li
+                key={item.label}
+                className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]"
+              >
                 {!isFirst && (
                   <span className="text-muted-foreground" aria-hidden="true">
                     {SeparatorElement}
@@ -72,6 +75,7 @@ export function Breadcrumb({
                 {item.href && !isLast ? (
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className={cn(
                       "text-muted-foreground hover:text-foreground transition-colors",
                       "flex items-center gap-1"

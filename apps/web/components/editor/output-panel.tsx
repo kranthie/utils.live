@@ -310,7 +310,7 @@ export function OutputPanel({
           <CheckCircle className="h-3 w-3" />
           {t("success")}
           {result.metadata?.executionTime !== undefined && (
-            <span className="text-muted-foreground">
+            <span className="output-duration text-muted-foreground">
               ({formatDuration(result.metadata.executionTime)})
             </span>
           )}
@@ -353,8 +353,9 @@ export function OutputPanel({
     // Error result
     if (!result.success && result.error) {
       return (
-        <div className="p-4">
+        <div className="h-full overflow-auto p-4">
           <ErrorDisplay
+            className="editor-error wrap-anywhere [&>svg]:text-current"
             type="error"
             title={result.error.code}
             message={result.error.message}
@@ -506,19 +507,25 @@ export function OutputPanel({
     <div className={cn("editor-wrapper", className)}>
       {/* Header */}
       <div className="editor-header">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="editor-header-title">{t("title")}</span>
           {renderStatus()}
         </div>
         <div className="editor-header-actions">
           {canCopyDownload && outputValue && (
             <>
-              <CopyButton value={outputValue} size="sm" onCopy={onCopy} />
+              <CopyButton
+                value={outputValue}
+                size="sm"
+                className="w-11"
+                onCopy={onCopy}
+              />
               <DownloadButton
                 content={outputValue}
                 filename={downloadFilename}
                 mimeType={downloadMimeType}
                 size="sm"
+                className="w-11"
                 onDownload={onDownload}
               />
             </>

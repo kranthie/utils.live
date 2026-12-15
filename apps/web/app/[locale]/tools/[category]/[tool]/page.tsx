@@ -17,6 +17,7 @@ import { getToolSeoDescription } from "@/lib/seo/description-helper";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { LucideIcon } from "@/components/shared/lucide-icon";
+import { toolIntro } from "@/lib/tools/tool-intro";
 import { ToolPageClient } from "./tool-page-client";
 import { buildAlternates } from "@/lib/alternates";
 
@@ -189,24 +190,28 @@ export default async function ToolPage({
       <JsonLd data={jsonLd} />
       <JsonLd data={faqJsonLd} />
 
-      <div className="flex flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
         {/* Breadcrumb navigation */}
-        <Breadcrumb items={breadcrumbs} />
+        <Breadcrumb
+          items={breadcrumbs}
+          className="max-sm:[&_li:last-child]:sr-only"
+        />
 
-        {/* Tool header */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="bg-muted flex h-12 w-12 items-center justify-center rounded-lg">
+        <div className="min-w-0 space-y-2">
+          <div className="flex items-center gap-2.5">
+            <span className="bg-brand/10 flex size-9 shrink-0 items-center justify-center rounded-lg text-indigo-700 dark:text-indigo-300">
               <LucideIcon
                 name={categoryInfo?.icon ?? "FileCode2"}
-                className="h-6 w-6"
+                className="size-5"
               />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold">{toolName}</h1>
-              <p className="text-muted-foreground">{toolDescription}</p>
-            </div>
+            </span>
+            <h1 className="text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-2xl">
+              {toolName}
+            </h1>
           </div>
+          <p className="text-muted-foreground max-w-4xl text-sm leading-relaxed [overflow-wrap:anywhere] sm:text-base">
+            {toolIntro(toolDescription)}
+          </p>
         </div>
 
         {/* Tool interface (client component) */}

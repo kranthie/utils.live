@@ -193,6 +193,18 @@ export function GeneratorToolLayout({
           }}
           inputLabel={t("configureLabel")}
           outputLabel={t("outputLabel")}
+          mobileStatus={
+            isExecuting
+              ? t("generating")
+              : currentResult &&
+                  currentResult.sourceInput ===
+                    JSON.stringify(buildStructuredInput()) &&
+                  currentResult.sourceOptions === options
+                ? t(
+                    currentResult.success ? "generatorReady" : "generatorFailed"
+                  )
+                : undefined
+          }
         >
           <GeneratorOptionsPanel
             inputSchema={inputSchemaFormatted}
@@ -201,7 +213,6 @@ export function GeneratorToolLayout({
             optionValues={options}
             onInputChange={onGeneratorInputChange}
             onOptionChange={onOptionsChange}
-            onExecute={handleFormBasedExecute}
             isExecuting={isExecuting}
             toolName={tool.name}
           />

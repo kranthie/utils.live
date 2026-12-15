@@ -136,10 +136,10 @@ export function SchemaFieldRenderer({
     return (
       <div key={fieldKey} className="space-y-2">
         <div className="flex items-center justify-between">
-          <label htmlFor={sliderId} className="text-sm font-medium">
+          <span id={`${sliderId}-label`} className="text-sm font-medium">
             {label}
             {isRequired && <span className="text-destructive ml-1">*</span>}
-          </label>
+          </span>
           <span
             className="text-muted-foreground text-sm tabular-nums"
             aria-live="polite"
@@ -154,6 +154,7 @@ export function SchemaFieldRenderer({
         )}
         <Slider
           id={sliderId}
+          aria-labelledby={`${sliderId}-label`}
           value={[Number(value ?? field.minimum)]}
           min={field.minimum}
           max={field.maximum}

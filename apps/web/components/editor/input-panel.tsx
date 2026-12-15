@@ -274,21 +274,7 @@ export function InputPanel({
 
       {/* Header */}
       <div className="editor-header">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="editor-header-title">{t("title")}</span>
-          {uploadedFile && (
-            <span className="text-muted-foreground flex items-center gap-1 text-xs">
-              <FileText className="h-3 w-3" />
-              {uploadedFile.name} ({formatBytes(uploadedFile.size)})
-            </span>
-          )}
-          {uploadError && (
-            <span className="text-destructive flex items-center gap-1 text-xs">
-              <AlertCircle className="h-3 w-3" />
-              {uploadError}
-            </span>
-          )}
-        </div>
+        <span className="editor-header-title">{t("title")}</span>
         <div className="editor-header-actions">
           {sampleData && (
             <Button
@@ -296,10 +282,10 @@ export function InputPanel({
               size="sm"
               onClick={handleLoadSample}
               disabled={disabled}
-              className="text-muted-foreground hover:text-foreground h-7 px-2"
+              className="text-muted-foreground hover:text-foreground gap-1 px-1.5"
               aria-label={t("loadSampleAriaLabel")}
             >
-              <BookOpen className="mr-1 h-3.5 w-3.5" />
+              <BookOpen className="editor-action-icon" />
               {t("sampleButton")}
             </Button>
           )}
@@ -318,31 +304,55 @@ export function InputPanel({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2"
+                className="gap-1 px-1.5"
                 disabled={disabled}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label={t("uploadButton")}
               >
-                <Upload className="mr-1 h-3.5 w-3.5" />
+                <Upload className="editor-action-icon" />
                 {t("uploadButton")}
               </Button>
             </>
           )}
-          <CopyButton value={value} size="sm" />
           {value && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleClear}
-              disabled={disabled}
-              className="text-muted-foreground hover:text-destructive h-7 px-2"
-              aria-label={t("clearAriaLabel")}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
+            <>
+              <CopyButton value={value} size="sm" className="w-11" />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleClear}
+                disabled={disabled}
+                className="text-muted-foreground hover:text-destructive w-11"
+                aria-label={t("clearAriaLabel")}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </>
           )}
         </div>
       </div>
+
+      {uploadedFile && (
+        <div
+          className="text-muted-foreground flex shrink-0 items-center gap-1 border-b px-2 py-1 text-xs"
+          aria-live="polite"
+        >
+          <FileText className="h-3 w-3 shrink-0" />
+          <span className="truncate" title={uploadedFile.name}>
+            {uploadedFile.name}
+          </span>
+          <span className="shrink-0">({formatBytes(uploadedFile.size)})</span>
+        </div>
+      )}
+      {uploadError && (
+        <div
+          role="alert"
+          className="editor-error flex shrink-0 items-center gap-1 border-b px-2 py-1 text-xs wrap-anywhere"
+        >
+          <AlertCircle className="h-3 w-3 shrink-0" />
+          {uploadError}
+        </div>
+      )}
 
       {sourceDiagnostics && sourceDiagnostics.length > 0 && (
         <ul className="border-border max-h-28 shrink-0 overflow-y-auto border-b px-3 py-1">
@@ -351,7 +361,7 @@ export function InputPanel({
               <button
                 type="button"
                 disabled={!inputEditor}
-                className="text-destructive hover:bg-muted w-full rounded px-1 py-1.5 text-left text-sm underline underline-offset-2"
+                className="editor-error hover:bg-muted w-full rounded px-1 py-1.5 text-left text-sm underline underline-offset-2"
                 onClick={() => {
                   const position = { lineNumber: line, column };
                   inputEditor?.setPosition(position);
