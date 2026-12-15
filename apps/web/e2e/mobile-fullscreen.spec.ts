@@ -173,3 +173,22 @@ test("a full-screen comparison keeps the active input across rotation", async ({
   await page.getByRole("tab", { name: "JSON data" }).click();
   await expect(left.locator(".view-lines")).toContainText("id");
 });
+
+test("full-screen editing keeps newly generated tool actions out of the focus order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/en/tools/math/prime-checker");
+  await page.getByRole("button", { name: "Edit full screen" }).click();
+  await page.keyboard.insertText("91");
+  const factor = page.getByText("Factor this number", { exact: true });
+  await expect(factor).toBeAttached();
+  await factor.evaluate((el) => el.focus());
+  await expect(inputEditor(page).locator(":focus").first()).toBeFocused();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Edit full screen" })
+  ).toBeFocused();
+  await factor.focus();
+  await expect(factor).toBeFocused();
+});

@@ -18,22 +18,41 @@ import { Button } from "@/components/ui/button";
 // Keep Monaco in its original DOM node. A portal would recreate its model,
 // selection and undo stack. Only the siblings outside the active panel are inert.
 function isolate(panel: HTMLElement): () => void {
-  const outside: HTMLElement[] = [];
-  for (let node = panel; node.parentElement; node = node.parentElement) {
-    for (const sibling of node.parentElement.children) {
-      if (
-        sibling !== node &&
-        sibling instanceof HTMLElement &&
-        !sibling.inert &&
-        !sibling.matches("script, style, link")
-      ) {
-        sibling.inert = true;
-        outside.push(sibling);
-      }
+  const outside = new Set<HTMLElement>();
+  function disable(node: Node): void {
+    if (
+      node instanceof HTMLElement &&
+      !node.contains(panel) &&
+      !node.inert &&
+      !node.matches("script, style, link")
+    ) {
+      node.inert = true;
+      outside.add(node);
     }
-    if (node.parentElement === document.body) break;
+  }
+
+  // Results can add actions and rotation can replace toolbars. Watch only
+  // siblings along the route to the document, never Monaco's changing subtree.
+  const observer = new MutationObserver((changes) => {
+    for (const { addedNodes, removedNodes } of changes) {
+      for (const node of removedNodes) {
+        if (node instanceof HTMLElement && outside.delete(node))
+          node.inert = false;
+      }
+      addedNodes.forEach(disable);
+    }
+  });
+  for (
+    let parent = panel.parentElement;
+    parent;
+    parent = parent.parentElement
+  ) {
+    for (const child of parent.children) disable(child);
+    observer.observe(parent, { childList: true });
+    if (parent === document.body) break;
   }
   return () => {
+    observer.disconnect();
     for (const sibling of outside) sibling.inert = false;
   };
 }
@@ -88,14 +107,10 @@ export function useFullscreenEditor(
     [entry]
   );
 
-  // Rotation can replace the toolbar and resize handle outside the editor.
-  useLayoutEffect(() => {
-    if (fullscreen && panel.current) return isolate(panel.current);
-  }, [fullscreen, mobile]);
-
   useLayoutEffect(() => {
     const element = panel.current;
     if (!fullscreen || !element) return;
+    const restore = isolate(element);
     const viewport = window.visualViewport;
     // The keyboard can shrink or pan the visual viewport without changing dvh.
     function resize(): void {
@@ -125,7 +140,8 @@ export function useFullscreenEditor(
       }
     }
 
-    element.addEventListener("keydown", onKeyDown);
+    // Monaco on WebKit can consume Escape even with no suggestion panel open.
+    element.addEventListener("keydown", onKeyDown, true);
     function onBack(): void {
       setFullscreen(false);
     }
@@ -134,7 +150,8 @@ export function useFullscreenEditor(
       window.removeEventListener("popstate", onBack);
       viewport?.removeEventListener("resize", resize);
       viewport?.removeEventListener("scroll", resize);
-      element.removeEventListener("keydown", onKeyDown);
+      element.removeEventListener("keydown", onKeyDown, true);
+      restore();
       element.style.removeProperty("--editor-height");
       element.style.removeProperty("--editor-top");
       // Wait for history scroll restoration and the inline editor's layout.
