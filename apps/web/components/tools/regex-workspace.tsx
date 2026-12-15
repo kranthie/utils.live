@@ -243,7 +243,7 @@ export function RegexMatches({
         aria-pressed={i === index}
         tabIndex={i === index ? 0 : -1}
         className={cn(
-          "focus-visible:ring-ring inline h-auto max-w-full cursor-pointer rounded-sm text-left break-all whitespace-pre-wrap focus-visible:ring-2",
+          "focus-visible:ring-ring inline-block max-w-full cursor-pointer rounded-lg border-2 border-transparent bg-clip-padding px-2 py-1 text-left align-middle leading-5 break-all whitespace-pre-wrap focus-visible:ring-2",
           i === index
             ? "bg-primary text-primary-foreground"
             : "bg-primary/15 text-foreground hover:bg-primary/25"

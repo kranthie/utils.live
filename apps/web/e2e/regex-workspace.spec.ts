@@ -111,3 +111,46 @@ test("regex workspace treats whitespace as input and clears stale results on edi
     page.getByRole("button", { name: "Download", exact: true })
   ).toHaveCount(0);
 });
+
+test("regex workspace separates adjacent matches and wraps long matches on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto(route);
+  await page
+    .getByRole("textbox", { name: "Pattern", exact: true })
+    .fill("a|b+\\nc");
+  const source = "aa" + "b".repeat(70) + "\nc";
+  await inputEditor(page).locator(".view-lines").click();
+  await page.keyboard.insertText(source);
+  const view = page.getByRole("region", { name: "Match inspector" });
+  await expect(view).toContainText("Match 1 of 3");
+  const matches = view.locator("[data-match]");
+  await expect(matches).toHaveCount(3);
+  const [first, second, long] = await matches.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const style = getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      return {
+        left: rect.left,
+        right: rect.right,
+        height: rect.height,
+        paddingX: parseFloat(style.paddingLeft),
+        paddingY: parseFloat(style.paddingTop),
+        overflows: node.scrollWidth > node.clientWidth,
+        text: node.textContent,
+      };
+    })
+  );
+  expect(first!.paddingX).toBeGreaterThan(0);
+  expect(first!.paddingY).toBeGreaterThan(0);
+  expect(first!.right).toBeLessThanOrEqual(second!.left);
+  expect(long!.height).toBeGreaterThan(first!.height);
+  expect(long!.overflows).toBe(false);
+  expect(long!.text).toBe(source.slice(2));
+  await matches.nth(1).click();
+  await expect(view).toContainText("Position 1–2");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+});
