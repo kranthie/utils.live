@@ -32,7 +32,7 @@ export function MarkdownPreview({
     <div
       className={cn(
         // Base typography — default (16px) size for readability, full-width
-        "prose dark:prose-invert max-w-none",
+        "prose dark:prose-invert marker:text-muted-foreground max-w-none wrap-anywhere",
         // Headings — theme foreground, semibold, scroll offset for sticky header
         "prose-headings:text-foreground prose-headings:font-semibold prose-headings:scroll-mt-20",
         // Body text — relaxed line-height for comfortable reading
@@ -43,7 +43,7 @@ export function MarkdownPreview({
         "prose-code:before:content-none prose-code:after:content-none",
         "prose-code:bg-muted prose-code:rounded-md prose-code:px-1.5 prose-code:py-0.5 prose-code:text-[0.875em] prose-code:font-normal",
         // Code blocks — theme muted background with subtle border
-        "prose-pre:bg-muted prose-pre:rounded-lg prose-pre:border prose-pre:border-border",
+        "prose-pre:bg-muted prose-pre:text-foreground prose-pre:rounded-lg prose-pre:border prose-pre:border-border",
         // Blockquotes — theme border, not italic (reads better for AI output)
         "prose-blockquote:border-border prose-blockquote:not-italic prose-blockquote:font-normal",
         // Tables — theme borders
@@ -59,6 +59,11 @@ export function MarkdownPreview({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
         components={{
+          table: ({ children }): React.ReactElement => (
+            <div className="my-4 overflow-x-auto">
+              <table className="my-0 wrap-normal">{children}</table>
+            </div>
+          ),
           pre: ({ children, ...props }): React.ReactElement => {
             // Extract code content for the copy button
             const codeElement = children as React.ReactElement<{
@@ -83,12 +88,7 @@ export function MarkdownPreview({
             );
           },
           a: ({ children, href, ...props }): React.ReactElement => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              {...props}
-            >
+            <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
               {children}
             </a>
           ),

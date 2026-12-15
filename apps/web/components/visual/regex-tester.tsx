@@ -272,7 +272,7 @@ export function RegexTester({
         <div className="space-y-2">
           <Label className="flex items-center gap-2 text-sm">
             {matches.length > 0 ? (
-              <CheckCircle className="h-4 w-4 text-green-500" />
+              <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-300" />
             ) : (
               <AlertCircle className="text-muted-foreground h-4 w-4" />
             )}

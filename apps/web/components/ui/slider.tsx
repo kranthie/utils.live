@@ -22,12 +22,12 @@ const Slider = React.forwardRef<
     <SliderPrimitive.Root
       ref={ref}
       className={cn(
-        "relative flex w-full touch-none items-center select-none",
+        "relative flex min-h-6 w-full touch-none items-center select-none pointer-coarse:min-h-11",
         className
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="bg-secondary relative h-2 w-full grow overflow-hidden rounded-full">
+      <SliderPrimitive.Track className="bg-muted-foreground/80 relative h-1.5 w-full grow overflow-hidden rounded-full">
         <SliderPrimitive.Range className="bg-primary absolute h-full" />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb

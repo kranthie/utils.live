@@ -189,19 +189,23 @@ export function SearchableSelect<T = string>({
             <div className="flex items-center gap-1">
               {clearable && selectedOption && (
                 <X
-                  className="h-4 w-4 opacity-50 hover:opacity-100"
+                  className="text-muted-foreground hover:text-foreground h-4 w-4"
                   onClick={handleClear}
                 />
               )}
-              <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+              <ChevronsUpDown className="text-muted-foreground h-4 w-4 shrink-0" />
             </div>
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className="w-[--radix-popover-trigger-width] p-0"
+          className="w-[var(--radix-popover-trigger-width)] max-w-[var(--radix-popover-content-available-width)] p-0"
+          collisionPadding={8}
           align="start"
         >
-          <Command shouldFilter={false}>
+          <Command
+            shouldFilter={false}
+            className="max-h-[calc(var(--radix-popover-content-available-height)-2px)]"
+          >
             {searchable && (
               <CommandInput
                 placeholder={t("searchPlaceholder")}
@@ -225,7 +229,7 @@ export function SearchableSelect<T = string>({
                         value === option.value ? "opacity-100" : "opacity-0"
                       )}
                     />
-                    <div className="flex flex-col">
+                    <div className="flex min-w-0 flex-col wrap-anywhere">
                       <span>{option.label}</span>
                       {option.description && (
                         <span className="text-muted-foreground text-xs">

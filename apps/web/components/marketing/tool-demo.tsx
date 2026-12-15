@@ -168,7 +168,7 @@ export function ToolDemo({
           <div className="bg-muted/40 flex flex-col gap-3 rounded-t-xl border-b p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
             <select
               aria-label={t("chooseExample")}
-              className="bg-card focus-visible:ring-brand h-11 min-w-0 rounded-lg border px-3 font-medium focus-visible:ring-2"
+              className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-lg border px-3 font-medium focus-visible:ring-2"
               value={selected}
               onChange={(event) => setSelected(event.target.value)}
             >
@@ -181,7 +181,7 @@ export function ToolDemo({
             <Link
               href={`/tools/${demo.id}`}
               prefetch={false}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-brand inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-center text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-center text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2"
             >
               {t("openTool", { tool: demo.toolName })}
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

@@ -205,7 +205,7 @@ export function TableViewer({
             className="max-w-sm"
           />
           {showRowCount && (
-            <span className="text-muted-foreground text-sm">
+            <span className="text-muted-foreground shrink-0 text-sm">
               {table.getFilteredRowModel().rows.length} rows
             </span>
           )}
@@ -319,7 +319,7 @@ export function TableViewer({
 
       {/* Pagination (only shown when not virtualized) */}
       {usePagination && table.getPageCount() > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-muted-foreground text-sm">
             Page {table.getState().pagination.pageIndex + 1} of{" "}
             {table.getPageCount()}

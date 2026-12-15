@@ -194,10 +194,10 @@ export function DiffViewer({
               )}
               <span className="w-6 py-0.5 text-center select-none">
                 {change.type === "add" && (
-                  <span className="text-green-500">+</span>
+                  <span className="text-green-800 dark:text-green-300">+</span>
                 )}
                 {change.type === "delete" && (
-                  <span className="text-red-500">-</span>
+                  <span className="text-red-800 dark:text-red-300">-</span>
                 )}
               </span>
               <pre className="flex-1 px-2 py-0.5 break-all whitespace-pre-wrap">

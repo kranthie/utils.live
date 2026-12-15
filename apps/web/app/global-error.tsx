@@ -18,19 +18,27 @@ export default function GlobalError({
   reset,
 }: GlobalErrorProps): React.ReactElement {
   useEffect(() => {
-    // Log the error to an error reporting service
+    // This boundary replaces the root layout, including NextThemesProvider.
+    try {
+      const theme = localStorage.getItem("utils.live:theme");
+      if (theme === "light" || theme === "dark") {
+        document.documentElement.style.colorScheme = theme;
+      }
+    } catch {
+      // Native system colors still work when storage is unavailable.
+    }
     console.error("Global error:", error);
   }, [error]);
 
   return (
-    <html lang="en">
+    <html lang="en" style={{ colorScheme: "light dark" }}>
       <body
         style={{
           margin: 0,
           fontFamily:
             '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-          backgroundColor: "#ffffff",
-          color: "#171717",
+          backgroundColor: "Canvas",
+          color: "CanvasText",
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
@@ -46,6 +54,8 @@ export default function GlobalError({
             padding: "16px",
             textAlign: "center",
             maxWidth: "480px",
+            minWidth: 0,
+            overflowWrap: "anywhere",
           }}
         >
           {/* Error Icon */}
@@ -92,7 +102,7 @@ export default function GlobalError({
           <p
             style={{
               fontSize: "16px",
-              color: "#525252",
+              color: "inherit",
               marginBottom: "32px",
               lineHeight: 1.5,
             }}
@@ -109,12 +119,12 @@ export default function GlobalError({
                 maxWidth: "100%",
                 overflow: "auto",
                 borderRadius: "8px",
-                backgroundColor: "#f5f5f5",
+                backgroundColor: "ButtonFace",
                 padding: "16px",
                 textAlign: "left",
               }}
             >
-              <code style={{ fontSize: "14px", color: "#dc2626" }}>
+              <code style={{ fontSize: "14px", color: "ButtonText" }}>
                 {error.message}
               </code>
               {error.digest && (
@@ -122,7 +132,7 @@ export default function GlobalError({
                   style={{
                     marginTop: "8px",
                     fontSize: "12px",
-                    color: "#737373",
+                    color: "ButtonText",
                   }}
                 >
                   Error ID: {error.digest}
@@ -148,7 +158,7 @@ export default function GlobalError({
                 display: "inline-flex",
                 alignItems: "center",
                 borderRadius: "8px",
-                backgroundColor: "#6366f1",
+                backgroundColor: "#354ce6",
                 padding: "10px 20px",
                 color: "#ffffff",
                 border: "none",
@@ -165,9 +175,9 @@ export default function GlobalError({
                 display: "inline-flex",
                 alignItems: "center",
                 borderRadius: "8px",
-                border: "1px solid #d4d4d4",
+                border: "1px solid currentColor",
                 padding: "10px 20px",
-                color: "#171717",
+                color: "CanvasText",
                 textDecoration: "none",
                 fontSize: "14px",
                 fontWeight: 500,

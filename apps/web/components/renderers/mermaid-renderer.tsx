@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 import DOMPurify from "dompurify";
 import { ZoomIn, ZoomOut, RotateCcw, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,7 @@ interface MermaidRendererProps {
    */
   content: string;
   /**
-   * Theme for the diagram
-   * @default "default"
+   * Override the diagram theme. By default it follows the site theme.
    */
   theme?: "default" | "dark" | "forest" | "neutral";
   /**
@@ -34,10 +34,12 @@ let lastInitializedTheme: string | null = null;
 
 export function MermaidRenderer({
   content,
-  theme = "default",
+  theme: diagramTheme,
   showControls = true,
   className,
 }: MermaidRendererProps): React.ReactElement {
+  const { resolvedTheme } = useTheme();
+  const theme = diagramTheme ?? (resolvedTheme === "dark" ? "dark" : "default");
   const containerRef = useRef<HTMLDivElement>(null);
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +68,12 @@ export function MermaidRenderer({
           mermaid.initialize({
             startOnLoad: false,
             theme,
+            // Keep labels as SVG text. The SVG-only sanitizer removes
+            // foreignObject elements along with any HTML inside them.
+            htmlLabels: false,
+            ...(theme === "dark" && {
+              themeVariables: { edgeLabelBackground: "#30384a" },
+            }),
             securityLevel: "strict",
             fontFamily: "inherit",
           });
@@ -170,7 +178,7 @@ export function MermaidRenderer({
     <div className={cn("flex flex-col", className)}>
       {/* Controls */}
       {showControls && (
-        <div className="bg-muted flex items-center justify-between border-b px-3 py-2">
+        <div className="bg-muted flex flex-wrap items-center justify-between border-b px-3 py-2">
           <span className="text-muted-foreground text-sm">
             {Math.round(zoom * 100)}%
           </span>

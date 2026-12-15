@@ -48,8 +48,8 @@ export async function FeatureCards({
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature) => (
             <div key={feature.title} className="text-center">
-              <div className="bg-brand/10 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl">
-                <feature.icon className="text-brand h-8 w-8" />
+              <div className="bg-primary/10 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl">
+                <feature.icon className="text-primary h-8 w-8" />
               </div>
               <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
               <p className="text-muted-foreground">{feature.description}</p>

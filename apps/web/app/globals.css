@@ -237,7 +237,7 @@
     --destructive: 353 68% 44%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 32% 90%;
-    --input: 219 24% 82%;
+    --input: 219 15% 54%;
     --ring: var(--primary);
     --radius: 0.75rem;
     --brand: 232 88% 58%;
@@ -256,9 +256,10 @@
     --muted-foreground: 219 24% 72%;
     --accent: 228 37% 22%;
     --accent-foreground: 230 100% 87%;
-    --destructive: 350 60% 44%;
+    --destructive: 350 100% 77%;
+    --destructive-foreground: 350 56% 14%;
     --border: 219 21% 24%;
-    --input: 219 20% 35%;
+    --input: 219 19% 51%;
   }
 }
 
@@ -299,6 +300,14 @@
     --tw-prose-th-borders: var(--color-border);
     --tw-prose-td-borders: var(--color-border);
   }
+}
+
+/* Keep rich toast colors legible on Sonner's pale status backgrounds. */
+.toaster[data-sonner-toaster][data-sonner-theme="light"] {
+  --success-text: var(--color-green-800);
+  --info-text: var(--color-blue-800);
+  --warning-text: var(--color-amber-800);
+  --error-text: var(--color-destructive);
 }
 
 /* Skip link styles defined in styles/accessibility.css */

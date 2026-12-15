@@ -68,7 +68,9 @@ export function CopyButton({
             >
               {copied ? (
                 <Check
-                  className={label ? undefined : "text-green-500"}
+                  className={
+                    label ? undefined : "text-green-700 dark:text-green-300"
+                  }
                   size={iconSize}
                 />
               ) : (
