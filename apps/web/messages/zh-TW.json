@@ -194,6 +194,12 @@
       }
     },
     "shell": {
+      "browser": "在瀏覽器中執行",
+      "formatterIntro": "格式化 JSON，保留原始值。",
+      "indent": "縮排",
+      "spaces": "{count} 個空格",
+      "minify": "壓縮",
+      "sortKeys": "鍵排序",
       "jsonPathLabel": "查詢路徑",
       "jsonPathHelp": "使用 $、.name 或 [0] 選取單一值。含標點的鍵請加引號，例如 [\"a.b\"]。下載時保留所選 JSON 的原始文字。",
       "exportRowsAsCsv": "將這些資料列匯出為 CSV",
@@ -378,6 +384,7 @@
       "inputLabel": "編輯器輸入。{hint}"
     },
     "input": {
+      "typeOrPaste": "在此輸入或貼上",
       "goToProblem": "前往第 {line} 行第 {column} 欄 — {message}",
       "title": "輸入",
       "fullScreen": "全螢幕編輯",
@@ -393,6 +400,8 @@
       "failedToRead": "無法讀取檔案"
     },
     "output": {
+      "copy": "複製",
+      "lines": "{count} 行",
       "title": "輸出",
       "processing": "處理中...",
       "success": "成功",

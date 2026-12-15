@@ -37,7 +37,7 @@ export interface FormattedSchema {
   properties: Record<
     string,
     {
-      type: "string" | "number" | "boolean" | "array";
+      type: "string" | "number" | "integer" | "boolean" | "array";
       title?: string;
       description?: string;
       default?: unknown;

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import dynamic from "next/dynamic";
 import { CheckCircle, XCircle, Clock, FileCode } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { EditorMetrics } from "./editor-metrics";
 import { EditorFallback } from "./editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DownloadButton } from "@/components/shared/download-button";
@@ -343,7 +344,8 @@ export function OutputPanel({
     if (!result) {
       return (
         <EmptyState
-          icon={<FileCode className="text-muted-foreground/30 h-12 w-12" />}
+          icon={<FileCode className="text-muted-foreground size-7" />}
+          className="h-full overflow-auto px-3"
           title={t("noOutputYet")}
           description={
             isAutoMode ? t("enterInputInstant") : t("enterInputExecute")
@@ -373,7 +375,7 @@ export function OutputPanel({
     if (!result.data) {
       return (
         <EmptyState
-          icon={<FileCode className="text-muted-foreground/30 h-12 w-12" />}
+          icon={<FileCode className="text-muted-foreground size-7" />}
           title={t("emptyResult")}
           description={t("emptyResultDescription")}
           size="default"
@@ -384,7 +386,14 @@ export function OutputPanel({
     // Render based on type
     switch (rendererType) {
       case "code":
-        return <CodeEditor value={outputValue} language={language} readOnly />;
+        return (
+          <CodeEditor
+            value={outputValue}
+            language={language}
+            minHeight="0px"
+            readOnly
+          />
+        );
 
       case "diff": {
         const diffData = result.data as DiffOutput;
@@ -503,7 +512,14 @@ export function OutputPanel({
 
       default:
         // Fallback to code renderer
-        return <CodeEditor value={outputValue} language={language} readOnly />;
+        return (
+          <CodeEditor
+            value={outputValue}
+            language={language}
+            minHeight="0px"
+            readOnly
+          />
+        );
     }
   };
 
@@ -518,19 +534,20 @@ export function OutputPanel({
         <div className="editor-header-actions">
           {canCopyDownload && outputValue && (
             <>
-              <CopyButton
-                value={outputValue}
-                size="sm"
-                className="w-11"
-                onCopy={onCopy}
-              />
               <DownloadButton
                 content={outputValue}
                 filename={downloadFilename}
                 mimeType={downloadMimeType}
                 size="sm"
-                className="w-11"
+                className="text-muted-foreground w-11 border-transparent bg-transparent"
                 onDownload={onDownload}
+              />
+              <CopyButton
+                value={outputValue}
+                size="sm"
+                label={t("copy")}
+                className="editor-copy-output bg-brand text-brand-foreground hover:bg-brand/90 gap-1.5 rounded-lg text-[13px] font-semibold"
+                onCopy={onCopy}
               />
             </>
           )}
@@ -544,6 +561,12 @@ export function OutputPanel({
 
       {/* Content */}
       <div className="editor-content">{renderContent()}</div>
+      {rendererType === "code" && canCopyDownload && (
+        <EditorMetrics
+          value={outputValue}
+          bytes={result?.metadata?.outputSize}
+        />
+      )}
     </div>
   );
 }

@@ -91,3 +91,29 @@ test("editor actions still fit after resizing either desktop panel", async ({
     await expectActionsInside(page.locator(".editor-header").last(), 2);
   }
 });
+
+test("editor actions show the current source and result sizes in UTF-8", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/en/tools/json/formatter");
+  const source = '{"name":"Zoë"}';
+  const formatted = JSON.stringify({ name: "Zoë" }, null, 2);
+  const editor = inputEditor(page);
+  await editor.locator(".view-lines").click();
+  await page.keyboard.insertText(source);
+  const output = page.getByRole("region", { name: "Output", exact: true });
+  const copy = output.getByRole("button", {
+    name: "Copy to clipboard",
+    exact: true,
+  });
+  await expect(copy).toHaveText("Copy");
+  await copy.focus();
+  await expect(page.locator(".editor-metrics")).toHaveText([
+    "1 line · " + Buffer.byteLength(source) + " Bytes",
+    "3 lines · " + Buffer.byteLength(formatted) + " Bytes",
+  ]);
+  await page.getByRole("button", { name: "Clear input" }).click();
+  await expect(page.locator(".editor-metrics")).toHaveCount(0);
+  await expect(copy).toHaveCount(0);
+});

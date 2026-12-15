@@ -194,6 +194,12 @@
       }
     },
     "shell": {
+      "browser": "Executado no seu navegador",
+      "formatterIntro": "Formate o JSON sem alterar os valores originais.",
+      "indent": "Recuo",
+      "spaces": "{count, plural, one {# espaço} other {# espaços}}",
+      "minify": "Minificar",
+      "sortKeys": "Ordenar chaves",
       "jsonPathLabel": "Caminho da consulta",
       "jsonPathHelp": "Selecione um valor com $, .name ou [0]. Use aspas para chaves com pontuação, como [\"a.b\"]. O download preserva o texto JSON selecionado.",
       "exportRowsAsCsv": "Exportar estas linhas como CSV",
@@ -378,6 +384,7 @@
       "inputLabel": "Entrada do editor. {hint}"
     },
     "input": {
+      "typeOrPaste": "Digite ou cole aqui",
       "goToProblem": "Ir para a linha {line}, coluna {column} — {message}",
       "title": "Entrada",
       "fullScreen": "Editar em tela cheia",
@@ -393,6 +400,8 @@
       "failedToRead": "Falha ao ler arquivo"
     },
     "output": {
+      "copy": "Copiar",
+      "lines": "{count, plural, one {# linha} other {# linhas}}",
       "title": "Saída",
       "processing": "Processando...",
       "success": "Sucesso",

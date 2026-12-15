@@ -257,6 +257,7 @@ export function StandardToolLayout({
           isImage={ui.outputRenderer === "image"}
         >
           <InputPanel
+            inputSize={current?.metadata?.inputSize}
             sourceDiagnostics={current?.validation?.sourceDiagnostics}
             value={input}
             onChange={handleInputChange}

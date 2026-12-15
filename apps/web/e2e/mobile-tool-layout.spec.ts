@@ -29,23 +29,53 @@ test("mobile tool workspace keeps the editor visible and options keyboard access
   page,
 }) => {
   await page.goto("/en/tools/json/formatter");
-  const options = page.getByRole("button", { name: /^Options/ });
-  await expect(options).toHaveAttribute("aria-expanded", "false");
-  await expect(
-    page
-      .getByText(
-        "Prettify and format JSON with configurable indentation. Supports 0-8 space indent and optional key sorting."
-      )
-      .first()
-  ).toBeVisible();
-  const editor = page.locator("#panel-input .monaco-editor");
-  await expect(editor).toBeVisible();
-  await expect(editor).toBeInViewport({ ratio: 0.6 });
-  await options.click();
-  const indent = page.getByRole("slider", { name: /Indent/ });
+  const indent = page.getByRole("combobox", { name: "Indent" });
+  await expect(indent).toHaveValue("2");
   await expect(indent).toHaveAccessibleDescription(
     "Number of spaces for indentation"
   );
+  const sort = page.getByRole("checkbox", { name: "Sort keys" });
+  await expect(sort).not.toBeChecked();
+  await expect(
+    page.getByText("Format JSON without changing the original values.")
+  ).toBeVisible();
+  const editor = inputEditor(page);
+  await expect(editor).toBeInViewport({ ratio: 0.6 });
+  await editor.locator(".view-lines").click();
+  await page.keyboard.insertText('{"z":9007199254740993,"a":true}');
+  await indent.selectOption("8");
+  await sort.press("Space");
+  await expect(sort).toBeChecked();
+  const output = page.locator("#panel-output");
+  const download = output.getByRole("button", { name: "Download" });
+  await expect(download).toBeVisible();
+  const saving = page.waitForEvent("download");
+  await download.click();
+  const path = await (await saving).path();
+  if (!path) throw new Error("Missing formatted download");
+  expect(await readFile(path, "utf8")).toBe(
+    '{\n        "a": true,\n        "z": 9007199254740993\n}'
+  );
+  await indent.selectOption("0");
+  await expect(output.locator(".view-lines")).toHaveText(
+    '{"a":true,"z":9007199254740993}'
+  );
+  const reset = page.getByRole("button", { name: "Reset options to defaults" });
+  await reset.press("Enter");
+  await expect(indent).toHaveValue("2");
+  await expect(sort).not.toBeChecked();
+  await expect(reset).toBeDisabled();
+});
+
+test("mobile tool workspace preserves multi-field options and reset", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/yaml/formatter");
+  const options = page.getByRole("button", { name: /^Options/ });
+  await expect(options).toHaveAttribute("aria-expanded", "false");
+  await options.click();
+  const indent = page.getByRole("slider", { name: /Indent/ });
+  await expect(indent).toHaveAccessibleDescription("Indentation spaces");
   await indent.press("ArrowRight");
   await expect(indent).toHaveAttribute("aria-valuenow", "3");
   await options.click();
@@ -76,6 +106,9 @@ test("mobile tool workspace keeps pattern fields and long example tabs accessibl
 test("mobile tool workspace places generated output directly below configuration", async ({
   page,
 }) => {
+  // The generator shortcut must hydrate cleanly on both Apple and Ctrl keyboards.
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("/en/tools/identifiers/ksuid-generator");
   const config = page.getByRole("region", { name: "Configure", exact: true });
   const output = page.getByRole("region", { name: "Output", exact: true });
@@ -90,6 +123,7 @@ test("mobile tool workspace places generated output directly below configuration
   await expect(output.locator(".view-lines")).toHaveText(/^[0-9A-Za-z]{27}$/);
   await config.getByRole("slider", { name: /Count/ }).press("ArrowRight");
   await expect(output.locator(".editor-header button")).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
   await expect(output.locator(".output-status-success")).toHaveCount(0);
 });
 

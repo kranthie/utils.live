@@ -194,6 +194,12 @@
       }
     },
     "shell": {
+      "browser": "Exécution dans votre navigateur",
+      "formatterIntro": "Formatez le JSON sans modifier les valeurs d’origine.",
+      "indent": "Retrait",
+      "spaces": "{count, plural, one {# espace} other {# espaces}}",
+      "minify": "Minifier",
+      "sortKeys": "Trier les clés",
       "jsonPathLabel": "Chemin de requête",
       "jsonPathHelp": "Sélectionnez une valeur avec $, .name ou [0]. Placez les clés contenant des signes de ponctuation entre guillemets, comme [\"a.b\"]. Le téléchargement conserve le texte JSON sélectionné.",
       "exportRowsAsCsv": "Exporter ces lignes au format CSV",
@@ -378,6 +384,7 @@
       "inputLabel": "Saisie dans l’éditeur. {hint}"
     },
     "input": {
+      "typeOrPaste": "Saisissez ou collez ici",
       "goToProblem": "Aller à la ligne {line}, colonne {column} — {message}",
       "title": "Entrée",
       "fullScreen": "Modifier en plein écran",
@@ -393,6 +400,8 @@
       "failedToRead": "Impossible de lire le fichier"
     },
     "output": {
+      "copy": "Copier",
+      "lines": "{count, plural, one {# ligne} other {# lignes}}",
       "title": "Sortie",
       "processing": "Traitement en cours...",
       "success": "Succès",
