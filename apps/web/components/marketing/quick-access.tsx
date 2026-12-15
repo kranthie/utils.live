@@ -1,101 +1,214 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, History } from "lucide-react";
+import { History } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useKeyboard } from "@/components/providers/keyboard-provider";
 import { LucideIcon } from "@/components/shared/lucide-icon";
-import { useRecentTools } from "@/hooks/use-recent-tools";
-import { Link } from "@/i18n/navigation";
+import { PinTool } from "@/components/tools/pin-tool";
 import { cn } from "@/lib/utils";
 
-const colors = {
-  json: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
-  regex: "bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300",
-  text: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  jwt: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
-  identifiers: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  math: "bg-teal-500/10 text-teal-700 dark:text-teal-300",
-  datetime: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
-  encoding: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
-};
-
-interface Shortcut {
-  href: string;
+export interface Shortcut {
+  id: string;
   name: string;
-  category: keyof typeof colors;
+  category: string;
+}
+export interface HomeCategory {
+  id: string;
+  name: string;
   icon: string;
+}
+
+const palettes: Record<string, string> = {
+  json: "bg-[#edf1ff] text-[#304be3] dark:bg-indigo-400/15 dark:text-indigo-300",
+  math: "bg-[#f2edff] text-[#7541d3] dark:bg-purple-400/15 dark:text-purple-300",
+  regex:
+    "bg-[#f2edff] text-[#7541d3] dark:bg-purple-400/15 dark:text-purple-300",
+  datetime:
+    "bg-[#e2f7f3] text-[#067663] dark:bg-teal-400/15 dark:text-teal-300",
+  encoding:
+    "bg-[#e2f7f3] text-[#067663] dark:bg-teal-400/15 dark:text-teal-300",
+  identifiers:
+    "bg-[#fff2e7] text-[#bc500f] dark:bg-orange-400/15 dark:text-orange-300",
+  text: "bg-[#fff2e7] text-[#bc500f] dark:bg-orange-400/15 dark:text-orange-300",
+  jwt: "bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300",
+  color:
+    "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/15 dark:text-fuchsia-300",
+};
+const icons: Record<string, string> = {
+  "math/prime-factorization": "GitFork",
+  "text/diff": "GitCompare",
+  "json/validator": "CheckCircle",
+  "crypto/sha256-hash": "Hash",
+  "datetime/cron-next-runs": "CalendarClock",
+  "encoding/url-encode": "Code2",
+  "image/exif-remover": "ImageOff",
+  "json/path-query": "ListTree",
+};
+const summaries: Record<string, string> = {
+  "json/formatter": "json",
+  "math/prime-factorization": "math",
+  "datetime/unix-timestamp": "time",
+  "identifiers/uuid-v4-generator": "uuid",
+  "regex/regex-tester": "regex",
+  "encoding/base64-decode": "base64",
+  "text/diff": "diff",
+  "jwt/jwt-decoder": "jwt",
+  "json/validator": "validator",
+  "color/color-picker": "color",
+  "crypto/sha256-hash": "hash",
+  "datetime/cron-next-runs": "cron",
+  "encoding/url-encode": "url",
+  "encoding/charset-detector": "charset",
+  "image/exif-remover": "exif",
+  "math/prime-checker": "prime",
+};
+export function HomeTool({
+  tool,
+  category,
+  quick = false,
+}: {
+  tool: Shortcut;
+  category: HomeCategory | undefined;
+  quick?: boolean;
+}): React.ReactElement {
+  const t = useTranslations("home.hero");
+  const label = summaries[tool.id];
+  return (
+    <div
+      className={cn(
+        "relative min-w-0",
+        quick
+          ? "home-pin bg-card hover:border-primary/50 rounded-2xl border transition-shadow hover:shadow-md"
+          : "border-border/70 border-b"
+      )}
+    >
+      <Link
+        href={`/tools/${tool.id}`}
+        prefetch={false}
+        aria-label={tool.name}
+        data-home-tool={quick ? undefined : ""}
+        className={cn(
+          "group hover:text-primary flex h-full min-w-0 rounded-xl",
+          quick
+            ? "flex-col items-start gap-2.5 p-3 min-[960px]:gap-3.5 min-[960px]:p-5"
+            : "min-h-[78px] items-center gap-3 py-3 pr-11 md:min-h-[88px]"
+        )}
+      >
+        <span
+          className={cn(
+            "grid shrink-0 place-items-center",
+            quick
+              ? "size-9 rounded-[10px] min-[960px]:size-11 min-[960px]:rounded-xl"
+              : "size-10 rounded-[10px]",
+            palettes[tool.category] ?? "bg-accent text-accent-foreground"
+          )}
+        >
+          <LucideIcon
+            name={icons[tool.id] ?? category?.icon ?? "Box"}
+            className={cn("size-5", quick && "min-[960px]:size-6")}
+            aria-hidden="true"
+          />
+        </span>
+        <span className="max-w-full min-w-0">
+          <span
+            className={cn(
+              "block leading-snug font-[620] tracking-[-0.025em] wrap-anywhere",
+              quick
+                ? "text-sm min-[960px]:text-base xl:text-[17px]"
+                : "text-[15px]"
+            )}
+          >
+            {tool.name}
+          </span>
+          <span
+            className={cn(
+              "text-muted-foreground mt-1 text-[13px] leading-snug",
+              quick ? "hidden min-[960px]:block" : "block"
+            )}
+          >
+            {label ? t(`summaries.${label}`) : category?.name}
+          </span>
+        </span>
+      </Link>
+      <PinTool
+        id={tool.id}
+        name={tool.name}
+        className={
+          quick
+            ? "absolute top-1 right-1 md:top-2 md:right-2"
+            : "aria-pressed:text-primary absolute top-1/2 -right-1 -translate-y-1/2"
+        }
+      />
+    </div>
+  );
 }
 
 export function QuickAccess({
   tools,
-  count,
+  recent,
+  hasHistory,
+  categories,
 }: {
   tools: Shortcut[];
-  count: number;
+  recent: Shortcut[];
+  hasHistory: boolean;
+  categories: Map<string, HomeCategory>;
 }): React.ReactElement {
   const t = useTranslations("home.hero");
-  const { recentIds } = useRecentTools();
   const { setSearchOpen } = useKeyboard();
   return (
-    <section
-      aria-labelledby="quick-access"
-      className="mx-auto w-full max-w-6xl px-4 pb-10 sm:px-6 sm:pb-14"
-    >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
-        <h2
-          id="quick-access"
-          className="text-xl font-semibold tracking-tight sm:text-2xl"
-        >
+    <section aria-labelledby="quick-access">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 md:mb-3">
+        <h2 id="quick-access" className="home-heading">
           {t("quickAccess")}
         </h2>
-        <div className="flex flex-wrap items-center gap-x-3 text-sm font-medium sm:gap-x-5">
-          {recentIds.length > 0 && (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setSearchOpen(true)}
-              className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 hover:underline"
-            >
-              <History className="size-4" aria-hidden="true" />
-              {t("recentTools")}
-            </button>
-          )}
-          <Link
-            href="/tools"
-            prefetch={false}
-            className="inline-flex min-h-11 items-center gap-1.5 text-indigo-700 hover:underline dark:text-indigo-300"
+        {hasHistory && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className="text-muted-foreground hover:text-primary inline-flex min-h-11 cursor-pointer items-center gap-2 text-[13px] font-medium hover:underline"
+            onClick={() => setSearchOpen(true)}
           >
-            {t("browseAll", { count })}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
+            <History className="size-4" aria-hidden="true" />
+            {t("recentTools")}
+          </button>
+        )}
       </div>
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        {tools.map(({ name, href, icon, category }) => (
-          <Link
-            href={href}
-            prefetch={false}
-            key={href}
-            className="group bg-card hover:border-brand/60 focus-visible:ring-brand relative flex min-w-0 flex-col items-start gap-2.5 rounded-xl border p-3 shadow-xs transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:min-h-20 sm:flex-row sm:items-center sm:gap-3 sm:p-4"
-          >
-            <span
-              className={cn(
-                "grid size-9 shrink-0 place-items-center rounded-lg sm:size-10",
-                colors[category]
-              )}
-            >
-              <LucideIcon name={icon} className="size-5" aria-hidden="true" />
-            </span>
-            <span className="flex-1 text-sm leading-snug font-semibold tracking-tight wrap-anywhere sm:text-base">
-              {name}
-            </span>
-            <ArrowUpRight
-              aria-hidden="true"
-              className="text-muted-foreground/60 group-hover:text-brand absolute top-4 right-3 size-4 shrink-0 sm:static"
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+        {tools.length ? (
+          tools.map((tool) => (
+            <HomeTool
+              key={tool.id}
+              tool={tool}
+              category={categories.get(tool.category)}
+              quick
             />
-          </Link>
-        ))}
+          ))
+        ) : (
+          <p className="text-muted-foreground col-span-full py-4 text-sm">
+            {t("noPins")}
+          </p>
+        )}
       </div>
+      {recent.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 text-[13px]">
+          <History
+            className="text-muted-foreground size-4"
+            aria-label={t("recentTools")}
+          />
+          {recent.map((tool) => (
+            <Link
+              key={tool.id}
+              href={`/tools/${tool.id}`}
+              prefetch={false}
+              className="text-primary inline-flex min-h-11 items-center font-medium hover:underline"
+            >
+              {tool.name}
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

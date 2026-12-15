@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { GlobalSearch } from "@/components/search/global-search";
 import type { SearchIndex } from "@/lib/search-data";
 
@@ -28,6 +29,14 @@ vi.mock("@/components/search/search-command", () => ({
 
 const index = { tools: [{ name: "JSON Formatter" }], categories: [] };
 
+function Palette({ locale }: { locale: string }): React.ReactElement {
+  return (
+    <NextIntlClientProvider locale={locale} messages={{}} timeZone="UTC">
+      <GlobalSearch />
+    </NextIntlClientProvider>
+  );
+}
+
 describe("GlobalSearch", () => {
   const fetchIndex = vi.fn<typeof fetch>();
   beforeEach(() => {
@@ -39,18 +48,37 @@ describe("GlobalSearch", () => {
 
   it("loads the localized catalog on first open and reuses it when reopened", async () => {
     fetchIndex.mockResolvedValue(Response.json(index));
-    const { rerender } = render(<GlobalSearch locale="fr" />);
+    const { rerender } = render(<Palette locale="fr" />);
     expect(fetchIndex).not.toHaveBeenCalled();
     keyboard.isSearchOpen = true;
-    rerender(<GlobalSearch locale="fr" />);
+    rerender(<Palette locale="fr" />);
     await screen.findByText("JSON Formatter");
     expect(fetchIndex).toHaveBeenCalledWith("/fr/search-index.json");
     keyboard.isSearchOpen = false;
-    rerender(<GlobalSearch locale="fr" />);
+    rerender(<Palette locale="fr" />);
     keyboard.isSearchOpen = true;
-    rerender(<GlobalSearch locale="fr" />);
+    rerender(<Palette locale="fr" />);
     expect(screen.getByText("JSON Formatter")).toBeDefined();
     expect(fetchIndex).toHaveBeenCalledTimes(1);
+  });
+
+  it("deduplicates concurrent requests and shares a retry across subscribers", async () => {
+    keyboard.isSearchOpen = true;
+    fetchIndex.mockResolvedValueOnce(new Response(null, { status: 503 }));
+    fetchIndex.mockResolvedValueOnce(Response.json(index));
+    render(
+      <>
+        <Palette locale="es" />
+        <Palette locale="es" />
+      </>
+    );
+
+    const retry = await screen.findAllByText("error");
+    expect(retry).toHaveLength(2);
+    expect(fetchIndex).toHaveBeenCalledTimes(1);
+    fireEvent.click(retry[0]!);
+    expect(await screen.findAllByText("JSON Formatter")).toHaveLength(2);
+    expect(fetchIndex).toHaveBeenCalledTimes(2);
   });
 
   it("retries after a missing or invalid index", async () => {
@@ -58,7 +86,7 @@ describe("GlobalSearch", () => {
     fetchIndex.mockResolvedValueOnce(new Response(null, { status: 503 }));
     fetchIndex.mockResolvedValueOnce(Response.json({}));
     fetchIndex.mockResolvedValueOnce(Response.json(index));
-    render(<GlobalSearch locale="en" />);
+    render(<Palette locale="en" />);
     fireEvent.click(await screen.findByText("error"));
     await waitFor(() => expect(fetchIndex).toHaveBeenCalledTimes(2));
     fireEvent.click(await screen.findByText("error"));

@@ -38,7 +38,7 @@ export async function FeatureCards({
 
   return (
     <section className={cn("bg-muted/30 border-t py-12 sm:py-16", className)}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="mx-auto w-[calc(100%-2rem)] max-w-[1196px] md:w-[90%]">
         <p className="mb-3 text-center text-xs font-semibold tracking-widest text-indigo-700 uppercase dark:text-indigo-300">
           {t("eyebrow")}
         </p>

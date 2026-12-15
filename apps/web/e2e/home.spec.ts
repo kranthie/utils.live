@@ -6,11 +6,13 @@ test.describe("Home Page", () => {
 
     // Check for main heading
     await expect(
-      page.getByRole("heading", { name: /developer utilities,?\s*instantly/i })
+      page.getByRole("heading", { name: /^developer tools/i })
     ).toBeVisible();
 
     // Check for utils.live branding in header
-    await expect(page.getByText("utils.live").first()).toBeVisible();
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "utils.live home" })
+    ).toBeVisible();
   });
 
   test("should display categories section", async ({ page }) => {
@@ -72,7 +74,10 @@ test("homepage shortcuts and categories work before opening the full search cata
     exact: true,
   });
   await expect(formatter).toBeInViewport();
-  await expect(access.getByRole("link")).toHaveCount(9);
+  await expect(access.getByRole("link")).toHaveCount(4);
+  await expect(
+    page.getByRole("region", { name: "Explore tools" }).getByRole("link")
+  ).toHaveCount(13);
   await expect(
     access.getByRole("button", { name: "Recent tools" })
   ).toHaveCount(0);

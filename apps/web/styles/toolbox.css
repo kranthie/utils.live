@@ -1,0 +1,75 @@
+
+@reference "../app/globals.css";
+
+.home-wrap {
+  width: calc(100% - 2rem);
+  max-width: 1196px;
+  margin-inline: auto;
+}
+
+.home-hero {
+  @apply bg-muted border-b;
+  background-image: linear-gradient(110deg, transparent, hsl(var(--brand) / 0.035));
+  overflow: hidden;
+}
+.home-hero .home-wrap {
+  padding-block: 1.75rem 1.5rem;
+}
+.home-hero .home-wrap::before {
+  content: "";
+  position: absolute;
+  width: min(37%, 212px);
+  top: 35%;
+  right: -3.5%;
+  transform: translateY(-50%);
+  aspect-ratio: 520 / 304;
+  background: url("/keyboard.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+.dark .home-hero .home-wrap::before {
+  filter: brightness(0.88);
+}
+.home-intro h1 {
+  font-size: clamp(1.55rem, 7.35vw, 2.55rem);
+}
+.home-intro p {
+  width: 68%;
+  font-size: clamp(0.8125rem, 3.75vw, 1rem);
+}
+.home-heading {
+  font-size: clamp(1.05rem, 4.8vw, 1.375rem);
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.home-pin {
+  box-shadow: 0 1px 2px #17275506, 0 3px 10px #17275504;
+}
+
+@media (min-width: 48rem) {
+  .home-wrap {
+    width: 90%;
+  }
+  .home-hero .home-wrap {
+    display: flex;
+    align-items: center;
+    min-height: clamp(290px, 24vw, 326px);
+    padding-block: 2.5rem;
+  }
+  .home-hero .home-wrap::before {
+    width: 44%;
+    top: 57.5%;
+    right: 0;
+  }
+  .home-intro {
+    width: 54%;
+  }
+  .home-intro h1 {
+    font-size: clamp(2.625rem, 4.45vw, 4.0625rem);
+  }
+  .home-intro p {
+    width: auto;
+    font-size: clamp(0.9375rem, 1.3vw, 1.125rem);
+  }
+}

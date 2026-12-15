@@ -24,7 +24,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: dark)", color: "#10131b" },
   ],
 };
 
@@ -139,7 +139,7 @@ export default async function LocaleLayout({
           <ThemeProvider>
             <KeyboardProvider>
               {children}
-              <GlobalSearch key={locale} locale={locale} />
+              <GlobalSearch key={locale} />
               <ToastProvider />
             </KeyboardProvider>
           </ThemeProvider>
