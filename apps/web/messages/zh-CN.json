@@ -451,6 +451,7 @@
       "delete": "删除已保存的测试集",
       "export": "导出 JSON",
       "import": "导入 JSON",
+      "lengthLimit": "模式最多可包含 {pattern} 个字符，标志最多可包含 {flags} 个字符。",
       "invalidCaptures": "用例 {n} 的预期捕获组必须是由字符串或 null 组成的 JSON 数组。",
       "tooLarge": "测试集大小不能超过 1 MiB。",
       "saved": "测试集已保存到此设备。",

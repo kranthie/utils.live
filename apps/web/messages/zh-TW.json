@@ -451,6 +451,7 @@
       "delete": "刪除已儲存的測試集",
       "export": "匯出 JSON",
       "import": "匯入 JSON",
+      "lengthLimit": "模式最多可包含 {pattern} 個字元，旗標最多可包含 {flags} 個字元。",
       "invalidCaptures": "案例 {n} 的預期擷取群組必須是由字串或 null 組成的 JSON 陣列。",
       "tooLarge": "測試集大小上限為 1 MiB。",
       "saved": "測試集已儲存到此裝置。",

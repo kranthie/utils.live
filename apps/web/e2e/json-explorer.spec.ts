@@ -55,7 +55,9 @@ test("JSON explorer searches collapsed branches, selects exact values and export
   await page.getByRole("button", { name: "Text", exact: true }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download", exact: true }).click();
-  const path = await (await download).path();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.txt$/);
+  const path = await file.path();
   if (!path) throw new Error("Missing tree export");
   const text = await readFile(path, "utf8");
   expect(text).toContain("9007199254740993");

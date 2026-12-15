@@ -451,6 +451,7 @@
       "delete": "Delete saved suite",
       "export": "Export JSON",
       "import": "Import JSON",
+      "lengthLimit": "Use up to {pattern} characters for the pattern and {flags} for the flags.",
       "invalidCaptures": "Case {n} needs a JSON array of strings or null for its expected captures.",
       "tooLarge": "Suites must fit within 1 MiB.",
       "saved": "Suite saved on this device.",

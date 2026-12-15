@@ -451,6 +451,7 @@
       "delete": "Gespeicherte Testsuite löschen",
       "export": "JSON exportieren",
       "import": "JSON importieren",
+      "lengthLimit": "Verwende höchstens {pattern} Zeichen für das Muster und {flags} für die Flags.",
       "invalidCaptures": "Fall {n} erwartet für die Gruppen ein JSON-Array mit Zeichenfolgen oder null.",
       "tooLarge": "Testsuiten dürfen höchstens 1 MiB groß sein.",
       "saved": "Testsuite auf diesem Gerät gespeichert.",

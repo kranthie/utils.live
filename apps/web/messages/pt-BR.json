@@ -451,6 +451,7 @@
       "delete": "Excluir conjunto salvo",
       "export": "Exportar JSON",
       "import": "Importar JSON",
+      "lengthLimit": "Use até {pattern} caracteres para o padrão e {flags} para as flags.",
       "invalidCaptures": "O caso {n} exige um array JSON de strings ou null para as capturas esperadas.",
       "tooLarge": "O conjunto pode ter até 1 MiB.",
       "saved": "Conjunto salvo neste dispositivo.",

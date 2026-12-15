@@ -5,6 +5,7 @@ export const suiteSizeLimit = 1024 * 1024;
 export const maxCases = 50;
 export const maxCaseLength = 16000;
 export const maxPatternLength = 1000;
+export const maxFlagsLength = 8;
 export const storageKey = "utils-live:regex-suite:v1";
 
 const capturesSchema = z
@@ -23,7 +24,7 @@ const suiteSchema = z
     version: z.literal(1),
     engine: z.literal("javascript"),
     pattern: z.string().max(maxPatternLength),
-    flags: z.string().max(8),
+    flags: z.string().max(maxFlagsLength),
     cases: z.array(caseSchema).min(1).max(maxCases),
   })
   .strict();
@@ -62,7 +63,18 @@ export function editSuite(suite: RegexSuite): DraftSuite {
 
 export function readDraft(
   draft: DraftSuite
-): { suite: RegexSuite } | { invalidCase: number } | { tooLarge: true } {
+):
+  | { suite: RegexSuite }
+  | { invalidCase: number }
+  | { tooLarge: true }
+  | { invalidLength: true } {
+  // Patterns can also arrive from the single-input tester, bypassing
+  // the suite editor's maxLength attributes. Never save an unreadable file.
+  if (
+    draft.pattern.length > maxPatternLength ||
+    draft.flags.length > maxFlagsLength
+  )
+    return { invalidLength: true };
   const cases: RegexSuite["cases"] = [];
   for (const [index, item] of draft.cases.entries()) {
     if (!item.match || !item.captures.trim()) {

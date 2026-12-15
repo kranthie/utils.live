@@ -120,6 +120,11 @@ export const jsonTreeViewer = defineTool({
       "Explore and search nested JSON, expand arrays and objects, copy exact values and JSON Pointers, and export a text tree in your browser.",
     category: "json",
     subgroup: "Core",
+    ui: {
+      inputLanguage: "json",
+      outputLanguage: "plaintext",
+      acceptedFileTypes: ["application/json", ".json", "text/*"],
+    },
     tier: ToolTier.CLIENT,
     keywords: ["json", "tree", "view", "hierarchy", "structure"],
     examples: [

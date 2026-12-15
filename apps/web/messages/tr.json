@@ -451,6 +451,7 @@
       "delete": "Kayıtlı kümeyi sil",
       "export": "JSON dışa aktar",
       "import": "JSON içe aktar",
+      "lengthLimit": "Desen için en fazla {pattern}, bayraklar için en fazla {flags} karakter kullanın.",
       "invalidCaptures": "Test {n} için beklenen yakalamalar metinlerden veya null değerlerinden oluşan bir JSON dizisi olmalıdır.",
       "tooLarge": "Küme en fazla 1 MiB olabilir.",
       "saved": "Küme bu cihaza kaydedildi.",

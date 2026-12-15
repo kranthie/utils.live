@@ -12,6 +12,7 @@ import {
   maxCases,
   maxCaseLength,
   maxPatternLength,
+  maxFlagsLength,
   parseSuite,
   readDraft,
   storageKey,
@@ -67,6 +68,12 @@ function SuiteEditor({
 
   async function act(action: "run" | "save" | "export"): Promise<void> {
     const parsed = readDraft(draft);
+    if ("invalidLength" in parsed) {
+      setStatus(
+        t("lengthLimit", { pattern: maxPatternLength, flags: maxFlagsLength })
+      );
+      return;
+    }
     if (!("suite" in parsed)) {
       setStatus(
         "invalidCase" in parsed
@@ -213,7 +220,7 @@ function SuiteEditor({
             spellCheck={false}
             autoComplete="off"
             className="font-mono"
-            maxLength={8}
+            maxLength={maxFlagsLength}
             value={draft.flags}
             onChange={(event) =>
               change({ ...draft, flags: event.target.value })

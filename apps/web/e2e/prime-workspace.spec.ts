@@ -55,6 +55,22 @@ test("prime factorization bounds a deep tree on a phone and discards stale runs"
   const chart = page.getByRole("group", { name: "Factor tree" });
   const steps = page.getByRole("button", { name: "Division steps" });
   await expect(steps).toHaveAttribute("aria-expanded", "false");
+  await field.selectText();
+  await field.evaluate((element) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", "12\r\n34");
+    element.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData,
+        bubbles: true,
+        cancelable: true,
+      })
+    );
+  });
+  await expect(field).toHaveValue("12 34");
+  await expect(
+    page.getByText(/Enter a whole number from 2/).first()
+  ).toBeVisible();
   await field.fill("4503599627370496");
   await expect(
     page.getByText("52 prime factors · 1 distinct", { exact: false })

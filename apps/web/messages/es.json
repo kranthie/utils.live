@@ -451,6 +451,7 @@
       "delete": "Eliminar conjunto guardado",
       "export": "Exportar JSON",
       "import": "Importar JSON",
+      "lengthLimit": "Usa hasta {pattern} caracteres para el patrón y {flags} para los indicadores.",
       "invalidCaptures": "El caso {n} necesita un arreglo JSON de cadenas o null para las capturas esperadas.",
       "tooLarge": "El conjunto debe ocupar como máximo 1 MiB.",
       "saved": "Conjunto guardado en este dispositivo.",

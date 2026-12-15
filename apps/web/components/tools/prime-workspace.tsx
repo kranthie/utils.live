@@ -191,6 +191,20 @@ function Calculator({
             aria-invalid={!!error}
             aria-describedby={error ? "prime-error" : undefined}
             onChange={(e) => update(e.target.value)}
+            onPaste={(event) => {
+              // A single-line input would silently join separate numbers.
+              const text = event.clipboardData.getData("text/plain");
+              if (!/[\r\n]/.test(text)) return;
+              event.preventDefault();
+              const field = event.currentTarget;
+              field.setRangeText(
+                text.replace(/[\r\n]+/g, " "),
+                field.selectionStart ?? 0,
+                field.selectionEnd ?? 0,
+                "end"
+              );
+              update(field.value);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) run();
             }}

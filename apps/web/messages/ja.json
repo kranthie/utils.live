@@ -451,6 +451,7 @@
       "delete": "保存したスイートを削除",
       "export": "JSON をエクスポート",
       "import": "JSON をインポート",
+      "lengthLimit": "パターンは {pattern} 文字以内、フラグは {flags} 文字以内にしてください。",
       "invalidCaptures": "ケース {n} のキャプチャには文字列または null の JSON 配列を入力してください。",
       "tooLarge": "スイートの上限は 1 MiB です。",
       "saved": "この端末に保存しました。",

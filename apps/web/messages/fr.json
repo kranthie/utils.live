@@ -451,6 +451,7 @@
       "delete": "Supprimer le jeu enregistré",
       "export": "Exporter en JSON",
       "import": "Importer du JSON",
+      "lengthLimit": "Utilisez au maximum {pattern} caractères pour le motif et {flags} pour les indicateurs.",
       "invalidCaptures": "Pour le cas {n}, saisissez un tableau JSON de chaînes ou de valeurs null pour les captures attendues.",
       "tooLarge": "Le jeu de tests doit tenir dans 1 Mio.",
       "saved": "Jeu enregistré sur cet appareil.",

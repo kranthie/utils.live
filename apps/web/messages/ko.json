@@ -451,6 +451,7 @@
       "delete": "저장된 모음 삭제",
       "export": "JSON 내보내기",
       "import": "JSON 가져오기",
+      "lengthLimit": "패턴은 {pattern}자, 플래그는 {flags}자까지 입력하세요.",
       "invalidCaptures": "사례 {n}의 예상 캡처에는 문자열이나 null로 이루어진 JSON 배열이 필요합니다.",
       "tooLarge": "테스트 모음은 1 MiB 이하여야 합니다.",
       "saved": "이 기기에 저장했습니다.",
