@@ -131,6 +131,14 @@ export default async function ToolPage({
   );
   const nav = await getTranslations("common.nav");
 
+  const intro =
+    new Map([
+      ["json/formatter", t("shell.formatterIntro")],
+      ["json/tree-viewer", t("shell.treeIntro")],
+      ["math/prime-factorization", t("shell.primeIntro")],
+      ["regex/regex-tester", t("shell.regexIntro")],
+    ]).get(meta.id) ?? toolIntro(toolDescription);
+
   // Get related tools with localized names
   const relatedToolsRaw = getRelatedTools(meta.id);
   const relatedTools = relatedToolsRaw.map((rt) => {
@@ -202,9 +210,7 @@ export default async function ToolPage({
             </span>
           </div>
           <p className="text-muted-foreground max-w-4xl text-[13px] leading-relaxed wrap-anywhere sm:text-base">
-            {meta.id === "json/formatter"
-              ? t("shell.formatterIntro")
-              : toolIntro(toolDescription)}
+            {intro}
           </p>
         </div>
 

@@ -51,6 +51,18 @@ describe("primeFactorization", () => {
     });
   });
 
+  it.each([
+    ["360", [2, 2, 2, 3, 3, 5]],
+    ["2027", [2027]],
+    ["4503599627370496", Array<number>(52).fill(2)],
+    ["9007199254740991", [6361, 69431, 20394401]],
+  ] as const)("returns exact tree leaves for %s", async (input, factors) => {
+    expect(await executeTool(primeFactorization, { input })).toMatchObject({
+      success: true,
+      data: { factors },
+    });
+  });
+
   it("can stop a large calculation between batches", async () => {
     const controller = new AbortController();
     const result = executeTool(

@@ -1,0 +1,49 @@
+.plot {
+  background-image: radial-gradient(
+    hsl(var(--input) / 0.65) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center center;
+  background-size: 15px 15px;
+}
+
+.branch {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pair {
+  display: flex;
+  width: 100%;
+}
+
+/* Both elbows meet under their parent even when subtrees differ in width. */
+.pair > .branch {
+  padding-top: 0.75rem;
+}
+.pair > .branch::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 0.75rem;
+  width: 50%;
+  border-top: 1.5px solid hsl(var(--muted-foreground) / 0.55);
+}
+.pair > .branch:first-child::before {
+  left: 50%;
+  border-left: 1.5px solid hsl(var(--muted-foreground) / 0.55);
+  border-top-left-radius: 0.75rem;
+}
+.pair > .branch:last-child::before {
+  right: 50%;
+  border-right: 1.5px solid hsl(var(--muted-foreground) / 0.55);
+  border-top-right-radius: 0.75rem;
+}
+
+.trunk {
+  height: 0.5rem;
+  border-left: 1.5px solid hsl(var(--muted-foreground) / 0.55);
+}

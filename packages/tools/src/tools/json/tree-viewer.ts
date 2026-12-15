@@ -2,7 +2,8 @@ import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR } from "../../core/error-codes";
+import { LIMIT_SIZE } from "../../core/error-codes";
+import { parseSourceTree } from "./parse-source-tree";
 
 const inputSchema = z.object({
   input: z.string().describe("JSON string to display as tree"),
@@ -17,7 +18,11 @@ const optionsSchema = z.object({
     .describe("Maximum depth to display"),
   showTypes: z.boolean().default(true).describe("Show value types in output"),
   showValues: z.boolean().default(true).describe("Show primitive values"),
-  indent: z.string().default("  ").describe("Indentation string"),
+  indent: z
+    .string()
+    .max(16)
+    .default("  ")
+    .describe("Text view indentation string"),
 });
 
 const outputSchema = z.object({
@@ -29,127 +34,78 @@ type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-interface TreeOptions {
-  maxDepth: number;
-  showTypes: boolean;
-  showValues: boolean;
-  indent: string;
-}
+type JsonNode = ReturnType<typeof parseSourceTree>;
 
-/**
- * Builds a clean tree representation of JSON.
- */
-function buildSimpleTree(
-  value: unknown,
-  options: TreeOptions,
-  depth: number,
-  nodeCountRef: { count: number }
-): string[] {
-  nodeCountRef.count++;
+/** Keep the text export in source order with the same exact values as the interactive tree. */
+function execute(input: Input, options?: Options): Output {
+  const {
+    maxDepth = 10,
+    showTypes = true,
+    showValues = true,
+    indent = "  ",
+  } = options ?? {};
+  const source = input.input;
+  const root = parseSourceTree(source, 100_000);
+  const lines: string[] = [];
+  let nodeCount = 0;
+  let characters = 0;
 
-  if (depth > options.maxDepth) {
-    return ["... (max depth)"];
-  }
-
-  if (value === null) {
-    return [options.showTypes ? "null (null)" : "null"];
-  }
-
-  if (Array.isArray(value)) {
-    if (value.length === 0) {
-      return ["[] (empty)"];
+  function append(line: string): void {
+    characters += line.length + (lines.length ? 1 : 0);
+    if (characters > 5 * 1024 * 1024) {
+      throw createToolError({
+        code: LIMIT_SIZE,
+        message:
+          "The text tree exceeds 5,242,880 characters. Reduce the depth or indentation, or select a smaller JSON subtree.",
+      });
     }
-
-    const lines: string[] = [`Array[${value.length}]`];
-    value.forEach((item, index) => {
-      const isLast = index === value.length - 1;
-      const prefix = isLast ? "└── " : "├── ";
-      const childPrefix = isLast ? "    " : "│   ";
-      const childLines = buildSimpleTree(
-        item,
-        options,
-        depth + 1,
-        nodeCountRef
-      );
-      lines.push(prefix + childLines[0]);
-      childLines.slice(1).forEach((line) => lines.push(childPrefix + line));
-    });
-    return lines;
+    lines.push(line);
   }
 
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>);
-    if (entries.length === 0) {
-      return ["{} (empty)"];
+  function visit(
+    node: JsonNode,
+    depth: number,
+    prefix: string,
+    label: string
+  ): void {
+    nodeCount++;
+    if (depth > maxDepth) {
+      append(label + "... (max depth)");
+      return;
     }
+    if (node.type !== "object" && node.type !== "array") {
+      const raw = source.slice(node.offset, node.offset + node.length);
+      const suffix = showTypes ? ` (${node.type})` : "";
+      append(label + (showValues ? raw + suffix : showTypes ? node.type : "…"));
+      return;
+    }
+    const children = node.children ?? [];
+    const count = children.length;
+    const shape =
+      node.type === "array" ? `[${count || ""}]` : `{${count || ""}}`;
+    const kind = node.type === "array" ? "Array" : "Object";
+    append(
+      label + (count ? (showTypes ? kind : "") + shape : shape + " (empty)")
+    );
 
-    const lines: string[] = [`Object{${entries.length}}`];
-    entries.forEach(([key, val], index) => {
-      const isLast = index === entries.length - 1;
-      const prefix = isLast ? "└── " : "├── ";
-      const childPrefix = isLast ? "    " : "│   ";
-
-      if (
-        val !== null &&
-        typeof val === "object" &&
-        (Array.isArray(val) ? val.length > 0 : Object.keys(val).length > 0)
-      ) {
-        const childLines = buildSimpleTree(
-          val,
-          options,
-          depth + 1,
-          nodeCountRef
-        );
-        lines.push(`${prefix}${key}: ${childLines[0]}`);
-        childLines.slice(1).forEach((line) => lines.push(childPrefix + line));
+    children.forEach((child, index) => {
+      const last = index === count - 1;
+      let line = prefix + (last ? "└── " : "├── ");
+      const nextPrefix = prefix + (last ? " " : "│") + " " + indent;
+      if (child.type === "property") {
+        const [key, value] = child.children!;
+        const name = key!.value as string;
+        const escaped = JSON.stringify(name);
+        line += (name ? escaped.slice(1, -1) : escaped) + ": ";
+        visit(value!, depth + 1, nextPrefix, line);
       } else {
-        const typeStr = options.showTypes
-          ? ` (${val === null ? "null" : typeof val})`
-          : "";
-        const valStr = options.showValues ? JSON.stringify(val) : "";
-        lines.push(`${prefix}${key}: ${valStr}${typeStr}`);
-        nodeCountRef.count++;
+        visit(child, depth + 1, nextPrefix, line);
       }
     });
-    return lines;
   }
 
-  // Primitive
-  const typeStr = options.showTypes ? ` (${typeof value})` : "";
-  return [
-    options.showValues ? `${JSON.stringify(value)}${typeStr}` : typeof value,
-  ];
-}
-
-/**
- * Displays JSON as a tree structure.
- */
-function execute(input: Input, options?: Options): Output {
-  const opts = {
-    maxDepth: options?.maxDepth ?? 10,
-    showTypes: options?.showTypes ?? true,
-    showValues: options?.showValues ?? true,
-    indent: options?.indent ?? "  ",
-  };
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(input.input);
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  const nodeCountRef = { count: 0 };
-  const lines = buildSimpleTree(parsed, opts, 0, nodeCountRef);
-  const output = lines.join("\n");
-
-  return {
-    output,
-    nodeCount: nodeCountRef.count,
-  };
+  visit(root, 0, "", "");
+  return { output: lines.join("\n"), nodeCount };
 }
 
 /**
@@ -161,9 +117,14 @@ export const jsonTreeViewer = defineTool({
     id: "json/tree-viewer",
     name: "JSON Tree Viewer",
     description:
-      "Free online JSON tree viewer — display JSON as a hierarchical tree with types and values instantly in your browser. No data is stored. Configurable depth, type labels, and indentation.",
+      "Explore and search nested JSON, expand arrays and objects, copy exact values and JSON Pointers, and export a text tree in your browser.",
     category: "json",
     subgroup: "Core",
+    ui: {
+      inputLanguage: "json",
+      outputLanguage: "plaintext",
+      acceptedFileTypes: ["application/json", ".json", "text/*"],
+    },
     tier: ToolTier.CLIENT,
     keywords: ["json", "tree", "view", "hierarchy", "structure"],
     examples: [

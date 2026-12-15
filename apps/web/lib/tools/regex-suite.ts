@@ -1,9 +1,11 @@
+import { requestRegexWorker } from "./run-regex";
 import { z } from "zod";
 
 export const suiteSizeLimit = 1024 * 1024;
 export const maxCases = 50;
 export const maxCaseLength = 16000;
 export const maxPatternLength = 1000;
+export const maxFlagsLength = 8;
 export const storageKey = "utils-live:regex-suite:v1";
 
 const capturesSchema = z
@@ -22,7 +24,7 @@ const suiteSchema = z
     version: z.literal(1),
     engine: z.literal("javascript"),
     pattern: z.string().max(maxPatternLength),
-    flags: z.string().max(8),
+    flags: z.string().max(maxFlagsLength),
     cases: z.array(caseSchema).min(1).max(maxCases),
   })
   .strict();
@@ -61,7 +63,18 @@ export function editSuite(suite: RegexSuite): DraftSuite {
 
 export function readDraft(
   draft: DraftSuite
-): { suite: RegexSuite } | { invalidCase: number } | { tooLarge: true } {
+):
+  | { suite: RegexSuite }
+  | { invalidCase: number }
+  | { tooLarge: true }
+  | { invalidLength: true } {
+  // Patterns can also arrive from the single-input tester, bypassing
+  // the suite editor's maxLength attributes. Never save an unreadable file.
+  if (
+    draft.pattern.length > maxPatternLength ||
+    draft.flags.length > maxFlagsLength
+  )
+    return { invalidLength: true };
   const cases: RegexSuite["cases"] = [];
   for (const [index, item] of draft.cases.entries()) {
     if (!item.match || !item.captures.trim()) {
@@ -95,35 +108,9 @@ export async function evaluateSuite(
   suite: RegexSuite,
   signal: AbortSignal
 ): Promise<SuiteReply> {
-  return new Promise((resolve, reject) => {
-    signal.throwIfAborted();
-    const worker = new Worker("/workers/regex-suite-v1.js");
-    function stop(): void {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", abort);
-      worker.terminate();
-    }
-    function abort(): void {
-      stop();
-      reject(new DOMException("Stopped", "AbortError"));
-    }
-    function fail(reason: string): void {
-      stop();
-      reject(new Error(reason));
-    }
-    let timer = setTimeout(() => fail("load"), 15000);
-    signal.addEventListener("abort", abort, { once: true });
-    worker.onerror = () => fail("load");
-    worker.onmessageerror = () => fail("load");
-    worker.onmessage = (event: MessageEvent<"ready" | SuiteReply>) => {
-      if (event.data === "ready") {
-        clearTimeout(timer);
-        timer = setTimeout(() => fail("timeout"), 2000);
-        worker.postMessage(suite);
-      } else {
-        stop();
-        resolve(event.data);
-      }
-    };
-  });
+  return requestRegexWorker<SuiteReply>(
+    () => new Worker("/workers/regex-suite-v1.js"),
+    suite,
+    signal
+  );
 }

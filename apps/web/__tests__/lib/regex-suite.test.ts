@@ -45,6 +45,21 @@ describe("portable regex suites", () => {
     expect(() => parseSuite("€".repeat(400000))).toThrow("size");
   });
 
+  it("refuses to save a pattern or flags that cannot be reopened", () => {
+    const draft = editSuite(fixture);
+    const pattern = "x".repeat(1000);
+    const flags = "dgimsuvy";
+    expect(readDraft({ ...draft, pattern, flags })).toMatchObject({
+      suite: { pattern, flags },
+    });
+    expect(readDraft({ ...draft, pattern: pattern + "x" })).toEqual({
+      invalidLength: true,
+    });
+    expect(readDraft({ ...draft, flags: flags + "x" })).toEqual({
+      invalidLength: true,
+    });
+  });
+
   it("locates invalid expectations before saving or running", () => {
     const draft = editSuite(fixture);
     draft.cases[1]!.captures = "[false]";

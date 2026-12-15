@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useHydrated } from "@/hooks/use-hydrated";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
@@ -15,6 +17,14 @@ import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
+
+const JsonExplorer = dynamic(() =>
+  import("@/components/tools/json-explorer").then((m) => m.JsonExplorer)
+);
+
+const RegexMatches = dynamic(() =>
+  import("@/components/tools/regex-workspace").then((m) => m.RegexMatches)
+);
 
 interface StandardToolLayoutProps {
   structuredInput: boolean;
@@ -58,6 +68,12 @@ export function StandardToolLayout({
   const t = useTranslations("tools.shell");
   const router = useRouter();
   const [input, setInput] = useState("");
+  const regex = tool.id === "regex/regex-tester";
+  const viewer = tool.id === "json/tree-viewer";
+  const hasViews = regex || viewer || tool.id === "json/formatter";
+  const [interactive, setInteractive] = useState(regex || viewer);
+  const ready = useHydrated();
+  const hasInput = regex ? input.length > 0 : input.trim() !== "";
 
   // Load example input when provided.
   // exampleInputSeq changes on every click so the effect re-fires even for the
@@ -77,29 +93,35 @@ export function StandardToolLayout({
       opts?: Record<string, unknown>,
       signal?: AbortSignal
     ) => {
-      const { loadToolById, executeTool } =
-        await import("@utils-live/tools/runtime");
+      let data: Record<string, unknown>;
+      if (regex) {
+        const { runRegex } = await import("@/lib/tools/run-regex");
+        data = await runRegex(inputText, opts, signal);
+      } else {
+        const { loadToolById, executeTool } =
+          await import("@utils-live/tools/runtime");
 
-      const toolInstance = await loadToolById(tool.id);
+        const toolInstance = await loadToolById(tool.id);
 
-      if (!toolInstance) {
-        throw new Error(`Tool ${tool.id} not found`);
+        if (!toolInstance) {
+          throw new Error(`Tool ${tool.id} not found`);
+        }
+
+        const result = await executeTool(
+          toolInstance,
+          structuredInput
+            ? (JSON.parse(inputText) as unknown)
+            : { input: inputText },
+          opts,
+          signal
+        );
+
+        if (!result.success) {
+          throw new Error(result.error?.message ?? "Tool execution failed");
+        }
+
+        data = result.data as Record<string, unknown>;
       }
-
-      const result = await executeTool(
-        toolInstance,
-        structuredInput
-          ? (JSON.parse(inputText) as unknown)
-          : { input: inputText },
-        opts,
-        signal
-      );
-
-      if (!result.success) {
-        throw new Error(result.error?.message ?? "Tool execution failed");
-      }
-
-      const data = result.data as Record<string, unknown>;
       const removal =
         tool.id === "image/exif-remover" &&
         typeof data.bytesRemoved === "number" &&
@@ -120,9 +142,15 @@ export function StandardToolLayout({
         data.type === "array" &&
         typeof data.output === "string" &&
         !/^\[\s*\]$/.test(data.output);
-      return { ...presentStandardResult(data), removal, pointer, hasRows };
+      return {
+        ...presentStandardResult(data),
+        matchData: regex ? data : undefined,
+        removal,
+        pointer,
+        hasRows,
+      };
     },
-    [tool.id, structuredInput]
+    [tool.id, structuredInput, regex]
   );
 
   const {
@@ -141,16 +169,20 @@ export function StandardToolLayout({
     [run]
   );
 
-  // Track debounce state
-  const isDebouncing = input.trim() !== "" && input !== debouncedInput;
+  // Pattern edits can arrive on every keystroke. Start a worker only for
+  // the latest complete input and options, including whitespace-only text.
+  const regexOptions = useDebounce(regex ? options : null, 160);
+  const isDebouncing =
+    hasInput &&
+    (input !== debouncedInput || (regex && options !== regexOptions));
 
   // A quick clear and restore can leave the debounced value unchanged.
   // Recheck the current input too, and never run an older value on an option edit.
   useEffect(() => {
-    if (input === debouncedInput && input.trim()) {
-      void execute(debouncedInput, options);
+    if (hasInput && !isDebouncing) {
+      void execute(input, options);
     }
-  }, [input, debouncedInput, options, execute]);
+  }, [input, isDebouncing, hasInput, options, execute]);
 
   // Store latest values in refs to avoid re-render loop
   const inputRef = useRef(input);
@@ -163,9 +195,9 @@ export function StandardToolLayout({
   resetRef.current = reset;
 
   const stableExecute = useCallback(() => {
-    if (!inputRef.current.trim()) return;
+    if (!inputRef.current || (!regex && !inputRef.current.trim())) return;
     void executeRef.current(inputRef.current, optionsRef.current);
-  }, []);
+  }, [regex]);
 
   const stableReset = useCallback(() => {
     setInput("");
@@ -179,12 +211,12 @@ export function StandardToolLayout({
       reset: stableReset,
       isExecuting,
       isDebouncing,
-      hasInput: input.trim() !== "",
+      hasInput,
     });
   }, [
     isExecuting,
     isDebouncing,
-    input,
+    hasInput,
     onExecuteReady,
     stableExecute,
     stableReset,
@@ -193,11 +225,11 @@ export function StandardToolLayout({
   const handleInputChange = useCallback(
     (value: string) => {
       setInput(value);
-      if (!value.trim()) {
+      if (!value || (!regex && !value.trim())) {
         reset();
       }
     },
-    [reset]
+    [reset, regex]
   );
 
   // Compute the download filename once per result so the timestamp reflects
@@ -237,6 +269,52 @@ export function StandardToolLayout({
     const fragment = startToolHandoff(transfer);
     router.push(`/tools/${transfer.destination}${fragment}`);
   }
+  const textView = regex
+    ? t("reportView")
+    : viewer
+      ? t("textView")
+      : t("formattedView");
+  const liveView = regex ? t("matchesView") : t("treeView");
+  // View state belongs to the tool, not a particular execution. Keep the
+  // switch mounted while the input changes, including during validation errors.
+  const viewSwitcher = hasViews && (
+    <div
+      className="flex shrink-0 border-b px-2 sm:px-3"
+      role="group"
+      aria-label={t("outputView")}
+    >
+      {(regex || viewer ? [true, false] : [false, true]).map((visual) => (
+        <button
+          key={String(visual)}
+          type="button"
+          disabled={!ready}
+          aria-pressed={interactive === visual}
+          className="text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary min-h-11 min-w-0 cursor-pointer border-b-2 border-transparent px-2 text-[13px] font-medium wrap-anywhere sm:px-3 md:min-h-9"
+          onClick={() => setInteractive(visual)}
+        >
+          {visual ? liveView : textView}
+        </button>
+      ))}
+    </div>
+  );
+  const interactiveView =
+    hasViews &&
+    interactive &&
+    current?.success &&
+    (regex && run?.data?.matchData ? (
+      <RegexMatches source={input} data={run.data.matchData} />
+    ) : !regex ? (
+      <JsonExplorer
+        source={
+          !viewer &&
+          options.sortKeys === true &&
+          typeof current.data === "string"
+            ? current.data
+            : input
+        }
+        options={viewer ? options : undefined}
+      />
+    ) : null);
   const selectedRows =
     current?.success && run?.data?.hasRows ? current.data : undefined;
   const removal = current?.success ? run?.data?.removal : undefined;
@@ -255,6 +333,7 @@ export function StandardToolLayout({
           inputLabel={inputLabel}
           outputLabel={outputLabel}
           isImage={ui.outputRenderer === "image"}
+          interactiveOutput={hasViews && interactive}
         >
           <InputPanel
             inputSize={current?.metadata?.inputSize}
@@ -279,6 +358,8 @@ export function StandardToolLayout({
             }
           />
           <OutputPanel
+            viewSwitcher={viewSwitcher}
+            interactiveView={interactiveView}
             result={current}
             rendererType={ui.outputRenderer}
             language={ui.outputLanguage ?? ui.inputLanguage}

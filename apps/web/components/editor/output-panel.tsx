@@ -1,7 +1,7 @@
 "use client";
 
 import type { ValidationOutcome } from "@/lib/tools/standard-result";
-import { useMemo } from "react";
+import { Suspense, useMemo, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { CheckCircle, XCircle, Clock, FileCode } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -168,6 +168,9 @@ interface ImageOutput {
 }
 
 interface OutputPanelProps {
+  /** Switching presentation keeps the original report available for copy and download. */
+  viewSwitcher?: ReactNode;
+  interactiveView?: ReactNode;
   /**
    * Tool execution result
    */
@@ -217,6 +220,8 @@ interface OutputPanelProps {
 }
 
 export function OutputPanel({
+  viewSwitcher,
+  interactiveView,
   result,
   rendererType = "code",
   language = "plaintext",
@@ -327,7 +332,7 @@ export function OutputPanel({
     );
   };
 
-  const renderContent = (): React.ReactElement => {
+  const renderContent = (): ReactNode => {
     // Loading state
     if (isLoading) {
       return (
@@ -380,6 +385,16 @@ export function OutputPanel({
           description={t("emptyResultDescription")}
           size="default"
         />
+      );
+    }
+
+    // Lazy visualizations must not suspend the whole tool. Hiding the
+    // input would dispose Monaco and discard the user's caret and undo stack.
+    if (interactiveView) {
+      return (
+        <Suspense fallback={<LoadingSpinner label={t("statusProcessing")} />}>
+          {interactiveView}
+        </Suspense>
       );
     }
 
@@ -559,9 +574,10 @@ export function OutputPanel({
         <span className="sr-only">{statusAnnouncement}</span>
       </div>
 
+      {viewSwitcher}
       {/* Content */}
       <div className="editor-content">{renderContent()}</div>
-      {rendererType === "code" && canCopyDownload && (
+      {!interactiveView && rendererType === "code" && canCopyDownload && (
         <EditorMetrics
           value={outputValue}
           bytes={result?.metadata?.outputSize}

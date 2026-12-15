@@ -170,12 +170,16 @@ test("prime factorization explains the divisions and rejects partial integers", 
   page,
 }) => {
   await page.goto("/en/tools/math/prime-factorization");
-  await typeInputAndWaitForOutput(page, "84");
+  const number = page.getByRole("textbox", { name: "Number", exact: true });
+  await number.fill("84");
+  await expect(
+    page.getByText("4 prime factors · 3 distinct", { exact: false })
+  ).toBeVisible();
   expect(await getOutputText(page)).toContain("84 ÷ 2 = 42");
-  const editor = inputEditor(page);
-  await editor.locator(".view-lines").click();
-  await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.insertText("17.5");
+  await number.fill("17.5");
+  await expect(
+    page.getByRole("button", { name: "Download", exact: true })
+  ).toHaveCount(0);
   await expect(
     page.getByText(/Enter a whole number from 2/).first()
   ).toBeVisible();
@@ -189,6 +193,9 @@ test("prime checker carries the original integer to factorization", async ({
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Factor this number" }).click();
   await expect(page).toHaveURL(/\/tools\/math\/prime-factorization\/?$/);
+  await expect(
+    page.getByRole("textbox", { name: "Number", exact: true })
+  ).toHaveValue("221");
   await expect(page.locator(".output-status-success")).toBeVisible();
   expect(await getOutputText(page)).toContain("221 = 13 × 17");
 });

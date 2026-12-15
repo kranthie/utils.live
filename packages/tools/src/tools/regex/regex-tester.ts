@@ -74,7 +74,26 @@ const optionsSchema = z.object({
   flags: z.string().default("g").describe("Regex flags (g, i, m, s, u, y)"),
 });
 
+// Keep only ranges for inspection. Captures in lookaheads can overlap and
+// copying every captured string could multiply the size of the input.
+const MAX_PREVIEW_MATCHES = 500;
+const MAX_PREVIEW_GROUPS = 4000;
+const previewMatchSchema = z.object({
+  start: z.number(),
+  end: z.number(),
+  captures: z.array(
+    z.object({
+      index: z.number().nullable(),
+      name: z.string().optional(),
+      range: z.tuple([z.number(), z.number()]).nullable(),
+    })
+  ),
+});
+export type RegexPreviewMatch = z.infer<typeof previewMatchSchema>;
+
 const outputSchema = z.object({
+  preview: z.array(previewMatchSchema),
+  flags: z.string(),
   output: z.string().describe("Match results with highlighted positions"),
   matches: z.array(z.string()).describe("Array of matched strings"),
   matchCount: z.number().describe("Total number of matches"),
@@ -100,66 +119,78 @@ function execute(input: Input, options?: Options): Output {
 
   let regex: RegExp;
   try {
-    regex = new RegExp(pattern, flags);
+    // Request capture spans from the same match operation, including spans
+    // outside the full match in lookbehind and lookahead assertions.
+    const indices = "hasIndices" in RegExp.prototype && !flags.includes("d");
+    regex = new RegExp(pattern, indices ? flags + "d" : flags);
   } catch (e) {
     throw new Error(`Invalid regex pattern: ${(e as Error).message}`);
   }
 
   const text = input.input;
   const matches: string[] = [];
-  const matchPositions: Array<{ start: number; end: number; match: string }> =
-    [];
+  const preview: RegexPreviewMatch[] = [];
+  const lines: string[] = [];
+  let indicator = "         ";
+  let lastEnd = 0;
+  let groupBudget = MAX_PREVIEW_GROUPS;
 
-  if (flags.includes("g")) {
-    for (const m of text.matchAll(regex)) {
-      matches.push(m[0]);
-      matchPositions.push({
-        start: m.index,
-        end: m.index + m[0].length,
-        match: m[0],
-      });
+  function record(m: RegExpExecArray): void {
+    const start = m.index;
+    const end = start + m[0].length;
+    matches.push(m[0]);
+    lines.push(`Match ${matches.length}: "${m[0]}" (position ${start}-${end})`);
+    indicator += " ".repeat(start - lastEnd) + "^".repeat(end - start);
+    lastEnd = end;
+
+    if (
+      !m.indices ||
+      preview.length >= MAX_PREVIEW_MATCHES ||
+      groupBudget < m.length - 1
+    )
+      return;
+    const captures: RegexPreviewMatch["captures"] = m.indices
+      .slice(1)
+      .map((range, i) => ({
+        index: i + 1,
+        range: range ?? null,
+      }));
+    for (const [name, range] of Object.entries(m.indices.groups ?? {})) {
+      // A matched named group shares its indices with the numbered one.
+      // Undefined captures cannot be mapped by value. Never guess the index.
+      const index = range ? m.indices.indexOf(range) : -1;
+      if (index > 0) captures[index - 1]!.name = name;
+      else captures.push({ index: null, name, range: range ?? null });
     }
-  } else {
-    const m = regex.exec(text);
-    if (m) {
-      matches.push(m[0]);
-      matchPositions.push({
-        start: m.index,
-        end: m.index + m[0].length,
-        match: m[0],
-      });
+    if (captures.length > groupBudget) {
+      groupBudget = 0;
+      return;
     }
+    groupBudget -= captures.length;
+    preview.push({ start, end, captures });
   }
 
-  const lines: string[] = [];
-  lines.push(`Pattern: /${pattern}/${flags}`);
-  lines.push(`Matches: ${matches.length}`);
-  lines.push("");
+  if (regex.global) {
+    for (const match of text.matchAll(regex)) record(match);
+  } else {
+    const match = regex.exec(text);
+    if (match) record(match);
+  }
 
-  if (matchPositions.length > 0) {
-    // Show each match with its position
-    matchPositions.forEach((mp, i) => {
-      lines.push(
-        `Match ${i + 1}: "${mp.match}" (position ${mp.start}-${mp.end})`
-      );
-    });
-
-    // Create a visual representation showing matches marked with brackets
-    lines.push("");
-    lines.push("Input:   " + text);
-    let indicator = "         ";
-    let lastEnd = 0;
-    for (const mp of matchPositions) {
-      indicator += " ".repeat(mp.start - lastEnd);
-      indicator += "^".repeat(mp.end - mp.start);
-      lastEnd = mp.end;
-    }
-    lines.push(indicator);
+  lines.unshift(
+    `Pattern: /${pattern}/${flags}`,
+    `Matches: ${matches.length}`,
+    ""
+  );
+  if (matches.length) {
+    lines.push("", "Input:   " + text, indicator);
   } else {
     lines.push("No matches found.");
   }
 
   return {
+    preview,
+    flags,
     output: lines.join("\n"),
     matches,
     matchCount: matches.length,
@@ -172,7 +203,7 @@ export const regexTester = defineTool({
     id: "regex/regex-tester",
     name: "Regex Tester",
     description:
-      "Test JavaScript regex matches, positions and capture groups. Run reusable test cases in your browser, export them as JSON or explicitly save a suite on this device.",
+      "Highlight JavaScript regex matches, inspect positions and capture groups, and run reusable test cases. Export a suite as JSON or save it on this device.",
     category: "regex",
     subgroup: "Regex Tools",
     tier: ToolTier.CLIENT,

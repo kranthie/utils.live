@@ -195,6 +195,15 @@
     },
     "shell": {
       "browser": "Runs in your browser",
+      "primeIntro": "Find the prime factors of a whole number.",
+      "regexIntro": "Test a JavaScript pattern, inspect captures, and save reusable test cases.",
+      "treeIntro": "Explore nested JSON, search for values, and copy a field or its JSON Pointer.",
+      "outputView": "Output view",
+      "textView": "Text",
+      "formattedView": "Formatted",
+      "treeView": "Tree",
+      "matchesView": "Matches",
+      "reportView": "Report",
       "formatterIntro": "Format JSON without changing the original values.",
       "indent": "Indent",
       "spaces": "{count, plural, one {# space} other {# spaces}}",
@@ -339,6 +348,84 @@
       "title": "Options",
       "noConfigurable": "No configurable options for this tool."
     },
+    "primeWorkspace": {
+      "number": "Number",
+      "try": "Try",
+      "samples": "Example numbers",
+      "steps": "Division steps",
+      "result": "Prime factors",
+      "empty": "Enter a whole number to see its factors.",
+      "busy": "Finding factors…",
+      "prime": "{value} is prime.",
+      "summary": "{count} prime factors · {distinct} distinct",
+      "tree": "Factor tree",
+      "hint": "Select a branch to explore it or a prime to highlight it.",
+      "highlight": "Highlight prime {value}",
+      "explore": "Explore factors of {value}",
+      "occurrences": "{value} occurs {count, plural, one {once} other {# times}} in {number}.",
+      "full": "Full tree",
+      "back": "Back to {value}",
+      "divisors": "{count} positive divisors"
+    },
+    "jsonExplorer": {
+      "tree": "JSON structure",
+      "root": "Root",
+      "search": "Find keys or values",
+      "searchKeys": "Find keys",
+      "matches": "{position} of {count}",
+      "noMatches": "No matches",
+      "next": "Next match",
+      "previous": "Previous match",
+      "expand": "Expand all",
+      "collapse": "Collapse all",
+      "copyValue": "Copy value",
+      "copyPath": "Copy JSON Pointer",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "rootPointer": "Root (empty pointer)",
+      "duplicate": "Duplicate key on this path",
+      "depthLimit": "Depth limit",
+      "tooLarge": "This document is too large to explore interactively. Switch to the text view to inspect the output.",
+      "help": "Use Up and Down to select. Right opens a branch. Left closes it or moves to its parent."
+    },
+    "regexWorkspace": {
+      "pattern": "Pattern",
+      "flags": "Flags",
+      "toggle": "Toggle flags",
+      "anchors": "JavaScript reads \\A, \\Z and \\z as letters by default. Use ^ and $ to anchor a match.",
+      "g": "Global",
+      "i": "Ignore case",
+      "m": "Multiline",
+      "s": "Dot all",
+      "u": "Unicode",
+      "y": "Sticky",
+      "guide": "Flag guide",
+      "help": {
+        "g": "Find all matches",
+        "i": "Match uppercase and lowercase letters",
+        "m": "Allow ^ and $ at line boundaries",
+        "s": "Allow . to match line breaks",
+        "u": "Treat Unicode code points as characters",
+        "y": "Require each match to start at the current position"
+      },
+      "unmatched": "Unmatched",
+      "fullMatch": "Full match",
+      "group": "Group {n}",
+      "unavailable": "Preview unavailable",
+      "reportTip": "Open the text report to inspect the matches.",
+      "none": "No matches",
+      "tip": "Check the pattern and flags. Try a smaller pattern to see where matching stops.",
+      "stickyTip": "Sticky mode requires a match at the start. Turn off y to search the rest of the input.",
+      "inspector": "Match inspector",
+      "previous": "Previous match",
+      "next": "Next match",
+      "counter": "Match {index} of {count}",
+      "match": "Match {index} at {start}–{end}",
+      "limit": "Showing the first {visible} matches. The text report lists all {count}.",
+      "position": "Position {start}–{end} · UTF-16",
+      "zeroWidth": "Zero-width",
+      "reuse": "Use pattern and flags from Single input"
+    },
     "regexSuite": {
       "modes": "Testing mode",
       "single": "Single input",
@@ -364,6 +451,7 @@
       "delete": "Delete saved suite",
       "export": "Export JSON",
       "import": "Import JSON",
+      "lengthLimit": "Use up to {pattern} characters for the pattern and {flags} for the flags.",
       "invalidCaptures": "Case {n} needs a JSON array of strings or null for its expected captures.",
       "tooLarge": "Suites must fit within 1 MiB.",
       "saved": "Suite saved on this device.",
@@ -783,7 +871,7 @@
       },
       "tree-viewer": {
         "name": "JSON Tree Viewer",
-        "description": "Free online JSON tree viewer — display JSON as a hierarchical tree with types and values instantly in your browser. No data is stored. Configurable depth, type labels, and indentation."
+        "description": "Explore and search nested JSON, expand arrays and objects, copy exact values and JSON Pointers, and export a text tree in your browser."
       },
       "json-schema-generator": {
         "name": "JSON Schema Generator",
@@ -3061,7 +3149,7 @@
       },
       "prime-factorization": {
         "name": "Prime Factorization",
-        "description": "Free online Prime Factorization — factor any number into its prime factors instantly in your browser. No data is stored. Shows complete prime decomposition with exponent notation."
+        "description": "Find prime factors and exponents, explore an interactive factor tree, and follow the division steps for a whole number in your browser."
       },
       "gcd-lcm-calculator": {
         "name": "GCD & LCM Calculator",
@@ -3231,7 +3319,7 @@
     "regex": {
       "regex-tester": {
         "name": "Regex Tester",
-        "description": "Test JavaScript regex matches, positions and capture groups. Run reusable test cases in your browser, export them as JSON or explicitly save a suite on this device."
+        "description": "Highlight JavaScript regex matches, inspect positions and capture groups, and run reusable test cases. Export a suite as JSON or save it on this device."
       },
       "regex-explainer": {
         "name": "Regex Explainer",
