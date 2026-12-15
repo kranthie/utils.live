@@ -251,13 +251,21 @@ function execute(input: Input): Output {
 export const jsonSchemaValidatorApi = defineTool({
   meta: {
     id: "json/json-schema-validator-api",
-    name: "JSON Schema Validator",
+    name: "JSON Schema Structure Checker",
     description:
-      "Free online JSON Schema validator — validate the structure of a JSON Schema document instantly in your browser. No data is stored. Checks types, formats, required fields, and detects draft version.",
+      "Check a JSON Schema document for common mistakes in type names, formats and lists of required properties.",
     category: "json",
     subgroup: "JSON Schema",
     tier: ToolTier.CLIENT,
-    keywords: ["json", "schema", "validate", "check", "draft"],
+    keywords: [
+      "json",
+      "schema",
+      "validate",
+      "check",
+      "draft",
+      "json schema validator",
+      "validate json schema",
+    ],
     examples: [
       {
         title: "Valid Schema",

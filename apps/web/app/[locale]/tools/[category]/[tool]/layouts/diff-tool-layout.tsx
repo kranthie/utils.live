@@ -37,6 +37,7 @@ export function DiffToolLayout({
   onExecuteReady,
 }: DiffToolLayoutProps): React.ReactElement {
   const isMobile = useIsMobile();
+  const validatesData = tool.id === "json/json-schema-validator-tool";
   const [input1, setInput1] = useState("");
   const [input2, setInput2] = useState("");
 
@@ -224,6 +225,8 @@ export function DiffToolLayout({
         )}
       >
         <DualInputLayout
+          originalLabel={validatesData ? "JSON data" : undefined}
+          modifiedLabel={validatesData ? "JSON Schema" : undefined}
           originalValue={input1}
           modifiedValue={input2}
           onOriginalChange={handleInput1Change}

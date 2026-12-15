@@ -1,103 +1,66 @@
 import type { MetadataRoute } from "next";
-import { getAllToolCards, getCategorySummaries } from "@/lib/tools/get-tool";
-import { allPosts, getAllSlugs } from "@/lib/blog";
 import { locales } from "@/i18n/config";
+import { buildAlternates } from "@/lib/alternates";
+import { allPosts } from "@/lib/blog";
+import { getAllToolCards, getCategorySummaries } from "@/lib/tools/get-tool";
 
 export const dynamic = "force-static";
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://utils.live";
+const highTrafficTools = new Set([
+  "encoding/base64-decode",
+  "encoding/base64-encode",
+  "json/formatter",
+  "identifiers/uuid-v4-generator",
+  "regex/regex-tester",
+  "crypto/md5-hash",
+  "crypto/sha256-hash",
+  "jwt/jwt-decoder",
+  "encoding/url-encode",
+  "encoding/url-decode",
+]);
 
-// Use a stable build-time date so search engines can accurately judge freshness.
-// Regenerated each build, but stays constant within a single deployment.
-const BUILD_DATE = new Date();
-
-/** Build per-locale alternates for hreflang */
-function localeAlternates(path: string): Record<string, string> {
-  return Object.fromEntries(locales.map((l) => [l, `${BASE_URL}/${l}${path}`]));
-}
+type Page = Pick<
+  MetadataRoute.Sitemap[number],
+  "changeFrequency" | "priority" | "lastModified"
+> & { path: string };
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const tools = getAllToolCards();
-  const categories = getCategorySummaries();
-
-  // Static marketing pages — emitted for every locale
-  const staticPaths: Array<{
-    path: string;
-    freq: MetadataRoute.Sitemap[number]["changeFrequency"];
-    priority: number;
-  }> = [
-    { path: "/", freq: "weekly", priority: 1 },
-    { path: "/tools/", freq: "daily", priority: 0.9 },
-    { path: "/about/", freq: "monthly", priority: 0.6 },
-    { path: "/contact/", freq: "monthly", priority: 0.5 },
-    { path: "/blog/", freq: "weekly", priority: 0.7 },
+  // Only the guides have a known content date. A deploy can leave every other
+  // page unchanged, so omit lastModified on those routes.
+  const pages: Page[] = [
+    { path: "/", changeFrequency: "weekly", priority: 1 },
+    { path: "/tools", changeFrequency: "daily", priority: 0.9 },
+    { path: "/about", changeFrequency: "monthly", priority: 0.6 },
+    { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
+    { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
+    ...allPosts.map(
+      (post): Page => ({
+        path: `/blog/${post.slug}`,
+        lastModified: post.publishedAt,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      })
+    ),
+    ...getCategorySummaries().map(
+      (category): Page => ({
+        path: category.href,
+        changeFrequency: "weekly",
+        priority: 0.8,
+      })
+    ),
+    ...getAllToolCards().map(
+      (tool): Page => ({
+        path: tool.href,
+        changeFrequency: "weekly",
+        priority: highTrafficTools.has(tool.id) ? 0.9 : 0.75,
+      })
+    ),
   ];
 
-  const staticPages: MetadataRoute.Sitemap = locales.flatMap((locale) =>
-    staticPaths.map(({ path, freq, priority }) => ({
-      url: `${BASE_URL}/${locale}${path}`,
-      lastModified: BUILD_DATE,
-      changeFrequency: freq,
-      priority,
-      alternates: { languages: localeAlternates(path) },
-    }))
-  );
-
-  // Blog post pages
-  const blogPosts: MetadataRoute.Sitemap = locales.flatMap((locale) =>
-    getAllSlugs().map((slug) => {
-      const post = allPosts.find((p) => p.slug === slug);
-      return {
-        url: `${BASE_URL}/${locale}/blog/${slug}`,
-        lastModified: post ? new Date(post.publishedAt) : BUILD_DATE,
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-        alternates: { languages: localeAlternates(`/blog/${slug}`) },
-      };
+  return locales.flatMap((locale) =>
+    pages.map(({ path, ...metadata }) => {
+      const { canonical, languages } = buildAlternates(locale, path);
+      return { url: canonical, alternates: { languages }, ...metadata };
     })
   );
-
-  // Category pages
-  const categoryPages: MetadataRoute.Sitemap = locales.flatMap((locale) =>
-    categories.map((category) => ({
-      url: `${BASE_URL}/${locale}/tools/${category.id}/`,
-      lastModified: BUILD_DATE,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-      alternates: {
-        languages: localeAlternates(`/tools/${category.id}/`),
-      },
-    }))
-  );
-
-  // High-traffic tools that get boosted crawl priority
-  const HIGH_TRAFFIC_TOOLS = new Set([
-    "encoding/base64-decode",
-    "encoding/base64-encode",
-    "json/formatter",
-    "identifiers/uuid-v4-generator",
-    "regex/regex-tester",
-    "crypto/md5-hash",
-    "crypto/sha256-hash",
-    "jwt/jwt-decoder",
-    "encoding/url-encode",
-    "encoding/url-decode",
-  ]);
-
-  // Tool pages
-  const toolPages: MetadataRoute.Sitemap = locales.flatMap((locale) =>
-    tools.map((tool) => {
-      const parts = tool.id.split("/");
-      const toolPath = `/tools/${parts[0] ?? ""}/${parts[1] ?? ""}/`;
-      return {
-        url: `${BASE_URL}/${locale}${toolPath}`,
-        lastModified: BUILD_DATE,
-        changeFrequency: "weekly" as const,
-        priority: HIGH_TRAFFIC_TOOLS.has(tool.id) ? 0.9 : 0.75,
-        alternates: { languages: localeAlternates(toolPath) },
-      };
-    })
-  );
-
-  return [...staticPages, ...blogPosts, ...categoryPages, ...toolPages];
 }

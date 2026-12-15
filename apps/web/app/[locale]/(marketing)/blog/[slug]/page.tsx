@@ -1,4 +1,4 @@
-import { buildAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
@@ -28,17 +28,13 @@ export async function generateMetadata({
     return { title: "Post Not Found" };
   }
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/blog/${post.slug}`,
     title: post.title,
     description: post.description,
-    openGraph: {
-      title: `${post.title} | utils.live`,
-      description: post.description,
-      type: "article",
-      publishedTime: post.publishedAt,
-    },
-    alternates: buildAlternates(locale, `/blog/${post.slug}`),
-  };
+    publishedAt: post.publishedAt,
+  });
 }
 
 function formatDate(dateStr: string): string {
@@ -46,6 +42,7 @@ function formatDate(dateStr: string): string {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 

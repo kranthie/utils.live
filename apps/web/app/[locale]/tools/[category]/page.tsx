@@ -18,7 +18,7 @@ import { JsonLdMultiple } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { CategoryToolsClient } from "@/components/tools/category-tools-client";
 import { LucideIcon } from "@/components/shared/lucide-icon";
-import { buildAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 interface CategoryPageParams {
   locale: string;
@@ -68,39 +68,14 @@ export async function generateMetadata({
     ...(descWords ? [descWords] : []),
   ];
 
-  return {
+  return pageMetadata({
+    locale,
+    path: `/tools/${category}`,
     title: `Free Online ${categoryInfo.name} - ${categoryInfo.toolCount} Tools`,
     description: categoryInfo.description,
     keywords,
-    openGraph: {
-      title: `Free Online ${categoryInfo.name} - ${categoryInfo.toolCount} Tools | utils.live`,
-      description: categoryInfo.description,
-      type: "website",
-      url: `https://utils.live/tools/${category}`,
-      images: [
-        {
-          url: "https://utils.live/og/default.png",
-          width: 1200,
-          height: 630,
-          alt: `${categoryInfo.name} - Free Online Tools`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `Free Online ${categoryInfo.name} - ${categoryInfo.toolCount} Tools | utils.live`,
-      description: categoryInfo.description,
-      images: [
-        {
-          url: "https://utils.live/og/default.png",
-          width: 1200,
-          height: 630,
-          alt: `${categoryInfo.name} - Free Online Tools`,
-        },
-      ],
-    },
-    alternates: buildAlternates(locale, `/tools/${category}/`),
-  };
+    image: `/og/${category}/index.png`,
+  });
 }
 
 export default async function CategoryPage({
@@ -154,12 +129,13 @@ export default async function CategoryPage({
     { label: t("breadcrumbs.tools"), href: "/tools" },
     { label: localizedCategoryName },
   ];
-  const breadcrumbJsonLd = generateBreadcrumbJsonLd(breadcrumbs);
+  const breadcrumbJsonLd = generateBreadcrumbJsonLd(locale, breadcrumbs);
   const itemListJsonLd = generateCategoryItemListJsonLd(
+    locale,
     category,
-    categoryInfo.name,
-    categoryInfo.description,
-    tools
+    localizedCategoryName,
+    localizedCategoryDesc,
+    localizedTools
   );
 
   return (
@@ -168,7 +144,7 @@ export default async function CategoryPage({
 
       <div className="flex flex-col gap-8">
         {/* Breadcrumb navigation */}
-        <Breadcrumb items={breadcrumbs} includeJsonLd={false} />
+        <Breadcrumb locale={locale} items={breadcrumbs} includeJsonLd={false} />
 
         {/* Category header */}
         <div className="flex items-start gap-4 sm:items-center">

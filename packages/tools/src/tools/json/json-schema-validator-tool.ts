@@ -221,13 +221,21 @@ function execute(
 export const jsonSchemaValidatorTool = defineTool({
   meta: {
     id: "json/json-schema-validator-tool",
-    name: "JSON Schema Validator",
+    name: "Validate JSON Data Against a Schema",
     description:
-      "Free online JSON data validator — validate JSON data against a JSON Schema with side-by-side view instantly in your browser. No data is stored. Checks types, required fields, patterns, and constraints.",
+      "Check JSON data against common schema rules for types, required fields, string patterns and numeric limits.",
     category: "json",
     subgroup: "JSON Schema",
     tier: ToolTier.CLIENT,
-    keywords: ["json", "schema", "validate", "check", "verify"],
+    keywords: [
+      "json",
+      "schema",
+      "validate",
+      "check",
+      "verify",
+      "json schema validator",
+      "json data validator",
+    ],
     ui: { inputLanguage: "json", outputLanguage: "json" },
     examples: [
       {

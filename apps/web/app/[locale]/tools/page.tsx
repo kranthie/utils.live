@@ -16,7 +16,7 @@ import {
 import { JsonLdMultiple } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { ToolsPageClient } from "@/components/tools/tools-page-client";
-import { buildAlternates } from "@/lib/alternates";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 
 interface ToolsPageProps {
   params: Promise<{ locale: string }>;
@@ -29,17 +29,12 @@ export async function generateMetadata({
 }: ToolsPageProps): Promise<Metadata> {
   const { locale } = await params;
   setRequestLocale(locale);
-  return {
+  return pageMetadata({
+    locale,
+    path: "/tools",
     title: "Explore Tools",
     description: `Browse ${toolCountLabel} free developer tools. JSON formatters, encoders, converters, hash generators, and more.`,
-    openGraph: {
-      title: "Explore Tools | utils.live",
-      description: `Browse ${toolCountLabel} free developer tools. JSON formatters, encoders, converters, and more.`,
-      type: "website",
-      url: `https://utils.live/${locale}/tools/`,
-    },
-    alternates: buildAlternates(locale, "/tools/"),
-  };
+  });
 }
 
 export default async function AllToolsPage({
@@ -69,8 +64,8 @@ export default async function AllToolsPage({
 
   // JSON-LD data
   const jsonLdItems = [
-    generateBreadcrumbJsonLd(breadcrumbs),
-    generateWebsiteJsonLd(),
+    generateBreadcrumbJsonLd(locale, breadcrumbs),
+    generateWebsiteJsonLd(locale),
   ];
 
   // Tool data for client components — with localized names
@@ -100,6 +95,7 @@ export default async function AllToolsPage({
       <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-2 md:gap-6">
         {/* Breadcrumb navigation */}
         <Breadcrumb
+          locale={locale}
           items={breadcrumbs}
           includeJsonLd={false}
           className="col-span-full"
