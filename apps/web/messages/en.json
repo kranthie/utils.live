@@ -823,7 +823,7 @@
       },
       "diff": {
         "name": "JSON Diff",
-        "description": "Free online JSON diff tool — compare two JSON objects and show added, removed, and changed fields instantly in your browser. No data is stored. Reports differences with JSON path locations."
+        "description": "Compare JSON documents side by side, inspect exact value changes, copy JSON Pointers and export a JSON Patch or change report. Runs locally in your browser."
       },
       "sort-keys": {
         "name": "JSON Sort Keys",

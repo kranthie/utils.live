@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import {
+  useState,
+  useCallback,
+  useRef,
+  useImperativeHandle,
+  type Ref,
+  type RefObject,
+} from "react";
 import type { editor } from "monaco-editor";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -36,7 +43,13 @@ interface UploadedFile {
   size: number;
 }
 
+export type GoToInput = (
+  side: "original" | "modified",
+  position: { line: number; column: number }
+) => void;
+
 interface DualInputLayoutProps {
+  navigationRef?: Ref<GoToInput>;
   originalLabel?: string;
   modifiedLabel?: string;
   /**
@@ -91,6 +104,7 @@ interface DualInputLayoutProps {
  */
 function DualInputPanel({
   side,
+  editorRef,
   label,
   value,
   onChange,
@@ -102,6 +116,7 @@ function DualInputPanel({
   className,
 }: {
   side: "Original" | "Modified";
+  editorRef: RefObject<editor.IStandaloneCodeEditor | null>;
   label?: string;
   value: string;
   onChange: (value: string) => void;
@@ -314,7 +329,10 @@ function DualInputPanel({
         <CodeEditor
           minHeight="0px"
           fontSize={fullscreen ? 16 : 14}
-          onMount={setInputEditor}
+          onMount={(instance) => {
+            editorRef.current = instance;
+            setInputEditor(instance);
+          }}
           value={value}
           onChange={onChange}
           language={language}
@@ -336,6 +354,7 @@ function DualInputPanel({
  * On mobile, tabs switch between the two labeled inputs.
  */
 export function DualInputLayout({
+  navigationRef,
   originalLabel,
   modifiedLabel,
   originalValue,
@@ -353,6 +372,27 @@ export function DualInputLayout({
   const [mobileActiveTab, setMobileActiveTab] = useState<
     "original" | "modified"
   >("original");
+
+  const left = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const right = useRef<editor.IStandaloneCodeEditor | null>(null);
+  useImperativeHandle(
+    navigationRef,
+    () =>
+      (side, { line, column }) => {
+        setMobileActiveTab(side);
+        // A phone may need to reveal the other panel before Monaco can focus it.
+        requestAnimationFrame(() => {
+          const instance = (side === "original" ? left : right).current;
+          if (!instance?.getModel()) return;
+          const position = { lineNumber: line, column };
+          instance.setPosition(position);
+          instance.revealPositionInCenter(position);
+          instance.focus();
+          instance.getDomNode()?.scrollIntoView({ block: "nearest" });
+        });
+      },
+    []
+  );
 
   const swapLabel = `Swap ${originalLabel ?? "original"} and ${modifiedLabel ?? "modified"}`;
   const handleSwap = useCallback(() => {
@@ -378,6 +418,7 @@ export function DualInputLayout({
         )}
       >
         <DualInputPanel
+          editorRef={original ? left : right}
           side={original ? "Original" : "Modified"}
           label={original ? originalLabel : modifiedLabel}
           value={original ? originalValue : modifiedValue}

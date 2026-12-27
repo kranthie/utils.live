@@ -5,7 +5,9 @@ import { executeTool } from "../../../src/core/executor";
 describe("jsonSchemaValidatorTool", () => {
   describe("meta", () => {
     it("should have correct metadata", () => {
-      expect(jsonSchemaValidatorTool.meta.id).toBe("json/json-schema-validator-tool");
+      expect(jsonSchemaValidatorTool.meta.id).toBe(
+        "json/json-schema-validator-tool"
+      );
       expect(jsonSchemaValidatorTool.meta.category).toBe("json");
     });
   });
@@ -147,6 +149,99 @@ describe("jsonSchemaValidatorTool", () => {
         input2: '{"type": "object"}',
       });
       expect(result.success).toBe(false);
+    });
+  });
+});
+
+describe("validation links", () => {
+  const run = (
+    input1: string,
+    input2: string
+  ): ReturnType<typeof executeTool> =>
+    executeTool(jsonSchemaValidatorTool, { input1, input2 });
+  it("links repeated values and rules to original positions, including escaped keys and CRLF", async () => {
+    const result = await run(
+      '\r\n{"again":0,\r\n "a/b~":[2,0]}',
+      '{\n "properties":{"a/b~":{"items":{\n  "minimum":1}}}}'
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        valid: false,
+        errors: [
+          {
+            data: { pointer: "/a~1b~0/1", line: 3, column: 12 },
+            schema: {
+              pointer: "/properties/a~1b~0/items/minimum",
+              line: 3,
+              column: 13,
+            },
+          },
+        ],
+      },
+    });
+  });
+  it("links missing fields to their containing object, unexpected fields to their own value", async () => {
+    expect(
+      await run(
+        '{"x":1}',
+        '{"required":["toString"],"additionalProperties":false}'
+      )
+    ).toMatchObject({
+      success: true,
+      data: {
+        valid: false,
+        errors: [
+          { data: { pointer: "" }, schema: { pointer: "/required/0" } },
+          {
+            data: { pointer: "/x" },
+            schema: { pointer: "/additionalProperties" },
+          },
+        ],
+      },
+    });
+  });
+  it("counts unicode characters, flags invalid patterns and refuses ambiguous property targets", async () => {
+    expect(await run('"🍏"', '{"maxLength":1}')).toMatchObject({
+      success: true,
+      data: { valid: true, errors: [] },
+    });
+    expect(await run('"a"', '{"pattern":"["}')).toMatchObject({
+      success: true,
+      data: { valid: false, errors: [{ schema: { pointer: "/pattern" } }] },
+    });
+    expect(await run('{"x":1,"x":2}', "{}")).toMatchObject({ success: false });
+  });
+  it("respects boolean schemas and pattern rules in closed objects", async () => {
+    expect(await run('{"x":1}', '{"properties":{"x":true}}')).toMatchObject({
+      data: { valid: true },
+    });
+    expect(await run("[]", "false")).toMatchObject({
+      data: { valid: false, errors: [{ schema: { pointer: "" } }] },
+    });
+    expect(await run("[1]", '{"items":false}')).toMatchObject({
+      data: { valid: false, errors: [{ schema: { pointer: "/items" } }] },
+    });
+    const schema =
+      '{"patternProperties":{"^x":{"type":"number"}},"additionalProperties":false}';
+    expect(await run('{"x1":1}', schema)).toMatchObject({
+      data: { valid: true },
+    });
+    expect(await run('{"x1":false}', schema)).toMatchObject({
+      data: {
+        valid: false,
+        errors: [{ schema: { pointer: "/patternProperties/^x/type" } }],
+      },
+    });
+  });
+  it("bounds the number of clickable results", async () => {
+    const result = await run(
+      JSON.stringify(Array(100).fill(0)),
+      '{"items":{"type":"string"}}'
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: { original: expect.stringContaining("first 50") as string },
     });
   });
 });

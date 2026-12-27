@@ -1,16 +1,39 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import dynamic from "next/dynamic";
+import type { JsonChange } from "@/components/tools/json-changes";
 import { useTranslations } from "next-intl";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { ToolTier } from "@utils-live/tools/constants";
-import { DualInputLayout } from "@/components/tools/dual-input-layout";
+import {
+  DualInputLayout,
+  type GoToInput,
+} from "@/components/tools/dual-input-layout";
+import {
+  SchemaReport,
+  type SchemaResult,
+} from "@/components/tools/schema-report";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { getToolDownload } from "./utils";
+
+const JsonChanges = dynamic(() =>
+  import("@/components/tools/json-changes").then((mod) => mod.JsonChanges)
+);
+
+interface JsonComparison {
+  report: string;
+  patch: string;
+  differences: JsonChange[];
+}
+
+const reportText = (data: unknown): string => (data as JsonComparison).report;
+
+const views = ["Lines", "Changes", "JSON Patch"] as const;
 
 interface DiffToolLayoutProps {
   tool: ToolMeta;
@@ -39,7 +62,10 @@ export function DiffToolLayout({
 }: DiffToolLayoutProps): React.ReactElement {
   const isMobile = useIsMobile();
   const outputText = useTranslations("editor.output");
+  const jsonDiff = tool.id === "json/diff";
+  const [view, setView] = useState<(typeof views)[number]>("Lines");
   const validatesData = tool.id === "json/json-schema-validator-tool";
+  const navigate = useRef<GoToInput>(null);
   const [input1, setInput1] = useState("");
   const [input2, setInput2] = useState("");
 
@@ -105,6 +131,9 @@ export function DiffToolLayout({
 
       const data = result.data as Record<string, unknown>;
 
+      if (tool.id === "json/json-schema-validator-tool")
+        return data as unknown as SchemaResult;
+
       // For diff renderer, return structured data so DiffViewer gets original/modified
       if (ui.outputRenderer === "diff") {
         if (tool.id === "json/diff" && typeof data.output === "string") {
@@ -114,6 +143,8 @@ export function DiffToolLayout({
             original: parsed.input1,
             modified: parsed.input2,
             report: data.output,
+            patch: data.patch as string,
+            differences: data.differences as JsonChange[],
           };
         }
         return { original: parsed.input1, modified: parsed.input2, ...data };
@@ -129,7 +160,8 @@ export function DiffToolLayout({
 
   const { result, isExecuting, execute, reset } = useToolExecution(
     tool.id,
-    executeDiffTool
+    executeDiffTool,
+    { getOutputText: jsonDiff ? reportText : undefined }
   );
 
   const hasInput = Boolean(input1.trim() && input2.trim());
@@ -154,6 +186,33 @@ export function DiffToolLayout({
     result.sourceOptions === options
       ? result
       : null;
+
+  const report =
+    validatesData && current?.success
+      ? (current.data as SchemaResult)
+      : undefined;
+  const comparison =
+    jsonDiff && current?.success ? (current.data as JsonComparison) : undefined;
+  const patch = view === "JSON Patch" ? comparison?.patch : undefined;
+  const displayed = useMemo(() => {
+    if (report && current)
+      return {
+        ...current,
+        validation: {
+          valid: report.valid,
+          diagnostic: report.errors[0]?.message,
+        },
+      };
+    if (!current || patch === undefined) return current;
+    return {
+      ...current,
+      data: patch,
+      metadata: current.metadata && {
+        ...current.metadata,
+        outputSize: new TextEncoder().encode(patch).length,
+      },
+    };
+  }, [current, patch, report]);
 
   // Store latest values in refs to avoid re-render loop
   const input1Ref = useRef(input1);
@@ -223,8 +282,44 @@ export function DiffToolLayout({
 
   const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
+    if (patch !== undefined) {
+      return {
+        filename: "json-diff.patch.json",
+        mimeType: "application/json-patch+json",
+      };
+    }
     return getToolDownload(tool.name, ui);
-  }, [tool.name, ui, result]);
+  }, [tool.name, ui, result, patch]);
+
+  const viewSwitcher = jsonDiff && (
+    <div
+      className="flex shrink-0 flex-wrap items-center border-b px-1 sm:px-3"
+      role="group"
+      aria-label="Output view"
+    >
+      {views.map((name) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={view === name}
+          onClick={() => setView(name)}
+          className="text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary min-h-11 cursor-pointer border-b-2 border-transparent px-2 text-[13px] font-medium sm:px-3 md:min-h-9"
+        >
+          {name}
+          {name === "Changes" &&
+            comparison &&
+            ` (${comparison.differences.length})`}
+        </button>
+      ))}
+      {comparison && (
+        <span className="text-muted-foreground ml-auto hidden text-xs sm:inline">
+          {patch === undefined
+            ? "Copy or download the change report"
+            : "Apply this patch to Original to get Modified"}
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -237,6 +332,7 @@ export function DiffToolLayout({
         )}
       >
         <DualInputLayout
+          navigationRef={navigate}
           originalLabel={validatesData ? "JSON data" : undefined}
           modifiedLabel={validatesData ? "JSON Schema" : undefined}
           originalValue={input1}
@@ -257,14 +353,28 @@ export function DiffToolLayout({
         tabIndex={-1}
         className={cn(
           "focus-visible:ring-ring min-h-[200px] min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
-          isMobile
-            ? "h-[30vh] max-h-[350px]"
-            : "h-[calc(50vh-200px)] max-h-[400px]"
+          jsonDiff
+            ? "h-[clamp(320px,44vh,500px)]"
+            : isMobile
+              ? "h-[30vh] max-h-[350px]"
+              : "h-[calc(50vh-200px)] max-h-[400px]"
         )}
       >
         <OutputPanel
-          result={current}
-          rendererType={ui.outputRenderer}
+          result={displayed}
+          viewSwitcher={viewSwitcher}
+          interactiveView={
+            report ? (
+              <SchemaReport
+                report={report}
+                onJump={(side, point) => navigate.current?.(side, point)}
+              />
+            ) : (
+              view === "Changes" &&
+              comparison && <JsonChanges changes={comparison.differences} />
+            )
+          }
+          rendererType={patch !== undefined ? "code" : ui.outputRenderer}
           language={ui.outputLanguage ?? ui.inputLanguage}
           isLoading={isExecuting || isDebouncing}
           isAutoMode={tool.tier === ToolTier.CLIENT}
