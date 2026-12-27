@@ -159,6 +159,23 @@
       "previous": "Previous",
       "next": "Next"
     },
+    "curl": {
+      "hint": "Paste one cURL command to inspect and edit the request locally.",
+      "edit": "Edit request",
+      "cancel": "Cancel",
+      "count": "{count, plural, one {# header} other {# headers}}",
+      "about": "Applying changes rewrites the cURL command using literal values. No request is sent. Check for credentials before sharing code.",
+      "method": "Method",
+      "url": "Request URL",
+      "headers": "Headers (one per line)",
+      "includeBody": "Include request body",
+      "body": "Request body",
+      "apply": "Apply to cURL",
+      "auth": "The code includes Basic credentials from -u.",
+      "tls": "The generated code keeps TLS verification enabled even with --insecure.",
+      "transport": "Redirect and compression behavior may depend on the client.",
+      "duplicates": "Some clients combine repeated header values. Check the generated code."
+    },
     "sriFile": {
       "mode": "SRI input mode",
       "textHint": "Pasted text is hashed as UTF-8. Choose Original file to include the exact bytes of a published asset.",
@@ -1633,7 +1650,7 @@
     "api": {
       "curl-converter": {
         "name": "cURL Converter",
-        "description": "Free online cURL converter — transform cURL commands into fetch, axios, Python requests, Go, Rust, and PHP code instantly in your browser. No data is stored. Parses headers, authentication, request body, and all common cURL flags."
+        "description": "Convert cURL commands to JavaScript, Python requests, Go, Rust or PHP. Preview and edit the URL, method, headers and body locally without sending a request."
       },
       "openapi-viewer": {
         "name": "OpenAPI Viewer",

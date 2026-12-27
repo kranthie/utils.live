@@ -26,6 +26,11 @@ import { getToolDownload, getSampleData } from "./utils";
 const CsvColumnTypes = dynamic(() =>
   import("@/components/tools/csv-column-types").then((m) => m.CsvColumnTypes)
 );
+const CurlRequestPreview = dynamic(() =>
+  import("@/components/tools/curl-request-preview").then(
+    (m) => m.CurlRequestPreview
+  )
+);
 
 const JsonExplorer = dynamic(() =>
   import("@/components/tools/json-explorer").then((m) => m.JsonExplorer)
@@ -34,6 +39,20 @@ const JsonExplorer = dynamic(() =>
 const RegexMatches = dynamic(() =>
   import("@/components/tools/regex-workspace").then((m) => m.RegexMatches)
 );
+
+function curlLanguage(target: unknown): string {
+  switch (target) {
+    case "python-requests":
+      return "python";
+    case "php-curl":
+      return "php";
+    case "go":
+    case "rust":
+      return target;
+    default:
+      return "javascript";
+  }
+}
 
 interface StandardToolLayoutProps {
   structuredInput: boolean;
@@ -251,14 +270,19 @@ export function StandardToolLayout({
     [reset, regex]
   );
 
+  const curl = tool.id === "api/curl-converter";
+  const outputLanguage = curl
+    ? curlLanguage(options.target)
+    : (ui.outputLanguage ?? ui.inputLanguage);
+
   // Compute the download filename once per result so the timestamp reflects
   // when the output was produced, not when the component last rendered.
   // Intentional dep on `result`: the identity changes each execution, which
   // is when we want a fresh timestamp. `result` isn't otherwise read here.
   const download = useMemo(() => {
     void result;
-    return getToolDownload(tool.name, ui);
-  }, [tool.name, ui, result]);
+    return getToolDownload(tool.name, ui, outputLanguage);
+  }, [tool.name, ui, outputLanguage, result]);
 
   const handoff = useMemo(() => {
     if (
@@ -345,6 +369,12 @@ export function StandardToolLayout({
   const pointer = current?.success ? run?.data?.pointer : undefined;
   return (
     <>
+      {curl && (
+        <CurlRequestPreview
+          source={input === debouncedInput ? input : ""}
+          onApply={handleInputChange}
+        />
+      )}
       <div className="md:h-[calc(100vh-380px)] md:max-h-[700px] md:min-h-[400px]">
         <ToolLayout
           tool={{
@@ -386,7 +416,7 @@ export function StandardToolLayout({
             interactiveView={interactiveView}
             result={current}
             rendererType={ui.outputRenderer}
-            language={ui.outputLanguage ?? ui.inputLanguage}
+            language={outputLanguage}
             isLoading={isExecuting || isDebouncing}
             isAutoMode
             htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
