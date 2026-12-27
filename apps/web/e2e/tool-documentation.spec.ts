@@ -2,6 +2,17 @@ import { expect, test } from "@playwright/test";
 
 test.use({ javaScriptEnabled: false });
 
+test("related tools link to the next task even across categories", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/datetime/vcard-generator");
+  const qr = page.locator('main a[href="/en/tools/diagram/vcard-qr-code"]');
+  await expect(qr).toBeVisible();
+  await qr.click();
+  await expect(page).toHaveURL(/\/en\/tools\/diagram\/vcard-qr-code$/);
+  await expect(page.locator("main h1")).toBeVisible();
+});
+
 test("visitors can follow directory links and read guides before hydration", async ({
   page,
 }) => {

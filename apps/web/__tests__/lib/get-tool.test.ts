@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { companionTools } from "@/lib/tools/companion-tools";
 import {
   getTool,
   getToolsInCategory,
@@ -95,6 +96,33 @@ describe("getRelatedTools", () => {
   it("should return empty for non-existent tool", () => {
     const related = getRelatedTools("nonexistent/tool");
     expect(related).toEqual([]);
+  });
+
+  it("shows the selected next task without displacing the first three matches", () => {
+    const source = "datetime/vcard-generator";
+    const related = getRelatedTools(source);
+    expect(related.slice(0, 3)).toEqual(getRelatedTools(source, 3));
+    expect(related[3]?.id).toBe("diagram/vcard-qr-code");
+  });
+
+  it("includes every tool in another tool's visible suggestions", () => {
+    const tools = getAllToolCards();
+    const ids = new Set(tools.map(({ id }) => id));
+    const linked = new Set<string>();
+    for (const [source, target] of companionTools) {
+      expect(ids.has(source), source).toBe(true);
+      expect(ids.has(target), target).toBe(true);
+    }
+    for (const id of ids) {
+      const suggestions = getRelatedTools(id).map((tool) => tool.id);
+      expect(suggestions, id).not.toContain(id);
+      expect(suggestions.length, id).toBeLessThanOrEqual(4);
+      expect(new Set(suggestions).size, id).toBe(suggestions.length);
+      const companion = companionTools.get(id);
+      if (companion) expect(suggestions, id).toContain(companion);
+      for (const target of suggestions) linked.add(target);
+    }
+    expect([...ids].filter((id) => !linked.has(id))).toEqual([]);
   });
 });
 

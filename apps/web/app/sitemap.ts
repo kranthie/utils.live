@@ -6,6 +6,11 @@ import { getAllToolCards, getCategorySummaries } from "@/lib/tools/get-tool";
 
 export const dynamic = "force-static";
 
+// The directory gained static category links and every tool gained readable
+// examples on this date. Keep this stable across builds. Date individual
+// content edits separately from catalog-wide updates.
+const toolsContentUpdated = "2026-12-27";
+
 const highTrafficTools = new Set([
   "encoding/base64-decode",
   "encoding/base64-encode",
@@ -25,11 +30,15 @@ type Page = Pick<
 > & { path: string };
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // Only the guides have a known content date. A deploy can leave every other
-  // page unchanged, so omit lastModified on those routes.
+  // Omit lastModified where there is no known content date.
   const pages: Page[] = [
     { path: "/", changeFrequency: "weekly", priority: 1 },
-    { path: "/tools", changeFrequency: "daily", priority: 0.9 },
+    {
+      path: "/tools",
+      lastModified: toolsContentUpdated,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
     { path: "/about", changeFrequency: "monthly", priority: 0.6 },
     { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
     { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
@@ -51,6 +60,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getAllToolCards().map(
       (tool): Page => ({
         path: tool.href,
+        lastModified: toolsContentUpdated,
         changeFrequency: "weekly",
         priority: highTrafficTools.has(tool.id) ? 0.9 : 0.75,
       })
