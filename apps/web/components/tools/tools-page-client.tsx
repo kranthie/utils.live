@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useDeferredValue, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchTools } from "@/lib/tool-search";
@@ -144,8 +145,29 @@ function ToolsPageContent({
 export function ToolsPageClient(
   props: ToolsPageClientProps
 ): React.ReactElement {
+  const t = useTranslations("tools.browse");
+  // The search query is only available in the browser. Keep the directory
+  // navigable in the static export before the search controls are ready.
   return (
-    <Suspense>
+    <Suspense
+      fallback={
+        <nav className="col-span-full" aria-label={t("browseByCategory")}>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {props.categories.map(({ id, href, name }) => (
+              <li key={id}>
+                <Link
+                  href={href}
+                  prefetch={false}
+                  className="hover:bg-muted block rounded-lg border p-3"
+                >
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      }
+    >
       <ToolsPageContent {...props} />
     </Suspense>
   );

@@ -84,7 +84,7 @@ export async function generateMetadata({
   };
   const seoDescription =
     toolMessages?.seoDescription ??
-    getToolSeoDescription(localizedMeta, categoryInfo?.name ?? category);
+    getToolSeoDescription(localizedMeta.description);
 
   const localizedName = localizedMeta.name;
 

@@ -108,6 +108,38 @@ function getExampleLanguage(
   return fallback ?? "plaintext";
 }
 
+// Keep large generated SVGs out of the initial HTML. Monaco and Copy always
+// receive the complete example.
+const previewLimit = 4096;
+
+function ExampleCode({
+  value,
+  language,
+}: {
+  value: string;
+  language: string;
+}): React.ReactElement {
+  const preview =
+    value.length > previewLimit
+      ? value.slice(0, previewLimit).replace(/[\uD800-\uDBFF]$/, "") + "…"
+      : value;
+  return (
+    <CodeEditor
+      value={value}
+      language={language}
+      readOnly
+      lineNumbers={false}
+      className="h-full"
+      minHeight="100%"
+      loading={
+        <pre className="bg-card text-foreground h-full w-full overflow-auto p-3 font-mono text-sm leading-[1.55] [overflow-wrap:anywhere] whitespace-pre-wrap">
+          <code>{preview}</code>
+        </pre>
+      }
+    />
+  );
+}
+
 export const ToolDocumentation = memo(function ToolDocumentation({
   name: _name,
   description,
@@ -221,7 +253,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                             />
                           </div>
                           <div className="h-36 overflow-hidden rounded-md border">
-                            <CodeEditor
+                            <ExampleCode
                               value={
                                 typeof example.input === "string"
                                   ? example.input
@@ -232,11 +264,6 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                                 INPUT_LANG_KEYS,
                                 inputLanguage
                               )}
-                              readOnly
-                              lineNumbers={false}
-                              minimap={false}
-                              minHeight="144px"
-                              className="h-36"
                             />
                           </div>
                         </div>
@@ -249,18 +276,13 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                             <CopyButton value={example.output} size="sm" />
                           </div>
                           <div className="h-36 overflow-hidden rounded-md border">
-                            <CodeEditor
+                            <ExampleCode
                               value={example.output}
                               language={getExampleLanguage(
                                 example,
                                 OUTPUT_LANG_KEYS,
                                 outputLanguage ?? inputLanguage
                               )}
-                              readOnly
-                              lineNumbers={false}
-                              minimap={false}
-                              minHeight="144px"
-                              className="h-36"
                             />
                           </div>
                         </div>
@@ -272,12 +294,9 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                               {t("options")}
                             </label>
                             <div className="h-24 overflow-hidden rounded-md border">
-                              <CodeEditor
+                              <ExampleCode
                                 value={JSON.stringify(example.options, null, 2)}
                                 language="json"
-                                readOnly
-                                lineNumbers={false}
-                                minimap={false}
                               />
                             </div>
                           </div>

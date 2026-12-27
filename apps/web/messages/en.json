@@ -1291,7 +1291,7 @@
       },
       "charset-detector": {
         "name": "Charset Detector",
-        "description": "Free online charset detector — analyze text encoding characteristics and compatibility instantly in your browser. No data is stored. Reports ASCII, Latin-1, BMP, and supplementary character distribution with UTF-8/UTF-16/UTF-32 size estimates."
+        "description": "Check a file for a byte-order mark, compare encoding previews and download UTF-8 text. Paste text to check character compatibility."
       },
       "bom-remover": {
         "name": "BOM Remover",
@@ -3249,7 +3249,7 @@
       },
       "subnet-calculator": {
         "name": "Subnet Calculator",
-        "description": "Free online subnet calculator — enter CIDR notation or IP with subnet mask and get network address, broadcast, first/last host, usable hosts, wildcard mask, IP class, and binary representations instantly in your browser. No data is stored."
+        "description": "Enter an IPv4 address with a CIDR prefix or subnet mask to find the network address, broadcast address, usable host range and wildcard mask."
       },
       "cidr-calculator": {
         "name": "CIDR Calculator",

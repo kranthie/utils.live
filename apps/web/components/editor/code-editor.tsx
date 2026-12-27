@@ -84,6 +84,8 @@ interface CodeEditorProps {
    * Placeholder text shown when editor is empty
    */
   placeholder?: string;
+  /** Content to show in place of the skeleton until Monaco is ready. */
+  loading?: React.ReactNode;
   /**
    * Whether the editor is read-only
    * @default false
@@ -134,6 +136,7 @@ export function CodeEditor({
   onChange,
   language = "plaintext",
   placeholder,
+  loading,
   readOnly = false,
   lineNumbers = true,
   minimap = false,
@@ -261,12 +264,14 @@ export function CodeEditor({
           onMount={handleEditorDidMount}
           options={editorOptions}
           loading={
-            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-2 p-4">
-              <Skeleton className="min-h-0 w-full flex-1" />
-              <span className="text-muted-foreground text-sm">
-                Loading editor...
-              </span>
-            </div>
+            loading ?? (
+              <div className="flex h-full min-h-0 flex-col items-center justify-center gap-2 p-4">
+                <Skeleton className="min-h-0 w-full flex-1" />
+                <span className="text-muted-foreground text-sm">
+                  Loading editor...
+                </span>
+              </div>
+            )
           }
         />
       </div>
