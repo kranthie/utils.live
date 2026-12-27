@@ -145,6 +145,7 @@ interface ToolResult<T> {
 interface DiffOutput {
   original: string;
   modified: string;
+  report?: string;
 }
 
 // Type for table output
@@ -239,8 +240,12 @@ export function OutputPanel({
   const outputValue = useMemo(() => {
     if (!result?.success || !result.data) return "";
     if (typeof result.data === "string") return result.data;
+    if (rendererType === "diff") {
+      const report = (result.data as DiffOutput).report;
+      if (typeof report === "string") return report;
+    }
     return JSON.stringify(result.data, null, 2);
-  }, [result]);
+  }, [rendererType, result]);
 
   const imageSource =
     typeof result?.data === "string"

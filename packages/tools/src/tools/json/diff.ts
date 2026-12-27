@@ -1,8 +1,15 @@
+import type { Node } from "jsonc-parser";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
-import { ToolTier } from "../../types";
+import { ToolExecutionError, ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR } from "../../core/error-codes";
+import {
+  INPUT_INVALID_FORMAT,
+  JSON_PARSE_ERROR,
+  LIMIT_SIZE,
+} from "../../core/error-codes";
+import { sameDecimal } from "./decimal";
+import { parseSourceTree } from "./parse-source-tree";
 
 const inputSchema = z.object({
   input1: z.string().describe("First JSON string"),
@@ -10,6 +17,7 @@ const inputSchema = z.object({
 });
 
 const outputSchema = z.object({
+  output: z.string().describe("JSON report preserving exact numeric values"),
   identical: z.boolean().describe("Whether the JSONs are identical"),
   differences: z
     .array(
@@ -18,6 +26,9 @@ const outputSchema = z.object({
         type: z.enum(["added", "removed", "changed", "type_changed"]),
         oldValue: z.unknown().optional(),
         newValue: z.unknown().optional(),
+        // A raw JSON fragment replaces the JS value when it would round.
+        oldValueJson: z.string().optional(),
+        newValueJson: z.string().optional(),
       })
     )
     .describe("List of differences"),
@@ -32,117 +43,134 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-interface Difference {
-  path: string;
-  type: "added" | "removed" | "changed" | "type_changed";
-  oldValue?: unknown;
-  newValue?: unknown;
-}
+type Difference = Output["differences"][number];
+type Side = "first" | "second";
 
-function getType(value: unknown): string {
-  if (value === null) return "null";
-  if (Array.isArray(value)) return "array";
-  return typeof value;
-}
-
-function compareObjects(
-  obj1: unknown,
-  obj2: unknown,
-  path: string = "$",
-  differences: Difference[] = []
-): Difference[] {
-  const type1 = getType(obj1);
-  const type2 = getType(obj2);
-
-  if (type1 !== type2) {
-    differences.push({
-      path,
-      type: "type_changed",
-      oldValue: obj1,
-      newValue: obj2,
-    });
-    return differences;
-  }
-
-  if (type1 === "object" && obj1 !== null && obj2 !== null) {
-    const record1 = obj1 as Record<string, unknown>;
-    const record2 = obj2 as Record<string, unknown>;
-    const allKeys = new Set([...Object.keys(record1), ...Object.keys(record2)]);
-
-    for (const key of allKeys) {
-      const newPath = `${path}.${key}`;
-      const hasKey1 = key in record1;
-      const hasKey2 = key in record2;
-
-      if (!hasKey1) {
-        differences.push({
-          path: newPath,
-          type: "added",
-          newValue: record2[key],
-        });
-      } else if (!hasKey2) {
-        differences.push({
-          path: newPath,
-          type: "removed",
-          oldValue: record1[key],
-        });
-      } else {
-        compareObjects(record1[key], record2[key], newPath, differences);
-      }
-    }
-  } else if (type1 === "array") {
-    const arr1 = obj1 as unknown[];
-    const arr2 = obj2 as unknown[];
-    const maxLen = Math.max(arr1.length, arr2.length);
-
-    for (let i = 0; i < maxLen; i++) {
-      const newPath = `${path}[${i}]`;
-      if (i >= arr1.length) {
-        differences.push({ path: newPath, type: "added", newValue: arr2[i] });
-      } else if (i >= arr2.length) {
-        differences.push({ path: newPath, type: "removed", oldValue: arr1[i] });
-      } else {
-        compareObjects(arr1[i], arr2[i], newPath, differences);
-      }
-    }
-  } else if (obj1 !== obj2) {
-    differences.push({
-      path,
-      type: "changed",
-      oldValue: obj1,
-      newValue: obj2,
-    });
-  }
-
-  return differences;
-}
-
-/**
- * Compares two JSON objects and returns differences.
- */
-function execute(input: Input): Output {
-  let parsed1: unknown;
-  let parsed2: unknown;
-
+function parseInput(source: string, side: Side): Node {
   try {
-    parsed1 = JSON.parse(input.input1);
-  } catch (err) {
+    return parseSourceTree(source, 100_000);
+  } catch (error) {
     throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON in first input: ${err instanceof Error ? err.message : "Parse error"}`,
+      code: error instanceof ToolExecutionError ? error.code : JSON_PARSE_ERROR,
+      message: `Cannot compare ${side} input: ${error instanceof Error ? error.message : "Invalid JSON"}`,
     });
   }
+}
 
-  try {
-    parsed2 = JSON.parse(input.input2);
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON in second input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
+function members(node: Node, side: Side): Map<string, Node> {
+  const fields = new Map<string, Node>();
+  for (const member of node.children ?? []) {
+    const [name, value] = member.children!;
+    const key = name!.value as string;
+    if (fields.has(key)) {
+      throw createToolError({
+        code: INPUT_INVALID_FORMAT,
+        message: `Duplicate key ${JSON.stringify(key)} in the ${side} input. Rename or remove one occurrence to compare unambiguously.`,
+      });
+    }
+    fields.set(key, value!);
+  }
+  return fields;
+}
+
+function raw(source: string, node: Node): string {
+  return source.slice(node.offset, node.offset + node.length);
+}
+
+// Added, removed or replaced objects also need duplicate-key and precision
+// checks. Continue checking siblings after a lossy number to catch duplicates.
+function canRoundTrip(source: string, node: Node, side: Side): boolean {
+  if (node.type === "number") {
+    return (
+      Number.isFinite(node.value) &&
+      sameDecimal(raw(source, node), String(node.value))
+    );
+  }
+  const children =
+    node.type === "object"
+      ? members(node, side).values()
+      : (node.children ?? []);
+  let exact = true;
+  for (const child of children) {
+    if (!canRoundTrip(source, child, side)) exact = false;
+  }
+  return exact;
+}
+
+function execute({ input1, input2 }: Input): Output {
+  const differences: Difference[] = [];
+  const entries: string[] = [];
+  let characters = 0;
+
+  function record(
+    path: string,
+    type: Difference["type"],
+    before?: Node,
+    after?: Node
+  ): void {
+    const diff: Difference = { path, type };
+    const fields = [`"path": ${JSON.stringify(path)}`, `"type": "${type}"`];
+    // Concatenate only strictly validated JSON values. These fragments preserve
+    // numbers even inside subtrees and in browsers without JSON.rawJSON.
+    if (before) {
+      const value = raw(input1, before);
+      fields.push(`"oldValue": ${value}`);
+      if (canRoundTrip(input1, before, "first"))
+        diff.oldValue = JSON.parse(value) as unknown;
+      else diff.oldValueJson = value;
+    }
+    if (after) {
+      const value = raw(input2, after);
+      fields.push(`"newValue": ${value}`);
+      if (canRoundTrip(input2, after, "second"))
+        diff.newValue = JSON.parse(value) as unknown;
+      else diff.newValueJson = value;
+    }
+    const entry = `    {\n      ${fields.join(",\n      ")}\n    }`;
+    // A long shared key can otherwise expand into gigabytes of repeated paths.
+    characters += entry.length;
+    if (characters > 10 * 1024 * 1024) {
+      throw createToolError({
+        code: LIMIT_SIZE,
+        message:
+          "The diff report exceeds 10 million characters. Compare smaller sections of these documents.",
+      });
+    }
+    entries.push(entry);
+    differences.push(diff);
   }
 
-  const differences = compareObjects(parsed1, parsed2);
+  function compare(path: string, left?: Node, right?: Node): void {
+    if (!left) return record(path, "added", undefined, right);
+    if (!right) return record(path, "removed", left);
+    if (left.type !== right.type)
+      return record(path, "type_changed", left, right);
+    if (left.type === "object") {
+      const a = members(left, "first");
+      const b = members(right, "second");
+      for (const key of new Set([...a.keys(), ...b.keys()])) {
+        const part = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key)
+          ? `.${key}`
+          : `[${JSON.stringify(key)}]`;
+        compare(path + part, a.get(key), b.get(key));
+      }
+    } else if (left.type === "array") {
+      const a = left.children ?? [];
+      const b = right.children ?? [];
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        compare(`${path}[${i}]`, a[i], b[i]);
+      }
+    } else if (
+      left.type === "number"
+        ? !sameDecimal(raw(input1, left), raw(input2, right))
+        : left.value !== right.value
+    ) {
+      record(path, "changed", left, right);
+    }
+  }
+
+  compare("$", parseInput(input1, "first"), parseInput(input2, "second"));
+  const identical = differences.length === 0;
   const summary = {
     added: differences.filter((d) => d.type === "added").length,
     removed: differences.filter((d) => d.type === "removed").length,
@@ -151,12 +179,10 @@ function execute(input: Input): Output {
     ).length,
     total: differences.length,
   };
-
-  return {
-    identical: differences.length === 0,
-    differences,
-    summary,
-  };
+  const list = identical ? "[]" : `[\n${entries.join(",\n")}\n  ]`;
+  const counts = JSON.stringify(summary, null, 2).replaceAll("\n", "\n  ");
+  const output = `{\n  "identical": ${identical},\n  "differences": ${list},\n  "summary": ${counts}\n}`;
+  return { output, identical, differences, summary };
 }
 
 /**
@@ -173,6 +199,12 @@ export const jsonDiff = defineTool({
     subgroup: "Core",
     tier: ToolTier.CLIENT,
     keywords: ["json", "diff", "compare", "difference", "merge"],
+    ui: {
+      inputLanguage: "json",
+      outputRenderer: "diff",
+      acceptedFileTypes: ["application/json", ".json"],
+      downloadFormat: "json",
+    },
     examples: [
       {
         title: "Changed Fields",

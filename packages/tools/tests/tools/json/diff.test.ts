@@ -1,15 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { jsonDiff } from "../../../src/tools/json/diff";
+import { jsonPathQuery } from "../../../src/tools/json/path-query";
 import { executeTool } from "../../../src/core/executor";
 import { ToolTier } from "../../../src/types";
 
 interface DiffOutput {
+  output: string;
   identical: boolean;
   differences: Array<{
     path: string;
     type: "added" | "removed" | "changed" | "type_changed";
     oldValue?: unknown;
     newValue?: unknown;
+    oldValueJson?: string;
+    newValueJson?: string;
   }>;
   summary: {
     added: number;
@@ -33,6 +37,167 @@ describe("jsonDiff", () => {
   });
 
   describe("execute", () => {
+    describe("exact values and paths", () => {
+      it.each([
+        ["9007199254740992", "9007199254740993"],
+        ["0.100000000000000001", "0.100000000000000002"],
+        ["-1e-1000", "0"],
+        ["1e9007199254740992", "1e9007199254740993"],
+      ])(
+        "distinguishes %s from %s and exports both tokens",
+        async (old, next) => {
+          const result = await executeTool<DiffOutput>(jsonDiff, {
+            input1: `{"id":${old}}`,
+            input2: `{"id":${next}}`,
+          });
+          expect(result.success).toBe(true);
+          if (!result.success) return;
+          expect(result.data).toMatchObject({
+            identical: false,
+            differences: [{ path: "$.id", type: "changed" }],
+            summary: { total: 1, changed: 1 },
+          });
+          expect(result.data.output).toContain(`"oldValue": ${old}`);
+          expect(result.data.output).toContain(`"newValue": ${next}`);
+          expect(JSON.parse(result.data.output)).toMatchObject({
+            identical: false,
+          });
+        }
+      );
+
+      it("compares magnitudes, decoded strings and object members independent of formatting", async () => {
+        const result = await executeTool<DiffOutput>(jsonDiff, {
+          input1:
+            '{"x":[-0.0,10.00,0.001230,1e9007199254740993],"y":"\\u0041"}',
+          input2: '{"y":"A","x":[0,1e+1,123e-5,10e9007199254740992]}',
+        });
+        expect(result).toMatchObject({
+          success: true,
+          data: { identical: true, differences: [] },
+        });
+      });
+
+      it("preserves large values inside added, removed and replaced subtrees", async () => {
+        const result = await executeTool<DiffOutput>(jsonDiff, {
+          input1: '{"removed":[9007199254740993],"a":1e700}',
+          input2: '{"added":{"id":9007199254740995},"a":"1e700"}',
+        });
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        expect(result.data.differences).toEqual([
+          {
+            path: "$.removed",
+            type: "removed",
+            oldValueJson: "[9007199254740993]",
+          },
+          {
+            path: "$.a",
+            type: "type_changed",
+            oldValueJson: "1e700",
+            newValue: "1e700",
+          },
+          {
+            path: "$.added",
+            type: "added",
+            newValueJson: '{"id":9007199254740995}',
+          },
+        ]);
+        expect(result.data.output).toContain('"oldValue": [9007199254740993]');
+        expect(result.data.output).toContain(
+          '"newValue": {"id":9007199254740995}'
+        );
+        expect(result.data.output).toContain('"oldValue": 1e700');
+        expect(result.data.output).toContain('"newValue": "1e700"');
+      });
+
+      it("returns unambiguous paths that JSON Path Query can select", async () => {
+        const input2 = JSON.stringify({
+          "a.b": 1,
+          a: { b: 2 },
+          "": 3,
+          'k"[]': 4,
+          "0": 5,
+        });
+        const result = await executeTool<DiffOutput>(jsonDiff, {
+          input1: '{"a":{"b":0}}',
+          input2,
+        });
+        expect(result.success).toBe(true);
+        if (!result.success) return;
+        const paths = result.data.differences.map((d) => d.path);
+        expect(new Set(paths).size).toBe(5);
+        for (const { path, newValue } of result.data.differences) {
+          const selected = await executeTool(
+            jsonPathQuery,
+            { input: input2 },
+            { query: path }
+          );
+          expect(selected).toMatchObject({
+            success: true,
+            data: { output: String(newValue) },
+          });
+        }
+      });
+
+      it("treats inherited names as ordinary own keys", async () => {
+        const result = await executeTool<DiffOutput>(jsonDiff, {
+          input1: '{"constructor":1,"toString":2}',
+          input2: '{"__proto__":3}',
+        });
+        expect(result).toMatchObject({
+          success: true,
+          data: {
+            differences: [
+              { path: "$.constructor", type: "removed", oldValue: 1 },
+              { path: "$.toString", type: "removed", oldValue: 2 },
+              { path: "$.__proto__", type: "added", newValue: 3 },
+            ],
+          },
+        });
+      });
+
+      it.each([
+        ['{"id":0,"\\u0069d":1}', "{}", "first"],
+        ["{}", '{"items":[1e400,{"id":0,"id":1}]}', "second"],
+      ])(
+        "rejects ambiguous duplicates with an input label",
+        async (input1, input2, side) => {
+          const result = await executeTool(jsonDiff, { input1, input2 });
+          expect(result.success).toBe(false);
+          if (!result.success) {
+            expect(result.error.code).toBe("INPUT_INVALID_FORMAT");
+            expect(result.error.message).toContain(
+              `Duplicate key "id" in the ${side} input`
+            );
+          }
+        }
+      );
+
+      it("bounds repeated paths in large reports", async () => {
+        const key = "x".repeat(12000);
+        const result = await executeTool(jsonDiff, {
+          input1: JSON.stringify({ [key]: [] }),
+          input2: JSON.stringify({
+            [key]: Array.from({ length: 1000 }, () => true),
+          }),
+        });
+        expect(result).toMatchObject({
+          success: false,
+          error: { code: "LIMIT_SIZE" },
+        });
+      });
+
+      it("matches the documented reports byte for byte", async () => {
+        for (const example of jsonDiff.meta.examples!) {
+          const result = await executeTool<DiffOutput>(jsonDiff, example.input);
+          expect(result).toMatchObject({
+            success: true,
+            data: { output: example.output },
+          });
+        }
+      });
+    });
+
     describe("identical JSON", () => {
       it("should detect identical objects", async () => {
         const result = await executeTool<DiffOutput>(jsonDiff, {
