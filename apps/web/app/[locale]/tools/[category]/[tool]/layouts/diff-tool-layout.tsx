@@ -107,6 +107,15 @@ export function DiffToolLayout({
 
       // For diff renderer, return structured data so DiffViewer gets original/modified
       if (ui.outputRenderer === "diff") {
+        if (tool.id === "json/diff" && typeof data.output === "string") {
+          // Keep the original documents for line highlighting, but export only
+          // the exact report. Parsing it again would round large numbers.
+          return {
+            original: parsed.input1,
+            modified: parsed.input2,
+            report: data.output,
+          };
+        }
         return { original: parsed.input1, modified: parsed.input2, ...data };
       }
 
