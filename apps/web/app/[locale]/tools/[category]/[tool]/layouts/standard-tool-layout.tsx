@@ -284,7 +284,15 @@ export function StandardToolLayout({
     return getToolDownload(tool.name, ui, outputLanguage);
   }, [tool.name, ui, outputLanguage, result]);
 
-  const handoff = useMemo(() => {
+  const followUpLabels: Record<string, string> = {
+    "math/prime-factorization": t("factorNumber"),
+    "csv/filter": t("filterRows"),
+    "csv/to-json": t("convertRows"),
+    "json/tree-viewer": t("exploreJson"),
+    "json/path-query": t("queryJson"),
+    "json/json-schema-validator-tool": t("validateExample"),
+  };
+  const handoff = useMemo<ToolHandoff | undefined>(() => {
     if (
       !result?.success ||
       result.sourceInput !== input ||
@@ -296,6 +304,27 @@ export function StandardToolLayout({
       return {
         destination: "math/prime-factorization",
         input: String(Number(input)),
+        options: {},
+      };
+    }
+    if (tool.id === "csv/to-json") {
+      return {
+        destination: "json/tree-viewer",
+        input: result.data,
+        options: {},
+      };
+    }
+    if (tool.id === "json/formatter" || tool.id === "json/tree-viewer") {
+      return {
+        destination: "json/path-query",
+        input: tool.id === "json/formatter" ? result.data : input,
+        options: { query: "$" },
+      };
+    }
+    if (tool.id === "json/json-schema-generator") {
+      return {
+        destination: "json/json-schema-validator-tool",
+        input: JSON.stringify({ input1: input, input2: result.data }),
         options: {},
       };
     }
@@ -478,18 +507,14 @@ export function StandardToolLayout({
           ) && " " + t("metadataAppearance")}
         </p>
       )}
-      {handoff && (
+      {current && handoff && (
         <div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => openHandoff(handoff)}
           >
-            {handoff.destination === "math/prime-factorization"
-              ? t("factorNumber")
-              : handoff.destination === "csv/filter"
-                ? t("filterRows")
-                : t("convertRows")}
+            {followUpLabels[handoff.destination]}
           </Button>
         </div>
       )}
