@@ -17,9 +17,11 @@ async function download(page: Page): Promise<string> {
 const expected = process.env.EXPECTED_RELEASE;
 if (expected) {
   test("the deployed build corresponds to the specified commit", async ({
-    request,
+    page,
   }) => {
-    const response = await request.get("/release.json", { maxRedirects: 0 });
+    const response = await page.goto("/release.json");
+    if (!response) throw new Error("Missing release response");
+    expect(response.request().redirectedFrom()).toBeNull();
     expect(response.status()).toBe(200);
     expect(await response.json()).toEqual({
       id: createHash("sha256").update(expected).digest("hex"),
@@ -46,9 +48,19 @@ test("the homepage hydrates and opens a tool from its search index", async ({
   const search = page.getByRole("searchbox", {
     name: "Search developer tools",
   });
+  const catalog = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/en/search-index.json",
+    { timeout: 15000 }
+  );
   await search.fill("extract a field from JSON");
+  expect((await catalog).status(), "Search catalog").toBe(200);
+  await expect(
+    page.locator("#home-tool-results a[data-home-tool]").first()
+  ).toHaveAttribute("href", "/en/tools/json/path-query", { timeout: 10000 });
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/en\/tools\/json\/path-query$/);
+  await expect(page).toHaveURL(/\/en\/tools\/json\/path-query$/, {
+    timeout: 15000,
+  });
   await expect(inputEditor(page).locator(".view-lines")).toBeVisible();
 });
 

@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+// Inspect the HTML a browser receives before hydration, without running
+// analytics, prefetching routes or loading editors on the sampled pages.
+test.use({ javaScriptEnabled: false });
+
 test("sitemap and sharing links use the direct public URL for each type of page", async ({
-  request,
   page,
 }) => {
-  const response = await request.get("/sitemap.xml", { maxRedirects: 0 });
+  const response = await page.goto("/sitemap.xml");
+  if (!response) throw new Error("Missing sitemap response");
+  expect(response.request().redirectedFrom()).toBeNull();
   expect(response.status()).toBe(200);
   const urls = await page.evaluate(
     (xml) => {
@@ -36,7 +41,9 @@ test("sitemap and sharing links use the direct public URL for each type of page"
   ] as const) {
     const url = "https://utils.live" + path;
     expect(urls).toContain(url);
-    const route = await request.get(path, { maxRedirects: 0 });
+    const route = await page.goto(path, { waitUntil: "domcontentloaded" });
+    if (!route) throw new Error("Missing response for " + path);
+    expect(route.request().redirectedFrom(), path).toBeNull();
     expect(route.status(), path).toBe(200);
     const tags = await page.evaluate(
       (html) => {

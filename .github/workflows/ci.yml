@@ -72,6 +72,18 @@ jobs:
       - name: Audit every exported URL and enforce tool size budgets
         run: python3 apps/web/scripts/check-export.py
       - run: pnpm --filter @utils-live/web exec playwright install --with-deps chromium
+      # Opt in when changing the release tests themselves. A PR normally
+      # exercises only its own export, since its features may not be live yet.
+      - name: Check the current live release from the runner before merging
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          contains(github.event.pull_request.body, '[check-live-site]')
+        timeout-minutes: 6
+        env:
+          EXPECTED_RELEASE: ${{ github.event.pull_request.base.sha }}
+          PLAYWRIGHT_BASE_URL: https://utils.live
+        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts --reporter=line
       - run: pnpm --filter @utils-live/web test:e2e
         env:
           PLAYWRIGHT_STATIC_EXPORT: "1"
