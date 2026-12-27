@@ -56,7 +56,9 @@
       "@babel/core@7.29.0": "7.29.19",
       "baseline-browser-mapping@2.10.12": "2.11.44",
       "mermaid>katex": "0.18.11",
-      "postcss-selector-parser@6.0.10": "6.1.6"
+      "postcss-selector-parser@6.0.10": "6.1.6",
+      "parse5@>=8 <8.1.1": "8.1.1",
+      "semver@6.3.1": "6.3.2"
     }
   },
   "lint-staged": {
