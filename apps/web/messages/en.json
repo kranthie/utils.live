@@ -143,6 +143,39 @@
     }
   },
   "tools": {
+    "csvColumns": {
+      "title": "Column types",
+      "reset": "Reset column types",
+      "hint": "Auto checks each value. Use Text for IDs and ZIP codes. Number removes leading zeros. Choices reset when you edit the CSV.",
+      "select": "Type for {name}",
+      "detected": "Detected {type}",
+      "auto": "Auto",
+      "text": "Text",
+      "number": "Number",
+      "boolean": "Boolean",
+      "mixed": "Mixed",
+      "empty": "Empty",
+      "range": "Columns {first}–{last} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "curl": {
+      "hint": "Paste one cURL command to inspect and edit the request locally.",
+      "edit": "Edit request",
+      "cancel": "Cancel",
+      "count": "{count, plural, one {# header} other {# headers}}",
+      "about": "Applying changes rewrites the cURL command using literal values. No request is sent. Check for credentials before sharing code.",
+      "method": "Method",
+      "url": "Request URL",
+      "headers": "Headers (one per line)",
+      "includeBody": "Include request body",
+      "body": "Request body",
+      "apply": "Apply to cURL",
+      "auth": "The code includes Basic credentials from -u.",
+      "tls": "The generated code keeps TLS verification enabled even with --insecure.",
+      "transport": "Redirect and compression behavior may depend on the client.",
+      "duplicates": "Some clients combine repeated header values. Check the generated code."
+    },
     "sriFile": {
       "mode": "SRI input mode",
       "textHint": "Pasted text is hashed as UTF-8. Choose Original file to include the exact bytes of a published asset.",
@@ -218,6 +251,9 @@
       "metadataRemoved": "Removed {bytes, number} bytes · {sections}",
       "noRemovableMetadata": "No removable metadata found.",
       "checkDigit": "Check digit",
+      "exploreJson": "Explore this JSON",
+      "queryJson": "Query this JSON",
+      "validateExample": "Test this schema with my data",
       "factorNumber": "Factor this number",
       "filterRows": "Filter these rows",
       "convertRows": "Convert filtered rows to JSON",
@@ -1009,7 +1045,7 @@
       },
       "to-json": {
         "name": "CSV to JSON",
-        "description": "Free online CSV to JSON converter — transform CSV data into a JSON array of objects instantly in your browser. No data is stored. Auto-detects numbers and booleans, supports custom delimiters and configurable indentation."
+        "description": "Convert CSV to JSON in your browser. Preview each column, keep ZIP codes and long IDs as text, and choose which values become numbers or booleans."
       },
       "to-yaml": {
         "name": "CSV to YAML",
@@ -1617,7 +1653,7 @@
     "api": {
       "curl-converter": {
         "name": "cURL Converter",
-        "description": "Free online cURL converter — transform cURL commands into fetch, axios, Python requests, Go, Rust, and PHP code instantly in your browser. No data is stored. Parses headers, authentication, request body, and all common cURL flags."
+        "description": "Convert cURL commands to JavaScript, Python requests, Go, Rust or PHP. Preview and edit the URL, method, headers and body locally without sending a request."
       },
       "openapi-viewer": {
         "name": "OpenAPI Viewer",

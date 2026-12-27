@@ -542,3 +542,151 @@ it("supports a lossless text conversion from the CSV filter", async () => {
     },
   });
 });
+
+describe("CSV column types", () => {
+  it("previews the source values and mixed types independently of overrides", async () => {
+    const result = await executeTool(
+      csvToJson,
+      {
+        input:
+          "zip,quantity,active,notes\n02108,05,TRUE,\n90210,06,false,\n90210,07,true,",
+        columnTypes: { 0: "text", 1: "number", 2: "boolean", 3: "text" },
+        previewStart: 0,
+      },
+      { indent: 0 }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        output:
+          '[{"zip":"02108","quantity":5,"active":true,"notes":""},{"zip":"90210","quantity":6,"active":false,"notes":""},{"zip":"90210","quantity":7,"active":true,"notes":""}]',
+        preview: {
+          total: 4,
+          columns: [
+            { name: "zip", inferred: "mixed", samples: ["02108", "90210"] },
+            { name: "quantity", inferred: "text", samples: ["05", "06"] },
+            { name: "active", inferred: "boolean", samples: ["TRUE", "false"] },
+            { name: "notes", inferred: "empty", samples: [] },
+          ],
+        },
+      },
+    });
+  });
+
+  it("can opt into individual types with global type detection off and no header", async () => {
+    const result = await executeTool(
+      csvToJson,
+      {
+        input: "17;False;2.50;\n18;true;3;12",
+        previewStart: 0,
+        columnTypes: { 1: "boolean", 2: "auto", 3: "number" },
+      },
+      { header: false, dynamicTyping: false, delimiter: ";", indent: 0 }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        output: '[["17",false,2.5,null],["18",true,3,12]]',
+        preview: {
+          columns: [
+            { name: "Column 1" },
+            { name: "Column 2" },
+            { name: "Column 3" },
+            { name: "Column 4" },
+          ],
+        },
+      },
+    });
+  });
+
+  it.each([
+    ["number", "9007199254740993"],
+    ["number", "0.1234567890123456789"],
+    ["number", "14 units"],
+    ["number", "+-2"],
+    ["number", "1e400"],
+    ["boolean", "1"],
+    ["boolean", "yes"],
+  ])(
+    "rejects %s coercion of %s with an actionable row and column",
+    async (type, cell) => {
+      const result = await executeTool(csvToJson, {
+        input: `name,field\n"one\ntwo",\nthree,${cell}`,
+        columnTypes: { 1: type },
+      });
+      expect(result.success).toBe(false);
+      if (!result.success)
+        expect(result.error.message).toMatch(
+          /Data row 2, column “field” requires .*Choose Text/
+        );
+    }
+  );
+
+  it("keeps the original column order for numeric and special names", async () => {
+    const result = await executeTool(
+      csvToJson,
+      {
+        input: "__proto__,8,2\n001,02,03",
+        columnTypes: { 1: "number" },
+        previewStart: 0,
+      },
+      { indent: 0 }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        output: '[{"2":"03","8":2,"__proto__":"001"}]',
+        preview: {
+          columns: [{ name: "__proto__" }, { name: "8" }, { name: "2" }],
+        },
+      },
+    });
+  });
+
+  it("limits the preview and sample lengths without truncating the actual export", async () => {
+    const input = Array.from({ length: 24 }, (_, i) =>
+      i === 12 ? "x".repeat(500) : "05"
+    ).join(",");
+    const result = await executeTool(
+      csvToJson,
+      {
+        input,
+        previewStart: 12,
+        columnTypes: { 0: "number", 23: "number" },
+      },
+      { header: false, indent: 0 }
+    );
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        preview: { start: 12, total: 24, pageSize: 12 },
+      },
+    });
+    if (!result.success) throw new Error(result.error.message);
+    const data = result.data as {
+      output: string;
+      preview: { columns: { samples: string[] }[] };
+    };
+    expect(data.preview.columns).toHaveLength(12);
+    expect(data.preview.columns[0]?.samples[0]).toBe("x".repeat(80) + "…");
+    expect(JSON.parse(data.output)).toEqual([
+      input.split(",").map((value, i) => (i === 0 || i === 23 ? 5 : value)),
+    ]);
+  });
+
+  it.each([
+    ["name,name\nx,y", /Duplicate headers/],
+    ["name,zip\nx,y,z", /Data row 1 has 3 fields/],
+  ] as const)(
+    "rejects ambiguous header mappings in %s",
+    async (input, message) => {
+      const result = await executeTool(
+        csvToJson,
+        { input, previewStart: 0 },
+        { delimiter: "," }
+      );
+      expect(result.success).toBe(false);
+      if (!result.success) expect(result.error.message).toMatch(message);
+    }
+  );
+});

@@ -2,8 +2,13 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
+import { useCsvColumns } from "@/hooks/use-csv-columns";
 import { useHydrated } from "@/hooks/use-hydrated";
-import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
+import type {
+  ToolMeta,
+  ToolUIConfig,
+  CsvPreview,
+} from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
 import { useRouter } from "@/i18n/navigation";
@@ -18,6 +23,15 @@ import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
 
+const CsvColumnTypes = dynamic(() =>
+  import("@/components/tools/csv-column-types").then((m) => m.CsvColumnTypes)
+);
+const CurlRequestPreview = dynamic(() =>
+  import("@/components/tools/curl-request-preview").then(
+    (m) => m.CurlRequestPreview
+  )
+);
+
 const JsonExplorer = dynamic(() =>
   import("@/components/tools/json-explorer").then((m) => m.JsonExplorer)
 );
@@ -25,6 +39,20 @@ const JsonExplorer = dynamic(() =>
 const RegexMatches = dynamic(() =>
   import("@/components/tools/regex-workspace").then((m) => m.RegexMatches)
 );
+
+function curlLanguage(target: unknown): string {
+  switch (target) {
+    case "python-requests":
+      return "python";
+    case "php-curl":
+      return "php";
+    case "go":
+    case "rust":
+      return target;
+    default:
+      return "javascript";
+  }
+}
 
 interface StandardToolLayoutProps {
   structuredInput: boolean;
@@ -55,7 +83,7 @@ export function StandardToolLayout({
   structuredInput,
   tool,
   ui,
-  options,
+  options: settings,
   inputLabel,
   outputLabel,
   exampleInput,
@@ -68,6 +96,8 @@ export function StandardToolLayout({
   const t = useTranslations("tools.shell");
   const router = useRouter();
   const [input, setInput] = useState("");
+  const csv = useCsvColumns(tool.id, input, settings);
+  const { options } = csv;
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
   const hasViews = regex || viewer || tool.id === "json/formatter";
@@ -111,7 +141,13 @@ export function StandardToolLayout({
           toolInstance,
           structuredInput
             ? (JSON.parse(inputText) as unknown)
-            : { input: inputText },
+            : tool.id === "csv/to-json"
+              ? {
+                  input: inputText,
+                  columnTypes: opts?.columnTypes,
+                  previewStart: opts?.previewStart ?? 0,
+                }
+              : { input: inputText },
           opts,
           signal
         );
@@ -145,6 +181,8 @@ export function StandardToolLayout({
       return {
         ...presentStandardResult(data),
         matchData: regex ? data : undefined,
+        csvPreview:
+          tool.id === "csv/to-json" ? (data.preview as CsvPreview) : undefined,
         removal,
         pointer,
         hasRows,
@@ -232,16 +270,29 @@ export function StandardToolLayout({
     [reset, regex]
   );
 
+  const curl = tool.id === "api/curl-converter";
+  const outputLanguage = curl
+    ? curlLanguage(options.target)
+    : (ui.outputLanguage ?? ui.inputLanguage);
+
   // Compute the download filename once per result so the timestamp reflects
   // when the output was produced, not when the component last rendered.
   // Intentional dep on `result`: the identity changes each execution, which
   // is when we want a fresh timestamp. `result` isn't otherwise read here.
   const download = useMemo(() => {
     void result;
-    return getToolDownload(tool.name, ui);
-  }, [tool.name, ui, result]);
+    return getToolDownload(tool.name, ui, outputLanguage);
+  }, [tool.name, ui, outputLanguage, result]);
 
-  const handoff = useMemo(() => {
+  const followUpLabels: Record<string, string> = {
+    "math/prime-factorization": t("factorNumber"),
+    "csv/filter": t("filterRows"),
+    "csv/to-json": t("convertRows"),
+    "json/tree-viewer": t("exploreJson"),
+    "json/path-query": t("queryJson"),
+    "json/json-schema-validator-tool": t("validateExample"),
+  };
+  const handoff = useMemo<ToolHandoff | undefined>(() => {
     if (
       !result?.success ||
       result.sourceInput !== input ||
@@ -253,6 +304,27 @@ export function StandardToolLayout({
       return {
         destination: "math/prime-factorization",
         input: String(Number(input)),
+        options: {},
+      };
+    }
+    if (tool.id === "csv/to-json") {
+      return {
+        destination: "json/tree-viewer",
+        input: result.data,
+        options: {},
+      };
+    }
+    if (tool.id === "json/formatter" || tool.id === "json/tree-viewer") {
+      return {
+        destination: "json/path-query",
+        input: tool.id === "json/formatter" ? result.data : input,
+        options: { query: "$" },
+      };
+    }
+    if (tool.id === "json/json-schema-generator") {
+      return {
+        destination: "json/json-schema-validator-tool",
+        input: JSON.stringify({ input1: input, input2: result.data }),
         options: {},
       };
     }
@@ -315,12 +387,23 @@ export function StandardToolLayout({
         options={viewer ? options : undefined}
       />
     ) : null);
+  // Keep the source preview mounted during a type change, including when an
+  // invalid override prevents a JSON download.
+  const preview =
+    (current?.success ? run?.data?.csvPreview : undefined) ??
+    csv.selection?.preview;
   const selectedRows =
     current?.success && run?.data?.hasRows ? current.data : undefined;
   const removal = current?.success ? run?.data?.removal : undefined;
   const pointer = current?.success ? run?.data?.pointer : undefined;
   return (
     <>
+      {curl && (
+        <CurlRequestPreview
+          source={input === debouncedInput ? input : ""}
+          onApply={handleInputChange}
+        />
+      )}
       <div className="md:h-[calc(100vh-380px)] md:max-h-[700px] md:min-h-[400px]">
         <ToolLayout
           tool={{
@@ -362,7 +445,7 @@ export function StandardToolLayout({
             interactiveView={interactiveView}
             result={current}
             rendererType={ui.outputRenderer}
-            language={ui.outputLanguage ?? ui.inputLanguage}
+            language={outputLanguage}
             isLoading={isExecuting || isDebouncing}
             isAutoMode
             htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
@@ -372,6 +455,15 @@ export function StandardToolLayout({
           />
         </ToolLayout>
       </div>
+      {preview && preview.columns.length > 0 && (
+        <CsvColumnTypes
+          preview={preview}
+          defaultType={settings.dynamicTyping === false ? "text" : "auto"}
+          types={csv.selection?.types}
+          onChange={csv.onChange}
+          error={current?.error?.message}
+        />
+      )}
       {pointer !== undefined && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <div
@@ -415,18 +507,14 @@ export function StandardToolLayout({
           ) && " " + t("metadataAppearance")}
         </p>
       )}
-      {handoff && (
+      {current && handoff && (
         <div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => openHandoff(handoff)}
           >
-            {handoff.destination === "math/prime-factorization"
-              ? t("factorNumber")
-              : handoff.destination === "csv/filter"
-                ? t("filterRows")
-                : t("convertRows")}
+            {followUpLabels[handoff.destination]}
           </Button>
         </div>
       )}

@@ -131,6 +131,10 @@ export function getFileExtension(lang: string): string {
     html: ".html",
     css: ".css",
     javascript: ".js",
+    python: ".py",
+    go: ".go",
+    rust: ".rs",
+    php: ".php",
     typescript: ".ts",
     markdown: ".md",
     sql: ".sql",
@@ -150,13 +154,12 @@ const downloadMimeTypes = {
 
 export function getToolDownload(
   toolName: string,
-  ui: ToolUIConfig
+  ui: ToolUIConfig,
+  language: string = ui.outputLanguage ?? ui.inputLanguage
 ): { filename: string; mimeType: string } {
   const slug = toolName.toLowerCase().replace(/\s+/g, "-");
   const format = ui.downloadFormat;
-  const extension = format
-    ? `.${format}`
-    : getFileExtension(ui.outputLanguage ?? ui.inputLanguage);
+  const extension = format ? `.${format}` : getFileExtension(language);
   return {
     filename: `${slug}-output-${Date.now()}${extension}`,
     mimeType: format ? downloadMimeTypes[format] : "text/plain",
