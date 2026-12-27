@@ -103,6 +103,86 @@ Jane;25`;
       }
     });
 
+    it("keeps identifiers and date strings alongside typed quantities and booleans", async () => {
+      const result = await executeTool(
+        csvToJson,
+        {
+          input:
+            'zip,id,phone,created,quantity,active\n"02108",9007199254740993,+441234567890,2026-03-01T14:00:00-05:00,5,true',
+        },
+        { indent: 0 }
+      );
+
+      expect(result).toMatchObject({
+        success: true,
+        data: {
+          output:
+            '[{"zip":"02108","id":"9007199254740993","phone":"+441234567890","created":"2026-03-01T14:00:00-05:00","quantity":5,"active":true}]',
+        },
+      });
+    });
+
+    it("only converts numbers that round-trip without rounding or changing sign", async () => {
+      const result = await executeTool(
+        csvToJson,
+        {
+          input:
+            "9007199254740991,9007199254740992,-9007199254740993,-0,0\n1.25e-3,2.50,3.14159265358979323846,1e-400,1e400",
+        },
+        { header: false, indent: 0 }
+      );
+
+      expect(result).toMatchObject({
+        success: true,
+        data: {
+          output:
+            '[[9007199254740991,"9007199254740992","-9007199254740993","-0",0],[0.00125,2.5,"3.14159265358979323846","1e-400","1e400"]]',
+          rowCount: 2,
+          columnCount: 5,
+        },
+      });
+    });
+
+    it("respects trimming preferences before inferring types", async () => {
+      const input = { input: " 0007 ; 5 ; TRUE ;FALSE" };
+      const options = { header: false, delimiter: ";", indent: 0 };
+      expect(await executeTool(csvToJson, input, options)).toMatchObject({
+        success: true,
+        data: { output: '[["0007",5,true,false]]' },
+      });
+      expect(
+        await executeTool(csvToJson, input, { ...options, trimValues: false })
+      ).toMatchObject({
+        success: true,
+        data: { output: '[[" 0007 "," 5 "," TRUE ",false]]' },
+      });
+      expect(
+        await executeTool(csvToJson, input, {
+          ...options,
+          dynamicTyping: false,
+        })
+      ).toMatchObject({
+        success: true,
+        data: { output: '[["0007","5","TRUE","FALSE"]]' },
+      });
+    });
+
+    it("preserves a standalone column of padded codes without requiring a delimiter", async () => {
+      const result = await executeTool(
+        csvToJson,
+        { input: "zip\n02108\n00000" },
+        { indent: 0 }
+      );
+      expect(result).toMatchObject({
+        success: true,
+        data: {
+          output: '[{"zip":"02108"},{"zip":"00000"}]',
+          columnCount: 1,
+          rowCount: 2,
+        },
+      });
+    });
+
     it("should disable dynamic typing when set to false", async () => {
       const result = await executeTool(
         csvToJson,
