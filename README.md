@@ -125,6 +125,8 @@ The tools test suite executes each published example with its own options and va
 
 On pushes to `main`, CI waits for Cloudflare Pages to report success for that commit. It checks the build identifier at `/release.json` and runs the homepage, mobile CSV download, JSON comparison and page link tests on production. A failure marks the build red and requires investigation. No rollback is performed automatically.
 
+Include `[check-preview]` in a same-repository PR description before pushing to run the same browser checks against that commit's Cloudflare preview. The homepage must open the expected tool even if the public search catalog returns HTTP 403. In that case, CI warns and verifies the fallback using the bundled English tool names and descriptions.
+
 ## i18n — Translation Pipeline
 
 UI strings live in `apps/web/messages/en.json`. To generate a translated locale file, run the AI translation script:

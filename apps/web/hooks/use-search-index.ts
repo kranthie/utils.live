@@ -28,6 +28,11 @@ async function load(locale: string, retry = false): Promise<void> {
   publish(locale, "loading");
   try {
     const response = await fetch(`/${locale}/search-index.json`);
+    if (locale === "en" && response.status === 403) {
+      const { englishSearchFallback } = await import("@/lib/search-fallback");
+      publish(locale, englishSearchFallback);
+      return;
+    }
     if (!response.ok) throw new Error("Search index unavailable");
     const data = (await response.json()) as SearchIndex;
     if (!Array.isArray(data?.tools) || !Array.isArray(data?.categories)) {

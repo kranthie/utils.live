@@ -17,9 +17,11 @@ async function download(page: Page): Promise<string> {
 const expected = process.env.EXPECTED_RELEASE;
 if (expected) {
   test("the deployed build corresponds to the specified commit", async ({
-    request,
+    page,
   }) => {
-    const response = await request.get("/release.json", { maxRedirects: 0 });
+    const response = await page.goto("/release.json");
+    if (!response) throw new Error("Missing release response");
+    expect(response.request().redirectedFrom()).toBeNull();
     expect(response.status()).toBe(200);
     expect(await response.json()).toEqual({
       id: createHash("sha256").update(expected).digest("hex"),
@@ -27,15 +29,14 @@ if (expected) {
   });
 }
 
-// This file runs against the static export on PRs and production on main.
+// This file runs against the static export, Cloudflare previews and production.
 // Use synthetic data, suppress analytics and never call an external API.
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/analytics", (route) =>
-    route.fulfill({ status: 204 })
-  );
-  await page.route("**/cdn-cgi/rum**", (route) =>
-    route.fulfill({ status: 204 })
-  );
+  // Keep the browser's normal HTTP cache and resource loading. Request
+  // interception disables the cache for the entire page, including search.
+  await page.addInitScript(() => {
+    navigator.sendBeacon = () => true;
+  });
 });
 
 test("the homepage hydrates and opens a tool from its search index", async ({
@@ -46,9 +47,26 @@ test("the homepage hydrates and opens a tool from its search index", async ({
   const search = page.getByRole("searchbox", {
     name: "Search developer tools",
   });
+  const catalog = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/en/search-index.json",
+    { timeout: 15000 }
+  );
   await search.fill("extract a field from JSON");
+  const responseIndex = await catalog;
+  if (responseIndex.status() === 403 && process.env.PLAYWRIGHT_BASE_URL) {
+    console.warn(
+      "::warning::Search index returned HTTP 403. Checking the bundled catalog and navigation."
+    );
+  } else {
+    expect(responseIndex.status(), "Search catalog").toBe(200);
+  }
+  await expect(
+    page.locator("#home-tool-results a[data-home-tool]").first()
+  ).toHaveAttribute("href", "/en/tools/json/path-query", { timeout: 10000 });
   await search.press("Enter");
-  await expect(page).toHaveURL(/\/en\/tools\/json\/path-query$/);
+  await expect(page).toHaveURL(/\/en\/tools\/json\/path-query$/, {
+    timeout: 15000,
+  });
   await expect(inputEditor(page).locator(".view-lines")).toBeVisible();
 });
 
@@ -83,4 +101,36 @@ test("both JSON editors execute in the deployed browser bundle", async ({
   const report = await download(page);
   expect(report).toMatch(/"oldValue":\s*9007199254740992\b/);
   expect(report).toMatch(/"newValue":\s*9007199254740993\b/);
+});
+
+test("a blocked catalog still supports task search on the homepage and in the palette", async ({
+  page,
+}) => {
+  let attempts = 0;
+  await page.route("**/api/search-outcome/**", (route) =>
+    route.fulfill({ status: 204 })
+  );
+  await page.route("**/en/search-index.json", async (route) => {
+    attempts++;
+    await route.fulfill({
+      status: 403,
+      contentType: "text/html",
+      body: "Forbidden",
+    });
+  });
+  await page.goto("/en");
+  const input = page.getByRole("searchbox", { name: "Search developer tools" });
+  await input.fill("extract a field from JSON");
+  const first = page.locator("#home-tool-results a[data-home-tool]").first();
+  await expect(first).toHaveAttribute("href", "/en/tools/json/path-query");
+  await input.press("ControlOrMeta+k");
+  const dialog = page.getByRole("dialog", { name: "Search tools" });
+  await dialog.getByRole("combobox").fill("next cron run");
+  await expect(dialog.getByRole("option").first()).toContainText(
+    "Cron Next Runs"
+  );
+  await page.keyboard.press("Escape");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/en\/tools\/json\/path-query$/);
+  expect(attempts).toBe(1);
 });
