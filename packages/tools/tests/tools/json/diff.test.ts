@@ -6,9 +6,11 @@ import { ToolTier } from "../../../src/types";
 
 interface DiffOutput {
   output: string;
+  patch: string;
   identical: boolean;
   differences: Array<{
     path: string;
+    pointer: string;
     type: "added" | "removed" | "changed" | "type_changed";
     oldValue?: unknown;
     newValue?: unknown;
@@ -87,17 +89,21 @@ describe("jsonDiff", () => {
         expect(result.data.differences).toEqual([
           {
             path: "$.removed",
+            pointer: "/removed",
             type: "removed",
             oldValueJson: "[9007199254740993]",
           },
           {
             path: "$.a",
+            pointer: "/a",
             type: "type_changed",
             oldValueJson: "1e700",
             newValue: "1e700",
+            newValueJson: '"1e700"',
           },
           {
             path: "$.added",
+            pointer: "/added",
             type: "added",
             newValueJson: '{"id":9007199254740995}',
           },
@@ -195,6 +201,101 @@ describe("jsonDiff", () => {
             data: { output: example.output },
           });
         }
+      });
+    });
+
+    describe("JSON Patch", () => {
+      async function compare(
+        input1: string,
+        input2: string
+      ): Promise<DiffOutput> {
+        const result = await executeTool<DiffOutput>(jsonDiff, {
+          input1,
+          input2,
+        });
+        if (!result.success) throw new Error(result.error.message);
+        return result.data;
+      }
+
+      it("escapes pointer tokens separately from JSON string escaping", async () => {
+        const key = 'a/"b~1';
+        const original = { [key]: { "": "old" } };
+        const modified = { [key]: { "": "new", "~": 2 } };
+        const { patch, differences } = await compare(
+          JSON.stringify(original),
+          JSON.stringify(modified)
+        );
+        expect(differences.map((d) => d.pointer)).toEqual([
+          '/a~1"b~01/',
+          '/a~1"b~01/~0',
+        ]);
+        expect(JSON.parse(patch)).toEqual([
+          { op: "replace", path: '/a~1"b~01/', value: "new" },
+          { op: "add", path: '/a~1"b~01/~0', value: 2 },
+        ]);
+      });
+
+      it("keeps the empty root pointer distinct from an empty key and supports null", async () => {
+        const root = await compare('{"a":1}', "null");
+        expect(root.differences[0]?.pointer).toBe("");
+        expect(JSON.parse(root.patch)).toEqual([
+          { op: "replace", path: "", value: null },
+        ]);
+        const field = await compare("{}", '{"":null}');
+        expect(JSON.parse(field.patch)).toEqual([
+          { op: "add", path: "/", value: null },
+        ]);
+      });
+
+      it("applies nested array operations sequentially without shifting later indices", async () => {
+        const original = [[0, 1, 2, 3], [4], [5], [6]];
+        const modified = [[7], [4, 8, 9]];
+        const { patch } = await compare(
+          JSON.stringify(original),
+          JSON.stringify(modified)
+        );
+        const operations = JSON.parse(patch) as Array<{
+          op: "replace" | "add" | "remove";
+          path: string;
+          value?: number;
+        }>;
+        for (const { op, path, value } of operations) {
+          const indices = path.slice(1).split("/").map(Number);
+          const index = indices.pop()!;
+          const parent: unknown[] = indices.length
+            ? original[indices[0]!]!
+            : original;
+          expect(index).toBeLessThanOrEqual(
+            parent.length - (op === "add" ? 0 : 1)
+          );
+          if (op === "remove") parent.splice(index, 1);
+          else if (op === "add") parent.splice(index, 0, value);
+          else parent[index] = value;
+        }
+        expect(original).toEqual(modified);
+      });
+
+      it("keeps exact displayed and exported numbers, escapes and nested literals", async () => {
+        const { patch, differences } = await compare(
+          '{"id":9007199254740992,"items":[]}',
+          '{"id":9007199254740993,"items":[{"v":1.0000000000000001,"s":"\\u0041"}]}'
+        );
+        expect(differences[0]).toMatchObject({
+          oldValueJson: "9007199254740992",
+          newValueJson: "9007199254740993",
+        });
+        expect(patch).toContain('"value": 9007199254740993');
+        expect(patch).toContain(
+          '"value": {"v":1.0000000000000001,"s":"\\u0041"}'
+        );
+      });
+
+      it("does not patch formatting or key-order changes", async () => {
+        const { patch } = await compare(
+          '{"x":0.10, "y":1}',
+          '{"y":1,"x":1e-1}'
+        );
+        expect(patch).toBe("[]");
       });
     });
 
