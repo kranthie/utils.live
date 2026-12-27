@@ -1,0 +1,27 @@
+// Public test data only. The P-256 public key belongs to the demo CSR and
+// expired certificate. The RSA pair was generated solely for this example.
+// Its private parameters are published here. Never use it for real messages.
+export const demoPublicPem = `-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAED1ne+0IHFCtH2Iogc2zJsPN+Xx6f
+ZzDuW4nHAhwPzFQRFvPeCcWDU9QdErXcdlf8g5swMefMHFdFB1yIrk8Qww==
+-----END PUBLIC KEY-----`;
+
+export const demoRsaPublic = {
+  kid: "public-demo-only",
+  kty: "RSA",
+  n: "pIJ3tR2ZUQslepXkKSdWNscU8V863l_CkHHxUGc-la6DRZNgtMipwyNH0ZEl--cCJF3hsOJ1jJckE5vYHbRinhoxshHa8vCRvNLhX-agy7M-S8sZOTnSqORJRWypJeDfGtaSLz_njmI5-iUtClWTJfyPgF5EZX26yeIFqPEw_zM1D1Z_E52EXSE0ZaUVMYuLmSaGJ1aVaQW1MJximE1UPbrPXWMgE8a6rDISyl3VNOC0_GpFWu0zD7G-sb8a1kNdm6lLOfQahEzOudKQHNfx9lq4ehTHLw-luuV69ghzn7sOUGTuwsMV9uQLIufAHXj3lrRb27jvNanDhhOQYcO0lQ",
+  e: "AQAB",
+};
+
+export const demoRsaPrivate = {
+  ...demoRsaPublic,
+  d: "DZ8MOeJ0RXiv4aqjvGuYe3XNobRh9l6FSJACrDFhm3kFFLT2ACoQR7XLYR-3U9hQvgGe_xYqfQRZCp2auKTtDcxl79RY0HOZDEKFbOXL9mnblIuBxbz9rhnO3lEiX_OdYtvAOWooFQru5CvWraEgdg1SNXhjXz2Yl9WKOe7p62toR79Zoh_pm7fCVQgLQt9-ACX3yUf9bwHL6pDgshSDAKCeoq7MlhdDisKWbetJXBOPsbl_XoHuXXJpykPT7cfK1emfxCl5uMNuC9bQoDBN-iybjjX7ANC42LWVMlqBxMeDkm4pQ3oUu2hKpdqxTdJ9T-vsq97FwnGrxIArOxcEkQ",
+  p: "0ApUh-ZV11uaEii6ZYZn8TDHfLY3TF-47uQLFb-wd3a7ssPBH9nZDNWzM6sL2jg9NQe7O97HH41ntoieql4HAi4evIVn2HZzDqkQ8NRXZ023rgGzFso_t3UHabJAp8szLU84X9HSQIdSp7Q007CxrBVj04dFF2JjUh2zvU8HpeU",
+  q: "ym8jGtj3IF_KARYrwaiUX39D4sneOPgJwokOxxQt3h6F5w9ffiRWIzZRJgNEeYlo2bcqC7CyetbgIv7o7Uk5wslAJMO4MFoClS5WtLaId6PDCxeT0N5qQeuZK6CxbL95BXiHG9Hc1TFPNHILUDHlZioDzqL9Dtm82qybQ5TF6PE",
+  dp: "S8XXcAAm9993SHHpIh1IMoLvxa6giYK72tbYar18yqZGSyAdcTppYdFcCc-c64hcUrpUKcREhmt8gPFVyPuiVdryevukDSVnVsmhT_YnN4sJAanAzuYvOuS3JHo2LmdGZpRaFhxYFgSzyD1MmGXc8K6Bw4ObWJ8PSdNjqenlATk",
+  dq: "xDNpQ9kr1B3jLKBvcnhQriosAsAC-RY2Z2ztfLgrKJBO2b8Fn73aGrDHf99E28L5c6JaRxBQPEzM2j5URb9mE0t5NujXOU3UGQDbmrUbmVGIddS5OISJWjDduPI7ZJpD0rCZyrXhomPzT3KFUom5vAZWwE0qld0ldJA8wAiOtRE",
+  qi: "tgQiSjT4n9hPg_hejNtAwZjKigt1QpTe9bicGZNtSnwtlm5MXcTMk9J5RpYHuh2e0AKlVtaiXdb5jyCg_qJeQuUYS1EibrwzvVqUIbOiKEMvFDWndPwLQCXQb-z4_vke6ngs4UmlRStZzrWGUKoQibQjAr5bJ2LaGqjtGfTEJow",
+};
+
+export const demoRsaCiphertext =
+  "YDoTnHc6QrkhvHjB2CONklObb1XZCyHxkzmSzU3E0edEH3rXy/hUaisYHXlu66gD8P/LffScUCAcSIyWiO1WP7nmpv+8sj1uq5Td3rjhfuWQoEN/83Grt+RwTOkgeHS5PsgVUQo9EHlAQisTF7ZqFj9gQcHslJKKkC0eEyvVTWdCsOjBk1C0Bno19fVbVmOGMcrHtdX5A9HdcGD+qiZ0L+zs5EMkL4M9ciyVTls3eNfsaLFu2byuXqgxNfoWAskBz0sErneEY2wS1IYdvmaMmt5sd+2q4dZ4cdb5aXWu4vlLDDTdRBBSTauPUXpfXwuPCj22dj2oj6ThDSuMF8TEgA==";

@@ -96,12 +96,26 @@ export const csrDecoder = defineTool({
     icon: "FileKey",
     examples: [
       {
-        title: "Decode CSR",
-        description: "Decode a PEM-encoded Certificate Signing Request",
-        input:
-          "-----BEGIN CERTIFICATE REQUEST-----\nMIIBhTCB7wIBAD... (paste full PEM)\n-----END CERTIFICATE REQUEST-----",
-        output:
-          "(Decoded CSR details — paste a full PEM-encoded CSR to see subject, key algorithm, and signature info)",
+        title: "Inspect a certificate request",
+        description:
+          "Find the subject and public key algorithm in a demo request for demo.invalid.",
+        input: `-----BEGIN CERTIFICATE REQUEST-----
+MIHQMHkCAQAwFzEVMBMGA1UEAwwMZGVtby5pbnZhbGlkMFkwEwYHKoZIzj0CAQYI
+KoZIzj0DAQcDQgAED1ne+0IHFCtH2Iogc2zJsPN+Xx6fZzDuW4nHAhwPzFQRFvPe
+CcWDU9QdErXcdlf8g5swMefMHFdFB1yIrk8Qw6AAMAoGCCqGSM49BAMCA0cAMEQC
+IA7I9tUA7hO8XDAFh6RuqDHl0t+DFl0DV3KXU9BOs9cYAiA5lYPjtOwc0Fl8Ssc8
+fuHb4RVnIu0Z99iYzQyN/F9eHw==
+-----END CERTIFICATE REQUEST-----`,
+        output: `=== Certificate Signing Request ===
+Total size: 211 bytes
+
+Subject:
+  Common Name (CN): demo.invalid
+
+Algorithms/OIDs found:
+  Common Name (CN) (2.5.4.3)
+  EC Public Key (1.2.840.10045.2.1)
+  P-256 (prime256v1) (1.2.840.10045.3.1.7)`,
       },
     ],
   },

@@ -43,14 +43,16 @@ export const aesDecrypt = defineTool({
     icon: "Unlock",
     examples: [
       {
-        title: "Decrypt Message",
-        description: "Decrypt AES-GCM ciphertext using the original password",
+        title: "Decrypt an AES-GCM example",
+        description:
+          "Use the public demo password to read this AES-256-GCM message. Never reuse the password.",
         input: {
-          input: "(Base64-encoded ciphertext from AES-GCM Encrypt)",
-          key: "MySecretKey123!",
+          input:
+            "BoaK8njuNJmFWxaVPkjv2Fj4tLKJYd1F/iQqUaFPo/LmX79geBnMQ7eiDejc/knDnARelG/NSv2399VTfntRrw==",
+          key: "public-demo-only",
         },
-        output:
-          "(Decrypted plaintext — requires valid Base64 ciphertext from AES-GCM Encrypt with the correct key)",
+        options: { keySize: "256" },
+        output: "Hello from the demo!",
       },
     ],
   },

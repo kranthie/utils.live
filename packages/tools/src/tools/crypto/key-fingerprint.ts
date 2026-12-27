@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { demoPublicPem } from "./demo-material";
 
 const inputSchema = z.object({
   input: z.string().describe("Public key in PEM or JWK format"),
@@ -23,12 +24,18 @@ export const keyFingerprint = defineTool({
     icon: "Fingerprint",
     examples: [
       {
-        title: "PEM Key Fingerprint",
-        description: "Calculate SHA-256 and SHA-1 fingerprints of a public key",
-        input:
-          "-----BEGIN PUBLIC KEY-----\nMIIBIjANBg... (paste full PEM)\n-----END PUBLIC KEY-----",
-        output:
-          "(SHA-256 and SHA-1 fingerprints — paste a full PEM or JWK public key to compute fingerprints)",
+        title: "Compare key fingerprints",
+        description:
+          "Compute SHA-256 and SHA-1 fingerprints of the demo public key.",
+        input: demoPublicPem,
+        output: `=== Key Fingerprints ===
+Key size: 91 bytes
+
+SHA-256: 8C:53:BD:05:E1:CA:DF:61:D8:69:58:EE:28:AA:7B:9D:04:66:F6:5A:57:82:FA:83:F8:B4:E7:84:26:FA:BC:8B
+SHA-256 (hex): 8c53bd05e1cadf61d86958ee28aa7b9d0466f65a5782fa83f8b4e78426fabc8b
+
+SHA-1: CB:EC:A5:30:B4:B3:36:B2:71:62:90:D7:81:EF:E5:5A:90:B3:99:8B
+SHA-1 (hex): cbeca530b4b336b2716290d781efe55a90b3998b`,
       },
     ],
   },

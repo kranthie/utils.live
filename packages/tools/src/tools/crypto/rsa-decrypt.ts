@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { demoRsaPrivate, demoRsaCiphertext } from "./demo-material";
 
 const inputSchema = z.object({
   input: z.string().describe("Base64-encoded ciphertext to decrypt"),
@@ -31,14 +32,14 @@ export const rsaDecrypt = defineTool({
     icon: "Unlock",
     examples: [
       {
-        title: "RSA Decrypt",
-        description: "Decrypt RSA-OAEP ciphertext using the private key",
+        title: "Decrypt an RSA-OAEP example",
+        description:
+          "The demo private key is public. Use it only for this example or the matching RSA-OAEP Encrypt example.",
         input: {
-          input: "(Base64-encoded ciphertext)",
-          privateKey: '{"kty":"RSA","n":"...","e":"AQAB","d":"..."}',
+          input: demoRsaCiphertext,
+          privateKey: JSON.stringify(demoRsaPrivate),
         },
-        output:
-          "(Decrypted plaintext — requires valid Base64 ciphertext from RSA-OAEP Encrypt with the matching private key)",
+        output: "Hello from the demo!",
       },
     ],
   },

@@ -9,6 +9,7 @@
   ],
   "tasks": {
     "build": {
+      "env": ["CF_PAGES_COMMIT_SHA", "GITHUB_SHA"],
       "dependsOn": ["^build"],
       "inputs": [
         "src/**",
@@ -17,6 +18,9 @@
         "lib/**",
         "hooks/**",
         "styles/**",
+        "messages/**",
+        "public/**",
+        "scripts/**",
         "**/*.css",
         "tsconfig.json",
         "tsconfig.build.json",
@@ -39,6 +43,9 @@
         "components/**",
         "lib/**",
         "hooks/**",
+        "e2e/**",
+        "__tests__/**",
+        "tests/**",
         "eslint.config.*"
       ]
     },
@@ -50,6 +57,8 @@
         "components/**",
         "lib/**",
         "hooks/**",
+        "e2e/**",
+        "__tests__/**",
         "tsconfig.json",
         "tsconfig.build.json"
       ]
@@ -59,6 +68,8 @@
       "inputs": [
         "src/**",
         "tests/**",
+        "__tests__/**",
+        "messages/**",
         "app/**",
         "components/**",
         "lib/**",
@@ -72,6 +83,8 @@
       "inputs": [
         "src/**",
         "tests/**",
+        "__tests__/**",
+        "messages/**",
         "app/**",
         "components/**",
         "lib/**",
