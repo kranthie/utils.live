@@ -6,7 +6,14 @@ import type { JsonChange } from "@/components/tools/json-changes";
 import { useTranslations } from "next-intl";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { ToolTier } from "@utils-live/tools/constants";
-import { DualInputLayout } from "@/components/tools/dual-input-layout";
+import {
+  DualInputLayout,
+  type GoToInput,
+} from "@/components/tools/dual-input-layout";
+import {
+  SchemaReport,
+  type SchemaResult,
+} from "@/components/tools/schema-report";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -58,6 +65,7 @@ export function DiffToolLayout({
   const jsonDiff = tool.id === "json/diff";
   const [view, setView] = useState<(typeof views)[number]>("Lines");
   const validatesData = tool.id === "json/json-schema-validator-tool";
+  const navigate = useRef<GoToInput>(null);
   const [input1, setInput1] = useState("");
   const [input2, setInput2] = useState("");
 
@@ -123,6 +131,9 @@ export function DiffToolLayout({
 
       const data = result.data as Record<string, unknown>;
 
+      if (tool.id === "json/json-schema-validator-tool")
+        return data as unknown as SchemaResult;
+
       // For diff renderer, return structured data so DiffViewer gets original/modified
       if (ui.outputRenderer === "diff") {
         if (tool.id === "json/diff" && typeof data.output === "string") {
@@ -176,10 +187,22 @@ export function DiffToolLayout({
       ? result
       : null;
 
+  const report =
+    validatesData && current?.success
+      ? (current.data as SchemaResult)
+      : undefined;
   const comparison =
     jsonDiff && current?.success ? (current.data as JsonComparison) : undefined;
   const patch = view === "JSON Patch" ? comparison?.patch : undefined;
   const displayed = useMemo(() => {
+    if (report && current)
+      return {
+        ...current,
+        validation: {
+          valid: report.valid,
+          diagnostic: report.errors[0]?.message,
+        },
+      };
     if (!current || patch === undefined) return current;
     return {
       ...current,
@@ -189,7 +212,7 @@ export function DiffToolLayout({
         outputSize: new TextEncoder().encode(patch).length,
       },
     };
-  }, [current, patch]);
+  }, [current, patch, report]);
 
   // Store latest values in refs to avoid re-render loop
   const input1Ref = useRef(input1);
@@ -309,6 +332,7 @@ export function DiffToolLayout({
         )}
       >
         <DualInputLayout
+          navigationRef={navigate}
           originalLabel={validatesData ? "JSON data" : undefined}
           modifiedLabel={validatesData ? "JSON Schema" : undefined}
           originalValue={input1}
@@ -340,8 +364,15 @@ export function DiffToolLayout({
           result={displayed}
           viewSwitcher={viewSwitcher}
           interactiveView={
-            view === "Changes" &&
-            comparison && <JsonChanges changes={comparison.differences} />
+            report ? (
+              <SchemaReport
+                report={report}
+                onJump={(side, point) => navigate.current?.(side, point)}
+              />
+            ) : (
+              view === "Changes" &&
+              comparison && <JsonChanges changes={comparison.differences} />
+            )
           }
           rendererType={patch !== undefined ? "code" : ui.outputRenderer}
           language={ui.outputLanguage ?? ui.inputLanguage}
