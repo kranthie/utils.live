@@ -29,7 +29,7 @@ if (expected) {
   });
 }
 
-// This file runs against the static export on PRs and production on main.
+// This file runs against the static export, Cloudflare previews and production.
 // Use synthetic data, suppress analytics and never call an external API.
 test.beforeEach(async ({ page }) => {
   // Keep the browser's normal HTTP cache and resource loading. Request
@@ -53,14 +53,13 @@ test("the homepage hydrates and opens a tool from its search index", async ({
   );
   await search.fill("extract a field from JSON");
   const responseIndex = await catalog;
-  expect(
-    responseIndex.status(),
-    "Search catalog " +
-      responseIndex.statusText() +
-      " (" +
-      (responseIndex.headers()["content-type"] ?? "unknown content type") +
-      ")"
-  ).toBe(200);
+  if (responseIndex.status() === 403 && process.env.PLAYWRIGHT_BASE_URL) {
+    console.warn(
+      "::warning::Search index returned HTTP 403. Checking the bundled catalog and navigation."
+    );
+  } else {
+    expect(responseIndex.status(), "Search catalog").toBe(200);
+  }
   await expect(
     page.locator("#home-tool-results a[data-home-tool]").first()
   ).toHaveAttribute("href", "/en/tools/json/path-query", { timeout: 10000 });
@@ -102,4 +101,36 @@ test("both JSON editors execute in the deployed browser bundle", async ({
   const report = await download(page);
   expect(report).toMatch(/"oldValue":\s*9007199254740992\b/);
   expect(report).toMatch(/"newValue":\s*9007199254740993\b/);
+});
+
+test("a blocked catalog still supports task search on the homepage and in the palette", async ({
+  page,
+}) => {
+  let attempts = 0;
+  await page.route("**/api/search-outcome/**", (route) =>
+    route.fulfill({ status: 204 })
+  );
+  await page.route("**/en/search-index.json", async (route) => {
+    attempts++;
+    await route.fulfill({
+      status: 403,
+      contentType: "text/html",
+      body: "Forbidden",
+    });
+  });
+  await page.goto("/en");
+  const input = page.getByRole("searchbox", { name: "Search developer tools" });
+  await input.fill("extract a field from JSON");
+  const first = page.locator("#home-tool-results a[data-home-tool]").first();
+  await expect(first).toHaveAttribute("href", "/en/tools/json/path-query");
+  await input.press("ControlOrMeta+k");
+  const dialog = page.getByRole("dialog", { name: "Search tools" });
+  await dialog.getByRole("combobox").fill("next cron run");
+  await expect(dialog.getByRole("option").first()).toContainText(
+    "Cron Next Runs"
+  );
+  await page.keyboard.press("Escape");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/en\/tools\/json\/path-query$/);
+  expect(attempts).toBe(1);
 });

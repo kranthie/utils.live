@@ -72,18 +72,6 @@ jobs:
       - name: Audit every exported URL and enforce tool size budgets
         run: python3 apps/web/scripts/check-export.py
       - run: pnpm --filter @utils-live/web exec playwright install --with-deps chromium
-      # Opt in when changing the release tests themselves. A PR normally
-      # exercises only its own export, since its features may not be live yet.
-      - name: Check the current live release from the runner before merging
-        if: >-
-          github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          contains(github.event.pull_request.body, '[check-live-site]')
-        timeout-minutes: 6
-        env:
-          EXPECTED_RELEASE: ${{ github.event.pull_request.base.sha }}
-          PLAYWRIGHT_BASE_URL: https://utils.live
-        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts --reporter=line
       - run: pnpm --filter @utils-live/web test:e2e
         env:
           PLAYWRIGHT_STATIC_EXPORT: "1"
@@ -94,32 +82,50 @@ jobs:
           path: apps/web/out
           retention-days: 1
       - name: Wait for this commit on Cloudflare Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: pages
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' &&
+           github.event.pull_request.head.repo.full_name == github.repository &&
+           contains(github.event.pull_request.body, '[check-preview]'))
         timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           for attempt in {1..40}; do
-            if ! state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-              --jq '[.check_runs[] | select(.name == "Cloudflare Pages")] | first | .conclusion // "waiting"'); then
+            if ! check=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/check-runs" \
+              --jq '[.check_runs[] | select(.name == "Cloudflare Pages")] | first // {}'); then
               echo "::warning::Could not read Cloudflare status, retrying"
               sleep 15
               continue
             fi
+            state=$(jq -r '.conclusion // "waiting"' <<< "$check")
             case "$state" in
-              success) exit 0 ;;
+              success)
+                url=https://utils.live
+                if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+                  # Use only this project's immutable preview, never a branch alias.
+                  url=$(jq -r '.output.summary' <<< "$check" | grep -Eom1 'https://[0-9a-f]{8}\.utils-live\.pages\.dev' | head -n 1 || true)
+                  if [[ -z "$url" ]]; then
+                    echo "::error::Cloudflare did not provide a preview URL"
+                    exit 1
+                  fi
+                fi
+                echo "url=$url" >> "$GITHUB_OUTPUT"
+                exit 0 ;;
               waiting) sleep 15 ;;
               *) echo "::error::Cloudflare Pages finished with $state"; exit 1 ;;
             esac
           done
           echo "::error::Timed out waiting for the Cloudflare Pages deployment"
           exit 1
-      - name: Exercise real editors and downloads on utils.live
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Exercise real editors and downloads on the Cloudflare deployment
+        if: steps.pages.outputs.url != ''
         timeout-minutes: 6
         env:
-          PLAYWRIGHT_BASE_URL: https://utils.live
-          EXPECTED_RELEASE: ${{ github.sha }}
+          PLAYWRIGHT_BASE_URL: ${{ steps.pages.outputs.url }}
+          EXPECTED_RELEASE: ${{ github.event.pull_request.head.sha || github.sha }}
         run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts --reporter=line
 
   security:
