@@ -18,15 +18,19 @@ const inputSchema = z.object({
 
 const outputSchema = z.object({
   output: z.string().describe("JSON report preserving exact numeric values"),
+  patch: z
+    .string()
+    .describe("JSON Patch from the original to the modified value"),
   identical: z.boolean().describe("Whether the JSONs are identical"),
   differences: z
     .array(
       z.object({
         path: z.string(),
+        pointer: z.string().describe("JSON Pointer (RFC 6901)"),
         type: z.enum(["added", "removed", "changed", "type_changed"]),
         oldValue: z.unknown().optional(),
         newValue: z.unknown().optional(),
-        // A raw JSON fragment replaces the JS value when it would round.
+        // Keep the exact source for display, even when JS can round trip it.
         oldValueJson: z.string().optional(),
         newValueJson: z.string().optional(),
       })
@@ -100,15 +104,17 @@ function canRoundTrip(source: string, node: Node, side: Side): boolean {
 function execute({ input1, input2 }: Input): Output {
   const differences: Difference[] = [];
   const entries: string[] = [];
+  const operations: string[] = [];
   let characters = 0;
 
   function record(
     path: string,
+    pointer: string,
     type: Difference["type"],
     before?: Node,
     after?: Node
   ): void {
-    const diff: Difference = { path, type };
+    const diff: Difference = { path, pointer, type };
     const fields = [`"path": ${JSON.stringify(path)}`, `"type": "${type}"`];
     // Concatenate only strictly validated JSON values. These fragments preserve
     // numbers even inside subtrees and in browsers without JSON.rawJSON.
@@ -117,14 +123,14 @@ function execute({ input1, input2 }: Input): Output {
       fields.push(`"oldValue": ${value}`);
       if (canRoundTrip(input1, before, "first"))
         diff.oldValue = JSON.parse(value) as unknown;
-      else diff.oldValueJson = value;
+      diff.oldValueJson = value;
     }
     if (after) {
       const value = raw(input2, after);
       fields.push(`"newValue": ${value}`);
       if (canRoundTrip(input2, after, "second"))
         diff.newValue = JSON.parse(value) as unknown;
-      else diff.newValueJson = value;
+      diff.newValueJson = value;
     }
     const entry = `    {\n      ${fields.join(",\n      ")}\n    }`;
     // A long shared key can otherwise expand into gigabytes of repeated paths.
@@ -136,15 +142,26 @@ function execute({ input1, input2 }: Input): Output {
           "The diff report exceeds 10 million characters. Compare smaller sections of these documents.",
       });
     }
+    const op =
+      type === "added" ? "add" : type === "removed" ? "remove" : "replace";
+    const value = after ? `, "value": ${diff.newValueJson!}` : "";
+    operations.push(
+      `  { "op": "${op}", "path": ${JSON.stringify(pointer)}${value} }`
+    );
     entries.push(entry);
     differences.push(diff);
   }
 
-  function compare(path: string, left?: Node, right?: Node): void {
-    if (!left) return record(path, "added", undefined, right);
-    if (!right) return record(path, "removed", left);
+  function compare(
+    path: string,
+    pointer: string,
+    left?: Node,
+    right?: Node
+  ): void {
+    if (!left) return record(path, pointer, "added", undefined, right);
+    if (!right) return record(path, pointer, "removed", left);
     if (left.type !== right.type)
-      return record(path, "type_changed", left, right);
+      return record(path, pointer, "type_changed", left, right);
     if (left.type === "object") {
       const a = members(left, "first");
       const b = members(right, "second");
@@ -152,24 +169,30 @@ function execute({ input1, input2 }: Input): Output {
         const part = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key)
           ? `.${key}`
           : `[${JSON.stringify(key)}]`;
-        compare(path + part, a.get(key), b.get(key));
+        const token = key.replaceAll("~", "~0").replaceAll("/", "~1");
+        compare(path + part, `${pointer}/${token}`, a.get(key), b.get(key));
       }
     } else if (left.type === "array") {
       const a = left.children ?? [];
       const b = right.children ?? [];
-      for (let i = 0; i < Math.max(a.length, b.length); i++) {
-        compare(`${path}[${i}]`, a[i], b[i]);
+      // JSON Patch applies operations sequentially. Append in ascending order
+      // and remove trailing items from the end to keep indices valid.
+      for (let i = 0; i < b.length; i++) {
+        compare(`${path}[${i}]`, `${pointer}/${i}`, a[i], b[i]);
+      }
+      for (let i = a.length - 1; i >= b.length; i--) {
+        compare(`${path}[${i}]`, `${pointer}/${i}`, a[i]);
       }
     } else if (
       left.type === "number"
         ? !sameDecimal(raw(input1, left), raw(input2, right))
         : left.value !== right.value
     ) {
-      record(path, "changed", left, right);
+      record(path, pointer, "changed", left, right);
     }
   }
 
-  compare("$", parseInput(input1, "first"), parseInput(input2, "second"));
+  compare("$", "", parseInput(input1, "first"), parseInput(input2, "second"));
   const identical = differences.length === 0;
   const summary = {
     added: differences.filter((d) => d.type === "added").length,
@@ -182,7 +205,8 @@ function execute({ input1, input2 }: Input): Output {
   const list = identical ? "[]" : `[\n${entries.join(",\n")}\n  ]`;
   const counts = JSON.stringify(summary, null, 2).replaceAll("\n", "\n  ");
   const output = `{\n  "identical": ${identical},\n  "differences": ${list},\n  "summary": ${counts}\n}`;
-  return { output, identical, differences, summary };
+  const patch = identical ? "[]" : `[\n${operations.join(",\n")}\n]`;
+  return { output, patch, identical, differences, summary };
 }
 
 /**
@@ -194,11 +218,20 @@ export const jsonDiff = defineTool({
     id: "json/diff",
     name: "JSON Diff",
     description:
-      "Free online JSON diff tool — compare two JSON objects and show added, removed, and changed fields instantly in your browser. No data is stored. Reports differences with JSON path locations.",
+      "Compare JSON documents side by side, inspect exact value changes, copy JSON Pointers and export a JSON Patch or change report. Runs locally in your browser.",
     category: "json",
     subgroup: "Core",
     tier: ToolTier.CLIENT,
-    keywords: ["json", "diff", "compare", "difference", "merge"],
+    keywords: [
+      "json",
+      "diff",
+      "compare",
+      "difference",
+      "merge",
+      "json patch",
+      "json pointer",
+      "rfc 6902",
+    ],
     ui: {
       inputLanguage: "json",
       outputRenderer: "diff",
