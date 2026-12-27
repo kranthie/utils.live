@@ -11,6 +11,7 @@ import type { ToolUIConfig } from "@utils-live/tools";
 import { toJSONSchema } from "zod";
 import type { ZodType } from "zod";
 import { cache } from "react";
+import { companionTools } from "./companion-tools";
 
 // Re-export ToolTier for use by other modules
 export { ToolTier };
@@ -129,12 +130,12 @@ export function getToolCountLabel(): string {
  * Get related tools for a given tool.
  */
 export const getRelatedTools = cache(
-  (toolId: string, limit = 6): ToolCardData[] => {
+  (toolId: string, limit = 4): ToolCardData[] => {
     const tool = getToolById(toolId);
     if (!tool) return [];
 
     const keywords = new Set(tool.meta.keywords);
-    return getToolsByCategory(tool.meta.category)
+    const ranked = getToolsByCategory(tool.meta.category)
       .filter((candidate) => candidate.meta.id !== toolId)
       .map((candidate) => ({
         candidate,
@@ -150,8 +151,20 @@ export const getRelatedTools = cache(
           b.sharedKeywords - a.sharedKeywords ||
           Number(b.sameSubgroup) - Number(a.sameSubgroup)
       )
-      .slice(0, limit)
-      .map(({ candidate }) => toolToCardData(candidate));
+      .map(({ candidate }) => candidate);
+
+    // Keep the three strongest matches. The fourth card can connect a
+    // workflow across categories, such as creating a vCard and its QR code.
+    const companionId = companionTools.get(toolId);
+    if (companionId && companionId !== toolId) {
+      const companion = getToolById(companionId);
+      const index = ranked.findIndex((item) => item.meta.id === companionId);
+      if (companion && (index < 0 || index > 3)) {
+        if (index > 3) ranked.splice(index, 1);
+        ranked.splice(3, 0, companion);
+      }
+    }
+    return ranked.slice(0, limit).map(toolToCardData);
   }
 );
 
