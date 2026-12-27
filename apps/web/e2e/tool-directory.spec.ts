@@ -31,6 +31,11 @@ test("directory search keeps results in view on phones and resets filters on edi
   );
   await expect(page).toHaveURL(/\/en\/tools\/?$/);
   await field.fill("json");
+  // Results use a deferred query. The old category can already be empty
+  // while its count still belongs to the photo search.
+  await expect(
+    main.getByRole("heading", { name: /results for "json"$/ })
+  ).toBeVisible();
   await expect(category).toHaveValue("");
   const all = await category.locator('option[value=""]').textContent();
   const total = Number(all?.match(/\d+/)?.[0]);
