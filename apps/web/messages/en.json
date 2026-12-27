@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "csvColumns": {
+      "title": "Column types",
+      "reset": "Reset column types",
+      "hint": "Auto checks each value. Use Text for IDs and ZIP codes. Number removes leading zeros. Choices reset when you edit the CSV.",
+      "select": "Type for {name}",
+      "detected": "Detected {type}",
+      "auto": "Auto",
+      "text": "Text",
+      "number": "Number",
+      "boolean": "Boolean",
+      "mixed": "Mixed",
+      "empty": "Empty",
+      "range": "Columns {first}–{last} of {total}",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "sriFile": {
       "mode": "SRI input mode",
       "textHint": "Pasted text is hashed as UTF-8. Choose Original file to include the exact bytes of a published asset.",
@@ -1009,7 +1025,7 @@
       },
       "to-json": {
         "name": "CSV to JSON",
-        "description": "Free online CSV to JSON converter — transform CSV data into a JSON array of objects instantly in your browser. No data is stored. Auto-detects numbers and booleans, supports custom delimiters and configurable indentation."
+        "description": "Convert CSV to JSON in your browser. Preview each column, keep ZIP codes and long IDs as text, and choose which values become numbers or booleans."
       },
       "to-yaml": {
         "name": "CSV to YAML",

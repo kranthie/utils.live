@@ -28,6 +28,7 @@ export type {
   OptionConstraints,
 } from "./types/options";
 export type { ToolInput, ExecuteInput } from "./types/input";
+export type { CsvColumnType, CsvPreview } from "./tools/csv/to-json";
 
 // UI Types and constants
 export type {

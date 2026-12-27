@@ -2,8 +2,13 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
+import { useCsvColumns } from "@/hooks/use-csv-columns";
 import { useHydrated } from "@/hooks/use-hydrated";
-import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
+import type {
+  ToolMeta,
+  ToolUIConfig,
+  CsvPreview,
+} from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
 import { useRouter } from "@/i18n/navigation";
@@ -17,6 +22,10 @@ import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
+
+const CsvColumnTypes = dynamic(() =>
+  import("@/components/tools/csv-column-types").then((m) => m.CsvColumnTypes)
+);
 
 const JsonExplorer = dynamic(() =>
   import("@/components/tools/json-explorer").then((m) => m.JsonExplorer)
@@ -55,7 +64,7 @@ export function StandardToolLayout({
   structuredInput,
   tool,
   ui,
-  options,
+  options: settings,
   inputLabel,
   outputLabel,
   exampleInput,
@@ -68,6 +77,8 @@ export function StandardToolLayout({
   const t = useTranslations("tools.shell");
   const router = useRouter();
   const [input, setInput] = useState("");
+  const csv = useCsvColumns(tool.id, input, settings);
+  const { options } = csv;
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
   const hasViews = regex || viewer || tool.id === "json/formatter";
@@ -111,7 +122,13 @@ export function StandardToolLayout({
           toolInstance,
           structuredInput
             ? (JSON.parse(inputText) as unknown)
-            : { input: inputText },
+            : tool.id === "csv/to-json"
+              ? {
+                  input: inputText,
+                  columnTypes: opts?.columnTypes,
+                  previewStart: opts?.previewStart ?? 0,
+                }
+              : { input: inputText },
           opts,
           signal
         );
@@ -145,6 +162,8 @@ export function StandardToolLayout({
       return {
         ...presentStandardResult(data),
         matchData: regex ? data : undefined,
+        csvPreview:
+          tool.id === "csv/to-json" ? (data.preview as CsvPreview) : undefined,
         removal,
         pointer,
         hasRows,
@@ -315,6 +334,11 @@ export function StandardToolLayout({
         options={viewer ? options : undefined}
       />
     ) : null);
+  // Keep the source preview mounted during a type change, including when an
+  // invalid override prevents a JSON download.
+  const preview =
+    (current?.success ? run?.data?.csvPreview : undefined) ??
+    csv.selection?.preview;
   const selectedRows =
     current?.success && run?.data?.hasRows ? current.data : undefined;
   const removal = current?.success ? run?.data?.removal : undefined;
@@ -372,6 +396,15 @@ export function StandardToolLayout({
           />
         </ToolLayout>
       </div>
+      {preview && preview.columns.length > 0 && (
+        <CsvColumnTypes
+          preview={preview}
+          defaultType={settings.dynamicTyping === false ? "text" : "auto"}
+          types={csv.selection?.types}
+          onChange={csv.onChange}
+          error={current?.error?.message}
+        />
+      )}
       {pointer !== undefined && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <div
