@@ -32,12 +32,11 @@ if (expected) {
 // This file runs against the static export on PRs and production on main.
 // Use synthetic data, suppress analytics and never call an external API.
 test.beforeEach(async ({ page }) => {
-  await page.route("**/api/analytics", (route) =>
-    route.fulfill({ status: 204 })
-  );
-  await page.route("**/cdn-cgi/rum**", (route) =>
-    route.fulfill({ status: 204 })
-  );
+  // Keep the browser's normal HTTP cache and resource loading. Request
+  // interception disables the cache for the entire page, including search.
+  await page.addInitScript(() => {
+    navigator.sendBeacon = () => true;
+  });
 });
 
 test("the homepage hydrates and opens a tool from its search index", async ({
@@ -53,7 +52,15 @@ test("the homepage hydrates and opens a tool from its search index", async ({
     { timeout: 15000 }
   );
   await search.fill("extract a field from JSON");
-  expect((await catalog).status(), "Search catalog").toBe(200);
+  const responseIndex = await catalog;
+  expect(
+    responseIndex.status(),
+    "Search catalog " +
+      responseIndex.statusText() +
+      " (" +
+      (responseIndex.headers()["content-type"] ?? "unknown content type") +
+      ")"
+  ).toBe(200);
   await expect(
     page.locator("#home-tool-results a[data-home-tool]").first()
   ).toHaveAttribute("href", "/en/tools/json/path-query", { timeout: 10000 });
