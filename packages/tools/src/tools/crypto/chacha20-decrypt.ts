@@ -37,15 +37,15 @@ export const chacha20Decrypt_ = defineTool({
     icon: "Unlock",
     examples: [
       {
-        title: "Decrypt ChaCha20",
+        title: "Decrypt a ChaCha20-Poly1305 example",
         description:
-          "Decrypt ChaCha20-Poly1305 ciphertext with the original key",
+          "Use the public demo password to read this message. Never reuse the password.",
         input: {
-          input: "(Base64-encoded ciphertext from ChaCha20 Encrypt)",
-          key: "MySecretKey123!",
+          input:
+            "tmLhl90MV5vZ7+yQDyjHT7RxG1sIOzwc2cHYJDn1xWregTyR7l7GfxmCXp84fw2akeFnrbdSFoz3oZmzD4ID9A==",
+          key: "public-demo-only",
         },
-        output:
-          "(Decrypted plaintext — requires valid Base64 ciphertext from ChaCha20 Encrypt with the correct key)",
+        output: "Hello from the demo!",
       },
     ],
   },

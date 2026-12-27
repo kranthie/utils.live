@@ -117,6 +117,14 @@ pnpm format                 # Format with Prettier
 pnpm generate:tool          # Scaffold a new tool
 ```
 
+## Release checks
+
+Every pull request builds the static export. Run `python3 apps/web/scripts/check-export.py` after the build to check sitemap coverage, canonical URLs, indexing directives, internal links, duplicate titles and reachability from the homepage. The audit reports the 95th percentile and maximum bytes for tool HTML, navigation data and compressed initial scripts. These budgets measure page weight. Browser load times depend on network and device conditions.
+
+The tools test suite executes each published example with its own options and validates the output schema. Selected deterministic examples also check the exact report. Use synthetic examples that work offline.
+
+On pushes to `main`, CI waits for Cloudflare Pages to report success for that commit. It checks the build identifier at `/release.json` and runs the homepage, mobile CSV download, JSON comparison and page link tests on production. A failure marks the build red and requires investigation. No rollback is performed automatically.
+
 ## i18n — Translation Pipeline
 
 UI strings live in `apps/web/messages/en.json`. To generate a translated locale file, run the AI translation script:

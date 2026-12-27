@@ -55,6 +55,9 @@ jobs:
 
   build:
     name: Build
+    permissions:
+      contents: read
+      checks: read
     # Match the OS supported by the pinned Playwright Chromium build.
     runs-on: ubuntu-24.04
     steps:
@@ -66,15 +69,46 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo build
+      - name: Audit every exported URL and enforce tool size budgets
+        run: python3 apps/web/scripts/check-export.py
       - run: pnpm --filter @utils-live/web exec playwright install --with-deps chromium
       - run: pnpm --filter @utils-live/web test:e2e
         env:
           PLAYWRIGHT_STATIC_EXPORT: "1"
+          EXPECTED_RELEASE: ${{ github.sha }}
       - uses: actions/upload-artifact@v4
         with:
           name: web-out
           path: apps/web/out
           retention-days: 1
+      - name: Wait for this commit on Cloudflare Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..40}; do
+            if ! state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              --jq '[.check_runs[] | select(.name == "Cloudflare Pages")] | first | .conclusion // "waiting"'); then
+              echo "::warning::Could not read Cloudflare status, retrying"
+              sleep 15
+              continue
+            fi
+            case "$state" in
+              success) exit 0 ;;
+              waiting) sleep 15 ;;
+              *) echo "::error::Cloudflare Pages finished with $state"; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for the Cloudflare Pages deployment"
+          exit 1
+      - name: Exercise real editors and downloads on utils.live
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        timeout-minutes: 6
+        env:
+          PLAYWRIGHT_BASE_URL: https://utils.live
+          EXPECTED_RELEASE: ${{ github.sha }}
+        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts --reporter=line
 
   security:
     name: Security Audit

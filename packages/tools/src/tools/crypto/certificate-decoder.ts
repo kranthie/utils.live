@@ -107,13 +107,26 @@ export const certificateDecoder = defineTool({
     icon: "FileKey",
     examples: [
       {
-        title: "Decode Certificate",
+        title: "Read certificate dates",
         description:
-          "Decode a PEM-encoded X.509 certificate to view its details",
-        input:
-          "-----BEGIN CERTIFICATE-----\nMIIBkTCB+wIJAL... (paste full PEM)\n-----END CERTIFICATE-----",
-        output:
-          "(Decoded certificate details — paste a full PEM certificate to see subject, issuer, validity, and extensions)",
+          "Inspect the validity dates of an expired demo certificate. This view does not verify trust or show every certificate field.",
+        input: `-----BEGIN CERTIFICATE-----
+MIIBGzCBwaADAgECAgEBMAoGCCqGSM49BAMCMBcxFTATBgNVBAMMDGRlbW8uaW52
+YWxpZDAeFw0yMzAxMDEwMDAwMDBaFw0yNDAxMDEwMDAwMDBaMBcxFTATBgNVBAMM
+DGRlbW8uaW52YWxpZDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABA9Z3vtCBxQr
+R9iKIHNsybDzfl8en2cw7luJxwIcD8xUERbz3gnFg1PUHRK13HZX/IObMDHnzBxX
+RQdciK5PEMMwCgYIKoZIzj0EAwIDSQAwRgIhAMCFntwaGDZJAndYHO4LGtABlITi
+U8BHFBBW7m3/uucsAiEAiQ1iRD2HZkKdhXBnCp0hHCBD8lQLd9BXBwzqPuZsfKo=
+-----END CERTIFICATE-----`,
+        output: `=== X.509 Certificate ===
+Total size: 287 bytes
+
+Not Before: 2023-01-01 00:00:00 UTC
+Not After: 2024-01-01 00:00:00 UTC
+
+Algorithms: CN, EC, P-256
+
+SHA-256 Fingerprint: (use SHA-256 Hash tool on the DER bytes)`,
       },
     ],
   },

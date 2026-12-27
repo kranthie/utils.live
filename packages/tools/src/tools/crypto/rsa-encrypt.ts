@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { demoRsaPublic, demoRsaCiphertext } from "./demo-material";
 
 const inputSchema = z.object({
   input: z.string().describe("Plaintext to encrypt"),
@@ -31,14 +32,14 @@ export const rsaEncrypt = defineTool({
     icon: "Lock",
     examples: [
       {
-        title: "RSA Encrypt",
-        description: "Encrypt a message using an RSA public key in JWK format",
+        title: "Encrypt an RSA-OAEP example",
+        description:
+          "This demo key pair is public. Never use it for sensitive data. Random padding changes the ciphertext each run. Try the result in the matching RSA-OAEP Decrypt example.",
         input: {
-          input: "Secret message",
-          publicKey: '{"kty":"RSA","n":"...","e":"AQAB"}',
+          input: "Hello from the demo!",
+          publicKey: JSON.stringify(demoRsaPublic),
         },
-        output:
-          "(Base64-encoded RSA-OAEP ciphertext — output varies due to random OAEP padding)",
+        output: demoRsaCiphertext,
       },
     ],
   },

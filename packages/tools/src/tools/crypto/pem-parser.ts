@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { demoPublicPem } from "./demo-material";
 
 const inputSchema = z.object({
   input: z.string().describe("PEM-encoded data to parse"),
@@ -113,13 +114,16 @@ export const pemParser = defineTool({
     icon: "FileKey",
     examples: [
       {
-        title: "Parse PEM Block",
+        title: "Inspect a public key",
         description:
-          "Analyze a PEM-encoded public key to identify its type and size",
-        input:
-          "-----BEGIN PUBLIC KEY-----\nMIIBIjANBg... (paste full PEM)\n-----END PUBLIC KEY-----",
-        output:
-          "(Parsed PEM block details — paste a full PEM-encoded key, certificate, or CSR to see label, size, and base64 content)",
+          "Identify the format and encoded size of the demo public key.",
+        input: demoPublicPem,
+        output: `=== PEM Block 1 ===
+Type: PUBLIC KEY
+Size: 91 bytes (728 bits)
+Base64 length: 124 characters
+Format: SPKI (Subject Public Key Info)
+First bytes: 30 59 30 13 06 07 2a 86 48 ce 3d 02 01 06 08 2a 86 48 ce 3d 03 01 07 03 42 00 04 0f 59 de fb 42 ...`,
       },
     ],
   },
