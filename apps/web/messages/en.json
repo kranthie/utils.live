@@ -94,7 +94,7 @@
     },
     "features": {
       "eyebrow": "Why utils.live",
-      "heading": "Why developers choose utils.live",
+      "heading": "Working with utils.live",
       "instantResults": {
         "title": "Instant Results",
         "description": "Edit a value and see the result update as you type. Copy or download it when you're done."
@@ -109,7 +109,7 @@
       },
       "toolsCount": {
         "title": "{toolCountLabel} Tools",
-        "description": "A comprehensive collection of developer utilities — from JSON formatting to image processing."
+        "description": "Switch between tools with the search shortcut. Pin the ones you use most to Quick access."
       }
     },
     "cta": {
@@ -576,7 +576,7 @@
         "heading": "Developer tools that respect your time",
         "headingPrefix": "Developer tools that",
         "gradientText": "respect your time",
-        "description": "utils.live was born from frustration with slow, ad-filled, and privacy-invasive online tools. We built what we wanted to use: fast, free, and respectful utilities."
+        "description": "We built utils.live for the small tasks that come up while you code. Format a response, check a pattern or convert a file right in your browser."
       },
       "stats": {
         "developerTools": "Developer Tools",
@@ -588,7 +588,7 @@
         "heading": "Our Values",
         "speedFirst": {
           "title": "Speed First",
-          "description": "Tools should be instant. Our client-side tools run in your browser for zero latency."
+          "description": "Most tools update while you type. Large files and expensive operations can take longer."
         },
         "privacyByDesign": {
           "title": "Privacy by Design",
@@ -596,22 +596,22 @@
         },
         "developerExperience": {
           "title": "Developer Experience",
-          "description": "Built by developers, for developers. Every tool is designed to save you time."
+          "description": "Pin the tools you use most, load a working example or switch tools from the keyboard."
         },
         "freeAccessible": {
           "title": "Free & Accessible",
-          "description": "Core tools are free forever. We believe everyone should have access to quality utilities."
+          "description": "Use the tools without an account. The source is available on GitHub."
         }
       },
       "mission": {
         "heading": "Our Mission",
-        "description": "We believe developer tools should be accessible to everyone, regardless of budget or technical expertise. utils.live provides professional-grade utilities without the bloat, tracking, or paywalls. Our goal is to help you focus on what matters: building great software."
+        "description": "We want anyone to be able to inspect data, test an idea and use the result in their own project. That means keeping examples, documentation and downloads close to the editor."
       },
       "team": {
         "heading": "Built with care",
         "headingPrefix": "Built with",
         "gradientText": "care",
-        "description": "utils.live is maintained by a small team of passionate developers who use these tools daily. We're always adding new tools and improving existing ones based on community feedback.",
+        "description": "Found a confusing result or a missing format? Tell us which tool you used and what you expected. Use a made-up example and leave out secrets or personal data.",
         "feedbackWelcome": "Feedback and suggestions welcome"
       }
     },
@@ -624,7 +624,7 @@
       },
       "hero": {
         "heading": "Get in Touch",
-        "description": "Have a question, feature request, or just want to say hi? We'd love to hear from you."
+        "description": "For bug reports, include the tool name, steps and expected result. Please leave out private data and credentials."
       },
       "info": {
         "responseTime": {

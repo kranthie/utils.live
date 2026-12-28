@@ -1,15 +1,19 @@
 @import "tailwindcss";
+@source "./";
+@source "../components";
 @plugin "@tailwindcss/typography";
 
 @import "../styles/accessibility.css";
 @import "../styles/touch.css";
+@import "../styles/system.css";
 
 /* Follow the theme selected in the site menu, even when the OS differs. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Custom theme configuration (migrated from tailwind.config.js)
- */
+@theme inline {
+  --font-sans: var(--type-sans), system-ui, sans-serif;
+  --font-mono: var(--type-code), ui-monospace, monospace;
+}
 @theme {
   /* Colors */
   --color-border: hsl(var(--border));
@@ -41,6 +45,11 @@
 
   --color-brand: hsl(var(--brand));
   --color-brand-foreground: hsl(var(--brand-foreground));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-canvas: hsl(var(--canvas));
+  --color-signal: hsl(var(--signal));
+  --shadow-panel: var(--panel-shadow);
 
   /* Border radius */
   --radius-lg: var(--radius);
@@ -211,55 +220,6 @@
   padding-inline: 2rem;
   @media (width >= 1400px) {
     max-width: 1400px;
-  }
-}
-
-/*
- * CSS Variables for light/dark themes
- */
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 224 38% 11%;
-    --card: var(--background);
-    --card-foreground: var(--foreground);
-    --popover: var(--background);
-    --popover-foreground: var(--foreground);
-    --primary: 232 78% 53%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 43% 97%;
-    --secondary-foreground: var(--foreground);
-    --muted: 220 43% 97%;
-    --muted-foreground: 219 16% 42%;
-    --muted-foreground-dim: var(--muted-foreground);
-    --accent: 229 100% 97%;
-    --accent-foreground: 232 69% 45%;
-    --destructive: 353 68% 44%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 220 32% 90%;
-    --input: 219 15% 54%;
-    --ring: var(--primary);
-    --radius: 0.75rem;
-    --brand: 232 88% 58%;
-    --brand-foreground: 0 0% 100%;
-  }
-
-  .dark {
-    --background: 224 25% 8%;
-    --foreground: 221 100% 97%;
-    --card: 225 24% 10%;
-    --popover: 222 26% 13%;
-    --primary: 232 100% 81%;
-    --primary-foreground: 233 50% 14%;
-    --secondary: 219 24% 16%;
-    --muted: 221 26% 12%;
-    --muted-foreground: 219 24% 72%;
-    --accent: 228 37% 22%;
-    --accent-foreground: 230 100% 87%;
-    --destructive: 350 100% 77%;
-    --destructive-foreground: 350 56% 14%;
-    --border: 219 21% 24%;
-    --input: 219 19% 51%;
   }
 }
 

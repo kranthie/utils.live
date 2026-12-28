@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import type { AbstractIntlMessages } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
@@ -12,7 +12,16 @@ import { getToolCountLabel } from "@/lib/tools/get-tool";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+const sans = Geist({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--type-sans",
+});
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--type-code",
+});
 const toolCountLabel = getToolCountLabel();
 
 export function generateStaticParams(): Array<{ locale: string }> {
@@ -23,8 +32,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#10131b" },
+    { media: "(prefers-color-scheme: light)", color: "#fbfcfb" },
+    { media: "(prefers-color-scheme: dark)", color: "#101515" },
   ],
 };
 
@@ -129,8 +138,12 @@ export default async function LocaleLayout({
   } = messages;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body className={inter.className}>
+    <html
+      lang={locale}
+      className={`${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

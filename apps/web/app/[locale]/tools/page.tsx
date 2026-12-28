@@ -103,10 +103,8 @@ export default async function AllToolsPage({
 
         {/* Page header */}
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">
-            {t("search.heading")}
-          </h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="page-title">{t("search.heading")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">
             {t("search.subheading", {
               count: tools.length,
               categories: categories.length,

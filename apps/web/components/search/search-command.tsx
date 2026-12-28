@@ -2,9 +2,10 @@
 
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { Search, Clock, Star, ArrowRight } from "lucide-react";
+import { ArrowRight, Pin, CornerDownLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LucideIcon } from "@/components/shared/lucide-icon";
+import { ToolIcon } from "@/components/shared/tool-icon";
+import { usePinnedTools } from "@/hooks/use-pinned-tools";
 import {
   CommandDialog,
   CommandGroup,
@@ -71,6 +72,8 @@ export function SearchCommand({
   const router = useRouter();
   const t = useTranslations("tools.search");
   const actions = useTranslations("common.actions");
+  const home = useTranslations("home.hero");
+  const { pinnedIds } = usePinnedTools();
   const input = useRef<HTMLInputElement>(null);
   const ready = typeof index !== "string";
   const { tools, categories } = ready ? index : EMPTY_INDEX;
@@ -112,20 +115,27 @@ export function SearchCommand({
     return searchTools(tools, debouncedQuery, { limit: 10 });
   }, [tools, debouncedQuery, hasCurrentResults]);
 
-  const recentToolObjects = useMemo(() => {
-    return recentIds
-      .map((id) => tools.find((t) => t.id === id))
-      .filter((t): t is Tool => t !== undefined)
-      .slice(0, 5);
-  }, [recentIds, tools]);
-
-  const popularToolObjects = useMemo(() => {
-    return POPULAR_TOOL_IDS.filter(
-      (id) => !recentToolObjects.some((tool) => tool.id === id)
-    )
-      .map((id) => tools.find((t) => t.id === id))
-      .filter((t): t is Tool => t !== undefined);
-  }, [tools, recentToolObjects]);
+  const { recent, pinned, popular } = useMemo(() => {
+    // Resolve local IDs against the public catalog. A frequent tool can be
+    // pinned, recently visited and popular but should appear only once.
+    const available = new Map(tools.map((tool) => [tool.id, tool]));
+    function take(ids: readonly string[], limit = Infinity): Tool[] {
+      const items: Tool[] = [];
+      for (const id of ids) {
+        const item = available.get(id);
+        if (!item) continue;
+        items.push(item);
+        available.delete(id);
+        if (items.length === limit) break;
+      }
+      return items;
+    }
+    return {
+      recent: take(recentIds, 5),
+      pinned: take(pinnedIds),
+      popular: take(POPULAR_TOOL_IDS),
+    };
+  }, [recentIds, pinnedIds, tools]);
 
   const handleToolSelect = useCallback(
     (tool: Tool): void => {
@@ -170,7 +180,7 @@ export function SearchCommand({
             ? t("resultsFound", { count: searchResults.length })
             : ""}
       </span>
-      <CommandList className="max-h-[min(20rem,calc(100dvh-10rem))]">
+      <CommandList className="max-h-[min(28rem,calc(100dvh-10rem))] scroll-py-2 pb-1">
         {index === "loading" && (
           <div role="status" className="py-6 text-center text-sm">
             {t("loadingIndex")}
@@ -208,57 +218,88 @@ export function SearchCommand({
                 value={result.tool.id}
                 onSelect={(): void => handleToolSelect(result.tool)}
               >
-                <Search className="text-muted-foreground mr-2 h-4 w-4" />
+                <ToolIcon id={result.tool.id} className="mr-1 size-9" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="min-w-0 wrap-anywhere">
+                  <span className="min-w-0 font-medium wrap-anywhere">
                     {result.tool.name}
                   </span>
                   <span className="text-muted-foreground truncate text-xs">
                     {toolIntro(result.tool.description)}
                   </span>
                 </div>
-                <ArrowRight className="text-muted-foreground ml-2 h-4 w-4" />
+                <CornerDownLeft
+                  aria-hidden="true"
+                  className="text-primary ml-2 hidden group-data-[selected=true]:block"
+                />
               </CommandItem>
             ))}
           </CommandGroup>
         )}
 
         {/* Recent Tools (when no query) */}
-        {!searchTerm && recentToolObjects.length > 0 && (
+        {!searchTerm && recent.length > 0 && (
           <CommandGroup heading={t("recent")}>
-            {recentToolObjects.map((tool) => (
+            {recent.map((tool) => (
               <CommandItem
                 key={tool.id}
                 value={tool.id}
                 onSelect={(): void => handleToolSelect(tool)}
               >
-                <Clock className="text-muted-foreground mr-2 h-4 w-4" />
-                <span className="min-w-0 wrap-anywhere">{tool.name}</span>
+                <ToolIcon id={tool.id} className="mr-1 size-8" />
+                <span className="min-w-0 font-medium wrap-anywhere">
+                  {tool.name}
+                </span>
                 <ArrowRight className="text-muted-foreground ml-auto h-4 w-4" />
               </CommandItem>
             ))}
           </CommandGroup>
         )}
 
+        {!searchTerm && pinned.length > 0 && (
+          <CommandGroup heading={home("quickAccess")}>
+            {pinned.map((tool) => (
+              <CommandItem
+                key={tool.id}
+                value={tool.id}
+                onSelect={() => handleToolSelect(tool)}
+              >
+                <ToolIcon id={tool.id} className="mr-1 size-8" />
+                <span className="min-w-0 flex-1 wrap-anywhere">
+                  {tool.name}
+                </span>
+                <Pin
+                  aria-hidden="true"
+                  className="text-primary size-4 rotate-[32deg]"
+                />
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+
         {/* Popular Tools (when no query) */}
-        {!searchTerm && popularToolObjects.length > 0 && (
+        {!searchTerm && popular.length > 0 && (
           <>
-            {recentToolObjects.length > 0 && <CommandSeparator />}
+            {recent.length > 0 && <CommandSeparator />}
             <CommandGroup heading={t("popular")}>
-              {popularToolObjects.map((tool) => (
+              {popular.map((tool) => (
                 <CommandItem
                   key={`popular-${tool.id}`}
                   value={`popular-${tool.id}`}
                   onSelect={(): void => handleToolSelect(tool)}
                 >
-                  <Star className="text-muted-foreground mr-2 h-4 w-4" />
+                  <ToolIcon id={tool.id} className="mr-1 size-9" />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="min-w-0 wrap-anywhere">{tool.name}</span>
+                    <span className="min-w-0 font-medium wrap-anywhere">
+                      {tool.name}
+                    </span>
                     <span className="text-muted-foreground truncate text-xs">
                       {toolIntro(tool.description)}
                     </span>
                   </div>
-                  <ArrowRight className="text-muted-foreground ml-2 h-4 w-4" />
+                  <CornerDownLeft
+                    aria-hidden="true"
+                    className="text-primary ml-2 hidden group-data-[selected=true]:block"
+                  />
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -276,7 +317,7 @@ export function SearchCommand({
                   value={`category-${category.id}`}
                   onSelect={(): void => handleCategorySelect(category)}
                 >
-                  <LucideIcon name={category.icon} className="mr-2 h-5 w-5" />
+                  <ToolIcon id={category.id} className="mr-1 size-8" />
                   <span>{category.name}</span>
                   <ArrowRight className="text-muted-foreground ml-auto h-4 w-4" />
                 </CommandItem>

@@ -44,6 +44,7 @@ export function HomeToolbox({
   // selection that would immediately be overwritten. Links still work in HTML.
   const interactive = useHydrated();
   const t = useTranslations("home.hero");
+  const browse = useTranslations("tools.browse");
   const search = useTranslations("tools.search");
   const actions = useTranslations("common.actions");
   const [query, setQuery] = useState("");
@@ -115,9 +116,14 @@ export function HomeToolbox({
           setLimit(batchSize);
         }}
       />
-      <div className="home-wrap pb-10 md:pb-14">
+      <div
+        className={cn(
+          "site-width grid min-w-0 grid-cols-1 gap-5 py-5 sm:py-8 lg:gap-10 lg:py-10 xl:gap-12",
+          !term && "lg:grid-cols-[minmax(240px,23%)_minmax(0,1fr)]"
+        )}
+      >
         {!term && (
-          <div className="pt-5 md:pt-8">
+          <div className="min-w-0 lg:border-r lg:pr-7 xl:pr-9">
             <QuickAccess
               categories={groups}
               tools={resolve(pinnedIds)}
@@ -129,12 +135,20 @@ export function HomeToolbox({
             <CommonTasks />
           </div>
         )}
-        <section aria-labelledby="home-explore" className="mt-4 md:mt-6">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b pb-3 md:pb-4">
-            <h2 id="home-explore" className="home-heading mr-auto">
+        <section aria-labelledby="home-explore" className="min-w-0">
+          <div className="mb-3 flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 id="home-explore" className="section-title mr-auto">
               {term ? search("searchResults") : t("explore")}
+              {filtered && typeof index !== "string" && (
+                <span
+                  aria-hidden="true"
+                  className="text-muted-foreground ml-2 font-mono text-sm tracking-normal"
+                >
+                  {all.length}
+                </span>
+              )}
             </h2>
-            <label className="bg-card focus-within:ring-ring relative flex min-h-11 max-w-full items-center gap-2 rounded-[10px] border px-2.5 text-[13px] font-medium focus-within:ring-2 md:min-h-9">
+            <label className="bg-card hover:border-primary/60 focus-within:ring-ring relative flex min-h-11 max-w-full items-center gap-2 rounded-lg border px-2.5 text-[13px] font-medium focus-within:ring-2 md:min-h-9">
               <SlidersHorizontal
                 className="hidden size-4 sm:block"
                 aria-hidden="true"
@@ -160,7 +174,7 @@ export function HomeToolbox({
                 ))}
               </select>
             </label>
-            <div className="bg-muted hidden rounded-[10px] border p-1 sm:flex">
+            <div className="bg-muted hidden gap-0.5 rounded-lg border p-[3px] sm:flex">
               {([false, true] as const).map((asList) => {
                 const Icon = asList ? List : LayoutGrid;
                 const label = t(asList ? "listView" : "gridView");
@@ -187,8 +201,9 @@ export function HomeToolbox({
           >
             <div
               className={cn(
-                "grid gap-x-7 xl:gap-x-10",
-                !list && "sm:grid-cols-2 lg:grid-cols-3"
+                "grid gap-2.5 sm:gap-3",
+                list ? "home-list gap-0 sm:gap-0" : "sm:grid-cols-2",
+                term && !list && "lg:grid-cols-3"
               )}
             >
               {results.map((tool) => (
@@ -209,9 +224,41 @@ export function HomeToolbox({
                     {search("resultsFound", { count: all.length })}
                   </span>
                 ) : (
-                  <p className="py-6">{search("noToolsFound")}</p>
+                  <div className="surface px-5 py-8 text-center">
+                    <p className="text-foreground font-semibold">
+                      {search("noToolsFound")}
+                    </p>
+                    <p className="mt-1">{browse("noResultsForQuery")}</p>
+                  </div>
                 ))}
             </div>
+            {filtered && !waiting && !failed && all.length === 0 && (
+              <div className="mt-3 flex flex-wrap justify-center gap-3">
+                {category && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setCategory("");
+                      setLimit(batchSize);
+                      document.getElementById("home-search")?.focus();
+                    }}
+                  >
+                    {browse("allCategories")}
+                  </Button>
+                )}
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setQuery("");
+                    setCategory("");
+                    setLimit(batchSize);
+                    document.getElementById("home-search")?.focus();
+                  }}
+                >
+                  {browse("resetSearch")}
+                </Button>
+              </div>
+            )}
             {failed && (
               <div className="flex flex-wrap items-center gap-4 pt-5 text-sm">
                 <span role="alert">{search("indexUnavailable")}</span>

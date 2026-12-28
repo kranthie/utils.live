@@ -37,22 +37,22 @@ export async function FeatureCards({
   ];
 
   return (
-    <section className={cn("bg-muted/30 border-t py-12 sm:py-16", className)}>
-      <div className="mx-auto w-[calc(100%-2rem)] max-w-[1196px] md:w-[90%]">
-        <p className="mb-3 text-center text-xs font-semibold tracking-widest text-indigo-700 uppercase dark:text-indigo-300">
-          {t("eyebrow")}
-        </p>
-        <h2 className="mb-8 text-center text-2xl font-bold sm:text-3xl">
-          {t("heading")}
-        </h2>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <section className={cn("bg-card border-y py-8 sm:py-12", className)}>
+      <div className="site-width">
+        <h2 className="section-title mb-6">{t("heading")}</h2>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           {FEATURES.map((feature) => (
-            <div key={feature.title} className="text-center">
-              <div className="bg-primary/10 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl">
-                <feature.icon className="text-primary h-8 w-8" />
-              </div>
-              <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
-              <p className="text-muted-foreground">{feature.description}</p>
+            <div key={feature.title}>
+              <h3 className="flex items-center gap-2.5 text-base font-semibold">
+                <feature.icon
+                  aria-hidden="true"
+                  className="text-primary size-5 shrink-0"
+                />
+                {feature.title}
+              </h3>
+              <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+                {feature.description}
+              </p>
             </div>
           ))}
         </div>

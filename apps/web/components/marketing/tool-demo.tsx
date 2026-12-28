@@ -154,18 +154,15 @@ export function ToolDemo({
       aria-labelledby="tool-demo-heading"
       className={cn("scroll-mt-16 py-10 sm:py-12", className)}
     >
-      <div className="container max-w-5xl px-4 sm:px-6">
-        <h2
-          id="tool-demo-heading"
-          className="text-center text-2xl font-bold tracking-tight sm:text-3xl"
-        >
+      <div className="site-width">
+        <h2 id="tool-demo-heading" className="section-title">
           {t("heading")}
         </h2>
-        <p className="text-muted-foreground mt-2 mb-6 text-center">
+        <p className="text-muted-foreground mt-2 mb-6 text-sm sm:text-base">
           {t("subheading")}
         </p>
-        <div className="bg-card rounded-xl border shadow-sm">
-          <div className="bg-muted/40 flex flex-col gap-3 rounded-t-xl border-b p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <div className="surface overflow-hidden">
+          <div className="bg-muted flex flex-col gap-3 border-b p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <select
               aria-label={t("chooseExample")}
               className="bg-card focus-visible:ring-ring h-11 min-w-0 rounded-lg border px-3 font-medium focus-visible:ring-2"
@@ -189,19 +186,19 @@ export function ToolDemo({
           </div>
           <div className="grid grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <figure className="m-0! min-w-0 p-4 sm:p-5">
-              <figcaption className="text-muted-foreground mt-0! mb-2 text-sm font-medium">
+              <figcaption className="section-label mt-0! mb-3">
                 {t("inputLabel")}
               </figcaption>
-              <pre className="font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">
+              <pre className="font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap sm:text-sm">
                 {demo.json ? highlightJson(demo.input) : demo.input}
               </pre>
             </figure>
             <figure className="m-0! min-w-0 p-4 sm:min-h-44 sm:p-5">
-              <figcaption className="text-muted-foreground mt-0! mb-2 text-sm font-medium">
+              <figcaption className="section-label mt-0! mb-3">
                 {t("outputLabel")}
               </figcaption>
               {typeof demo.output === "string" ? (
-                <pre className="font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap">
+                <pre className="font-mono text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap sm:text-sm">
                   {demo.json ? highlightJson(demo.output) : demo.output}
                 </pre>
               ) : (

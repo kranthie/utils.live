@@ -27,6 +27,8 @@
 - **Dark mode** -- full light/dark theme support
 - **Keyboard shortcuts** -- Cmd/Ctrl+K search, Cmd/Ctrl+Enter to execute
 
+See the [design system](docs/design-system.md) for interface conventions and review guidance.
+
 ## Quick Start
 
 ### Prerequisites

@@ -46,7 +46,7 @@ export function Breadcrumb({
   className,
 }: BreadcrumbProps): React.ReactElement {
   const SeparatorElement = separator ?? (
-    <ChevronRight className="text-muted-foreground h-4 w-4" />
+    <ChevronRight className="text-muted-foreground size-3.5" />
   );
 
   // Generate JSON-LD data
@@ -58,7 +58,7 @@ export function Breadcrumb({
     <>
       {jsonLdData && <JsonLd data={jsonLdData} />}
       <nav
-        className={cn("flex items-center text-sm", className)}
+        className={cn("flex items-center text-[13px]", className)}
         aria-label="Breadcrumb"
       >
         <ol className="flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere]">
@@ -86,7 +86,7 @@ export function Breadcrumb({
                     )}
                   >
                     {isFirst && showHomeIcon && (
-                      <Home className="h-4 w-4" aria-hidden="true" />
+                      <Home className="size-3.5" aria-hidden="true" />
                     )}
                     <span>{item.label}</span>
                   </Link>
@@ -101,7 +101,7 @@ export function Breadcrumb({
                     aria-current={isLast ? "page" : undefined}
                   >
                     {isFirst && showHomeIcon && (
-                      <Home className="h-4 w-4" aria-hidden="true" />
+                      <Home className="size-3.5" aria-hidden="true" />
                     )}
                     <span>{item.label}</span>
                   </span>

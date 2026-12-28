@@ -4,7 +4,8 @@ import { History } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useKeyboard } from "@/components/providers/keyboard-provider";
-import { LucideIcon } from "@/components/shared/lucide-icon";
+import { ToolIcon } from "@/components/shared/tool-icon";
+import { toolIntro } from "@/lib/tools/tool-intro";
 import { PinTool } from "@/components/tools/pin-tool";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ export interface Shortcut {
   id: string;
   name: string;
   category: string;
+  description?: string;
 }
 export interface HomeCategory {
   id: string;
@@ -19,32 +21,6 @@ export interface HomeCategory {
   icon: string;
 }
 
-const palettes: Record<string, string> = {
-  json: "bg-[#edf1ff] text-[#304be3] dark:bg-indigo-400/15 dark:text-indigo-300",
-  math: "bg-[#f2edff] text-[#7541d3] dark:bg-purple-400/15 dark:text-purple-300",
-  regex:
-    "bg-[#f2edff] text-[#7541d3] dark:bg-purple-400/15 dark:text-purple-300",
-  datetime:
-    "bg-[#e2f7f3] text-[#067663] dark:bg-teal-400/15 dark:text-teal-300",
-  encoding:
-    "bg-[#e2f7f3] text-[#067663] dark:bg-teal-400/15 dark:text-teal-300",
-  identifiers:
-    "bg-[#fff2e7] text-[#bc500f] dark:bg-orange-400/15 dark:text-orange-300",
-  text: "bg-[#fff2e7] text-[#bc500f] dark:bg-orange-400/15 dark:text-orange-300",
-  jwt: "bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300",
-  color:
-    "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/15 dark:text-fuchsia-300",
-};
-const icons: Record<string, string> = {
-  "math/prime-factorization": "GitFork",
-  "text/diff": "GitCompare",
-  "json/validator": "CheckCircle",
-  "crypto/sha256-hash": "Hash",
-  "datetime/cron-next-runs": "CalendarClock",
-  "encoding/url-encode": "Code2",
-  "image/exif-remover": "ImageOff",
-  "json/path-query": "ListTree",
-};
 const summaries: Record<string, string> = {
   "json/formatter": "json",
   "math/prime-factorization": "math",
@@ -74,13 +50,16 @@ export function HomeTool({
 }): React.ReactElement {
   const t = useTranslations("home.hero");
   const label = summaries[tool.id];
+  const summary = label
+    ? t(`summaries.${label}`)
+    : tool.description
+      ? toolIntro(tool.description)
+      : category?.name;
   return (
     <div
       className={cn(
         "relative min-w-0",
-        quick
-          ? "home-pin bg-card hover:border-primary/50 rounded-2xl border transition-shadow hover:shadow-md"
-          : "border-border/70 border-b"
+        quick ? "home-pin" : "home-entry surface tool-link"
       )}
     >
       <Link
@@ -89,56 +68,45 @@ export function HomeTool({
         aria-label={tool.name}
         data-home-tool={quick ? undefined : ""}
         className={cn(
-          "group hover:text-primary flex h-full min-w-0 rounded-xl",
+          "group hover:text-primary flex h-full min-w-0 rounded-lg",
           quick
-            ? "flex-col items-start gap-2.5 p-3 min-[960px]:gap-3.5 min-[960px]:p-5"
-            : "min-h-[78px] items-center gap-3 py-3 pr-11 md:min-h-[88px]"
+            ? "flex-col items-start gap-2 px-3 py-2.5 lg:flex-row lg:items-center lg:gap-3 lg:pr-10 lg:pl-2"
+            : "min-h-[80px] items-center gap-3 py-3 pr-10 pl-3 sm:min-h-[86px] sm:gap-3.5 sm:pl-4"
         )}
       >
-        <span
-          className={cn(
-            "grid shrink-0 place-items-center",
+        <ToolIcon
+          id={tool.id}
+          className={
             quick
-              ? "size-9 rounded-[10px] min-[960px]:size-11 min-[960px]:rounded-xl"
-              : "size-10 rounded-[10px]",
-            palettes[tool.category] ?? "bg-accent text-accent-foreground"
-          )}
-        >
-          <LucideIcon
-            name={icons[tool.id] ?? category?.icon ?? "Box"}
-            className={cn("size-5", quick && "min-[960px]:size-6")}
-            aria-hidden="true"
-          />
-        </span>
+              ? "size-8 rounded-lg [&>svg]:size-[18px]"
+              : "size-9 sm:size-10"
+          }
+        />
         <span className="max-w-full min-w-0">
           <span
             className={cn(
-              "block leading-snug font-[620] tracking-[-0.025em] wrap-anywhere",
-              quick
-                ? "text-sm min-[960px]:text-base xl:text-[17px]"
-                : "text-[15px]"
+              "block leading-snug font-[610] tracking-[-0.02em] wrap-anywhere",
+              quick ? "text-sm" : "text-[15px]"
             )}
           >
             {tool.name}
           </span>
-          <span
-            className={cn(
-              "text-muted-foreground mt-1 text-[13px] leading-snug",
-              quick ? "hidden min-[960px]:block" : "block"
-            )}
-          >
-            {label ? t(`summaries.${label}`) : category?.name}
-          </span>
+          {!quick && (
+            <span className="text-muted-foreground mt-1 line-clamp-2 text-sm leading-snug wrap-anywhere">
+              {summary}
+            </span>
+          )}
         </span>
       </Link>
       <PinTool
         id={tool.id}
         name={tool.name}
-        className={
+        className={cn(
+          "aria-pressed:text-primary absolute right-0",
           quick
-            ? "absolute top-1 right-1 md:top-2 md:right-2"
-            : "aria-pressed:text-primary absolute top-1/2 -right-1 -translate-y-1/2"
-        }
+            ? "top-0 lg:top-1/2 lg:-translate-y-1/2"
+            : "top-1/2 -translate-y-1/2"
+        )}
       />
     </div>
   );
@@ -159,23 +127,24 @@ export function QuickAccess({
   const { setSearchOpen } = useKeyboard();
   return (
     <section aria-labelledby="quick-access">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 md:mb-3">
-        <h2 id="quick-access" className="home-heading">
+      <div className="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-x-1">
+        <h2 id="quick-access" className="section-title">
           {t("quickAccess")}
         </h2>
         {hasHistory && (
           <button
             type="button"
             aria-haspopup="dialog"
-            className="text-muted-foreground hover:text-primary inline-flex min-h-11 cursor-pointer items-center gap-2 text-[13px] font-medium hover:underline"
+            title={t("recentTools")}
+            className="text-muted-foreground hover:text-primary inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[13px] font-medium hover:underline"
             onClick={() => setSearchOpen(true)}
           >
             <History className="size-4" aria-hidden="true" />
-            {t("recentTools")}
+            <span className="lg:sr-only">{t("recentTools")}</span>
           </button>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-1 lg:gap-1">
         {tools.length ? (
           tools.map((tool) => (
             <HomeTool
@@ -192,17 +161,14 @@ export function QuickAccess({
         )}
       </div>
       {recent.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 text-[13px]">
-          <History
-            className="text-muted-foreground size-4"
-            aria-label={t("recentTools")}
-          />
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 border-t pt-3 text-[13px] lg:flex-col lg:items-start">
+          <h3 className="section-label lg:mb-2">{t("recentTools")}</h3>
           {recent.map((tool) => (
             <Link
               key={tool.id}
               href={`/tools/${tool.id}`}
               prefetch={false}
-              className="text-primary inline-flex min-h-11 items-center font-medium hover:underline"
+              className="text-muted-foreground hover:text-primary inline-flex min-h-11 items-center font-medium hover:underline lg:min-h-9"
             >
               {tool.name}
             </Link>

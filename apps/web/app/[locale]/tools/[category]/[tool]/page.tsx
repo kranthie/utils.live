@@ -18,7 +18,7 @@ import { getToolSeoDescription } from "@/lib/seo/description-helper";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { PinTool } from "@/components/tools/pin-tool";
-import { LucideIcon } from "@/components/shared/lucide-icon";
+import { ToolIcon } from "@/components/shared/tool-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { ToolPageClient } from "./tool-page-client";
 import { Link } from "@/i18n/navigation";
@@ -190,12 +190,10 @@ export default async function ToolPage({
 
         <div className="min-w-0 space-y-2 md:space-y-3">
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="bg-brand/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-12 sm:rounded-2xl">
-              <LucideIcon
-                name={categoryInfo?.icon ?? "FileCode2"}
-                className="size-5 sm:size-6"
-              />
-            </span>
+            <ToolIcon
+              id={meta.id}
+              className="size-9 sm:size-12 sm:[&>svg]:size-6"
+            />
             <h1 className="min-w-0 text-[clamp(1.25rem,6.2vw,1.5rem)] leading-tight font-[675] tracking-[-0.045em] wrap-anywhere sm:text-[clamp(1.625rem,3.1vw,2.375rem)]">
               {toolName}
             </h1>
@@ -204,7 +202,7 @@ export default async function ToolPage({
               name={toolName}
               className="aria-pressed:bg-brand/10 aria-pressed:text-primary"
             />
-            <span className="ml-auto hidden shrink-0 items-center gap-2 text-[13px] font-medium text-emerald-800 lg:inline-flex dark:text-emerald-300">
+            <span className="text-success ml-auto hidden shrink-0 items-center gap-2 text-[13px] font-medium lg:inline-flex">
               <ShieldCheck className="size-4" aria-hidden="true" />
               {t("shell.browser")}
             </span>

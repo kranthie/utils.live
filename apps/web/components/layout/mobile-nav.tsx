@@ -1,5 +1,6 @@
 "use client";
 
+import { Wordmark } from "./wordmark";
 import { useRef, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
@@ -68,8 +69,8 @@ export function MobileNav({
           className="flex w-[min(300px,90vw)] flex-col gap-3 overflow-y-auto p-0 [&>button:last-child]:top-2 [&>button:last-child]:right-2 [&>button:last-child]:grid [&>button:last-child]:size-11 [&>button:last-child]:place-items-center"
         >
           <SheetHeader className="border-b p-4">
-            <SheetTitle className="text-left text-lg font-bold">
-              {t("title")}
+            <SheetTitle aria-label={t("title")} className="text-left">
+              <Wordmark />
             </SheetTitle>
           </SheetHeader>
 

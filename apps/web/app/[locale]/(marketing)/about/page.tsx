@@ -1,8 +1,9 @@
+import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import type { Metadata } from "next";
 import { Zap, Shield, Code, Globe, Users, Heart } from "lucide-react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { getToolCountLabel } from "@/lib/tools/get-tool";
+import { getToolCount, getCategorySummaries } from "@/lib/tools/get-tool";
 
 interface AboutPageProps {
   params: Promise<{ locale: string }>;
@@ -28,6 +29,8 @@ export default async function AboutPage({
   setRequestLocale(locale);
   const t = await getTranslations("marketing.about");
 
+  const categories = await getTranslations("tools.search");
+
   const VALUES = [
     {
       icon: Zap,
@@ -52,30 +55,30 @@ export default async function AboutPage({
   ];
 
   const STATS = [
-    { value: getToolCountLabel(), label: t("stats.developerTools") },
+    { value: getToolCount(), label: t("stats.developerTools") },
     { value: "100%", label: t("stats.freeCoreTools") },
     { value: "0", label: t("stats.dataCollected") },
-    { value: "<50ms", label: t("stats.avgResponseTime") },
+    { value: getCategorySummaries().length, label: categories("categories") },
   ];
 
   return (
-    <div className="container py-16 sm:py-24">
+    <div className="site-width max-w-5xl py-10 sm:py-16">
       {/* Hero Section */}
-      <div className="mx-auto mb-16 max-w-3xl text-center">
-        <h1 className="mb-6 text-3xl font-bold sm:text-4xl lg:text-5xl">
+      <div className="mb-8 max-w-3xl sm:mb-12">
+        <h1 className="mb-4 max-w-2xl text-4xl leading-[1.1] font-[660] tracking-[-0.05em] sm:text-5xl lg:text-6xl">
           {t("hero.headingPrefix")}{" "}
           <span className="text-primary">{t("hero.gradientText")}</span>
         </h1>
-        <p className="text-muted-foreground text-lg leading-relaxed">
+        <p className="text-muted-foreground text-base leading-relaxed sm:text-lg">
           {t("hero.description")}
         </p>
       </div>
 
       {/* Stats */}
-      <div className="mb-20 grid grid-cols-2 gap-8 md:grid-cols-4">
+      <div className="surface mb-10 grid grid-cols-2 gap-y-6 px-2 py-6 sm:mb-14 md:grid-cols-4 md:divide-x">
         {STATS.map((stat) => (
           <div key={stat.label} className="text-center">
-            <div className="text-primary text-3xl font-bold sm:text-4xl">
+            <div className="text-primary font-mono text-3xl font-semibold tracking-tight sm:text-4xl">
               {stat.value}
             </div>
             <div className="text-muted-foreground mt-1 text-sm">
@@ -86,17 +89,15 @@ export default async function AboutPage({
       </div>
 
       {/* Values */}
-      <div className="mb-20">
-        <h2 className="mb-10 text-center text-2xl font-bold sm:text-3xl">
-          {t("values.heading")}
-        </h2>
+      <div className="mb-10 sm:mb-14">
+        <h2 className="section-title mb-6">{t("values.heading")}</h2>
         <div className="grid gap-8 md:grid-cols-2">
           {VALUES.map((value) => {
             const Icon = value.icon;
             return (
               <div key={value.title} className="flex gap-4">
-                <div className="bg-primary/10 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg">
-                  <Icon className="text-primary h-6 w-6" />
+                <div className="bg-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+                  <Icon className="text-primary size-5" />
                 </div>
                 <div>
                   <h3 className="mb-2 font-semibold">{value.title}</h3>
@@ -111,8 +112,8 @@ export default async function AboutPage({
       </div>
 
       {/* Mission */}
-      <div className="bg-muted/30 mx-auto max-w-3xl rounded-2xl p-8 text-center sm:p-12">
-        <Heart className="text-primary mx-auto mb-4 h-8 w-8" />
+      <div className="bg-accent rounded-xl p-6 sm:p-9">
+        <Heart className="text-primary mb-4 size-6" />
         <h2 className="mb-4 text-2xl font-bold">{t("mission.heading")}</h2>
         <p className="text-muted-foreground leading-relaxed">
           {t("mission.description")}
@@ -120,20 +121,22 @@ export default async function AboutPage({
       </div>
 
       {/* Team */}
-      <div className="mt-20 text-center">
+      <div className="mt-10 sm:mt-14">
         <h2 className="mb-4 text-2xl font-bold sm:text-3xl">
           {t("team.headingPrefix")}{" "}
           <span className="text-primary">{t("team.gradientText")}</span>
         </h2>
-        <p className="text-muted-foreground mx-auto max-w-2xl">
+        <p className="text-muted-foreground max-w-3xl">
           {t("team.description")}
         </p>
-        <div className="mt-6 flex items-center justify-center gap-2">
-          <Users className="text-muted-foreground h-4 w-4" />
-          <span className="text-muted-foreground text-sm">
-            {t("team.feedbackWelcome")}
-          </span>
-        </div>
+        <Link
+          href="/contact"
+          prefetch={false}
+          className="text-primary mt-3 inline-flex min-h-11 items-center gap-2 font-medium hover:underline"
+        >
+          <Users aria-hidden="true" className="size-4" />
+          <span className="text-sm">{t("team.feedbackWelcome")}</span>
+        </Link>
       </div>
     </div>
   );

@@ -105,7 +105,7 @@ function ToolsPageContent({
               clearSearch();
             }
           }}
-          className="bg-card focus-visible:ring-ring h-12 rounded-xl pr-12 pl-12 text-base shadow-sm [&::-webkit-search-cancel-button]:hidden"
+          className="bg-card focus-visible:ring-ring shadow-panel h-12 rounded-xl pr-12 pl-12 text-base [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button

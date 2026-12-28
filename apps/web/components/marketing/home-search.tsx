@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useKeyboard } from "@/components/providers/keyboard-provider";
 import { Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { KeyboardShortcut } from "@/components/shared/keyboard-shortcut";
@@ -48,6 +49,8 @@ export function HomeSearch({
   loading,
 }: HomeSearchProps): React.ReactElement {
   const t = useTranslations("home.hero");
+  const header = useTranslations("header");
+  const { setSearchOpen } = useKeyboard();
   const actions = useTranslations("common.actions");
   const input = useRef<HTMLInputElement>(null);
   const pendingEnter = useRef<string | null>(null);
@@ -94,13 +97,16 @@ export function HomeSearch({
   return (
     <div
       role="search"
-      className="bg-card border-primary/25 text-muted-foreground focus-within:border-ring focus-within:ring-ring/15 mt-5 flex h-[52px] max-w-[604px] items-center gap-2.5 rounded-xl border px-3 shadow-[0_6px_20px_#192f7409,0_1px_4px_#263d8609] focus-within:ring-4 sm:mt-6 sm:h-[54px] sm:rounded-[14px] md:mt-[30px] md:h-[62px] md:gap-3.5 md:px-[18px]"
+      className="home-search bg-card text-muted-foreground focus-within:border-ring mt-5 flex h-[52px] max-w-[610px] items-center gap-2.5 rounded-xl border px-3 sm:mt-6 md:h-[58px] md:gap-3.5 md:px-[18px]"
     >
       <label
         htmlFor="home-search"
         className="flex h-full min-w-0 flex-1 cursor-text items-center gap-2.5 md:gap-3.5"
       >
-        <Search aria-hidden="true" className="size-5 shrink-0 md:size-[22px]" />
+        <Search
+          aria-hidden="true"
+          className="text-primary size-5 shrink-0 md:size-[22px]"
+        />
         <input
           ref={input}
           id="home-search"
@@ -133,11 +139,15 @@ export function HomeSearch({
           <X aria-hidden="true" className="size-5" />
         </button>
       ) : (
-        <KeyboardShortcut
-          keys={["meta", "k"]}
-          size="sm"
-          className="hidden min-[960px]:inline-flex"
-        />
+        <button
+          type="button"
+          className="hover:bg-muted hidden min-h-11 items-center rounded-md px-1 min-[960px]:flex"
+          aria-label={header("searchAriaLabel")}
+          aria-haspopup="dialog"
+          onClick={() => setSearchOpen(true)}
+        >
+          <KeyboardShortcut keys={["meta", "k"]} size="default" />
+        </button>
       )}
     </div>
   );

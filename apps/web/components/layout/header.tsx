@@ -1,7 +1,7 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { Search } from "lucide-react";
+import { BookOpen, LayoutGrid, Search } from "lucide-react";
 import { Wordmark } from "./wordmark";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -31,13 +31,13 @@ export function Header({
   return (
     <header
       className={cn(
-        "bg-background/90 sticky top-0 z-50 w-full border-b backdrop-blur-xl",
+        "bg-card/95 sticky top-0 z-50 w-full border-b backdrop-blur-lg",
         className
       )}
     >
-      <div className="mx-auto flex h-[60px] w-[calc(100%-2rem)] max-w-[1196px] items-center justify-between md:h-[72px] md:w-[90%]">
+      <div className="site-width flex h-[var(--header-height)] items-center justify-between">
         {/* Left: Mobile nav + Logo + Nav links */}
-        <div className="flex h-full items-center gap-2 md:gap-10">
+        <div className="flex h-full items-center gap-2 md:gap-7 lg:gap-9">
           <MobileNav
             key={pathname}
             className="-ml-2"
@@ -54,12 +54,12 @@ export function Header({
           </Link>
           <nav
             aria-label={t("primaryNav")}
-            className="hidden h-full gap-6 md:flex"
+            className="hidden h-full items-center gap-1 md:flex"
           >
             {[
-              { href: "/tools", label: tNav("tools") },
-              { href: "/blog", label: tNav("guides") },
-            ].map(({ href, label }) => {
+              { href: "/tools", label: tNav("tools"), icon: LayoutGrid },
+              { href: "/blog", label: tNav("guides"), icon: BookOpen },
+            ].map(({ href, label, icon: Icon }) => {
               const active =
                 pathname === href || pathname.startsWith(href + "/");
               return (
@@ -75,12 +75,13 @@ export function Header({
                       : undefined
                   }
                   className={cn(
-                    "hover:text-primary inline-flex h-full items-center border-b-2 border-transparent px-1 text-sm font-medium transition-colors",
-                    active || (home && href === "/tools")
-                      ? "border-primary text-primary font-semibold"
-                      : "text-muted-foreground"
+                    "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-[550] transition-colors",
+                    active
+                      ? "bg-accent text-accent-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
+                  <Icon aria-hidden="true" className="size-4" />
                   {label}
                 </Link>
               );
@@ -89,13 +90,13 @@ export function Header({
         </div>
 
         {/* Right: Search + GitHub + Theme */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-0.5 md:gap-2">
           {!home && (
             <>
               <Button
                 variant="outline"
                 size="sm"
-                className="text-muted-foreground bg-muted border-border hidden w-48 items-center justify-start gap-2 md:flex lg:w-64"
+                className="text-muted-foreground bg-background border-border hidden w-48 items-center justify-start gap-2 md:flex lg:w-72"
                 onClick={handleSearchClick}
                 aria-label={t("searchAriaLabel")}
                 aria-haspopup="dialog"
@@ -125,7 +126,7 @@ export function Header({
           )}
 
           <Button
-            className="hidden gap-2 text-[13px] md:inline-flex"
+            className="hidden gap-2 text-sm md:inline-flex"
             variant="ghost"
             size="sm"
             asChild
