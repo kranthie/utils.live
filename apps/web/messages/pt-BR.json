@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "Cor",
+      "name": "Nome CSS da cor",
+      "pick": "Escolher {name}",
+      "presets": "Amostras",
+      "foreground": "Primeiro plano",
+      "background": "Fundo",
+      "first": "Primeira cor",
+      "second": "Segunda cor",
+      "swap": "Inverter cores",
+      "contrast": "Contraste",
+      "normal": "Texto normal",
+      "large": "Texto grande",
+      "pass": "Atende",
+      "fail": "Não atende",
+      "variables": "Copiar variáveis CSS",
+      "gradient": "Copiar gradiente",
+      "red": "Vermelho",
+      "green": "Verde",
+      "blue": "Azul"
+    },
     "command": {
       "split": "Várias linhas",
       "single": "Uma linha"

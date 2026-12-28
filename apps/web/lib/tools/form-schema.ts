@@ -55,6 +55,12 @@ const acronyms: Record<string, string> = {
 };
 
 export function fieldName(key: string, field: SchemaField): string {
+  if (
+    /^color[12]$/.test(key) &&
+    field.description &&
+    /^(Start|End) color$/.test(field.description)
+  )
+    return field.description;
   if (Object.hasOwn(acronyms, key)) return acronyms[key]!;
   return (
     field.title ||

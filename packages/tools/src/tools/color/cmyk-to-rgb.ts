@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { cmykToRgb } from "./color-utils";
+import { parseCmyk, cmykToRgb } from "./color-utils";
 
 const inputSchema = z.object({
   input: z
@@ -40,23 +40,7 @@ export const cmykToRgbTool = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const match = input.input.match(
-      /([\d.]+)%?\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?/
-    );
-    if (!match || !match[1] || !match[2] || !match[3] || !match[4])
-      throw new Error("Invalid CMYK format");
-    let c = parseFloat(match[1]),
-      m = parseFloat(match[2]),
-      y = parseFloat(match[3]),
-      k = parseFloat(match[4]);
-    // If values > 1, assume percentage
-    if (c > 1 || m > 1 || y > 1 || k > 1) {
-      c /= 100;
-      m /= 100;
-      y /= 100;
-      k /= 100;
-    }
-    const rgb = cmykToRgb({ c, m, y, k });
+    const rgb = cmykToRgb(parseCmyk(input.input));
     return { output: `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})` };
   },
 });

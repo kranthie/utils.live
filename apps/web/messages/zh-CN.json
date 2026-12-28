@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "颜色",
+      "name": "CSS 颜色名称",
+      "pick": "选择{name}",
+      "presets": "色板",
+      "foreground": "前景色",
+      "background": "背景色",
+      "first": "第一种颜色",
+      "second": "第二种颜色",
+      "swap": "交换颜色",
+      "contrast": "对比度",
+      "normal": "普通文本",
+      "large": "大号文本",
+      "pass": "通过",
+      "fail": "未通过",
+      "variables": "复制 CSS 变量",
+      "gradient": "复制渐变",
+      "red": "红",
+      "green": "绿",
+      "blue": "蓝"
+    },
     "command": {
       "split": "多行",
       "single": "单行"

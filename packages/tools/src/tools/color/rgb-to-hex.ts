@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { rgbToHex } from "./color-utils";
+import { parseRgb, rgbToHex } from "./color-utils";
 
 const inputSchema = z.object({
   input: z
@@ -40,14 +40,7 @@ export const rgbToHexTool = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const match = input.input.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-    if (!match || !match[1] || !match[2] || !match[3])
-      throw new Error("Invalid RGB format. Use 'r, g, b' or 'rgb(r, g, b)'");
-    const r = parseInt(match[1]);
-    const g = parseInt(match[2]);
-    const b = parseInt(match[3]);
-    if ([r, g, b].some((v) => v < 0 || v > 255))
-      throw new Error("RGB values must be 0-255");
-    return { output: rgbToHex({ r, g, b }) };
+    const rgb = parseRgb(input.input);
+    return { output: rgbToHex(rgb) };
   },
 });

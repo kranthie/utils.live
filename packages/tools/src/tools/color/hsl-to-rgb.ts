@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { hslToRgb } from "./color-utils";
+import { parseHsl, hslToRgb } from "./color-utils";
 
 const inputSchema = z.object({
   input: z
@@ -34,15 +34,7 @@ export const hslToRgbTool = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const match = input.input.match(
-      /([\d.]+)\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?/
-    );
-    if (!match || !match[1] || !match[2] || !match[3])
-      throw new Error("Invalid HSL format");
-    const h = parseFloat(match[1]);
-    const s = parseFloat(match[2]) / 100;
-    const l = parseFloat(match[3]) / 100;
-    const { r, g, b } = hslToRgb({ h, s, l });
+    const { r, g, b } = hslToRgb(parseHsl(input.input));
     return { output: `rgb(${r}, ${g}, ${b})` };
   },
 });

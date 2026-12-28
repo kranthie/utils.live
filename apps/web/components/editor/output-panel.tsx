@@ -109,18 +109,10 @@ const ImagePreview = dynamic(
   }
 );
 
-const ColorSwatch = dynamic(
+const ColorResult = dynamic(
   () =>
     import("@/components/renderers/color-swatch").then(
-      (mod) => mod.ColorSwatch
-    ),
-  { loading: () => <LoadingSpinner label="Loading color..." />, ssr: false }
-);
-
-const ColorPalette = dynamic(
-  () =>
-    import("@/components/renderers/color-swatch").then(
-      (mod) => mod.ColorPalette
+      (mod) => mod.ColorResult
     ),
   { loading: () => <LoadingSpinner label="Loading colors..." />, ssr: false }
 );
@@ -138,6 +130,7 @@ export type OutputRendererType =
   | "diagram";
 
 interface ToolResult<T> {
+  sourceInput?: string;
   success: boolean;
   data?: T | undefined;
   validation?: ValidationOutcome | undefined;
@@ -185,6 +178,7 @@ interface ImageOutput {
 }
 
 interface OutputPanelProps {
+  toolId?: string;
   empty?: ReactNode;
   /** Switching presentation keeps the original report available for copy and download. */
   viewSwitcher?: ReactNode;
@@ -238,6 +232,7 @@ interface OutputPanelProps {
 }
 
 export function OutputPanel({
+  toolId,
   empty,
   viewSwitcher,
   interactiveView,
@@ -265,9 +260,11 @@ export function OutputPanel({
     t("title"),
     true
   );
+  const colors = rendererType === "color" || rendererType === "color-palette";
   const hasPreview =
     !viewSwitcher &&
-    ["html", "markdown", "diagram", "json-tree"].includes(rendererType);
+    (colors ||
+      ["html", "markdown", "diagram", "json-tree"].includes(rendererType));
   const showSource = hasPreview && source;
   // Get string representation for copy/download
   const outputValue = useMemo(() => {
@@ -557,25 +554,15 @@ export function OutputPanel({
         );
       }
 
-      case "color": {
-        const color = typeof result.data === "string" ? result.data : "";
+      case "color":
+      case "color-palette":
         return (
-          <div className="flex h-full items-center justify-center p-8">
-            <ColorSwatch color={color} size="lg" showValue showCopy />
-          </div>
+          <ColorResult
+            toolId={toolId ?? ""}
+            source={result.sourceInput ?? ""}
+            report={outputValue}
+          />
         );
-      }
-
-      case "color-palette": {
-        const colors = Array.isArray(result.data)
-          ? (result.data as string[])
-          : [];
-        return (
-          <div className="h-full overflow-auto p-6">
-            <ColorPalette colors={colors} size="md" showValues />
-          </div>
-        );
-      }
 
       default:
         // Fallback to code renderer
@@ -642,7 +629,7 @@ export function OutputPanel({
               ? shell("treeView")
               : shell("previewLabel")
           }
-          second={shell("sourceLabel")}
+          second={colors ? shell("reportView") : shell("sourceLabel")}
           active={source}
           onSelect={setSource}
           detail={

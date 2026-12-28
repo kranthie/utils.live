@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "Farbe",
+      "name": "CSS-Farbname",
+      "pick": "{name} wählen",
+      "presets": "Farbmuster",
+      "foreground": "Vordergrund",
+      "background": "Hintergrund",
+      "first": "Erste Farbe",
+      "second": "Zweite Farbe",
+      "swap": "Farben tauschen",
+      "contrast": "Kontrast",
+      "normal": "Normaler Text",
+      "large": "Großer Text",
+      "pass": "Erfüllt",
+      "fail": "Nicht erfüllt",
+      "variables": "CSS-Variablen kopieren",
+      "gradient": "Verlauf kopieren",
+      "red": "Rot",
+      "green": "Grün",
+      "blue": "Blau"
+    },
     "command": {
       "split": "Mehrzeilig",
       "single": "Einzeilig"

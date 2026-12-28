@@ -250,6 +250,10 @@ export function getToolVariant(
   inputSchema: Record<string, unknown>,
   diffPatterns: string[]
 ): ToolVariant {
+  // A pair of colors is one editable form, even when its schema resembles a diff.
+  const props = inputSchema.properties as Record<string, unknown> | undefined;
+  const paired = props && "input1" in props && "input2" in props;
+  if (tool.category === "color" && paired) return "standard";
   const toolName = tool.name.toLowerCase();
   const toolId = tool.id.toLowerCase();
   const isDiff = diffPatterns.some(
@@ -259,8 +263,7 @@ export function getToolVariant(
   if (isDiff) return "diff";
 
   // Detect dual-input tools by schema shape (e.g., merge tools with input1/input2)
-  const props = inputSchema.properties as Record<string, unknown> | undefined;
-  if (props && "input1" in props && "input2" in props) return "diff";
+  if (paired) return "diff";
 
   if (isFormBasedTool(tool, inputSchema)) return "generator";
   return "standard";

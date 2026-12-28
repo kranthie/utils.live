@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "Couleur",
+      "name": "Nom CSS de la couleur",
+      "pick": "Choisir {name}",
+      "presets": "Nuancier",
+      "foreground": "Premier plan",
+      "background": "Arrière-plan",
+      "first": "Première couleur",
+      "second": "Deuxième couleur",
+      "swap": "Inverser les couleurs",
+      "contrast": "Contraste",
+      "normal": "Texte normal",
+      "large": "Grand texte",
+      "pass": "Conforme",
+      "fail": "Non conforme",
+      "variables": "Copier les variables CSS",
+      "gradient": "Copier le dégradé",
+      "red": "Rouge",
+      "green": "Vert",
+      "blue": "Bleu"
+    },
     "command": {
       "split": "Plusieurs lignes",
       "single": "Une ligne"

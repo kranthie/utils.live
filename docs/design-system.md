@@ -63,3 +63,9 @@ The live editor registers [supplementary grammars](../apps/web/components/editor
 Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.
 
 Run the relevant tests in [e2e](../apps/web/e2e), then build the static export and run `python3 scripts/check-export.py` from `apps/web`. Keep the export size limits intact. Verify the deployed preview and production release against their respective commit IDs.
+
+## Color controls and results
+
+A color belongs in an editable field beside a swatch. Offer the [same parser](../packages/tools/src/tools/color/color-utils.ts) to the tool and controls, preserve incomplete text, and round only for presentation. Keep a keyboard path through presets and channels. For paired colors provide independent fields and a swap action. Keep the source text or JSON in reach.
+
+For results, pair each value with its own copy button. Keep the complete report as a second view and the default download. Render palettes in order, including repeated stops. Only paint validated values and generated gradients. Compare unrounded contrast against each threshold and label the outcome in text outside the preview colors.

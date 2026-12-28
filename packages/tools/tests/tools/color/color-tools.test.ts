@@ -977,3 +977,47 @@ describe("Color Inverter", () => {
     }
   });
 });
+
+describe("Color input consistency", () => {
+  it.each([
+    ["RGB(0 50% 100%)", "#0080FF"],
+    ["rgb(0 128 255 / 100%)", "#0080FF"],
+    ["rgba(0, 128, 255, 1)", "#0080FF"],
+    ["0, 128, 255", "#0080FF"],
+  ])("supports CSS and raw RGB notation %s", async (input, output) => {
+    expect(await executeTool(rgbToHexTool, { input })).toMatchObject({
+      success: true,
+      data: { output },
+    });
+  });
+  it.each([
+    "rgb(-255,0,0)",
+    "rgb(256,0,0)",
+    "rgb(25,0,0)xx",
+    "rgba(0, 0, 0, 0.5)",
+    "rgb(0 0 0 / 70%)",
+    "rgb(0 0 0 /)",
+    "rgb(0,0,0",
+    "hsl(0,180%,30%)",
+    "constructor",
+  ])("never silently reads part of %s", async (input) => {
+    expect((await executeTool(colorPicker, { input })).success).toBe(false);
+    expect(
+      (await executeTool(contrastChecker, { input1: input, input2: "white" }))
+        .success
+    ).toBe(false);
+  });
+  it("wraps hue and converts modern HSL notation", async () => {
+    expect(
+      await executeTool(hslToHexTool, { input: "hsl(-120deg 100% 50%)" })
+    ).toMatchObject({ success: true, data: { output: "#0000FF" } });
+  });
+  it("distinguishes low percentages from unit fractions", async () => {
+    expect(
+      await executeTool(cmykToRgbTool, { input: "cmyk(1%, 0%, 0%, 0%)" })
+    ).toMatchObject({ success: true, data: { output: "rgb(252, 255, 255)" } });
+    expect(
+      await executeTool(cmykToRgbTool, { input: "1, 0, 0, 0" })
+    ).toMatchObject({ success: true, data: { output: "rgb(0, 255, 255)" } });
+  });
+});
