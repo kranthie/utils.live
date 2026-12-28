@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { inputEditor } from "./input-editor";
+import { expect, test } from "./browser-test";
+import { inputEditor, uploadText } from "./input-editor";
 import { chooseTheme, minimumContrast } from "./theme-helpers";
 
 test("editor theme keeps SQL syntax and structured results readable across site theme changes", async ({
@@ -59,9 +59,8 @@ test("editor theme keeps Mermaid labels visible and changes contrast without los
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/en/tools/diagram/mermaid-renderer");
-  const lines = inputEditor(page).locator(".view-lines");
-  await lines.click();
-  await page.keyboard.insertText(
+  await uploadText(
+    page.locator("#panel-input"),
     "graph TD\n A[Start] --> B{Ready}\n B -->|OK| C[Finish]"
   );
   const diagram = page.getByRole("img", { name: "Mermaid diagram" });

@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./browser-test";
 
 test.use({ viewport: { width: 320, height: 780 } });
 

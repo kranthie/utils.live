@@ -39,6 +39,7 @@ describe("JSON source locations", () => {
     "$meta.id locates the offending nested value",
     async (tool) => {
       const result = await executeTool(tool, { input: source });
+      if (!result.success) throw new Error(result.error.message);
       expect(result.data).toMatchObject({ line: 3, column: 24 });
     }
   );
@@ -51,6 +52,7 @@ describe("CSV source locations", () => {
       const input =
         '\uFEFFid,note\r\n1,"same, ""same""\r\nsame"\r\n2,"same, value",extra\r\n3\r\n4,fine';
       const result = await executeTool(tool, { input });
+      if (!result.success) throw new Error(result.error.message);
       expect(result.data).toMatchObject({
         sourceDiagnostics: [
           { line: 4, column: 17 },
@@ -69,6 +71,7 @@ describe("CSV source locations", () => {
       const result = await executeTool(tool, {
         input: 'id,note\nx,fine\ny,"line one\nline two',
       });
+      if (!result.success) throw new Error(result.error.message);
       expect(result.data).toMatchObject({
         sourceDiagnostics: [{ line: 3, column: 3 }],
       });
@@ -80,6 +83,7 @@ describe("CSV source locations", () => {
       { input: 'id;note\r\n\r\n1;"two;\r\nlines";extra\r\n2;ok' },
       { delimiter: ";" }
     );
+    if (!result.success) throw new Error(result.error.message);
     expect(result.data).toMatchObject({
       sourceDiagnostics: [{ line: 4, column: 8 }],
     });
@@ -88,6 +92,7 @@ describe("CSV source locations", () => {
     const result = await executeTool(textCsvValidator, {
       input: "\n\nid,note\na,ok\nb,ok,extra\nc,ok",
     });
+    if (!result.success) throw new Error(result.error.message);
     expect(result.data).toMatchObject({
       sourceDiagnostics: [{ line: 5, column: 6 }],
     });

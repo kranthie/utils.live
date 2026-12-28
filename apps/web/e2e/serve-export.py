@@ -5,6 +5,18 @@ from pathlib import Path
 
 
 class ExportHandler(SimpleHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        # A full accessibility run makes over 100,000 local asset requests.
+        if code == "-" or int(code) >= 400:
+            super().log_request(code, size)
+
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            # A closed tab can cancel a pending prefetch or font request.
+            pass
+
     def translate_path(self, path):
         local_path = super().translate_path(path)
         html_path = local_path.rstrip("/") + ".html"

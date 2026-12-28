@@ -1,0 +1,31 @@
+import { defineConfig, devices } from "@playwright/test";
+import base from "./playwright.config";
+
+// Exercise the same workflows with both additional engines.
+export default defineConfig({
+  ...base,
+  testMatch: [
+    "compact-options",
+    "tool-theme",
+    "workspace",
+    "guide-index",
+    "home-search",
+    "paired-editors",
+    "report-preview",
+    "json-explorer",
+    "source-diagnostics",
+    "regex-workspace",
+    "editor-theme",
+    "comparison",
+    "date-time",
+    "identifier-results",
+    "picture-workspace",
+    "reference-list",
+    "startup-retry",
+  ].map((name) => "**/" + name + ".spec.ts"),
+  workers: 4,
+  projects: [
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
+});

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { enableTextClipboard } from "./clipboard";
+import { expect, test, type Page } from "./browser-test";
 import { readFile } from "node:fs/promises";
 
 async function file(page: Page, suffix: string): Promise<string> {
@@ -16,7 +17,7 @@ test("individual copy, text, and JSON preserve the same UUID batch", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await enableTextClipboard(context);
   await page.setViewportSize({ width: 375, height: 810 });
   await page.goto("/en/tools/identifiers/uuid-v4-generator");
   const out = page.locator("#panel-output");

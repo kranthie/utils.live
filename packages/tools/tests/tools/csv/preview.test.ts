@@ -70,6 +70,7 @@ describe("CSV display data", () => {
         ],
       },
     });
+    if (!result.success) throw new Error(result.error.message);
     const text = String((result.data as { output: string }).output);
     expect(text).toContain(field);
     expect(text).toContain("extra");
@@ -93,6 +94,7 @@ describe("CSV condition builder", () => {
       success: true,
       data: { filteredCount: 1 },
     });
+    if (!result.success) throw new Error(result.error.message);
     expect((result.data as { output: string }).output).toContain("001,Ada");
   });
   it("treats comparison signs in a contains value as text", () => {

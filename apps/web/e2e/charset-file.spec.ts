@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { readFile } from "node:fs/promises";
 
 test("compares original bytes and exports the selected full UTF-8 text", async ({

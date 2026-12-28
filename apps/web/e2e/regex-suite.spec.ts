@@ -1,5 +1,5 @@
 import { inputEditor } from "./input-editor";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { readFile } from "node:fs/promises";
 
 test("regex suite checks captures in its worker and reopens saved and exported cases", async ({
