@@ -2,6 +2,13 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
+import { toast } from "sonner";
+import {
+  parseFields,
+  fieldName,
+  type SchemaField,
+} from "@/lib/tools/form-schema";
+import { FormPanel } from "@/components/tools/generator-options-panel";
 import { useCsvColumns } from "@/hooks/use-csv-columns";
 import { useHydrated } from "@/hooks/use-hydrated";
 import type {
@@ -58,6 +65,7 @@ function curlLanguage(target: unknown): string {
 interface StandardToolLayoutProps {
   sample?: { title: string; description?: string };
   structuredInput: boolean;
+  inputSchema: SchemaField;
   tool: ToolMeta;
   ui: ToolUIConfig;
   options: Record<string, unknown>;
@@ -84,6 +92,7 @@ const getOutputText = (
 
 export function StandardToolLayout({
   structuredInput,
+  inputSchema,
   tool,
   ui,
   options: settings,
@@ -100,14 +109,65 @@ export function StandardToolLayout({
   const t = useTranslations("tools.shell");
   const router = useRouter();
   const [input, setInput] = useState("");
+  const ready = useHydrated();
+  const [sourceMode, setSourceMode] = useState(false);
+  const fields = useTranslations("tools.fields");
+  const values = useMemo(
+    () => (structuredInput ? parseFields(input) : null),
+    [structuredInput, input]
+  );
+  const form = structuredInput && !sourceMode && values !== null;
+  const missing =
+    form &&
+    input &&
+    (inputSchema.required ?? []).find((key) => {
+      const field = inputSchema.properties?.[key];
+      if (!field || field.default !== undefined || field.type === "object")
+        return false;
+      const value = values[key];
+      return (
+        value === undefined ||
+        (Array.isArray(value) && !value.length) ||
+        (value === "" &&
+          ((field.minLength ?? 0) > 0 ||
+            ["key", "publicKey", "privateKey", "url", "find", "hash"].includes(
+              key
+            )))
+      );
+    });
+  const modeSwitch = structuredInput && (
+    <div className="form-toggle" role="group" aria-label={inputLabel}>
+      <button
+        type="button"
+        disabled={!ready}
+        aria-pressed={form}
+        onClick={() => {
+          if (values === null) {
+            toast.error(fields("switchError"));
+            return;
+          }
+          setSourceMode(false);
+        }}
+      >
+        {fields("fields")}
+      </button>
+      <button
+        type="button"
+        disabled={!ready}
+        aria-pressed={!form}
+        onClick={() => setSourceMode(true)}
+      >
+        JSON
+      </button>
+    </div>
+  );
   const csv = useCsvColumns(tool.id, input, settings);
   const { options } = csv;
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
   const hasViews = regex || viewer || tool.id === "json/formatter";
   const [interactive, setInteractive] = useState(regex || viewer);
-  const ready = useHydrated();
-  const hasInput = regex ? input.length > 0 : input.trim() !== "";
+  const hasInput = !missing && (regex ? input.length > 0 : input.trim() !== "");
 
   // Load example input when provided.
   // exampleInputSeq changes on every click so the effect re-fires even for the
@@ -237,9 +297,10 @@ export function StandardToolLayout({
   resetRef.current = reset;
 
   const stableExecute = useCallback(() => {
-    if (!inputRef.current || (!regex && !inputRef.current.trim())) return;
+    if (missing || !inputRef.current || (!regex && !inputRef.current.trim()))
+      return;
     void executeRef.current(inputRef.current, optionsRef.current);
-  }, [regex]);
+  }, [regex, missing]);
 
   const stableReset = useCallback(() => {
     setInput("");
@@ -339,6 +400,7 @@ export function StandardToolLayout({
   }, [result, input, options, tool.id]);
 
   const current =
+    !missing &&
     !isExecuting &&
     result?.sourceInput === input &&
     result.sourceOptions === options
@@ -422,35 +484,64 @@ export function StandardToolLayout({
           }}
           inputLabel={inputLabel}
           outputLabel={outputLabel}
+          isGenerator={form}
           isImage={ui.outputRenderer === "image"}
           interactiveOutput={hasViews && interactive}
         >
-          <InputPanel
-            inputSize={current?.metadata?.inputSize}
-            sourceDiagnostics={current?.validation?.sourceDiagnostics}
-            value={input}
-            onChange={handleInputChange}
-            language={structuredInput ? "json" : ui.inputLanguage}
-            placeholder={t("inputPlaceholder", {
-              toolName: tool.name.toLowerCase(),
-            })}
-            onLoadSample={onLoadSample}
-            sampleRevision={exampleInputSeq}
-            clearOnFileSelection={tool.id === "image/exif-remover"}
-            fileAsDataUrl={tool.category === "image" && !structuredInput}
-            allowFileUpload={
-              ui.allowFileUpload &&
-              !(tool.category === "image" && structuredInput)
-            }
-            acceptedFileTypes={ui.acceptedFileTypes}
-            maxFileSize={ui.maxFileSize}
-            sampleData={
-              sampleDataProp ?? getSampleData(ui.inputLanguage, tool.category)
-            }
-          />
+          {form ? (
+            <FormPanel
+              key={exampleInputSeq}
+              modeSwitch={modeSwitch}
+              inputSchema={inputSchema}
+              inputValues={values}
+              onInputChange={(next) =>
+                handleInputChange(JSON.stringify(next, null, 2))
+              }
+              onLoadSample={onLoadSample}
+              hasChanges={input.length > 0}
+              onReset={stableReset}
+            />
+          ) : (
+            <InputPanel
+              modeSwitch={modeSwitch}
+              inputSize={current?.metadata?.inputSize}
+              sourceDiagnostics={current?.validation?.sourceDiagnostics}
+              value={input}
+              onChange={handleInputChange}
+              language={structuredInput ? "json" : ui.inputLanguage}
+              placeholder={t("inputPlaceholder", {
+                toolName: tool.name.toLowerCase(),
+              })}
+              onLoadSample={onLoadSample}
+              sampleRevision={exampleInputSeq}
+              clearOnFileSelection={tool.id === "image/exif-remover"}
+              fileAsDataUrl={tool.category === "image" && !structuredInput}
+              allowFileUpload={
+                ui.allowFileUpload &&
+                !(tool.category === "image" && structuredInput)
+              }
+              acceptedFileTypes={ui.acceptedFileTypes}
+              maxFileSize={ui.maxFileSize}
+              sampleData={
+                sampleDataProp ?? getSampleData(ui.inputLanguage, tool.category)
+              }
+            />
+          )}
           <OutputPanel
             empty={
-              !hasInput && sample && sampleDataProp ? (
+              missing ? (
+                <p
+                  role="status"
+                  className="text-muted-foreground m-auto p-6 text-center text-sm"
+                >
+                  {fields("missing", {
+                    name: fieldName(
+                      missing,
+                      inputSchema.properties?.[missing] ?? {}
+                    ),
+                  })}
+                </p>
+              ) : !hasInput && sample && sampleDataProp ? (
                 <ExamplePrompt
                   language={structuredInput ? "json" : ui.inputLanguage}
                   title={sample.title}

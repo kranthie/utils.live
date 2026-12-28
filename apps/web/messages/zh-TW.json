@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "formAction": {
+      "calculate": "計算",
+      "build": "建立",
+      "show": "檢視結果",
+      "add": "新增項目",
+      "remove": "移除項目"
+    },
+    "fields": {
+      "fields": "欄位",
+      "switchError": "請輸入 JSON 物件以編輯欄位。",
+      "show": "顯示{name}",
+      "hide": "隱藏{name}",
+      "add": "新增{name}",
+      "remove": "移除{name}",
+      "apply": "套用",
+      "cancel": "取消",
+      "invalid": "請檢查 JSON 格式與值類型。",
+      "edit": "以 JSON 編輯{name}",
+      "missing": "請填寫{name}以查看結果。"
+    },
     "reference": {
       "top": "返回工具",
       "options": "選項",

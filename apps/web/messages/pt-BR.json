@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "formAction": {
+      "calculate": "Calcular",
+      "build": "Criar",
+      "show": "Ver resultados",
+      "add": "Adicionar item",
+      "remove": "Remover item"
+    },
+    "fields": {
+      "fields": "Campos",
+      "switchError": "Insira um objeto JSON para editar os campos.",
+      "show": "Exibir {name}",
+      "hide": "Ocultar {name}",
+      "add": "Adicionar {name}",
+      "remove": "Remover {name}",
+      "apply": "Aplicar",
+      "cancel": "Cancelar",
+      "invalid": "Confira o formato JSON e o tipo do valor.",
+      "edit": "Editar {name} como JSON",
+      "missing": "Preencha {name} para ver o resultado."
+    },
     "reference": {
       "top": "Voltar à ferramenta",
       "options": "Opções",

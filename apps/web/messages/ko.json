@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "formAction": {
+      "calculate": "계산",
+      "build": "만들기",
+      "show": "결과 보기",
+      "add": "항목 추가",
+      "remove": "항목 제거"
+    },
+    "fields": {
+      "fields": "필드",
+      "switchError": "필드를 편집하려면 JSON 객체를 입력하세요.",
+      "show": "{name} 표시",
+      "hide": "{name} 숨기기",
+      "add": "{name} 추가",
+      "remove": "{name} 삭제",
+      "apply": "적용",
+      "cancel": "취소",
+      "invalid": "JSON 형식과 값 유형을 확인하세요.",
+      "edit": "{name} JSON 편집",
+      "missing": "결과를 보려면 {name}을 입력하세요."
+    },
     "reference": {
       "top": "도구로 돌아가기",
       "options": "옵션",

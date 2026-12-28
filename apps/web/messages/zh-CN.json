@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "formAction": {
+      "calculate": "计算",
+      "build": "构建",
+      "show": "查看结果",
+      "add": "添加项",
+      "remove": "移除项"
+    },
+    "fields": {
+      "fields": "字段",
+      "switchError": "请输入 JSON 对象以编辑字段。",
+      "show": "显示{name}",
+      "hide": "隐藏{name}",
+      "add": "添加{name}",
+      "remove": "移除{name}",
+      "apply": "应用",
+      "cancel": "取消",
+      "invalid": "请检查 JSON 格式和值类型。",
+      "edit": "以 JSON 编辑{name}",
+      "missing": "请填写{name}以查看结果。"
+    },
     "reference": {
       "top": "返回工具",
       "options": "选项",
