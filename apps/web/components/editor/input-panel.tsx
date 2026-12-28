@@ -37,6 +37,7 @@ const CodeEditor = dynamic(
 );
 
 interface InputPanelProps {
+  modeSwitch?: React.ReactNode;
   sampleRevision?: number;
   inputSize?: number | undefined;
   sourceDiagnostics?: SourceDiagnostic[] | undefined;
@@ -95,6 +96,7 @@ interface InputPanelProps {
 }
 
 export function InputPanel({
+  modeSwitch,
   inputSize,
   value,
   onChange,
@@ -334,8 +336,14 @@ export function InputPanel({
 
       {/* Header */}
       <div className="editor-header">
-        <span className="editor-header-title">{t("title")}</span>
-        <EditorLanguage language={language} />
+        {!fullscreen && modeSwitch ? (
+          modeSwitch
+        ) : (
+          <>
+            <span className="editor-header-title">{t("title")}</span>
+            <EditorLanguage language={language} />
+          </>
+        )}
         <div className="editor-header-actions">
           {!value && !fileAsDataUrl && (
             <Button

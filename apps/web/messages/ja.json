@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "formAction": {
+      "calculate": "計算",
+      "build": "作成",
+      "show": "結果を表示",
+      "add": "項目を追加",
+      "remove": "項目を削除"
+    },
+    "fields": {
+      "fields": "フィールド",
+      "switchError": "フィールドの編集には JSON オブジェクトを入力してください。",
+      "show": "{name}を表示",
+      "hide": "{name}を隠す",
+      "add": "{name}を追加",
+      "remove": "{name}を削除",
+      "apply": "適用",
+      "cancel": "キャンセル",
+      "invalid": "JSON 形式と値の型を確認してください。",
+      "edit": "{name}を JSON として編集",
+      "missing": "結果を表示するには{name}を入力してください。"
+    },
     "reference": {
       "top": "ツールに戻る",
       "options": "オプション",

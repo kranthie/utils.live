@@ -245,7 +245,10 @@ export function SearchableSelect<T = string>({
         </PopoverContent>
       </Popover>
       {description && !error && (
-        <p id={descriptionId} className="text-muted-foreground text-sm">
+        <p
+          id={descriptionId}
+          className="text-muted-foreground text-[13px] leading-relaxed"
+        >
           {description}
         </p>
       )}

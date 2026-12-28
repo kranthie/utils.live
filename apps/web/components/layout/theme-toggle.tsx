@@ -46,6 +46,7 @@ export function ThemeToggle({
         variant="ghost"
         size={size === "default" ? "icon" : size}
         aria-label={t("toggle")}
+        disabled
       >
         <Monitor className={iconSize[size]} />
       </Button>

@@ -42,6 +42,14 @@ Use the example’s declared input and options for a reproducible run. Keep save
 
 Give guide sections meaningful level-two headings. The [outline](../apps/web/lib/blog/outline.ts) builds section links from those headings and skips fenced code. List matching tools in the guide’s metadata so their pages link back. Check code colors and the contents menu on a narrow screen.
 
+## Form controls and builders
+
+A single free-form document belongs in an editor. For multi-field inputs, use the [form panel](../apps/web/components/tools/generator-options-panel.tsx) and let people switch to JSON for the complete document, including upload. Both views share one draft. Keep invalid JSON in the editor and require an explicit edit to fix it. Never save a user's raw input or pasted credentials as preferences.
+
+Use the [field renderer](../apps/web/components/tools/schema-field-renderer.tsx) for all schema controls. Pair related fields when the pane has room, label numeric ranges and offer a precise value alongside the slider. An asterisk indicates a value that needs attention. Leave controls with usable defaults unmarked. Use the registry's actual enum values. Mask passwords and keys by default. The full JSON source and generated commands can contain sensitive values.
+
+Use editable rows for lists, with a separate JSON action for bulk changes and unusual shapes. Keep the previous value until the draft is accepted. Limit how many controls a single pasted structure can mount. Keep the output below configuration on phones and remove stale results as soon as someone edits a value.
+
 ## Reviewing a change
 
 Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.

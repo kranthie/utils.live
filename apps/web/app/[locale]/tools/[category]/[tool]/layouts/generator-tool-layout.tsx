@@ -5,13 +5,21 @@ import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
 import { OutputPanel } from "@/components/editor/output-panel";
-import { GeneratorOptionsPanel } from "@/components/tools/generator-options-panel";
+import { ExamplePrompt } from "@/components/editor/example-prompt";
+import { FormPanel } from "@/components/tools/generator-options-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
 
 interface GeneratorToolLayoutProps {
+  sample?: {
+    title: string;
+    description?: string;
+    input: string | Record<string, unknown>;
+  };
+  onLoadSample?: () => void;
+  onReset: () => void;
   tool: ToolMeta;
   ui: ToolUIConfig;
   inputSchema: Record<string, unknown>;
@@ -40,6 +48,9 @@ function getOutputText(data: GeneratedArtifact): string {
 }
 
 export function GeneratorToolLayout({
+  sample,
+  onLoadSample,
+  onReset,
   tool,
   ui,
   inputSchema,
@@ -189,7 +200,7 @@ export function GeneratorToolLayout({
           isGenerator
           isImage={ui.outputRenderer === "image"}
         >
-          <GeneratorOptionsPanel
+          <FormPanel
             inputSchema={inputSchemaFormatted}
             optionsSchema={optionsSchemaFormatted}
             inputValues={generatorInputValues}
@@ -197,9 +208,28 @@ export function GeneratorToolLayout({
             onInputChange={onGeneratorInputChange}
             onOptionChange={onOptionsChange}
             isExecuting={isExecuting}
-            toolName={tool.name}
+            onReset={onReset}
+            onLoadSample={onLoadSample}
+            hasChanges={
+              !!(
+                Object.keys(generatorInputValues).length ||
+                Object.keys(options).length ||
+                result
+              )
+            }
           />
           <OutputPanel
+            empty={
+              sample && onLoadSample ? (
+                <ExamplePrompt
+                  title={sample.title}
+                  description={sample.description}
+                  language="json"
+                  input={JSON.stringify(sample.input, null, 2)}
+                  onTry={onLoadSample}
+                />
+              ) : undefined
+            }
             result={
               currentResult && {
                 ...currentResult,

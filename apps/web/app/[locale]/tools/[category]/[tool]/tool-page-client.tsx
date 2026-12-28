@@ -214,8 +214,8 @@ function ToolPageBody({
     (newOptions: Record<string, unknown>) => {
       optionsEdited.current = Object.entries(newOptions).some(
         ([key, value]) =>
-          typeof value === "string" &&
-          value !== "" &&
+          ((typeof value === "string" && value !== "") ||
+            (value !== null && typeof value === "object")) &&
           !(
             optionsSchema.properties as
               | Record<string, { enum?: unknown[] }>
@@ -497,6 +497,14 @@ function ToolPageBody({
     return { inputLabel: t("inputLabel"), outputLabel: t("outputLabel") };
   }, [ui.outputRenderer, tool.name, variant, t]);
 
+  const action = useTranslations("tools.formAction");
+  const command = tool.name.endsWith("Calculator")
+    ? action("calculate")
+    : tool.name.endsWith("Builder")
+      ? action("build")
+      : /(Reference|Table|List|Lookup|World Clock)$/.test(tool.name)
+        ? action("show")
+        : t("generate");
   const modKey = useMacShortcuts() ? "\u2318" : "Ctrl";
 
   // Compute sample data: prefer first example's input, fall back to generic category data
@@ -644,7 +652,7 @@ function ToolPageBody({
                     disabled={isExecuting || !hasInput}
                   >
                     <Play className="mr-2 h-4 w-4" />
-                    {isExecuting ? t("generating") : t("generate")}
+                    {isExecuting ? t("generating") : command}
                     <span className="ml-1 hidden text-xs md:inline">
                       {modKey}+Enter
                     </span>
@@ -770,6 +778,29 @@ function ToolPageBody({
             onOptionsChange={handleOptionsChange}
             generatorInputValues={generatorInputValues}
             onGeneratorInputChange={editGenerator}
+            sample={examples[0]}
+            onLoadSample={
+              examples[0]
+                ? () => requestExample(examples[0]!, false)
+                : undefined
+            }
+            onReset={() => {
+              const oldInput = generatorInputValues;
+              const oldOptions = options;
+              generatorEdited.current = false;
+              handleGeneratorInputChange({});
+              handleOptionsChange({});
+              resetFnRef.current();
+              toast(t("resetToDefaults"), {
+                action: {
+                  label: t("undoLabel"),
+                  onClick: () => {
+                    editGenerator(oldInput);
+                    handleOptionsChange(oldOptions);
+                  },
+                },
+              });
+            }}
             onCopy={trackCopy}
             onExecuteReady={handleExecuteReady}
           />
@@ -777,6 +808,7 @@ function ToolPageBody({
         {variant === "standard" && !prime && (
           <StandardToolLayout
             structuredInput={structuredInput}
+            inputSchema={inputSchema}
             tool={tool}
             ui={ui}
             options={options}

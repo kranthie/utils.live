@@ -1,0 +1,86 @@
+@reference "../app/globals.css";
+
+.tool-fields {
+  @apply flex min-w-0 flex-col gap-4 wrap-anywhere md:gap-5;
+}
+.tool-field-pair {
+  @apply grid items-start gap-4;
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (width >= 27rem) {
+  .tool-field-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tool-field-pair > *,
+.tool-fields > * {
+  @apply min-w-0;
+}
+.tool-field-label {
+  @apply text-foreground block text-sm font-medium wrap-anywhere;
+}
+.tool-field-help {
+  @apply text-muted-foreground text-[13px] leading-relaxed wrap-anywhere;
+}
+.tool-field-input {
+  @apply bg-card border-input hover:border-muted-foreground/60 focus-visible:border-primary focus-visible:ring-primary/20 aria-invalid:border-destructive min-h-11 min-w-0 rounded-lg text-base focus-visible:ring-2 focus-visible:ring-offset-0 md:min-h-10 md:text-sm;
+}
+.tool-swatch {
+  @apply border-input bg-card size-11 shrink-0 cursor-pointer rounded-lg border p-1 md:size-10;
+}
+.tool-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.tool-swatch::-webkit-color-swatch {
+  border-radius: 0.3rem;
+  border: 1px solid hsl(var(--border));
+}
+.form-pane {
+  @apply min-h-0 flex-1 overflow-auto px-4 py-4 md:px-6 md:py-5;
+  container-type: inline-size;
+}
+.form-pane > .tool-fields:has(#field-find) #field-input {
+  min-height: clamp(9rem, 24vh, 18rem);
+}
+@media (max-width: 767px) {
+  .form-pane > .tool-fields:has(#field-find) #field-input {
+    min-height: 6rem;
+    height: 14svh;
+  }
+}
+.form-pane > .tool-fields,
+.form-pane > .form-options {
+  @apply mx-auto max-w-xl;
+}
+@media (max-width: 767px) {
+  .editor-wrapper:has(> .form-pane) {
+    max-height: 60svh;
+  }
+}
+.list-value > div > .tool-field-label {
+  @apply sr-only;
+}
+.list-value > div {
+  @apply space-y-0;
+}
+.form-toggle {
+  @apply border-border bg-card inline-flex items-center gap-0.5 rounded-lg border p-0.5 text-[13px] font-medium;
+}
+.form-toggle button {
+  @apply text-muted-foreground hover:text-foreground aria-pressed:bg-accent aria-pressed:text-primary min-h-7 min-w-11 cursor-pointer rounded-md px-2 pointer-coarse:min-h-11;
+}
+@container (width < 25rem) {
+  .editor-header:has(.form-toggle):has(.editor-fullscreen-trigger)
+    .editor-compact-action {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+  .editor-header:has(.form-toggle):has(.editor-fullscreen-trigger)
+    .editor-compact-action
+    > span {
+    @apply sr-only;
+  }
+  .editor-header:has(.form-toggle) .editor-compact-action .editor-action-icon {
+    display: block;
+  }
+}

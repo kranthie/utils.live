@@ -67,7 +67,7 @@ export function ToolOptions<
       key,
       field,
       isRequired: schema.required?.includes(key) ?? false,
-      value: values[key] ?? field.default,
+      value: values[key] === undefined ? field.default : values[key],
     }));
   }, [schema, values]);
 
@@ -89,7 +89,7 @@ export function ToolOptions<
         className={cn(
           "grid min-w-0 items-start gap-x-8 gap-y-4 [overflow-wrap:anywhere] [&>*]:min-w-0",
           fields.length === 2 && "md:grid-cols-2",
-          fields.length === 3 && "lg:grid-cols-3"
+          fields.length >= 3 && "md:grid-cols-2 xl:grid-cols-3"
         )}
       >
         {fields.map(({ key, field, isRequired, value }) => (
@@ -97,6 +97,7 @@ export function ToolOptions<
             key={key}
             fieldKey={key}
             field={field}
+            idPrefix="option-"
             isRequired={isRequired}
             value={value}
             disabled={disabled}

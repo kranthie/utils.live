@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "formAction": {
+      "calculate": "Hesapla",
+      "build": "Oluştur",
+      "show": "Sonuçları göster",
+      "add": "Öğe ekle",
+      "remove": "Öğeyi kaldır"
+    },
+    "fields": {
+      "fields": "Alanlar",
+      "switchError": "Alanları düzenlemek için bir JSON nesnesi girin.",
+      "show": "{name} göster",
+      "hide": "{name} gizle",
+      "add": "{name} ekle",
+      "remove": "{name} kaldır",
+      "apply": "Uygula",
+      "cancel": "İptal",
+      "invalid": "JSON biçimini ve değer türünü kontrol edin.",
+      "edit": "{name} alanını JSON olarak düzenle",
+      "missing": "Sonucu görmek için {name} alanını doldurun."
+    },
     "reference": {
       "top": "Araca dön",
       "options": "Seçenekler",

@@ -113,11 +113,12 @@ export default async function BlogPostPage({
             <div>
               <h2 className="section-label mb-3">{t("cta.heading")}</h2>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                {/* A guide can stay open through a deployment. Fetch the tool's
+                    exported HTML and its matching scripts together. */}
                 {post.ctaTools.map((tool) => (
-                  <Link
+                  <a
                     key={tool.href}
-                    href={tool.href}
-                    prefetch={false}
+                    href={"/" + locale + tool.href}
                     className="tool-link surface flex min-h-12 items-center gap-2.5 p-2.5 pr-3 text-sm font-medium"
                   >
                     <ToolIcon
@@ -129,7 +130,7 @@ export default async function BlogPostPage({
                       className="text-primary ml-auto size-4 shrink-0"
                       aria-hidden="true"
                     />
-                  </Link>
+                  </a>
                 ))}
               </div>
             </div>
