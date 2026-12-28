@@ -8,6 +8,7 @@ import { OutputPanel } from "@/components/editor/output-panel";
 import { ExamplePrompt } from "@/components/editor/example-prompt";
 import { FormPanel } from "@/components/tools/generator-options-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
+import { resultFormat } from "@/lib/tools/result-format";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
@@ -171,16 +172,18 @@ export function GeneratorToolLayout({
   const inputSchemaFormatted = inputSchema as unknown as FormattedSchema;
   const optionsSchemaFormatted = optionsSchema as unknown as FormattedSchema;
 
+  const artifact = resultFormat(tool.id, generatorInputValues);
   const outputLanguage =
-    tool.id === "api/request-builder"
-      ? !generatorInputValues.format || generatorInputValues.format === "fetch"
-        ? "javascript"
-        : "shell"
-      : (ui.outputLanguage ?? ui.inputLanguage);
+    artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage;
+  const extension = artifact?.extension ?? ui.downloadFormat;
   const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
-    return getToolDownload(tool.name, ui, outputLanguage);
-  }, [tool.name, ui, outputLanguage, result]);
+    return getToolDownload(
+      tool.name,
+      { ...ui, downloadFormat: extension },
+      outputLanguage
+    );
+  }, [tool.name, ui, outputLanguage, result, extension]);
 
   const currentResult =
     !isExecuting &&

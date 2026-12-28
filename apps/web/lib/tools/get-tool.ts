@@ -8,6 +8,7 @@ import {
 import type { Tool, ToolMeta, ToolExample } from "@utils-live/tools";
 import { getToolUIConfig } from "@utils-live/tools";
 import type { ToolUIConfig } from "@utils-live/tools/constants";
+import { resultFormat } from "./result-format";
 import { workspaceFormats, exampleResult } from "./workspace-formats";
 import { toJSONSchema } from "zod";
 import type { ZodType } from "zod";
@@ -81,10 +82,30 @@ export const getTool = cache(
 
     // Share the exact array with metadata. Duplicating the very same QR
     // example in the React payload can cost nearly 100 KB on its own.
-    const examples = (tool.meta.examples ?? []).map((example) => ({
-      ...example,
-      output: exampleResult(toolId, example.output),
-    }));
+    const examples = (tool.meta.examples ?? []).map((example) => {
+      const output = exampleResult(toolId, example.output);
+      const fields = {
+        ...(typeof example.input === "object" ? example.input : {}),
+        ...example.options,
+      };
+      let resultLanguage = resultFormat(toolId, fields, output)?.language;
+      // A random generator may document its result in words instead of
+      // including a real token, credential or nondeterministic value.
+      if ((resultLanguage ?? ui.outputLanguage) === "json") {
+        try {
+          JSON.parse(output);
+        } catch {
+          resultLanguage = "plaintext";
+        }
+      }
+      return {
+        ...example,
+        output,
+        ...(resultLanguage && resultLanguage !== ui.outputLanguage
+          ? { resultLanguage }
+          : {}),
+      };
+    });
     return {
       meta: { ...tool.meta, examples },
       ui,

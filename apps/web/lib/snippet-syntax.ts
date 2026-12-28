@@ -5,6 +5,8 @@ import diff from "highlight.js/lib/languages/diff";
 import bash from "highlight.js/lib/languages/bash";
 import csharp from "highlight.js/lib/languages/csharp";
 import protobuf from "highlight.js/lib/languages/protobuf";
+import less from "highlight.js/lib/languages/less";
+import scss from "highlight.js/lib/languages/scss";
 import css from "highlight.js/lib/languages/css";
 import dockerfile from "highlight.js/lib/languages/dockerfile";
 import go from "highlight.js/lib/languages/go";
@@ -28,6 +30,8 @@ const grammars = {
   csharp,
   protobuf,
   css,
+  scss,
+  less,
   dockerfile,
   go,
   graphql,

@@ -6,6 +6,8 @@ const labels: Record<string, string> = {
   json: "JSON",
   html: "HTML",
   css: "CSS",
+  scss: "SCSS",
+  less: "Less",
   sql: "SQL",
   xml: "XML",
   yaml: "YAML",

@@ -26,12 +26,30 @@ const outputSchema = z.object({
   output: z.string().describe("Converted configuration"),
 });
 
+// Preserve string values even when a field looks like a number, contains
+// punctuation, or would otherwise span multiple lines in the target.
+function envField(value: string): string {
+  if (!/[\s#'"\\]/.test(value)) return value;
+  if (value.includes('"') && !/['\r\n]/.test(value)) return "'" + value + "'";
+  return JSON.stringify(value);
+}
+
+function property(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r/g, "\\r")
+    .replace(/\n/g, "\\n")
+    .replace(/\t/g, "\\t")
+    .replace(/^ /, "\\ ");
+}
+
 function execute(
   input: z.infer<typeof inputSchema>,
   options?: z.infer<typeof optionsSchema>
 ): z.infer<typeof outputSchema> {
   const text = input.input.trim();
   if (!text) throw new Error("Input cannot be empty");
+  if (/[\r\n]/.test(text)) throw new Error("Enter a single database URL");
   const targetFormat = options?.targetFormat ?? "env";
 
   // Parse the URL
@@ -62,12 +80,12 @@ function execute(
     case "env":
       return {
         output: [
-          `DATABASE_URL=${text}`,
-          `DB_HOST=${host}`,
+          `DATABASE_URL=${envField(text)}`,
+          `DB_HOST=${envField(host)}`,
           `DB_PORT=${port}`,
-          `DB_NAME=${database}`,
-          `DB_USER=${username}`,
-          `DB_PASSWORD=${password}`,
+          `DB_NAME=${envField(database)}`,
+          `DB_USER=${envField(username)}`,
+          `DB_PASSWORD=${envField(password)}`,
           ssl ? "DB_SSL=true" : "",
         ]
           .filter(Boolean)
@@ -87,49 +105,63 @@ function execute(
       return {
         output: [
           `database:`,
-          `  host: ${host}`,
+          `  host: ${JSON.stringify(host)}`,
           `  port: ${port}`,
-          `  name: ${database}`,
-          `  username: ${username}`,
-          `  password: ${password}`,
+          `  name: ${JSON.stringify(database)}`,
+          `  username: ${JSON.stringify(username)}`,
+          `  password: ${JSON.stringify(password)}`,
           `  ssl: ${ssl}`,
         ].join("\n"),
       };
 
     case "prisma":
       return {
-        output: `datasource db {\n  provider = "${mapToPrismaProvider(scheme)}"\n  url      = env("DATABASE_URL")\n}\n\n# .env\n# DATABASE_URL="${text}"`,
+        output: `datasource db {\n  provider = "${mapToPrismaProvider(scheme)}"\n  url      = env("DATABASE_URL")\n}`,
       };
 
     case "sequelize":
       return {
-        output: `module.exports = {\n  dialect: '${mapToSequelizeDialect(scheme)}',\n  host: '${host}',\n  port: ${port},\n  database: '${database}',\n  username: '${username}',\n  password: '${password}',\n  dialectOptions: {\n    ssl: ${ssl ? "{ require: true, rejectUnauthorized: false }" : "false"},\n  },\n};`,
+        output: `module.exports = {\n  dialect: '${mapToSequelizeDialect(scheme)}',\n  host: ${JSON.stringify(host)},\n  port: ${port},\n  database: ${JSON.stringify(database)},\n  username: ${JSON.stringify(username)},\n  password: ${JSON.stringify(password)},\n  dialectOptions: {\n    ssl: ${ssl ? "{ require: true }" : "false"},\n  },\n};`,
       };
 
     case "typeorm":
       return {
-        output: `{\n  "type": "${mapToTypeOrmType(scheme)}",\n  "host": "${host}",\n  "port": ${port},\n  "database": "${database}",\n  "username": "${username}",\n  "password": "${password}",\n  "ssl": ${ssl},\n  "synchronize": false,\n  "logging": false\n}`,
+        output: JSON.stringify(
+          {
+            type: mapToTypeOrmType(scheme),
+            host,
+            port,
+            database,
+            username,
+            password,
+            ssl,
+            synchronize: false,
+            logging: false,
+          },
+          null,
+          2
+        ),
       };
 
     case "knex":
       return {
-        output: `module.exports = {\n  client: '${mapToKnexClient(scheme)}',\n  connection: {\n    host: '${host}',\n    port: ${port},\n    database: '${database}',\n    user: '${username}',\n    password: '${password}',\n    ssl: ${ssl ? "{ rejectUnauthorized: false }" : "false"},\n  },\n  pool: { min: 2, max: 10 },\n};`,
+        output: `module.exports = {\n  client: '${mapToKnexClient(scheme)}',\n  connection: {\n    host: ${JSON.stringify(host)},\n    port: ${port},\n    database: ${JSON.stringify(database)},\n    user: ${JSON.stringify(username)},\n    password: ${JSON.stringify(password)},\n    ssl: ${ssl ? "true" : "false"},\n  },\n  pool: { min: 2, max: 10 },\n};`,
       };
 
     case "django":
       return {
-        output: `DATABASES = {\n    'default': {\n        'ENGINE': '${mapToDjangoEngine(scheme)}',\n        'NAME': '${database}',\n        'USER': '${username}',\n        'PASSWORD': '${password}',\n        'HOST': '${host}',\n        'PORT': '${port}',\n    }\n}`,
+        output: `DATABASES = {\n    'default': {\n        'ENGINE': '${mapToDjangoEngine(scheme)}',\n        'NAME': ${JSON.stringify(database)},\n        'USER': ${JSON.stringify(username)},\n        'PASSWORD': ${JSON.stringify(password)},\n        'HOST': ${JSON.stringify(host)},\n        'PORT': '${port}',\n    }\n}`,
       };
 
     case "laravel":
       return {
         output: [
           `DB_CONNECTION=${mapToLaravelDriver(scheme)}`,
-          `DB_HOST=${host}`,
+          `DB_HOST=${envField(host)}`,
           `DB_PORT=${port}`,
-          `DB_DATABASE=${database}`,
-          `DB_USERNAME=${username}`,
-          `DB_PASSWORD=${password}`,
+          `DB_DATABASE=${envField(database)}`,
+          `DB_USERNAME=${envField(username)}`,
+          `DB_PASSWORD=${envField(password)}`,
         ].join("\n"),
       };
 
@@ -137,8 +169,8 @@ function execute(
       return {
         output: [
           `spring.datasource.url=jdbc:${mapToJdbcScheme(scheme)}://${host}:${port}/${database}`,
-          `spring.datasource.username=${username}`,
-          `spring.datasource.password=${password}`,
+          `spring.datasource.username=${property(username)}`,
+          `spring.datasource.password=${property(password)}`,
           `spring.datasource.driver-class-name=${mapToJdbcDriver(scheme)}`,
         ].join("\n"),
       };
@@ -259,12 +291,20 @@ export const databaseUrlConverter = defineTool({
     ],
     examples: [
       {
-        title: "PostgreSQL to Prisma",
+        title: "PostgreSQL environment variables",
         description:
-          "Convert a PostgreSQL connection URL to Prisma configuration format",
+          "Create an environment file with the URL and individual fields",
         input: "postgresql://admin:secret@localhost:5432/myapp",
         output:
           "DATABASE_URL=postgresql://admin:secret@localhost:5432/myapp\nDB_HOST=localhost\nDB_PORT=5432\nDB_NAME=myapp\nDB_USER=admin\nDB_PASSWORD=secret",
+      },
+      {
+        title: "PostgreSQL to Prisma",
+        description: "Reference the connection URL from the environment",
+        input: "postgresql://localhost:5432/myapp",
+        options: { targetFormat: "prisma" },
+        output:
+          'datasource db {\n  provider = "postgresql"\n  url      = env("DATABASE_URL")\n}',
       },
     ],
   },

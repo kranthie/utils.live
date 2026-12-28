@@ -109,3 +109,9 @@ For an interval, show both endpoints together and preserve text mode for offset-
 A tab can outlive the files that first loaded it. Keep the user's draft in its original tab. If a view fails to load, show its source with the normal copy and download actions. A missing editor module should leave a labelled textarea. Offer a fresh tab for recovery, using only the path with no referrer, query string, fragment or opener. Never auto-reload a working session or persist its contents for error recovery.
 
 When typing over a full selection, replace the document even if the first character is a bracket or quote. Keep the usual wrapping behavior for a smaller selection.
+
+## Matching the result to the file
+
+Derive highlighting and downloads from the actual result. A valid input in one language can produce a diagnostic in plain text or a configuration in another language. Use [workspace formats](../apps/web/lib/tools/workspace-formats.ts) for static choices and [result formats](../apps/web/lib/tools/result-format.ts) for a choice that changes at runtime. Keep markup as source when a preview would obscure the literal value.
+
+Show the artifact that a user can paste into a project. Only unpack an example response when the tool is known to wrap it. Keep user keys such as `output` and `original` intact. Treat descriptions of random results as prose. Check a representative download in the browser as well as the serialized output from the tool.

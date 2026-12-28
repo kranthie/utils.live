@@ -144,6 +144,8 @@ export function getFileExtension(lang: string): string {
     xml: ".xml",
     html: ".html",
     css: ".css",
+    scss: ".scss",
+    less: ".less",
     javascript: ".js",
     python: ".py",
     go: ".go",
