@@ -86,22 +86,22 @@ export function PopularTools({
   return (
     <div className={cn("space-y-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <h2 className="section-title flex items-center gap-2">
           <Star
             aria-hidden="true"
             className="text-muted-foreground hidden h-5 w-5 sm:block"
           />
           {t("topPicks")}
         </h2>
-        <div className="bg-muted/50 flex items-center gap-1 rounded-lg p-1">
+        <div className="bg-muted flex items-center gap-1 rounded-lg border p-1">
           <button
             type="button"
             aria-pressed={activeTab === "featured"}
             onClick={() => setActiveTab("featured")}
             className={cn(
-              "rounded-md px-2 py-1.5 text-sm font-medium transition-colors sm:px-3",
+              "rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3",
               activeTab === "featured"
-                ? "bg-muted text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -112,9 +112,9 @@ export function PopularTools({
             aria-pressed={activeTab === "popular"}
             onClick={() => setActiveTab("popular")}
             className={cn(
-              "rounded-md px-2 py-1.5 text-sm font-medium transition-colors sm:px-3",
+              "rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3",
               activeTab === "popular"
-                ? "bg-muted text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >

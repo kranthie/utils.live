@@ -1,17 +1,17 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { LucideIcon } from "@/components/shared/lucide-icon";
-import { Card, CardContent } from "@/components/ui/card";
+import { ToolIcon } from "@/components/shared/tool-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { cn } from "@/lib/utils";
+import { PinTool } from "./pin-tool";
 
 interface ToolCardMediumProps {
   tool: {
     id: string;
     name: string;
     description: string;
-    icon: string;
+    icon?: string;
   };
   prefetch?: boolean;
   className?: string;
@@ -19,31 +19,32 @@ interface ToolCardMediumProps {
 
 export function ToolCardMedium({
   tool,
-  prefetch,
+  prefetch = false,
   className,
 }: ToolCardMediumProps): React.ReactElement {
+  const summary = toolIntro(tool.description).split(/(?<=\.) (?=[A-Z])/)[0];
   return (
-    <Link
-      href={`/tools/${tool.id}`}
-      prefetch={prefetch}
-      className={cn("block h-full", className)}
-    >
-      <Card className="hover:border-brand/50 h-full transition-colors transition-shadow hover:shadow-md">
-        <CardContent className="flex items-center gap-3 p-3 sm:p-4">
-          <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
-            <LucideIcon
-              name={tool.icon}
-              className="text-muted-foreground h-5 w-5"
-            />
-          </div>
-          <div className="min-w-0 flex-1 wrap-anywhere">
-            <span className="block font-medium">{tool.name}</span>
-            <span className="text-muted-foreground mt-0.5 line-clamp-2 text-sm">
-              {toolIntro(tool.description)}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
+    <div className={cn("surface tool-link relative h-full", className)}>
+      <Link
+        href={`/tools/${tool.id}`}
+        prefetch={prefetch}
+        className="hover:text-primary flex h-full min-w-0 items-start gap-3 rounded-xl py-3 pr-10 pl-3 sm:gap-3.5 sm:py-4 sm:pl-4"
+      >
+        <ToolIcon id={tool.id} className="size-9 sm:size-10" />
+        <span className="min-w-0 flex-1 wrap-anywhere">
+          <span className="block text-[15px] font-[610] tracking-[-0.02em]">
+            {tool.name}
+          </span>
+          <span className="text-muted-foreground mt-1 line-clamp-3 text-sm leading-snug">
+            {summary}
+          </span>
+        </span>
+      </Link>
+      <PinTool
+        id={tool.id}
+        name={tool.name}
+        className="aria-pressed:text-primary absolute top-0.5 right-0.5"
+      />
+    </div>
   );
 }

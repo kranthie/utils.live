@@ -4,8 +4,9 @@ import { memo } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { LucideIcon } from "@/components/shared/lucide-icon";
-import { Card, CardContent } from "@/components/ui/card";
+import { ToolIcon } from "@/components/shared/tool-icon";
+import { toolIntro } from "@/lib/tools/tool-intro";
+
 import { cn } from "@/lib/utils";
 
 interface Tool {
@@ -52,24 +53,28 @@ export const RelatedTools = memo(function RelatedTools({
 
   return (
     <div className={cn("space-y-4", className)}>
-      <h3 className="text-lg font-semibold">{t("title")}</h3>
+      <h2 className="section-title">{t("title")}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {filteredTools.map((tool) => (
-          <Link key={tool.id} href={`/tools/${tool.id}`} className="min-w-0">
-            <Card className="hover:border-primary/50 group transition-colors">
-              <CardContent className="flex items-center gap-3 p-3">
-                <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
-                  <LucideIcon name={tool.icon} className="h-5 w-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{tool.name}</p>
-                  <p className="text-muted-foreground truncate text-xs">
-                    {tool.description}
-                  </p>
-                </div>
-                <ArrowRight className="text-muted-foreground h-4 w-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
-              </CardContent>
-            </Card>
+          <Link
+            key={tool.id}
+            href={`/tools/${tool.id}`}
+            prefetch={false}
+            className="surface tool-link group flex items-start gap-3 p-3.5"
+          >
+            <ToolIcon id={tool.id} />
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              <span className="group-hover:text-primary block text-[15px] font-semibold">
+                {tool.name}
+              </span>
+              <span className="text-muted-foreground mt-1 line-clamp-2 text-sm leading-snug">
+                {toolIntro(tool.description)}
+              </span>
+            </div>
+            <ArrowRight
+              aria-hidden="true"
+              className="text-muted-foreground group-hover:text-primary mt-1 size-4 shrink-0"
+            />
           </Link>
         ))}
       </div>

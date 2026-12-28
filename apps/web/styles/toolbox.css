@@ -1,82 +1,140 @@
-
 @reference "../app/globals.css";
 
-/* This fieldset only gates input during hydration. Keep the hero full bleed. */
+/* This fieldset gates interaction during hydration, not the visibility of links. */
 .home-toolbox {
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-.home-wrap {
-  width: calc(100% - 2rem);
-  max-width: 1196px;
-  margin-inline: auto;
+  opacity: 1;
 }
 
 .home-hero {
-  @apply bg-muted border-b;
-  background-image: linear-gradient(110deg, transparent, hsl(var(--brand) / 0.035));
-  overflow: hidden;
+  --hero-sheet: #f2f7f4;
+  --hero-ink: #397760;
+  position: relative;
+  isolation: isolate;
+  background: var(--hero-sheet);
+  border-block-end: 1px solid hsl(var(--border));
 }
-.home-hero .home-wrap {
-  padding-block: 1.75rem 1.5rem;
+.dark .home-hero {
+  --hero-sheet: #142221;
+  --hero-ink: #8bd8c5;
 }
-.home-hero .home-wrap::before {
+.home-hero::before {
   content: "";
   position: absolute;
-  width: min(37%, 212px);
-  top: 35%;
-  right: -3.5%;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, var(--hero-ink) 0.85px, transparent 1px)
+    center / 18px 18px;
+  opacity: 0.22;
+  mask-image: linear-gradient(100deg, transparent 30%, black 80%);
+}
+.home-hero .site-width {
+  padding-block: 1.7rem;
+}
+.home-hero .site-width::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(39%, 180px);
+  top: 33%;
+  right: max(-0.875rem, -5%);
   transform: translateY(-50%);
-  aspect-ratio: 520 / 304;
-  background: url("/keyboard.svg") center / contain no-repeat;
+  aspect-ratio: 560 / 320;
+  background: url("/terminal.svg") center / contain no-repeat;
   pointer-events: none;
 }
-.dark .home-hero .home-wrap::before {
-  filter: brightness(0.88);
+.dark .home-hero .site-width::after {
+  filter: brightness(0.85) saturate(0.88);
 }
 .home-intro h1 {
-  font-size: clamp(1.55rem, 7.35vw, 2.55rem);
+  font-size: clamp(1.625rem, 7.9vw, 3rem);
+}
+.hero-cursor {
+  display: inline-block;
+  width: 0.33em;
+  height: 0.095em;
+  margin-inline-start: 0.055em;
+  background: hsl(var(--signal));
 }
 .home-intro p {
-  width: 68%;
+  width: 64%;
   font-size: clamp(0.8125rem, 3.75vw, 1rem);
 }
-.home-heading {
-  font-size: clamp(1.05rem, 4.8vw, 1.375rem);
-  line-height: 1.3;
-  font-weight: 650;
-  letter-spacing: -0.04em;
+.home-search {
+  border-color: hsl(var(--primary) / 0.33);
+  box-shadow:
+    0 1px 2px #08342d0d,
+    0 5px 16px #08342d08;
+  transition:
+    box-shadow 160ms,
+    border-color 160ms;
 }
-
+.home-search:focus-within {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.13);
+}
 .home-pin {
-  box-shadow: 0 1px 2px #17275506, 0 3px 10px #17275504;
+  @apply bg-card hover:bg-muted rounded-xl border transition-colors;
 }
 
 @media (min-width: 48rem) {
-  .home-wrap {
-    width: 90%;
-  }
-  .home-hero .home-wrap {
+  .home-hero .site-width {
     display: flex;
     align-items: center;
-    min-height: clamp(290px, 24vw, 326px);
-    padding-block: 2.5rem;
+    min-height: clamp(17rem, 23vw, 20.5rem);
+    padding-block: 2.75rem;
   }
-  .home-hero .home-wrap::before {
-    width: 44%;
-    top: 57.5%;
-    right: 0;
+  .home-hero .site-width::after {
+    width: 42%;
+    top: 50%;
+    right: 1%;
   }
   .home-intro {
-    width: 54%;
+    width: 55%;
   }
   .home-intro h1 {
-    font-size: clamp(2.625rem, 4.45vw, 4.0625rem);
+    font-size: clamp(2.75rem, 5.15vw, 4.75rem);
   }
   .home-intro p {
     width: auto;
-    font-size: clamp(0.9375rem, 1.3vw, 1.125rem);
+    font-size: clamp(0.94rem, 1.32vw, 1.125rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-pin {
+    @apply rounded-lg border-transparent bg-transparent;
+  }
+}
+.home-list .home-entry {
+  border: none;
+  border-bottom: 1px solid hsl(var(--border));
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.home-list .home-entry:hover {
+  background: hsl(var(--muted));
+}
+.home-list .home-entry a {
+  min-height: 3.75rem;
+  padding-block: 0.5rem;
+}
+.home-list .home-entry .tool-icon {
+  width: 2rem;
+  height: 2rem;
+}
+@media (min-width: 48rem) {
+  .home-list .home-entry a > span:last-child {
+    display: grid;
+    flex: 1;
+    align-items: center;
+    grid-template-columns: 36% auto;
+    gap: 1rem;
+  }
+  .home-list .home-entry a > span:last-child span {
+    margin: 0;
   }
 }

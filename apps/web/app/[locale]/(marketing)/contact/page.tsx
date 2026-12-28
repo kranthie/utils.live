@@ -45,30 +45,30 @@ export default async function ContactPage({
   ];
 
   return (
-    <div className="container py-16 sm:py-24">
+    <div className="site-width max-w-5xl py-8 sm:py-14">
       {/* Header */}
-      <div className="mx-auto mb-12 max-w-2xl text-center">
-        <h1 className="mb-4 text-3xl font-bold sm:text-4xl">
-          {t("hero.heading")}
-        </h1>
-        <p className="text-muted-foreground text-lg">{t("hero.description")}</p>
+      <div className="mb-7 max-w-2xl sm:mb-10">
+        <h1 className="page-title mb-3">{t("hero.heading")}</h1>
+        <p className="text-muted-foreground text-base sm:text-lg">
+          {t("hero.description")}
+        </p>
       </div>
 
       <div className="mx-auto max-w-5xl">
-        <div className="grid gap-12 lg:grid-cols-5">
+        <div className="grid gap-8 lg:grid-cols-5 lg:gap-14">
           {/* Contact Info */}
-          <div className="space-y-8 lg:col-span-2">
+          <div className="order-2 space-y-6 lg:order-1 lg:col-span-2">
             {CONTACT_INFO.map((item) => {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="flex gap-4">
-                  <div className="bg-muted flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
-                    <Icon className="text-muted-foreground h-5 w-5" />
+                  <div className="bg-accent flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+                    <Icon className="text-accent-foreground h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="font-medium">{item.title}</h3>
+                    <h2 className="font-semibold">{item.title}</h2>
                     <p className="text-primary text-sm">{item.value}</p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-muted-foreground mt-1! text-sm">
                       {item.description}
                     </p>
                   </div>
@@ -77,26 +77,22 @@ export default async function ContactPage({
             })}
 
             {/* Tools Link */}
-            <div className="bg-muted/30 rounded-lg p-4">
-              <h3 className="mb-2 font-medium">
+            <div className="surface p-4">
+              <h2 className="mb-2 font-semibold">
                 {t("lookingForTool.heading")}
-              </h3>
+              </h2>
               <p className="text-muted-foreground text-sm">
-                Browse our{" "}
                 <Link href="/tools" className="text-primary hover:underline">
-                  {t("lookingForTool.linkText")}
+                  {t("lookingForTool.description")}
                 </Link>
-                .
               </p>
             </div>
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-3">
-            <div className="rounded-lg border p-6 sm:p-8">
-              <h2 className="mb-6 text-xl font-semibold">
-                {t("form.heading")}
-              </h2>
+          <div className="order-1 lg:order-2 lg:col-span-3">
+            <div className="surface p-4 sm:p-7">
+              <h2 className="section-title mb-6">{t("form.heading")}</h2>
               <ContactForm />
             </div>
           </div>

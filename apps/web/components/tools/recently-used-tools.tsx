@@ -2,6 +2,7 @@
 
 import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ToolIcon } from "@/components/shared/tool-icon";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { useRecentTools } from "@/hooks/use-recent-tools";
@@ -51,8 +52,12 @@ export function RecentlyUsedTools({
             key={tool.id}
             href={`/tools/${tool.id}`}
             prefetch={false}
-            className="bg-muted/50 hover:bg-muted inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium"
+            className="surface tool-link hover:text-primary inline-flex min-h-11 items-center gap-2 rounded-lg py-1.5 pr-3 pl-1.5 text-sm font-medium wrap-anywhere"
           >
+            <ToolIcon
+              id={tool.id}
+              className="size-7 rounded-md [&>svg]:size-4"
+            />
             {tool.name}
           </Link>
         ))}

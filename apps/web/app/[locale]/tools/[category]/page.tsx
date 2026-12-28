@@ -17,7 +17,7 @@ import {
 import { JsonLdMultiple } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { CategoryToolsClient } from "@/components/tools/category-tools-client";
-import { LucideIcon } from "@/components/shared/lucide-icon";
+import { ToolIcon } from "@/components/shared/tool-icon";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 interface CategoryPageParams {
@@ -142,31 +142,27 @@ export default async function CategoryPage({
     <>
       <JsonLdMultiple items={[breadcrumbJsonLd, itemListJsonLd]} />
 
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4 sm:gap-6">
         {/* Breadcrumb navigation */}
         <Breadcrumb locale={locale} items={breadcrumbs} includeJsonLd={false} />
 
         {/* Category header */}
-        <div className="flex items-start gap-4 sm:items-center">
-          <div className="bg-muted flex h-14 w-14 shrink-0 items-center justify-center rounded-lg sm:h-16 sm:w-16">
-            <LucideIcon
-              name={categoryInfo.icon}
-              className="h-7 w-7 sm:h-8 sm:w-8"
-            />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold sm:text-3xl">
-              {localizedCategoryName}
-            </h1>
-            <p className="text-muted-foreground mt-1 line-clamp-2">
-              {localizedCategoryDesc}
-            </p>
-            <p className="text-muted-foreground mt-1 text-sm">
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 sm:gap-x-4">
+          <ToolIcon
+            id={category}
+            className="size-11 sm:row-span-2 sm:size-16 sm:rounded-2xl sm:[&>svg]:size-8"
+          />
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="page-title">{localizedCategoryName}</h1>
+            <span className="text-muted-foreground mt-0.5 text-[13px] tabular-nums">
               {t("categories.toolsAvailable", {
                 count: categoryInfo.toolCount,
               })}
-            </p>
+            </span>
           </div>
+          <p className="text-muted-foreground col-span-full max-w-3xl text-sm leading-relaxed sm:col-auto sm:text-base">
+            {localizedCategoryDesc}
+          </p>
         </div>
 
         {/* Tools grid with search + subgroup filtering */}

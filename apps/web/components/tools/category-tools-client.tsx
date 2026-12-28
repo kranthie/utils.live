@@ -79,10 +79,12 @@ export function CategoryToolsClient({
           />
         </svg>
         <Input
+          type="search"
+          aria-label={t("searchToolsInCategory")}
           placeholder={t("searchToolsInCategory")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
+          className="shadow-panel h-12 rounded-xl pl-10"
         />
       </div>
 
@@ -90,12 +92,13 @@ export function CategoryToolsClient({
       {hasSubgroups && (
         <div className="flex flex-wrap gap-2">
           <button
+            aria-pressed={!activeSubgroup}
             onClick={() => setActiveSubgroup(null)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition-colors",
               !activeSubgroup
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-muted/80"
+                ? "bg-accent border-primary/40 text-accent-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
             )}
           >
             {t("all")}
@@ -103,7 +106,7 @@ export function CategoryToolsClient({
               className={cn(
                 "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs",
                 !activeSubgroup
-                  ? "bg-primary-foreground/20 text-primary-foreground"
+                  ? "bg-primary/10 text-accent-foreground"
                   : "bg-background text-muted-foreground"
               )}
             >
@@ -113,14 +116,15 @@ export function CategoryToolsClient({
           {subgroups.map((sg) => (
             <button
               key={sg.name}
+              aria-pressed={activeSubgroup === sg.name}
               onClick={() =>
                 setActiveSubgroup(activeSubgroup === sg.name ? null : sg.name)
               }
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
+                "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] font-medium transition-colors",
                 activeSubgroup === sg.name
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
+                  ? "bg-accent border-primary/40 text-accent-foreground"
+                  : "bg-card text-muted-foreground hover:bg-muted"
               )}
             >
               {sg.name}
@@ -128,7 +132,7 @@ export function CategoryToolsClient({
                 className={cn(
                   "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs",
                   activeSubgroup === sg.name
-                    ? "bg-primary-foreground/20 text-primary-foreground"
+                    ? "bg-primary/10 text-accent-foreground"
                     : "bg-background text-muted-foreground"
                 )}
               >
@@ -141,24 +145,16 @@ export function CategoryToolsClient({
 
       {/* Results count when filtering */}
       {isFiltering && (
-        <p className="text-muted-foreground text-sm">
+        <p role="status" className="text-muted-foreground text-sm">
           {t("toolsFound", { count: filtered.length })}
         </p>
       )}
 
       {/* Tool grid */}
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((tool) => (
-            <ToolCardMedium
-              key={tool.id}
-              tool={{
-                id: tool.id,
-                name: tool.name,
-                description: tool.description,
-                icon: tool.icon,
-              }}
-            />
+            <ToolCardMedium key={tool.id} tool={tool} />
           ))}
         </div>
       ) : (
