@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "Renk",
+      "name": "CSS renk adı",
+      "pick": "{name} seç",
+      "presets": "Örnekler",
+      "foreground": "Ön plan",
+      "background": "Arka plan",
+      "first": "İlk renk",
+      "second": "İkinci renk",
+      "swap": "Renkleri değiştir",
+      "contrast": "Kontrast",
+      "normal": "Normal metin",
+      "large": "Büyük metin",
+      "pass": "Geçti",
+      "fail": "Kaldı",
+      "variables": "CSS değişkenlerini kopyala",
+      "gradient": "Renk geçişini kopyala",
+      "red": "Kırmızı",
+      "green": "Yeşil",
+      "blue": "Mavi"
+    },
     "command": {
       "split": "Çok satır",
       "single": "Tek satır"

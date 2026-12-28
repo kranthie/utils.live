@@ -1,0 +1,128 @@
+@reference "../app/globals.css";
+
+.color-pair,
+.color-field {
+  @apply mx-auto max-w-xl;
+}
+.color-field {
+  @apply flex min-w-0 flex-col gap-2;
+}
+.color-field .tool-swatch {
+  width: 3.5rem;
+}
+.color-field .tool-swatch[data-empty="true"]::-webkit-color-swatch {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    hsl(var(--border)) 3px 6px
+  ) !important;
+}
+.color-presets {
+  @apply -mx-0.5 grid grid-cols-7 gap-0.5;
+}
+.color-presets button {
+  @apply flex min-h-11 min-w-0 cursor-pointer items-center justify-center rounded-lg px-0.5;
+}
+.color-presets button span {
+  @apply grid h-8 w-full place-items-center rounded-md shadow-[inset_0_0_0_1px_rgba(0,0,0,.12)] transition-transform;
+}
+.color-presets button:hover span {
+  transform: translateY(-2px);
+}
+.color-presets button[aria-pressed="true"] span {
+  @apply ring-foreground ring-offset-card ring-2 ring-offset-2;
+}
+.color-channels {
+  @apply mt-1 border-t pt-2;
+}
+.color-channels label {
+  @apply grid min-h-11 grid-cols-[4rem_minmax(0,1fr)_3ch] items-center gap-3 text-sm font-medium;
+}
+.color-channels label span:last-child {
+  @apply text-muted-foreground text-right font-mono;
+}
+.color-channels input {
+  @apply h-11 w-full min-w-0 cursor-ew-resize appearance-none rounded-md bg-transparent bg-center bg-no-repeat;
+  background-size: 100% 0.45rem;
+}
+.color-channels input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid #26383a;
+  box-shadow:
+    0 0 0 1px #fff,
+    0 1px 4px #0004;
+}
+.color-channels input::-moz-range-thumb {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid #26383a;
+  box-shadow:
+    0 0 0 1px #fff,
+    0 1px 4px #0004;
+}
+@media (forced-colors: active) {
+  .color-channels input {
+    appearance: auto;
+  }
+}
+.color-preview {
+  @apply h-full w-full min-w-0 overflow-auto px-4 py-3 text-sm wrap-anywhere md:px-5 md:py-4;
+  container-type: inline-size;
+}
+.color-preview > div {
+  @apply mx-auto max-w-3xl;
+}
+.color-band {
+  @apply mb-2 flex h-24 min-h-18 w-full overflow-hidden rounded-xl border;
+}
+.color-band > span {
+  @apply min-w-0 flex-1;
+}
+.color-value {
+  @apply flex min-h-11 min-w-0 items-center gap-2 border-b last:border-0;
+}
+.color-value > div {
+  @apply flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 py-1;
+}
+.color-value code {
+  @apply font-mono text-[13px] leading-5 whitespace-pre-wrap;
+}
+.color-value code:only-child {
+  @apply text-base font-medium;
+}
+.color-value > button {
+  @apply -mr-1 size-10 shrink-0 border-transparent bg-transparent shadow-none pointer-coarse:size-11;
+}
+.color-rating {
+  @apply w-full table-fixed text-center text-[13px] leading-5;
+}
+.color-rating tr {
+  @apply border-t;
+}
+.color-rating th,
+.color-rating td {
+  @apply py-2;
+}
+.color-rating th {
+  @apply font-medium;
+}
+.color-rating th:first-child {
+  @apply text-left;
+}
+.color-rating small {
+  @apply text-muted-foreground block text-xs;
+}
+@container (width < 21rem) {
+  .color-preview .color-value > div {
+    @apply flex-col;
+  }
+  .color-band {
+    height: 5rem;
+  }
+}

@@ -204,6 +204,7 @@ export function GeneratorToolLayout({
           inputLabel={t("configureLabel")}
           outputLabel={t("outputLabel")}
           isGenerator
+          interactiveOutput={tool.category === "color"}
           isImage={ui.outputRenderer === "image"}
         >
           <FormPanel
@@ -225,6 +226,7 @@ export function GeneratorToolLayout({
             }
           />
           <OutputPanel
+            toolId={tool.id}
             empty={
               sample && onLoadSample ? (
                 <ExamplePrompt

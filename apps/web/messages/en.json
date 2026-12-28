@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "Color",
+      "name": "CSS color name",
+      "pick": "Choose {name}",
+      "presets": "Swatches",
+      "foreground": "Foreground",
+      "background": "Background",
+      "first": "First color",
+      "second": "Second color",
+      "swap": "Swap colors",
+      "contrast": "Contrast",
+      "normal": "Normal text",
+      "large": "Large text",
+      "pass": "Pass",
+      "fail": "Fail",
+      "variables": "Copy CSS variables",
+      "gradient": "Copy gradient",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue"
+    },
     "command": {
       "split": "Multi-line",
       "single": "Single line"

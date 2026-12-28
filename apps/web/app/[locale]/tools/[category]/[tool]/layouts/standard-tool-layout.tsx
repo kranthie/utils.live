@@ -8,7 +8,10 @@ import {
   fieldName,
   type SchemaField,
 } from "@/lib/tools/form-schema";
-import { FormPanel } from "@/components/tools/generator-options-panel";
+import {
+  FieldPanel,
+  FormPanel,
+} from "@/components/tools/generator-options-panel";
 import { useCsvColumns } from "@/hooks/use-csv-columns";
 import { useHydrated } from "@/hooks/use-hydrated";
 import type {
@@ -31,6 +34,10 @@ import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
+
+const ColorInputs = dynamic(() =>
+  import("@/components/tools/color-inputs").then((m) => m.ColorInputs)
+);
 
 const CsvColumnTypes = dynamic(() =>
   import("@/components/tools/csv-column-types").then((m) => m.CsvColumnTypes)
@@ -117,9 +124,15 @@ export function StandardToolLayout({
     () => (structuredInput ? parseFields(input) : null),
     [structuredInput, input]
   );
-  const form = structuredInput && !sourceMode && values !== null;
+  const color = tool.category === "color";
+  const palette = useTranslations("tools.palette");
+  const form =
+    (color || structuredInput) &&
+    !sourceMode &&
+    (!structuredInput || values !== null);
   const missing =
     form &&
+    values &&
     input &&
     (inputSchema.required ?? []).find((key) => {
       const field = inputSchema.properties?.[key];
@@ -127,6 +140,7 @@ export function StandardToolLayout({
         return false;
       const value = values[key];
       return (
+        (color && typeof value === "string" && !value.trim()) ||
         value === undefined ||
         (Array.isArray(value) && !value.length) ||
         (value === "" &&
@@ -136,21 +150,21 @@ export function StandardToolLayout({
             )))
       );
     });
-  const modeSwitch = structuredInput && (
+  const modeSwitch = (color || structuredInput) && (
     <div className="form-toggle" role="group" aria-label={inputLabel}>
       <button
         type="button"
         disabled={!ready}
         aria-pressed={form}
         onClick={() => {
-          if (values === null) {
+          if (structuredInput && values === null) {
             toast.error(fields("switchError"));
             return;
           }
           setSourceMode(false);
         }}
       >
-        {fields("fields")}
+        {color ? palette("color") : fields("fields")}
       </button>
       <button
         type="button"
@@ -158,7 +172,7 @@ export function StandardToolLayout({
         aria-pressed={!form}
         onClick={() => setSourceMode(true)}
       >
-        JSON
+        {structuredInput ? "JSON" : t("textView")}
       </button>
     </div>
   );
@@ -181,7 +195,7 @@ export function StandardToolLayout({
     }
   }, [exampleInput, exampleInputSeq]);
 
-  const debouncedInput = useDebounce(input, 300);
+  const debouncedInput = useDebounce(input, color ? 95 : 300);
 
   // All tools run client-side in the browser
   const executeClientTool = useCallback(
@@ -519,9 +533,24 @@ export function StandardToolLayout({
           outputLabel={outputLabel}
           isGenerator={form}
           isImage={ui.outputRenderer === "image"}
-          interactiveOutput={hasViews && interactive}
+          interactiveOutput={color || (hasViews && interactive)}
         >
-          {form ? (
+          {color && form ? (
+            <FieldPanel
+              modeSwitch={modeSwitch}
+              onLoadSample={onLoadSample}
+              hasChanges={input.length > 0}
+              onReset={stableReset}
+            >
+              <ColorInputs
+                toolId={tool.id}
+                source={input}
+                values={values}
+                disabled={!ready}
+                onChange={handleInputChange}
+              />
+            </FieldPanel>
+          ) : form && values ? (
             <FormPanel
               key={exampleInputSeq}
               modeSwitch={modeSwitch}
@@ -563,6 +592,7 @@ export function StandardToolLayout({
             />
           )}
           <OutputPanel
+            toolId={tool.id}
             empty={
               missing ? (
                 <p

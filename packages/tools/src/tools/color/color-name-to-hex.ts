@@ -40,7 +40,8 @@ export const colorNameToHex = defineTool({
   execute: (input) => {
     const name = input.input.trim().toLowerCase();
     const hex = CSS_COLORS[name];
-    if (!hex) throw new Error(`Unknown CSS color name: "${input.input}"`);
+    if (typeof hex !== "string")
+      throw new Error(`Unknown CSS color name: "${input.input}"`);
     return { output: hex };
   },
 });

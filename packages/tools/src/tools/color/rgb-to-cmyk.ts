@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { rgbToCmyk } from "./color-utils";
+import { parseRgb, rgbToCmyk } from "./color-utils";
 
 const inputSchema = z.object({
   input: z.string().describe("RGB color (e.g., '255, 87, 51')"),
@@ -32,13 +32,8 @@ export const rgbToCmykTool = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const match = input.input.match(/(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-    if (!match || !match[1] || !match[2] || !match[3])
-      throw new Error("Invalid RGB format");
-    const r = parseInt(match[1]),
-      g = parseInt(match[2]),
-      b = parseInt(match[3]);
-    const { c, m, y, k } = rgbToCmyk({ r, g, b });
+    const rgb = parseRgb(input.input);
+    const { c, m, y, k } = rgbToCmyk(rgb);
     return {
       output: `cmyk(${Math.round(c * 100)}%, ${Math.round(m * 100)}%, ${Math.round(y * 100)}%, ${Math.round(k * 100)}%)`,
     };

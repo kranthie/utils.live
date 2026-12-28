@@ -366,36 +366,87 @@ export const CSS_COLORS: Record<string, string> = {
   yellowgreen: "#9ACD32",
 };
 
-export function parseColorInput(input: string): RGB {
-  input = input.trim();
-  // Try hex
-  if (input.startsWith("#") || /^[0-9a-fA-F]{3,6}$/.test(input)) {
-    return parseHex(input);
+// Share the exact same channel interpretation between typed input, the picker
+// and tool execution. A partial match can silently turn a negative value or a
+// translucent foreground into a completely different, apparently valid color.
+function components(input: string, format: "rgb" | "hsl" | "cmyk"): string[] {
+  const source = input.trim().toLowerCase();
+  const invalid = new Error("Invalid " + format.toUpperCase() + " format");
+  if (source.length > 160) throw invalid;
+  const match = /^([a-z]+)\(([^()]*)\)$/.exec(source);
+  const body = (match?.[2] ?? source).trim();
+  if (
+    match &&
+    match[1] !== format &&
+    (format === "cmyk" || match[1] !== format + "a")
+  )
+    throw invalid;
+  const comma = body.includes(",");
+  const parts = body.split("/");
+  if (parts.length > 2 || (parts.length === 2 && (comma || format === "cmyk")))
+    throw invalid;
+  const values = parts[0]!.trim().split(comma ? /\s*,\s*/ : /\s+/);
+  const count = format === "cmyk" ? 4 : 3;
+  const alpha =
+    count === 3 && comma && values.length === 4 && match
+      ? values.pop()
+      : parts[1]?.trim();
+  if (values.length !== count || values.some((v) => !v)) throw invalid;
+  if (alpha !== undefined && channel(alpha, 1) !== 1) {
+    throw new Error(
+      "Use an opaque color. Transparency needs a background to determine the displayed color."
+    );
   }
-  // Try rgb()
-  const rgbMatch = input.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-  if (rgbMatch && rgbMatch[1] && rgbMatch[2] && rgbMatch[3]) {
-    return {
-      r: parseInt(rgbMatch[1]),
-      g: parseInt(rgbMatch[2]),
-      b: parseInt(rgbMatch[3]),
-    };
-  }
-  // Try hsl()
-  const hslMatch = input.match(
-    /hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%?\s*,\s*([\d.]+)%?/
+  return values;
+}
+
+function channel(token: string, max: number): number {
+  if (!/^\+?(?:\d+(?:\.\d+)?|\.\d+)%?$/.test(token))
+    throw new Error("Invalid color channel");
+  const percent = token.endsWith("%");
+  const value = parseFloat(token);
+  if (value > (percent ? 100 : max))
+    throw new Error("Color channel out of range");
+  return percent ? (value * max) / 100 : value;
+}
+
+export function parseRgb(input: string): RGB {
+  const [r, g, b] = components(input, "rgb").map((v) =>
+    Math.round(channel(v, 255))
   );
-  if (hslMatch && hslMatch[1] && hslMatch[2] && hslMatch[3]) {
-    return hslToRgb({
-      h: parseFloat(hslMatch[1]),
-      s: parseFloat(hslMatch[2]) / 100,
-      l: parseFloat(hslMatch[3]) / 100,
-    });
-  }
-  // Try named color
-  const name = input.toLowerCase();
-  if (CSS_COLORS[name]) {
-    return parseHex(CSS_COLORS[name]);
-  }
-  throw new Error(`Cannot parse color: "${input}"`);
+  return { r: r!, g: g!, b: b! };
+}
+
+export function parseHsl(input: string): HSL {
+  const [hue, s, l] = components(input, "hsl");
+  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:deg)?$/.test(hue!))
+    throw new Error("Invalid HSL hue");
+  const h = parseFloat(hue!) % 360;
+  return {
+    h: h < 0 ? h + 360 : h,
+    s: channel(s!, 100) / 100,
+    l: channel(l!, 100) / 100,
+  };
+}
+
+export function parseCmyk(input: string): CMYK {
+  const parts = components(input, "cmyk");
+  // Plain values in 0..1 are fractions. An explicit % always means percent,
+  // even at low ink coverage such as 1% cyan.
+  const scale = parts.some((v) => v.endsWith("%") || parseFloat(v) > 1)
+    ? 100
+    : 1;
+  const [c, m, y, k] = parts.map((v) => channel(v, scale) / scale);
+  return { c: c!, m: m!, y: y!, k: k! };
+}
+
+export function parseColorInput(input: string): RGB {
+  const color = input.trim().toLowerCase();
+  if (color.startsWith("#") || /^[0-9a-f]{3,6}$/.test(color))
+    return parseHex(color);
+  if (/^rgba?\(/.test(color)) return parseRgb(color);
+  if (/^hsla?\(/.test(color)) return hslToRgb(parseHsl(color));
+  const named = CSS_COLORS[color];
+  if (typeof named === "string") return parseHex(named);
+  throw new Error("Use a hex code, CSS color name, rgb() or hsl() value.");
 }

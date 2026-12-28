@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "色",
+      "name": "CSS の色名",
+      "pick": "{name}を選択",
+      "presets": "スウォッチ",
+      "foreground": "前景色",
+      "background": "背景色",
+      "first": "1 色目",
+      "second": "2 色目",
+      "swap": "色を入れ替える",
+      "contrast": "コントラスト",
+      "normal": "標準の文字",
+      "large": "大きな文字",
+      "pass": "適合",
+      "fail": "不適合",
+      "variables": "CSS 変数をコピー",
+      "gradient": "グラデーションをコピー",
+      "red": "赤",
+      "green": "緑",
+      "blue": "青"
+    },
     "command": {
       "split": "複数行",
       "single": "1 行"

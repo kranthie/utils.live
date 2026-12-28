@@ -13,6 +13,8 @@ import { useClipboard } from "@/hooks/use-clipboard";
 import { cn } from "@/lib/utils";
 
 interface CopyButtonProps {
+  /** Disambiguate adjacent copy controls for assistive technology. */
+  ariaLabel?: string;
   /** Show a primary action with a short visible label. */
   label?: string;
   /**
@@ -35,6 +37,7 @@ interface CopyButtonProps {
 }
 
 export function CopyButton({
+  ariaLabel,
   label,
   value,
   size = "default",
@@ -64,7 +67,7 @@ export function CopyButton({
               size={size === "default" ? "icon" : size}
               onClick={(): void => void handleCopy()}
               className={cn("transition-colors", className)}
-              aria-label={hint}
+              aria-label={copied ? hint : (ariaLabel ?? hint)}
             >
               {copied ? (
                 <Check

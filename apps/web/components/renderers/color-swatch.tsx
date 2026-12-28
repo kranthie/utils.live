@@ -1,238 +1,235 @@
 "use client";
 
-import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+import {
+  CSS_COLORS,
+  contrastRatio,
+  parseHex,
+  rgbToHex,
+} from "@utils-live/tools/color-utils";
+import {
+  asCssVariables,
+  readColor,
+  readStrip,
+  type ColorStrip,
+} from "@/lib/tools/color-workspace";
 import { CopyButton } from "@/components/shared/copy-button";
-import { cn } from "@/lib/utils";
+import "@/styles/colors.css";
 
-interface ColorSwatchProps {
-  /**
-   * Color value (hex, rgb, hsl, or named color)
-   */
-  color: string;
-  /**
-   * Size of the swatch
-   * @default "md"
-   */
-  size?: "sm" | "md" | "lg";
-  /**
-   * Whether to show the color value
-   * @default true
-   */
-  showValue?: boolean;
-  /**
-   * Whether to show copy button
-   * @default true
-   */
-  showCopy?: boolean;
-  /**
-   * Additional CSS classes
-   */
-  className?: string;
+interface Presentation {
+  toolId: string;
+  source: string;
+  report: string;
 }
 
-interface ColorInfo {
-  hex: string;
-  rgb: string;
-  hsl: string;
-}
-
-function parseColor(color: string): ColorInfo | null {
-  // Create a temporary element to compute the color
-  if (typeof window === "undefined") {
-    return { hex: color, rgb: color, hsl: color };
-  }
-
-  const el = document.createElement("div");
-  el.style.color = color;
-  document.body.appendChild(el);
-  const computedColor = getComputedStyle(el).color;
-  document.body.removeChild(el);
-
-  // Parse RGB from computed color
-  const rgbMatch = computedColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!rgbMatch) return null;
-
-  const r = parseInt(rgbMatch[1]!, 10);
-  const g = parseInt(rgbMatch[2]!, 10);
-  const b = parseInt(rgbMatch[3]!, 10);
-
-  // Convert to hex
-  const hex = `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
-
-  // Convert to HSL
-  const rNorm = r / 255;
-  const gNorm = g / 255;
-  const bNorm = b / 255;
-
-  const max = Math.max(rNorm, gNorm, bNorm);
-  const min = Math.min(rNorm, gNorm, bNorm);
-  const l = (max + min) / 2;
-
-  let h = 0;
-  let s = 0;
-
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-
-    switch (max) {
-      case rNorm:
-        h = ((gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0)) / 6;
-        break;
-      case gNorm:
-        h = ((bNorm - rNorm) / d + 2) / 6;
-        break;
-      case bNorm:
-        h = ((rNorm - gNorm) / d + 4) / 6;
-        break;
-    }
-  }
-
-  const hsl = `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
-
-  return {
-    hex: hex.toUpperCase(),
-    rgb: `rgb(${r}, ${g}, ${b})`,
-    hsl,
-  };
-}
-
-function getContrastColor(color: string): "white" | "black" {
-  // Create a temporary element to compute the color
-  if (typeof window === "undefined") {
-    return "black";
-  }
-
-  const el = document.createElement("div");
-  el.style.color = color;
-  document.body.appendChild(el);
-  const computedColor = getComputedStyle(el).color;
-  document.body.removeChild(el);
-
-  const rgbMatch = computedColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!rgbMatch) return "black";
-
-  const r = parseInt(rgbMatch[1]!, 10);
-  const g = parseInt(rgbMatch[2]!, 10);
-  const b = parseInt(rgbMatch[3]!, 10);
-
-  // Calculate relative luminance
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-  return luminance > 0.5 ? "black" : "white";
-}
-
-const sizeClasses = {
-  sm: "w-12 h-12",
-  md: "w-20 h-20",
-  lg: "w-32 h-32",
-};
-
-export function ColorSwatch({
-  color,
-  size = "md",
-  showValue = true,
-  showCopy = true,
-  className,
-}: ColorSwatchProps): React.ReactElement {
-  const colorInfo = useMemo(() => parseColor(color), [color]);
-  const contrastColor = useMemo(() => getContrastColor(color), [color]);
-
+function Value({
+  value,
+  label,
+  hex,
+}: {
+  value: string;
+  label?: string;
+  hex?: string;
+}): React.ReactElement {
+  const t = useTranslations("editor.output");
   return (
-    <div className={cn("inline-flex flex-col items-center gap-2", className)}>
-      {/* Swatch */}
-      <div
-        role={showCopy && colorInfo ? "button" : undefined}
-        tabIndex={showCopy && colorInfo ? 0 : undefined}
-        aria-label={
-          showCopy && colorInfo ? `Copy color ${colorInfo.hex}` : undefined
-        }
-        className={cn(
-          "group relative flex items-center justify-center rounded-lg border shadow-xs",
-          showCopy &&
-            colorInfo &&
-            "focus:ring-ring cursor-pointer focus:ring-2 focus:ring-offset-2 focus:outline-hidden",
-          sizeClasses[size]
-        )}
-        style={{ backgroundColor: color }}
-        onKeyDown={
-          showCopy && colorInfo
-            ? (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  void navigator.clipboard.writeText(colorInfo.hex);
-                }
-              }
-            : undefined
-        }
-      >
-        {showCopy && colorInfo && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100">
-            <CopyButton
-              value={colorInfo.hex}
-              size="sm"
-              className={
-                contrastColor === "white" ? "text-white" : "text-black"
-              }
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Color values */}
-      {showValue && colorInfo && (
-        <div className="space-y-0.5 text-center">
-          <div className="font-mono text-sm font-medium">{colorInfo.hex}</div>
-          <div className="text-muted-foreground font-mono text-xs">
-            {colorInfo.rgb}
-          </div>
-          <div className="text-muted-foreground font-mono text-xs">
-            {colorInfo.hsl}
-          </div>
-        </div>
+    <div className="color-value">
+      {hex && (
+        <span
+          className="size-7 shrink-0 rounded-md border"
+          aria-hidden
+          style={{ backgroundColor: hex }}
+        />
       )}
+      <div>
+        {label && (
+          <span className="text-muted-foreground text-[13px]">{label}</span>
+        )}
+        <code>{value}</code>
+      </div>
+      <CopyButton
+        size="sm"
+        value={value}
+        ariaLabel={t("copy") + " " + (label ? label + " " : "") + value}
+      />
     </div>
   );
 }
 
-interface ColorPaletteProps {
-  /**
-   * Array of colors to display
-   */
-  colors: string[];
-  /**
-   * Size of each swatch
-   * @default "sm"
-   */
-  size?: "sm" | "md" | "lg";
-  /**
-   * Whether to show color values
-   * @default false
-   */
-  showValues?: boolean;
-  /**
-   * Additional CSS classes
-   */
-  className?: string;
+function Contrast({
+  foreground,
+  background,
+}: {
+  foreground: string;
+  background: string;
+}): React.ReactElement {
+  const t = useTranslations("tools.palette");
+  const ratio = contrastRatio(parseHex(foreground), parseHex(background));
+  // Assess the unrounded ratio, just as the report does.
+  function rating(threshold: number): React.ReactElement {
+    const pass = ratio >= threshold;
+    return (
+      <span
+        className={
+          pass
+            ? "font-semibold text-green-800 dark:text-green-300"
+            : "font-semibold text-red-700 dark:text-red-300"
+        }
+      >
+        {pass ? t("pass") : t("fail")}
+        <small>{threshold}:1</small>
+      </span>
+    );
+  }
+  return (
+    <>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="font-medium">{t("contrast")}</span>
+        <strong className="font-mono text-xl">{ratio.toFixed(2)}:1</strong>
+      </div>
+      <div
+        className="mb-3 flex min-h-24 items-baseline justify-center gap-3 rounded-xl border px-4 py-5"
+        style={{ color: foreground, backgroundColor: background }}
+      >
+        <span className="text-3xl font-semibold">{t("large")}</span>
+        <span>{t("normal")}</span>
+      </div>
+      <table className="color-rating" aria-label={"WCAG " + t("contrast")}>
+        <thead>
+          <tr>
+            <th scope="col">WCAG</th>
+            <th scope="col">AA</th>
+            <th scope="col">AAA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">{t("normal")}</th>
+            <td>{rating(4.5)}</td>
+            <td>{rating(7)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{t("large")}</th>
+            <td>{rating(3)}</td>
+            <td>{rating(4.5)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <Value label={t("foreground")} value={foreground} hex={foreground} />
+      <Value label={t("background")} value={background} hex={background} />
+    </>
+  );
 }
 
-export function ColorPalette({
-  colors,
-  size = "sm",
-  showValues = false,
-  className,
-}: ColorPaletteProps): React.ReactElement {
+function Palette({ colors, gradient }: ColorStrip): React.ReactElement {
+  const t = useTranslations("tools.palette");
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
-      {colors.map((color, index) => (
-        <ColorSwatch
-          key={`${color}-${index}`}
-          color={color}
-          size={size}
-          showValue={showValues}
-          showCopy={true}
-        />
+    <>
+      <div
+        className="color-band"
+        aria-hidden
+        style={{ backgroundImage: gradient }}
+      >
+        {!gradient &&
+          colors.map(({ hex }, i) => (
+            <span key={i} style={{ backgroundColor: hex }} />
+          ))}
+      </div>
+      {colors.map((stop, i) => (
+        <Value key={i} {...stop} />
       ))}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {gradient && (
+          <CopyButton
+            size="sm"
+            label={t("gradient")}
+            ariaLabel={t("gradient")}
+            value={gradient}
+          />
+        )}
+        <CopyButton
+          size="sm"
+          label={t("variables")}
+          ariaLabel={t("variables")}
+          value={asCssVariables(colors)}
+        />
+      </div>
+    </>
+  );
+}
+
+function Result({ toolId, source, report }: Presentation): React.ReactElement {
+  const t = useTranslations("tools.palette");
+  const tokens = report.match(/#[0-9a-f]{6}\b/gi) ?? [];
+  const [a, b, mixed] = tokens;
+  if (toolId === "color/contrast-checker" && a && b)
+    return <Contrast foreground={a} background={b} />;
+
+  const strip = readStrip(report);
+  if (strip && (strip.colors.length > 1 || toolId === "color/random-color"))
+    return <Palette {...strip} />;
+
+  const rgb = readColor(toolId, source);
+  const original = rgb && rgbToHex(rgb);
+  const rows = report.split("\n").filter(Boolean);
+  const nearest =
+    toolId === "color/hex-to-color-name" ? report.split(" ")[0] : undefined;
+  const named = nearest && CSS_COLORS[nearest];
+  const band =
+    mixed && toolId === "color/color-mixer"
+      ? [a, mixed, b]
+      : named
+        ? [original, named]
+        : tokens.length
+          ? tokens
+          : [original];
+
+  return (
+    <>
+      {band.some(Boolean) && (
+        <div className="color-band" aria-hidden>
+          {band.map(
+            (hex, index) =>
+              hex && <span key={index} style={{ backgroundColor: hex }} />
+          )}
+        </div>
+      )}
+      {named && nearest ? (
+        <>
+          <Value value={nearest} hex={named} />
+          <p className="text-muted-foreground mt-2">{report}</p>
+        </>
+      ) : (
+        rows.map((row, i) => {
+          if (!i && mixed && a && b && toolId === "color/color-mixer")
+            return (
+              <div key={i}>
+                <Value label={t("first")} value={a} hex={a} />
+                <Value label={t("second")} value={b} hex={b} />
+              </div>
+            );
+          const label = /^([^:]+): (.+)$/.exec(row);
+          const value = label?.[2] ?? row;
+          return (
+            <Value
+              key={i}
+              value={value}
+              label={label?.[1]}
+              hex={/^#[0-9a-f]{6}$/i.test(value) ? value : undefined}
+            />
+          );
+        })
+      )}
+    </>
+  );
+}
+
+export function ColorResult(props: Presentation): React.ReactElement {
+  return (
+    <div className="color-preview" dir="ltr">
+      <div>
+        <Result {...props} />
+      </div>
     </div>
   );
 }

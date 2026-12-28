@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "색상",
+      "name": "CSS 색상 이름",
+      "pick": "{name} 선택",
+      "presets": "색상 견본",
+      "foreground": "전경색",
+      "background": "배경색",
+      "first": "첫 번째 색상",
+      "second": "두 번째 색상",
+      "swap": "색상 바꾸기",
+      "contrast": "대비",
+      "normal": "일반 텍스트",
+      "large": "큰 텍스트",
+      "pass": "통과",
+      "fail": "실패",
+      "variables": "CSS 변수 복사",
+      "gradient": "그라데이션 복사",
+      "red": "빨강",
+      "green": "초록",
+      "blue": "파랑"
+    },
     "command": {
       "split": "여러 줄",
       "single": "한 줄"

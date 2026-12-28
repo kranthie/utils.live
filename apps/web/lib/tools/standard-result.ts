@@ -43,6 +43,12 @@ export function presentStandardResult(
 } {
   let output: string;
   if (typeof data.output === "string") output = data.output;
+  else if (
+    toolId?.startsWith("color/") &&
+    typeof data.original === "string" &&
+    typeof data.modified === "string"
+  )
+    output = [data.original, data.modified].join("\n");
   else if (data.output !== undefined) output = JSON.stringify(data.output);
   else if (toolId === "markdown/to-html" && typeof data.html === "string")
     output = data.html;

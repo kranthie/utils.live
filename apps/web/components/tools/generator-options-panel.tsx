@@ -7,18 +7,21 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import type { SchemaField, Values } from "@/lib/tools/form-schema";
 import { FieldList } from "./schema-field-renderer";
 
-interface FormPanelProps {
+interface FieldPanelProps {
+  isExecuting?: boolean;
+  modeSwitch?: React.ReactNode;
+  onLoadSample?: () => void;
+  onReset: () => void;
+  hasChanges: boolean;
+}
+
+interface FormPanelProps extends FieldPanelProps {
   inputSchema: SchemaField;
   inputValues: Values;
   onInputChange: (values: Values) => void;
   optionsSchema?: SchemaField;
   optionValues?: Values;
   onOptionChange?: (values: Values) => void;
-  isExecuting?: boolean;
-  modeSwitch?: React.ReactNode;
-  onLoadSample?: () => void;
-  onReset: () => void;
-  hasChanges: boolean;
 }
 
 export function FormPanel({
@@ -28,12 +31,49 @@ export function FormPanel({
   optionValues,
   onInputChange,
   onOptionChange,
+  ...panel
+}: FormPanelProps): React.ReactElement {
+  const t = useTranslations("tools.shell");
+  const ready = useHydrated();
+  const disabled = !ready || panel.isExecuting;
+  return (
+    <FieldPanel {...panel}>
+      <FieldList
+        schema={inputSchema}
+        values={inputValues}
+        idPrefix={panel.modeSwitch ? "field-" : "gen-"}
+        disabled={disabled}
+        onChange={onInputChange}
+      />
+      {optionsSchema?.properties &&
+        Object.keys(optionsSchema.properties).length > 0 &&
+        onOptionChange &&
+        optionValues && (
+          <div className="form-options mt-5 space-y-4 border-t pt-4">
+            <p className="section-label text-muted-foreground">
+              {t("options")}
+            </p>
+            <FieldList
+              schema={optionsSchema}
+              values={optionValues}
+              idPrefix="config-"
+              disabled={disabled}
+              onChange={onOptionChange}
+            />
+          </div>
+        )}
+    </FieldPanel>
+  );
+}
+
+export function FieldPanel({
+  children,
   isExecuting = false,
   modeSwitch,
   onLoadSample,
   onReset,
   hasChanges,
-}: FormPanelProps): React.ReactElement {
+}: FieldPanelProps & { children: React.ReactNode }): React.ReactElement {
   const t = useTranslations("tools.shell");
   const input = useTranslations("editor.input");
   const ready = useHydrated();
@@ -77,32 +117,7 @@ export function FormPanel({
           )}
         </div>
       </div>
-      <div className="form-pane">
-        <FieldList
-          schema={inputSchema}
-          values={inputValues}
-          idPrefix={modeSwitch ? "field-" : "gen-"}
-          disabled={disabled}
-          onChange={onInputChange}
-        />
-        {optionsSchema?.properties &&
-          Object.keys(optionsSchema.properties).length > 0 &&
-          onOptionChange &&
-          optionValues && (
-            <div className="form-options mt-5 space-y-4 border-t pt-4">
-              <p className="section-label text-muted-foreground">
-                {t("options")}
-              </p>
-              <FieldList
-                schema={optionsSchema}
-                values={optionValues}
-                idPrefix="config-"
-                disabled={disabled}
-                onChange={onOptionChange}
-              />
-            </div>
-          )}
-      </div>
+      <div className="form-pane">{children}</div>
     </div>
   );
 }

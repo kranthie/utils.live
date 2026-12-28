@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "palette": {
+      "color": "顏色",
+      "name": "CSS 色彩名稱",
+      "pick": "選擇{name}",
+      "presets": "色票",
+      "foreground": "前景色",
+      "background": "背景色",
+      "first": "第一種顏色",
+      "second": "第二種顏色",
+      "swap": "交換顏色",
+      "contrast": "對比度",
+      "normal": "一般文字",
+      "large": "大字",
+      "pass": "通過",
+      "fail": "未通過",
+      "variables": "複製 CSS 變數",
+      "gradient": "複製漸層",
+      "red": "紅",
+      "green": "綠",
+      "blue": "藍"
+    },
     "command": {
       "split": "多行",
       "single": "單行"
