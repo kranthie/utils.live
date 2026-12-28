@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "項目を絞り込む",
+      "count": "{total} 件中 {count} 件",
+      "title": "フィードのプレビュー",
+      "none": "表示する項目がありません",
+      "untitled": "無題",
+      "copyLink": "{title} のリンクをコピー",
+      "parse": "フィードを解析",
+      "validate": "RSS を検証",
+      "unavailable": "プレビューを表示できません。ソースで結果を確認してください。",
+      "more": "さらに表示"
+    },
     "units": {
       "digits": "有効桁数",
       "amount": "数値",
@@ -571,6 +583,7 @@
       "input": "入力",
       "output": "出力",
       "options": "オプション",
+      "variableOutput": "出力例 · 値は変化します",
       "loadExample": "例を読み込む"
     },
     "toolCard": {

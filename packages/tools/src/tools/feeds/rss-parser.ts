@@ -1,3 +1,4 @@
+import { attribute, elements, feedRoot, textAt } from "./feed-xml";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -13,99 +14,43 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function extractTag(xml: string, tag: string): string {
-  const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i");
-  const match = xml.match(regex);
-  if (!match) return "";
-  let value = match[1]!.trim();
-  // Handle CDATA
-  const cdataMatch = value.match(/^<!\[CDATA\[([\s\S]*?)\]\]>$/);
-  if (cdataMatch) value = cdataMatch[1]!;
-  return value;
-}
-
-function extractAttribute(xml: string, tag: string, attr: string): string {
-  const regex = new RegExp(`<${tag}[^>]*${attr}=["']([^"']*)["']`, "i");
-  const match = xml.match(regex);
-  return match ? match[1]! : "";
-}
-
-function extractAllBlocks(xml: string, tag: string): string[] {
-  const results: string[] = [];
-  const regex = new RegExp(`<${tag}[^>]*>[\\s\\S]*?<\\/${tag}>`, "gi");
-  let match;
-  while ((match = regex.exec(xml)) !== null) {
-    results.push(match[0]);
-  }
-  return results;
-}
-
 function execute(input: Input): Output {
-  if (!input.input.trim()) {
-    throw new Error("Input cannot be empty");
-  }
-
-  const xml = input.input.trim();
-  if (!xml.includes("<rss") && !xml.includes("<channel")) {
-    throw new Error("Input does not appear to be RSS XML");
-  }
-
-  const channelMatch = xml.match(/<channel[\s>][\s\S]*<\/channel>/i);
-  const channel = channelMatch ? channelMatch[0] : xml;
-
-  const feed: Record<string, unknown> = {
-    title: extractTag(channel, "title"),
-    link: extractTag(channel, "link"),
-    description: extractTag(channel, "description"),
-    language: extractTag(channel, "language") || undefined,
-    lastBuildDate: extractTag(channel, "lastBuildDate") || undefined,
-    pubDate: extractTag(channel, "pubDate") || undefined,
-    generator: extractTag(channel, "generator") || undefined,
-  };
-
-  // Clean undefined values
-  for (const key of Object.keys(feed)) {
-    if (feed[key] === undefined) delete feed[key];
-  }
-
-  const itemBlocks = extractAllBlocks(channel, "item");
-  const items: Array<Record<string, unknown>> = [];
-
-  for (const itemXml of itemBlocks) {
-    const item: Record<string, unknown> = {
-      title: extractTag(itemXml, "title"),
-      link: extractTag(itemXml, "link"),
-      description: extractTag(itemXml, "description"),
+  const root = feedRoot(input.input);
+  const channel = Object.hasOwn(root, "channel")
+    ? root
+    : elements(root, "channel")[0];
+  if (!channel) throw new Error("Missing RSS <channel> element");
+  const items = elements(channel, "item").map((item) => {
+    const enclosure = elements(item, "enclosure")[0];
+    const url = attribute(enclosure, "url");
+    return {
+      title: textAt(item, "title"),
+      link: textAt(item, "link"),
+      description: textAt(item, "description"),
+      pubDate: textAt(item, "pubDate") || undefined,
+      guid: textAt(item, "guid") || undefined,
+      author: textAt(item, "author") || textAt(item, "dc:creator") || undefined,
+      category: textAt(item, "category") || undefined,
+      enclosure: url
+        ? {
+            url,
+            type: attribute(enclosure, "type"),
+            length: attribute(enclosure, "length"),
+          }
+        : undefined,
     };
-
-    const pubDate = extractTag(itemXml, "pubDate");
-    if (pubDate) item.pubDate = pubDate;
-
-    const guid = extractTag(itemXml, "guid");
-    if (guid) item.guid = guid;
-
-    const author =
-      extractTag(itemXml, "author") || extractTag(itemXml, "dc:creator");
-    if (author) item.author = author;
-
-    const category = extractTag(itemXml, "category");
-    if (category) item.category = category;
-
-    const enclosureUrl = extractAttribute(itemXml, "enclosure", "url");
-    if (enclosureUrl) {
-      item.enclosure = {
-        url: enclosureUrl,
-        type: extractAttribute(itemXml, "enclosure", "type"),
-        length: extractAttribute(itemXml, "enclosure", "length"),
-      };
-    }
-
-    items.push(item);
-  }
-
-  feed.items = items;
-  feed.itemCount = items.length;
-
+  });
+  const feed = {
+    title: textAt(channel, "title"),
+    link: textAt(channel, "link"),
+    description: textAt(channel, "description"),
+    language: textAt(channel, "language") || undefined,
+    lastBuildDate: textAt(channel, "lastBuildDate") || undefined,
+    pubDate: textAt(channel, "pubDate") || undefined,
+    generator: textAt(channel, "generator") || undefined,
+    items,
+    itemCount: items.length,
+  };
   return { output: JSON.stringify(feed, null, 2) };
 }
 

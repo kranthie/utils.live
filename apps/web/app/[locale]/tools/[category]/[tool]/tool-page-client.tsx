@@ -1,5 +1,6 @@
 "use client";
 
+import { isFeedGenerator } from "@/lib/tools/feed";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Play,
@@ -207,7 +208,8 @@ function ToolPageBody({
 
   const reference = useTranslations("tools.reference");
   const lookup = variant === "generator" && hasReferenceList(tool.id);
-  const liveGenerator = lookup || isCssDesigner(tool.id);
+  const liveGenerator =
+    lookup || isCssDesigner(tool.id) || isFeedGenerator(tool.id);
   const docs = useTranslations("tools.documentation");
   const confirmReplace = useRef<HTMLDialogElement>(null);
   const pendingLoad = useRef<{ example: Example; jump: boolean } | null>(null);

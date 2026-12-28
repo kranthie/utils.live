@@ -1,3 +1,10 @@
+import {
+  attribute,
+  elements,
+  feedRoot,
+  textAt,
+  type Element,
+} from "./feed-xml";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -13,136 +20,55 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function extractTag(xml: string, tag: string): string {
-  const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i");
-  const match = xml.match(regex);
-  if (!match) return "";
-  let value = match[1]!.trim();
-  const cdataMatch = value.match(/^<!\[CDATA\[([\s\S]*?)\]\]>$/);
-  if (cdataMatch) value = cdataMatch[1]!;
-  return value;
-}
-
-function extractAttribute(xml: string, tag: string, attr: string): string {
-  const regex = new RegExp(`<${tag}[^>]*?${attr}=["']([^"']*)["']`, "i");
-  const match = xml.match(regex);
-  return match ? match[1]! : "";
-}
-
-function extractAllBlocks(xml: string, tag: string): string[] {
-  const results: string[] = [];
-  const regex = new RegExp(`<${tag}[\\s>][\\s\\S]*?<\\/${tag}>`, "gi");
-  let match;
-  while ((match = regex.exec(xml)) !== null) {
-    results.push(match[0]);
-  }
-  return results;
-}
-
-function extractLinkHref(xml: string, rel?: string): string {
-  if (rel) {
-    const regex = new RegExp(
-      `<link[^>]*rel=["']${rel}["'][^>]*href=["']([^"']*)["']`,
-      "i"
-    );
-    const match = xml.match(regex);
-    if (match) return match[1]!;
-    // Try reverse order
-    const regex2 = new RegExp(
-      `<link[^>]*href=["']([^"']*?)["'][^>]*rel=["']${rel}["']`,
-      "i"
-    );
-    const match2 = xml.match(regex2);
-    if (match2) return match2[1]!;
-  }
-  const regex = new RegExp(`<link[^>]*href=["']([^"']*)["']`, "i");
-  const match = xml.match(regex);
-  return match ? match[1]! : "";
+function link(node: Element): string {
+  const links = elements(node, "link").filter((row) => attribute(row, "href"));
+  const alternate = links.find((row) =>
+    ["", "alternate"].includes(attribute(row, "rel"))
+  );
+  return attribute(alternate ?? links[0], "href");
 }
 
 function execute(input: Input): Output {
-  if (!input.input.trim()) {
-    throw new Error("Input cannot be empty");
-  }
-
-  const xml = input.input.trim();
-  if (!xml.includes("<feed") && !xml.includes("<entry")) {
+  const root = feedRoot(input.input);
+  const single = Object.hasOwn(root, "entry");
+  if (!single && !Object.hasOwn(root, "feed"))
     throw new Error("Input does not appear to be Atom XML");
-  }
-
-  const feed: Record<string, unknown> = {
-    title: extractTag(xml, "title"),
-    subtitle: extractTag(xml, "subtitle") || undefined,
-    id: extractTag(xml, "id"),
-    updated: extractTag(xml, "updated"),
-    link: extractLinkHref(xml, "alternate") || extractLinkHref(xml),
+  const entries = (single ? [root] : elements(root, "entry")).map((item) => {
+    const content = textAt(item, "content");
+    const name = textAt(elements(item, "author")[0], "name");
+    const categories = elements(item, "category")
+      .map((row) => attribute(row, "term"))
+      .filter(Boolean);
+    return {
+      title: textAt(item, "title"),
+      id: textAt(item, "id"),
+      link: link(item),
+      updated: textAt(item, "updated"),
+      published: textAt(item, "published") || undefined,
+      summary: textAt(item, "summary") || undefined,
+      content: content || undefined,
+      contentType: content
+        ? attribute(elements(item, "content")[0], "type") || "text"
+        : undefined,
+      author: name ? { name } : undefined,
+      categories: categories.length ? categories : undefined,
+    };
+  });
+  const author = elements(root, "author")[0];
+  const name = textAt(author, "name");
+  const feed = {
+    title: textAt(root, "title"),
+    subtitle: textAt(root, "subtitle") || undefined,
+    id: textAt(root, "id"),
+    updated: textAt(root, "updated"),
+    link: link(root),
+    author: name
+      ? { name, email: textAt(author, "email") || undefined }
+      : undefined,
+    generator: textAt(root, "generator") || undefined,
+    entries,
+    entryCount: entries.length,
   };
-
-  const authorName = extractTag(xml.split("<entry")[0]!, "name");
-  if (authorName) {
-    feed.author = {
-      name: authorName,
-      email: extractTag(xml.split("<entry")[0]!, "email") || undefined,
-    };
-  }
-
-  const generator = extractTag(xml, "generator");
-  if (generator) feed.generator = generator;
-
-  // Clean undefined
-  for (const key of Object.keys(feed)) {
-    if (feed[key] === undefined) delete feed[key];
-    if (typeof feed[key] === "object" && feed[key] !== null) {
-      const obj = feed[key] as Record<string, unknown>;
-      for (const k of Object.keys(obj)) {
-        if (obj[k] === undefined) delete obj[k];
-      }
-    }
-  }
-
-  const entryBlocks = extractAllBlocks(xml, "entry");
-  const entries: Array<Record<string, unknown>> = [];
-
-  for (const entryXml of entryBlocks) {
-    const entry: Record<string, unknown> = {
-      title: extractTag(entryXml, "title"),
-      id: extractTag(entryXml, "id"),
-      link: extractLinkHref(entryXml, "alternate") || extractLinkHref(entryXml),
-      updated: extractTag(entryXml, "updated"),
-    };
-
-    const published = extractTag(entryXml, "published");
-    if (published) entry.published = published;
-
-    const summary = extractTag(entryXml, "summary");
-    if (summary) entry.summary = summary;
-
-    const content = extractTag(entryXml, "content");
-    if (content) {
-      entry.content = content;
-      entry.contentType =
-        extractAttribute(entryXml, "content", "type") || "text";
-    }
-
-    const authorName = extractTag(entryXml, "name");
-    if (authorName) {
-      entry.author = { name: authorName };
-    }
-
-    const categories: string[] = [];
-    const catRegex = /<category[^>]*term=["']([^"']*)["']/gi;
-    let catMatch;
-    while ((catMatch = catRegex.exec(entryXml)) !== null) {
-      categories.push(catMatch[1]!);
-    }
-    if (categories.length > 0) entry.categories = categories;
-
-    entries.push(entry);
-  }
-
-  feed.entries = entries;
-  feed.entryCount = entries.length;
-
   return { output: JSON.stringify(feed, null, 2) };
 }
 
@@ -171,9 +97,9 @@ export const atomParser = defineTool({
         description:
           "Extract feed title, link, and entry details from an Atom 1.0 XML feed",
         input:
-          '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <title>My Blog</title>\n  <link href="https://example.com"/>\n  <entry>\n    <title>Hello World</title>\n    <link href="https://example.com/hello"/>\n    <updated>2024-01-15T00:00:00Z</updated>\n    <summary>First post</summary>\n  </entry>\n</feed>',
+          '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <title>My Blog</title>\n  <id>https://example.com/</id>\n  <updated>2024-01-16T00:00:00Z</updated>\n  <author><name>Publisher</name></author>\n  <link href="https://example.com"/>\n  <entry>\n    <title>Hello World</title>\n    <id>https://example.com/hello</id>\n    <link href="https://example.com/hello"/>\n    <updated>2024-01-15T00:00:00Z</updated>\n    <summary>First post</summary>\n  </entry>\n</feed>',
         output:
-          '{"output":"{\\n  \\"title\\": \\"My Blog\\",\\n  \\"id\\": \\"\\",\\n  \\"updated\\": \\"2024-01-15T00:00:00Z\\",\\n  \\"link\\": \\"https://example.com\\",\\n  \\"entries\\": [\\n    {\\n      \\"title\\": \\"Hello World\\",\\n      \\"id\\": \\"\\",\\n      \\"link\\": \\"https://example.com/hello\\",\\n      \\"updated\\": \\"2024-01-15T00:00:00Z\\",\\n      \\"summary\\": \\"First post\\"\\n    }\\n  ],\\n  \\"entryCount\\": 1\\n}"}',
+          '{\n  "title": "My Blog",\n  "id": "https://example.com/",\n  "updated": "2024-01-16T00:00:00Z",\n  "link": "https://example.com",\n  "author": {\n    "name": "Publisher"\n  },\n  "entries": [\n    {\n      "title": "Hello World",\n      "id": "https://example.com/hello",\n      "link": "https://example.com/hello",\n      "updated": "2024-01-15T00:00:00Z",\n      "summary": "First post"\n    }\n  ],\n  "entryCount": 1\n}',
       },
     ],
   },

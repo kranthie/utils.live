@@ -190,7 +190,8 @@ export const schemaOrgGenerator = defineTool({
           author: "Jane Doe",
           datePublished: "2024-03-15",
         },
-        output: "Article JSON-LD with author and publisher",
+        output:
+          '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "Article",\n  "name": "Understanding TypeScript Generics",\n  "url": "https://blog.example.com/typescript-generics",\n  "description": "A deep dive into TypeScript generics with practical examples",\n  "headline": "Understanding TypeScript Generics",\n  "author": {\n    "@type": "Person",\n    "name": "Jane Doe"\n  },\n  "datePublished": "2024-03-15",\n  "dateModified": "2024-03-15",\n  "publisher": {\n    "@type": "Organization",\n    "title": "Publisher Name",\n    "logo": {\n      "@type": "ImageObject",\n      "url": "https://example.com/logo.png"\n    }\n  }\n}\n</script>',
       },
     ],
   },

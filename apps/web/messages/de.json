@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "Einträge filtern",
+      "count": "{count} von {total}",
+      "title": "Feed-Vorschau",
+      "none": "Keine Einträge zum Anzeigen",
+      "untitled": "Ohne Titel",
+      "copyLink": "Link für {title} kopieren",
+      "parse": "Feed analysieren",
+      "validate": "RSS prüfen",
+      "unavailable": "Vorschau nicht verfügbar. Öffne die Quelle, um das Ergebnis zu prüfen.",
+      "more": "Mehr anzeigen"
+    },
     "units": {
       "digits": "Signifikante Stellen",
       "amount": "Betrag",
@@ -571,6 +583,7 @@
       "input": "Eingabe",
       "output": "Ausgabe",
       "options": "Optionen",
+      "variableOutput": "Beispielausgabe · Werte variieren",
       "loadExample": "Beispiel laden"
     },
     "toolCard": {

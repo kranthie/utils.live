@@ -1,16 +1,35 @@
+import { cdata, escapeXml, feedRows } from "./feed-input";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
+const entry = z
+  .object({
+    title: z.string().min(1),
+    link: z.string().optional(),
+    summary: z.string().optional(),
+    id: z.string().optional().describe("Defaults to the entry link"),
+    updated: z
+      .string()
+      .optional()
+      .describe("ISO timestamp or leave blank for now"),
+    published: z.string().optional(),
+    content: z.string().optional().describe("HTML content"),
+    authorName: z.string().optional(),
+  })
+  .refine(
+    (row) => row.link?.trim() || (row.id?.trim() && row.content?.trim()),
+    "Add an entry link or both an ID and content."
+  );
+
 const inputSchema = z.object({
-  title: z.string().default("My Feed").describe("Feed title"),
-  link: z.string().default("https://example.com").describe("Feed link URL"),
-  authorName: z.string().default("Author").describe("Feed author name"),
-  authorEmail: z.string().optional().describe("Feed author email"),
-  entries: z
-    .string()
-    .default("[]")
-    .describe("JSON array of entries with title, link, summary, updated"),
+  title: z.string().default("My Feed"),
+  link: z.string().default("https://example.com").describe("Website URL"),
+  entries: feedRows(entry).describe(
+    "Add articles or import an array of entries."
+  ),
+  authorName: z.string().default("Author"),
+  authorEmail: z.string().optional(),
 });
 
 const outputSchema = z.object({
@@ -20,32 +39,9 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
 function execute(input: Input): Output {
-  let entries: Array<Record<string, string>> = [];
-
-  if (input.entries && input.entries.trim() !== "[]") {
-    try {
-      entries = JSON.parse(input.entries) as Array<Record<string, string>>;
-      if (!Array.isArray(entries)) {
-        throw new Error("Entries must be a JSON array");
-      }
-    } catch (e) {
-      if (e instanceof SyntaxError) {
-        throw new Error("Invalid JSON in entries field");
-      }
-      throw e;
-    }
-  }
-
+  const { entries } = input;
+  const base = escapeXml(input.link.replace(/\/$/, ""));
   const now = new Date().toISOString();
   const lines: string[] = [];
 
@@ -53,8 +49,8 @@ function execute(input: Input): Output {
   lines.push('<feed xmlns="http://www.w3.org/2005/Atom">');
   lines.push(`  <title>${escapeXml(input.title)}</title>`);
   lines.push(`  <link href="${escapeXml(input.link)}"/>`);
-  lines.push(`  <link href="${escapeXml(input.link)}/feed.atom" rel="self"/>`);
-  lines.push(`  <id>${escapeXml(input.link)}/</id>`);
+  lines.push(`  <link href="${base}/feed.atom" rel="self"/>`);
+  lines.push(`  <id>${base}/</id>`);
   lines.push(`  <updated>${now}</updated>`);
   lines.push("  <author>");
   lines.push(`    <name>${escapeXml(input.authorName)}</name>`);
@@ -68,17 +64,15 @@ function execute(input: Input): Output {
     if (entry.title) lines.push(`    <title>${escapeXml(entry.title)}</title>`);
     if (entry.link) {
       lines.push(`    <link href="${escapeXml(entry.link)}"/>`);
-      lines.push(`    <id>${escapeXml(entry.id ?? entry.link)}</id>`);
     }
-    lines.push(`    <updated>${entry.updated ?? now}</updated>`);
+    lines.push(`    <id>${escapeXml(entry.id || entry.link || "")}</id>`);
+    lines.push(`    <updated>${escapeXml(entry.updated || now)}</updated>`);
     if (entry.published)
-      lines.push(`    <published>${entry.published}</published>`);
+      lines.push(`    <published>${escapeXml(entry.published)}</published>`);
     if (entry.summary)
       lines.push(`    <summary>${escapeXml(entry.summary)}</summary>`);
     if (entry.content) {
-      lines.push(
-        `    <content type="html"><![CDATA[${entry.content}]]></content>`
-      );
+      lines.push(`    <content type="html">${cdata(entry.content)}</content>`);
     }
     if (entry.authorName) {
       lines.push("    <author>");
@@ -114,17 +108,31 @@ export const atomGenerator = defineTool({
     ui: { outputRenderer: "code", outputLanguage: "xml" },
     examples: [
       {
-        title: "Tech blog Atom feed with one entry",
+        title: "Publish an engineering blog",
         description:
-          "Generate an Atom 1.0 XML feed with a single blog post entry",
+          "Generate an Atom feed with two entries and an author. The feed timestamp updates each time.",
         input: {
-          title: "Tech Blog",
+          title: "Build log",
           link: "https://blog.example.com",
-          authorName: "Jane Doe",
-          entries:
-            '[{"title":"First Post","link":"https://blog.example.com/first","summary":"Welcome to my blog"}]',
+          authorName: "Engineering team",
+          entries: [
+            {
+              title: "Faster local builds",
+              link: "https://blog.example.com/builds",
+              summary: "Cache dependencies between tasks.",
+              updated: "2025-01-07T12:00:00Z",
+            },
+            {
+              title: "Keyboard shortcuts",
+              link: "https://blog.example.com/keyboard",
+              summary: "Navigate the editor without leaving the keyboard.",
+              updated: "2025-01-06T12:00:00Z",
+            },
+          ],
         },
-        output: "Atom XML feed with 1 entry",
+        outputKind: "variable",
+        output:
+          '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n  <title>Build log</title>\n  <link href="https://blog.example.com"/>\n  <link href="https://blog.example.com/feed.atom" rel="self"/>\n  <id>https://blog.example.com/</id>\n  <updated>2026-01-15T12:00:00.000Z</updated>\n  <author>\n    <name>Engineering team</name>\n  </author>\n  <entry>\n    <title>Faster local builds</title>\n    <link href="https://blog.example.com/builds"/>\n    <id>https://blog.example.com/builds</id>\n    <updated>2025-01-07T12:00:00Z</updated>\n    <summary>Cache dependencies between tasks.</summary>\n  </entry>\n  <entry>\n    <title>Keyboard shortcuts</title>\n    <link href="https://blog.example.com/keyboard"/>\n    <id>https://blog.example.com/keyboard</id>\n    <updated>2025-01-06T12:00:00Z</updated>\n    <summary>Navigate the editor without leaving the keyboard.</summary>\n  </entry>\n</feed>',
       },
     ],
   },

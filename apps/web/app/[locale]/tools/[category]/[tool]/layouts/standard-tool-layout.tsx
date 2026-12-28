@@ -1,5 +1,6 @@
 "use client";
 
+import { hasFeedPreview } from "@/lib/tools/feed";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
@@ -127,6 +128,7 @@ export function StandardToolLayout({
   onExecuteReady,
 }: StandardToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
+  const toolsText = useTranslations("tools");
   const router = useRouter();
   const [input, setInput] = useState("");
   const ready = useHydrated();
@@ -449,6 +451,8 @@ export function StandardToolLayout({
 
   const followUpLabels: Record<string, string> = {
     "math/prime-factorization": t("factorNumber"),
+    "feeds/rss-parser":
+      tool.id === "feeds/rss-validator" ? toolsText("feed.parse") : "",
     "csv/filter": t("filterRows"),
     "csv/to-json": t("convertRows"),
     "json/tree-viewer": t("exploreJson"),
@@ -470,7 +474,10 @@ export function StandardToolLayout({
         options: {},
       };
     }
-    if (tool.id === "csv/to-json") {
+    if (tool.id === "feeds/rss-validator" && result.validation?.valid) {
+      return { destination: "feeds/rss-parser", input, options: {} };
+    }
+    if (tool.id === "csv/to-json" || hasFeedPreview(tool.id)) {
       return {
         destination: "json/tree-viewer",
         input: result.data,
@@ -630,6 +637,7 @@ export function StandardToolLayout({
             ui.outputRenderer === "json-tree" ||
             ui.outputRenderer === "markdown" ||
             picture ||
+            hasFeedPreview(tool.id) ||
             color ||
             tool.id === "csv/viewer" ||
             outputLanguage === "csv" ||

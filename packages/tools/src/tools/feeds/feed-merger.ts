@@ -16,32 +16,66 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function getEntries(
-  feed: Record<string, unknown>
-): Array<Record<string, unknown>> {
-  if (Array.isArray(feed.items))
-    return feed.items as Array<Record<string, unknown>>;
-  if (Array.isArray(feed.entries))
-    return feed.entries as Array<Record<string, unknown>>;
-  if (Array.isArray(feed))
-    return feed as unknown as Array<Record<string, unknown>>;
-  return [];
+type Entry = Record<string, unknown>;
+interface Feed {
+  title: string;
+  entries: Entry[];
 }
 
-function getDateValue(entry: Record<string, unknown>): number {
-  const dateStr = (entry.pubDate ??
-    entry.updated ??
-    entry.published ??
-    entry.date) as string | undefined;
-  if (!dateStr) return 0;
-  const d = new Date(dateStr);
-  return isNaN(d.getTime()) ? 0 : d.getTime();
+function parseFeed(text: string, label: string): Feed {
+  let data: unknown;
+  try {
+    data = JSON.parse(text) as unknown;
+  } catch {
+    throw new Error("Invalid JSON in " + label + " input");
+  }
+  const feed = data && typeof data === "object" ? (data as Entry) : {};
+  const entries: unknown = Array.isArray(data)
+    ? data
+    : (feed.items ?? feed.entries);
+  if (
+    !Array.isArray(entries) ||
+    entries.some(
+      (item) => !item || typeof item !== "object" || Array.isArray(item)
+    )
+  )
+    throw new Error("Expected an array of articles in the " + label + " feed.");
+  return {
+    title: typeof feed.title === "string" ? feed.title : "Untitled",
+    entries: entries as Entry[],
+  };
 }
 
-function getFeedInfo(feed: Record<string, unknown>): string {
-  const title = (feed.title as string) ?? "Untitled";
-  const entries = getEntries(feed);
-  return `${title} (${entries.length} entries)`;
+function getDateValue(entry: Entry): number {
+  for (const value of [
+    entry.pubDate,
+    entry.updated,
+    entry.published,
+    entry.date_published,
+    entry.date_modified,
+    entry.date,
+  ]) {
+    if (typeof value !== "string" && typeof value !== "number") continue;
+    const stamp = new Date(value).getTime();
+    if (Number.isFinite(stamp)) return stamp;
+  }
+  return Number.NEGATIVE_INFINITY;
+}
+
+function identity(entry: Entry): string {
+  for (const value of [entry.guid, entry.id, entry.link, entry.url]) {
+    if (
+      (typeof value === "string" && value.trim()) ||
+      typeof value === "number"
+    )
+      return "id:" + String(value);
+  }
+  // An empty ID or a reused title is not enough to discard an article.
+  return "body:" + JSON.stringify(entry);
+}
+
+function getFeedInfo(feed: Feed): string {
+  return feed.title + " (" + feed.entries.length + " entries)";
 }
 
 function execute(input: Input): Output {
@@ -49,34 +83,15 @@ function execute(input: Input): Output {
     throw new Error("Both inputs are required");
   }
 
-  let feed1: Record<string, unknown>;
-  let feed2: Record<string, unknown>;
-
-  try {
-    feed1 = JSON.parse(input.input1) as Record<string, unknown>;
-  } catch {
-    throw new Error("Invalid JSON in first input");
-  }
-
-  try {
-    feed2 = JSON.parse(input.input2) as Record<string, unknown>;
-  } catch {
-    throw new Error("Invalid JSON in second input");
-  }
-
-  const entries1 = getEntries(feed1);
-  const entries2 = getEntries(feed2);
+  const feed1 = parseFeed(input.input1, "first");
+  const feed2 = parseFeed(input.input2, "second");
 
   // Merge and deduplicate
   const seen = new Set<string>();
   const merged: Array<Record<string, unknown>> = [];
 
-  for (const entry of [...entries1, ...entries2]) {
-    const key = (entry.guid ??
-      entry.id ??
-      entry.link ??
-      entry.title ??
-      JSON.stringify(entry)) as string;
+  for (const entry of [...feed1.entries, ...feed2.entries]) {
+    const key = identity(entry);
     if (!seen.has(key)) {
       seen.add(key);
       merged.push(entry);
@@ -87,7 +102,7 @@ function execute(input: Input): Output {
   merged.sort((a, b) => getDateValue(b) - getDateValue(a));
 
   const result: Record<string, unknown> = {
-    title: `${(feed1.title as string) ?? "Feed 1"} + ${(feed2.title as string) ?? "Feed 2"}`,
+    title: `${feed1.title} + ${feed2.title}`,
     mergedAt: new Date().toISOString(),
     totalEntries: merged.length,
     entries: merged,
@@ -128,7 +143,9 @@ export const feedMerger = defineTool({
           input1: '{"title":"Blog A","items":[{"title":"Post 1","id":"1"}]}',
           input2: '{"title":"Blog B","items":[{"title":"Post 2","id":"2"}]}',
         },
-        output: "Merged feed with 2 entries",
+        outputKind: "variable",
+        output:
+          '{\n  "title": "Blog A + Blog B",\n  "mergedAt": "2026-01-15T12:00:00.000Z",\n  "totalEntries": 2,\n  "entries": [\n    {\n      "title": "Post 1",\n      "id": "1"\n    },\n    {\n      "title": "Post 2",\n      "id": "2"\n    }\n  ]\n}',
       },
     ],
   },

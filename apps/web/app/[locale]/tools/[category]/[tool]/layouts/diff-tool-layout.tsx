@@ -513,6 +513,7 @@ export function DiffToolLayout({
             ui.outputRenderer === "diff" ||
             ui.outputLanguage === "csv" ||
             validatesData ||
+            tool.id === "feeds/feed-merger" ||
             !hasDraft
             ? "h-[clamp(338px,44vh,500px)]"
             : isMobile

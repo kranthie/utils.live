@@ -1,3 +1,11 @@
+import {
+  attribute,
+  elements,
+  feedRoot,
+  FeedSyntaxError,
+  textAt,
+  type Element,
+} from "./feed-xml";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -10,6 +18,8 @@ const outputSchema = z.object({
   valid: z.boolean().describe("Whether the RSS feed is valid"),
   version: z.string().optional().describe("Detected RSS version"),
   errors: z.array(z.string()).describe("Validation errors"),
+  line: z.number().optional(),
+  column: z.number().optional(),
   warnings: z.array(z.string()).describe("Validation warnings"),
   stats: z.object({
     itemCount: z.number(),
@@ -20,23 +30,6 @@ const outputSchema = z.object({
 
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
-
-function hasTag(xml: string, tag: string): boolean {
-  const regex = new RegExp(`<${tag}[\\s>]`, "i");
-  return regex.test(xml);
-}
-
-function extractTag(xml: string, tag: string): string {
-  const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i");
-  const match = xml.match(regex);
-  return match ? match[1]!.trim() : "";
-}
-
-function countOccurrences(xml: string, tag: string): number {
-  const regex = new RegExp(`<${tag}[\\s>]`, "gi");
-  const matches = xml.match(regex);
-  return matches ? matches.length : 0;
-}
 
 function execute(input: Input): Output {
   if (!input.input.trim()) {
@@ -52,85 +45,58 @@ function execute(input: Input): Output {
     warnings.push('Missing XML declaration (<?xml version="1.0"?>)');
   }
 
-  // Check RSS root
-  if (!xml.includes("<rss")) {
-    errors.push("Missing <rss> root element");
+  let root: Element;
+  try {
+    root = feedRoot(xml);
+    if (!Object.hasOwn(root, "rss"))
+      throw new Error("Missing <rss> root element");
+  } catch (error) {
     return {
       valid: false,
-      errors,
+      ...(error instanceof FeedSyntaxError
+        ? { line: error.line, column: error.column }
+        : {}),
+      errors: [error instanceof Error ? error.message : "Invalid RSS XML"],
       warnings,
       stats: { itemCount: 0, hasEnclosures: false, hasCategories: false },
     };
   }
 
-  // Detect version
-  let version: string | undefined;
-  const versionMatch = xml.match(/version=["']([^"']*)["']/);
-  if (versionMatch) {
-    version = versionMatch[1];
-    if (
-      version !== "2.0" &&
-      version !== "0.91" &&
-      version !== "0.92" &&
-      version !== "1.0"
-    ) {
-      warnings.push(`Unusual RSS version: ${version}`);
-    }
-  } else {
-    errors.push("Missing version attribute on <rss> element");
-  }
+  const version = attribute(root, "version").trim() || undefined;
+  if (!version) errors.push("Missing version attribute on <rss> element");
+  else if (!["2.0", "0.91", "0.92", "1.0"].includes(version))
+    warnings.push("Unusual RSS version: " + version);
 
-  // Check channel
-  if (!hasTag(xml, "channel")) {
-    errors.push("Missing required <channel> element");
-  } else {
-    const channel = xml.match(/<channel[\s>][\s\S]*<\/channel>/i)?.[0] ?? xml;
-
-    if (!extractTag(channel, "title")) {
-      errors.push("Missing required <title> in <channel>");
+  const channels = elements(root, "channel");
+  const channel = channels[0];
+  if (!channel) errors.push("Missing required <channel> element");
+  else {
+    if (channels.length !== 1)
+      errors.push("Expected a single <channel> in <rss>");
+    for (const tag of ["title", "link", "description"]) {
+      if (!textAt(channel, tag))
+        errors.push("Missing required <" + tag + "> in <channel>");
     }
-    if (!extractTag(channel, "link")) {
-      errors.push("Missing required <link> in <channel>");
-    }
-    if (!extractTag(channel, "description")) {
-      errors.push("Missing required <description> in <channel>");
-    }
-
-    if (!extractTag(channel, "language")) {
+    if (!textAt(channel, "language"))
       warnings.push("Missing recommended <language> in <channel>");
-    }
-    if (
-      !extractTag(channel, "lastBuildDate") &&
-      !extractTag(channel, "pubDate")
-    ) {
+    if (!textAt(channel, "lastBuildDate") && !textAt(channel, "pubDate"))
       warnings.push("Missing recommended date element in <channel>");
-    }
   }
-
-  // Check items
-  const itemCount = countOccurrences(xml, "item");
-  if (itemCount === 0) {
-    warnings.push("No <item> elements found");
-  }
-
-  // Check items have required elements
-  const itemRegex = /<item[\s>][\s\S]*?<\/item>/gi;
-  let itemMatch;
-  let itemIdx = 0;
-  while ((itemMatch = itemRegex.exec(xml)) !== null) {
-    itemIdx++;
-    const item = itemMatch[0];
-    const hasTitle = hasTag(item, "title");
-    const hasDescription = hasTag(item, "description");
-    if (!hasTitle && !hasDescription) {
+  const items = elements(channel, "item");
+  const itemCount = items.length;
+  if (!itemCount) warnings.push("No <item> elements found");
+  items.forEach((item, index) => {
+    if (!textAt(item, "title") && !textAt(item, "description"))
       errors.push(
-        `Item ${itemIdx}: must have at least <title> or <description>`
+        "Item " + (index + 1) + " must have at least a title or description"
       );
-    }
-  }
-
-  const hasEnclosures = xml.includes("<enclosure");
-  const hasCategories = hasTag(xml, "category");
+  });
+  const hasEnclosures = items.some(
+    (item) => elements(item, "enclosure").length > 0
+  );
+  const hasCategories = [channel, ...items].some(
+    (node) => elements(node, "category").length > 0
+  );
 
   return {
     valid: errors.length === 0,
@@ -163,7 +129,8 @@ export const rssValidator = defineTool({
           "Check an RSS feed for required channel elements and item structure",
         input:
           '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>My Blog</title>\n    <link>https://example.com</link>\n    <description>A blog</description>\n    <item>\n      <title>Post 1</title>\n    </item>\n  </channel>\n</rss>',
-        output: "Valid RSS feed with 1 item",
+        output:
+          '{\n  "valid": true,\n  "version": "2.0",\n  "errors": [],\n  "warnings": [\n    "Missing recommended <language> in <channel>",\n    "Missing recommended date element in <channel>"\n  ],\n  "stats": {\n    "itemCount": 1,\n    "hasEnclosures": false,\n    "hasCategories": false\n  }\n}',
       },
     ],
   },
