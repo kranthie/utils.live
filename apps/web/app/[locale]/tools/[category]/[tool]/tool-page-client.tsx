@@ -62,6 +62,7 @@ import { useAnalytics } from "@/hooks/use-analytics";
 import { useRecordRecentTool } from "@/hooks/use-recent-tools";
 import type { ToolCardData } from "@/lib/tools/get-tool";
 import { cn } from "@/lib/utils";
+import { isCssDesigner } from "@/lib/tools/css-example";
 import { hasReferenceList } from "@/lib/tools/reference-list";
 import {
   StandardToolLayout,
@@ -202,6 +203,7 @@ function ToolPageBody({
 
   const reference = useTranslations("tools.reference");
   const lookup = variant === "generator" && hasReferenceList(tool.id);
+  const liveGenerator = lookup || isCssDesigner(tool.id);
   const docs = useTranslations("tools.documentation");
   const confirmReplace = useRef<HTMLDialogElement>(null);
   const pendingLoad = useRef<{ example: Example; jump: boolean } | null>(null);
@@ -296,7 +298,7 @@ function ToolPageBody({
           values = firstStringKey ? { [firstStringKey]: example.input } : {};
         }
         setGeneratorInputValues(values);
-        if (!lookup)
+        if (!liveGenerator)
           setPendingGeneratorExample((prev) => ({ values, seq: prev.seq + 1 }));
         toast.success(t("exampleLoaded"), { duration: 2000 });
         return;
@@ -310,7 +312,14 @@ function ToolPageBody({
       setExampleInput((prev) => ({ value: inputStr, seq: prev.seq + 1 }));
       toast.success(t("exampleLoaded"), { duration: 2000 });
     },
-    [onRegexOptionsChange, variant, inputSchema, structuredInput, t, lookup]
+    [
+      onRegexOptionsChange,
+      variant,
+      inputSchema,
+      structuredInput,
+      t,
+      liveGenerator,
+    ]
   );
 
   const loadExample = useCallback(
@@ -436,6 +445,24 @@ function ToolPageBody({
     { preventDefault: true, enabled: shortcutsEnabled }
   );
 
+  const resetGenerator = (): void => {
+    const oldInput = generatorInputValues;
+    const oldOptions = options;
+    generatorEdited.current = false;
+    handleGeneratorInputChange({});
+    handleOptionsChange({});
+    resetFnRef.current();
+    toast(t("resetToDefaults"), {
+      action: {
+        label: t("undoLabel"),
+        onClick: () => {
+          editGenerator(oldInput);
+          handleOptionsChange(oldOptions);
+        },
+      },
+    });
+  };
+
   // Keep plain Escape available to dismiss editors, menus and dialogs.
   useKeyboardShortcut(
     ["alt", "shift", "Backspace"],
@@ -443,7 +470,8 @@ function ToolPageBody({
       if (lookup) {
         editGenerator({});
         document.querySelector<HTMLInputElement>("#panel-input input")?.focus();
-      } else resetFnRef.current();
+      } else if (variant === "generator") resetGenerator();
+      else resetFnRef.current();
     },
     { preventDefault: false, enabled: shortcutsEnabled }
   );
@@ -675,7 +703,7 @@ function ToolPageBody({
               {/* Action buttons */}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
                 {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
-                {(variant !== "generator" || lookup) && !isMobile && (
+                {(variant !== "generator" || liveGenerator) && !isMobile && (
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -708,7 +736,7 @@ function ToolPageBody({
                     </Tooltip>
                   </TooltipProvider>
                 )}
-                {variant === "generator" && !lookup && (
+                {variant === "generator" && !liveGenerator && (
                   <Button
                     className="min-h-11"
                     onClick={handleExecute}
@@ -736,7 +764,7 @@ function ToolPageBody({
                             : undefined
                       }
                     >
-                      {variant === "generator" && !lookup
+                      {variant === "generator" && !liveGenerator
                         ? t("viewResult")
                         : t("liveOutput")}
                     </span>
@@ -858,23 +886,7 @@ function ToolPageBody({
                 ? () => requestExample(examples[0]!, false)
                 : undefined
             }
-            onReset={() => {
-              const oldInput = generatorInputValues;
-              const oldOptions = options;
-              generatorEdited.current = false;
-              handleGeneratorInputChange({});
-              handleOptionsChange({});
-              resetFnRef.current();
-              toast(t("resetToDefaults"), {
-                action: {
-                  label: t("undoLabel"),
-                  onClick: () => {
-                    editGenerator(oldInput);
-                    handleOptionsChange(oldOptions);
-                  },
-                },
-              });
-            }}
+            onReset={resetGenerator}
             onCopy={trackCopy}
             onExecuteReady={handleExecuteReady}
           />

@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "寬度",
+      "fit": "符合",
+      "dark": "深色畫布",
+      "preview": "CSS 預覽",
+      "hint": "在上方複製 CSS，或開啟 HTML 分頁查看完整頁面。",
+      "markup": "複製標記",
+      "stop": "色標 {number}",
+      "add": "新增色標",
+      "remove": "移除色標 {number}",
+      "link": "連結四角",
+      "angle": "角度",
+      "apply": "套用漸層",
+      "color": "選擇顏色 {number}"
+    },
     "lookup": {
       "count": "{count} / {total}",
       "empty": "此清單中沒有符合的項目",

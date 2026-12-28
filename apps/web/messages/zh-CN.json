@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "宽度",
+      "fit": "适应",
+      "dark": "深色画布",
+      "preview": "CSS 预览",
+      "hint": "在上方复制 CSS，或打开 HTML 标签页查看完整页面。",
+      "markup": "复制标记",
+      "stop": "色标 {number}",
+      "add": "添加色标",
+      "remove": "移除色标 {number}",
+      "link": "关联四角",
+      "angle": "角度",
+      "apply": "应用渐变",
+      "color": "选择颜色 {number}"
+    },
     "lookup": {
       "count": "{count} / {total}",
       "empty": "此列表中没有匹配项",

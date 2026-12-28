@@ -1,4 +1,5 @@
 import type { AbstractIntlMessages } from "next-intl";
+import { designs } from "@/lib/tools/css-example";
 
 // Keys outside this list stay in the shared dictionary. Only split a group
 // when every use of it lives under the relevant ToolPageClient.
@@ -9,6 +10,7 @@ const base64 = [
   "encoding/base64url-decode",
 ];
 const routesByGroup: Record<string, readonly string[]> = {
+  cssDemo: Object.keys(designs),
   regexWorkspace: ["regex/regex-tester"],
   regexSuite: ["regex/regex-tester"],
   charsetFile: [

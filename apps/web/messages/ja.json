@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "幅",
+      "fit": "合わせる",
+      "dark": "暗い背景",
+      "preview": "CSS プレビュー",
+      "hint": "上の CSS をコピーするか、HTML タブでページ全体を表示します。",
+      "markup": "マークアップをコピー",
+      "stop": "停止点 {number}",
+      "add": "停止点を追加",
+      "remove": "停止点 {number} を削除",
+      "link": "角を連動",
+      "angle": "角度",
+      "apply": "グラデーションを適用",
+      "color": "色 {number} を選択"
+    },
     "lookup": {
       "count": "{total} 件中 {count} 件",
       "empty": "このリストに一致する項目はありません",

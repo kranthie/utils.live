@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cssValue } from "./design-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -22,7 +23,7 @@ function execute(input: Input): Output {
   const { offsetX, offsetY, blur, spread, color, inset } = input;
 
   const insetStr = inset ? "inset " : "";
-  const shadow = `${insetStr}${offsetX}px ${offsetY}px ${blur}px ${spread}px ${color}`;
+  const shadow = `${insetStr}${offsetX}px ${offsetY}px ${blur}px ${spread}px ${cssValue(color, "color")}`;
 
   const lines = [
     `/* Box Shadow */`,

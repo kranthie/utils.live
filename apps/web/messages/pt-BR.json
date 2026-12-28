@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "Largura",
+      "fit": "Ajustar",
+      "dark": "Fundo escuro",
+      "preview": "Prévia do CSS",
+      "hint": "Copie o CSS acima ou abra HTML para ver a página completa.",
+      "markup": "Copiar marcação",
+      "stop": "Parada {number}",
+      "add": "Adicionar parada",
+      "remove": "Remover parada {number}",
+      "link": "Vincular cantos",
+      "angle": "Ângulo",
+      "apply": "Aplicar gradiente",
+      "color": "Escolher cor {number}"
+    },
     "lookup": {
       "count": "{count} de {total}",
       "empty": "Nenhuma correspondência nesta lista",

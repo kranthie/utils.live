@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "Breite",
+      "fit": "Einpassen",
+      "dark": "Dunkle Fläche",
+      "preview": "CSS-Vorschau",
+      "hint": "CSS oben kopieren oder im HTML-Tab die ganze Seite öffnen.",
+      "markup": "Markup kopieren",
+      "stop": "Stopp {number}",
+      "add": "Stopp hinzufügen",
+      "remove": "Stopp {number} entfernen",
+      "link": "Ecken verbinden",
+      "angle": "Winkel",
+      "apply": "Verlauf anwenden",
+      "color": "Farbe {number} wählen"
+    },
     "lookup": {
       "count": "{count} von {total}",
       "empty": "Keine Treffer in dieser Liste",

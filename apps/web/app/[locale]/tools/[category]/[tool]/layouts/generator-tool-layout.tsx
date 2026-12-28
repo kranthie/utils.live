@@ -16,12 +16,28 @@ import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { ExamplePrompt } from "@/components/editor/example-prompt";
-import { FormPanel } from "@/components/tools/generator-options-panel";
+import {
+  isCssDesigner,
+  cssExample,
+  type CssExample,
+} from "@/lib/tools/css-example";
+import type { CanvasSettings } from "@/components/tools/css-preview";
+import {
+  FieldPanel,
+  FormPanel,
+} from "@/components/tools/generator-options-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { resultFormat } from "@/lib/tools/result-format";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
+
+const CssFields = dynamic(() =>
+  import("@/components/tools/css-fields").then((m) => m.CssFields)
+);
+const CssPreview = dynamic(() =>
+  import("@/components/tools/css-preview").then((m) => m.CssPreview)
+);
 
 const ReferenceList = dynamic(() =>
   import("@/components/tools/reference-list").then((m) => m.ReferenceList)
@@ -61,6 +77,7 @@ interface GeneratedArtifact {
   output: string;
   values?: string[];
   reference?: ReferenceListData;
+  design?: CssExample;
   barcode?: { upce: string; upca: string; checkDigit: number };
 }
 
@@ -88,6 +105,9 @@ export function GeneratorToolLayout({
   const ref = useTranslations("tools.lookup");
   const [view, setView] = useState(0);
   const lookup = hasReferenceList(tool.id);
+  const designId = isCssDesigner(tool.id) ? tool.id : undefined;
+  const live = lookup || !!designId;
+  const [canvas, setCanvas] = useState<CanvasSettings>({});
   const identifiers = tool.category === "identifiers";
 
   const executeFormBasedTool = useCallback(
@@ -118,6 +138,10 @@ export function GeneratorToolLayout({
       }
 
       const data = result.data as Record<string, unknown>;
+      if (isCssDesigner(tool.id)) {
+        const design = cssExample(tool.id, data);
+        return { output: design.css, design };
+      }
       const { output } = presentStandardResult(data, tool.id);
       if (hasReferenceList(tool.id))
         return { output, reference: referenceList(data) };
@@ -175,13 +199,13 @@ export function GeneratorToolLayout({
     void execute(inputJson, options);
   }, [buildStructuredInput, options, execute]);
 
-  // References are local lookups. Refresh while typing and when a sample
-  // or saved category is applied. Other generators always need an explicit run.
+  // Deterministic local lookups and CSS workspaces update as you type.
+  // Keep explicit execution for generators with random or expensive results.
   useEffect(() => {
-    if (!lookup) return;
+    if (!live) return;
     const timer = setTimeout(handleFormBasedExecute, 0);
     return () => clearTimeout(timer);
-  }, [lookup, handleFormBasedExecute]);
+  }, [live, handleFormBasedExecute]);
 
   // Store latest values in refs to avoid re-render loop
   const handleFormBasedExecuteRef = useRef(handleFormBasedExecute);
@@ -247,11 +271,20 @@ export function GeneratorToolLayout({
     () => (json ? JSON.stringify(rows, null, 2) : undefined),
     [rows, json]
   );
+  const design = currentResult?.data?.design;
+  const html = !!designId && view === 2;
+  const alternate = html ? design?.html : jsonOutput;
   const artifact = resultFormat(tool.id, generatorInputValues);
-  const outputLanguage = json
-    ? "json"
-    : (artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage);
-  const extension = json ? "json" : (artifact?.extension ?? ui.downloadFormat);
+  const outputLanguage = html
+    ? "html"
+    : json
+      ? "json"
+      : (artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage);
+  const extension = html
+    ? undefined
+    : json
+      ? "json"
+      : (artifact?.extension ?? ui.downloadFormat);
   const download = useMemo(() => {
     void result;
     return getToolDownload(
@@ -274,7 +307,7 @@ export function GeneratorToolLayout({
         ref("count", { count: report.entries.length, total: report.total })
       }
       empty={
-        lookup ? undefined : readyToRun ? (
+        live ? undefined : readyToRun ? (
           <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 overflow-auto p-3 text-center text-sm">
             <p>{batch("ready")}</p>
             <Button
@@ -297,9 +330,13 @@ export function GeneratorToolLayout({
         ) : undefined
       }
       viewSwitcher={
-        rows && (
+        (rows || designId) && (
           <OutputChoices
-            choices={[batch("list"), t("textView"), batch("json")]}
+            choices={
+              designId
+                ? [t("previewLabel"), "CSS", "HTML"]
+                : [batch("list"), t("textView"), batch("json")]
+            }
             active={view}
             onSelect={setView}
           />
@@ -307,7 +344,14 @@ export function GeneratorToolLayout({
       }
       interactiveView={
         view === 0 &&
-        (report ? (
+        (design ? (
+          <CssPreview
+            example={design}
+            settings={canvas}
+            onChange={setCanvas}
+            onCopy={onCopy}
+          />
+        ) : report ? (
           <ReferenceList
             key={currentResult?.sourceInput}
             entries={report.entries}
@@ -321,20 +365,20 @@ export function GeneratorToolLayout({
       result={
         currentResult && {
           ...currentResult,
-          data: jsonOutput ?? currentResult.data?.output,
+          data: alternate ?? currentResult.data?.output,
           metadata:
-            jsonOutput && currentResult.metadata
+            alternate && currentResult.metadata
               ? {
                   ...currentResult.metadata,
-                  outputSize: new TextEncoder().encode(jsonOutput).length,
+                  outputSize: new TextEncoder().encode(alternate).length,
                 }
               : currentResult.metadata,
         }
       }
       rendererType={ui.outputRenderer}
       language={outputLanguage}
-      isLoading={isExecuting || (lookup && !currentResult)}
-      isAutoMode={lookup}
+      isLoading={isExecuting || (live && !currentResult)}
+      isAutoMode={live}
       htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
       downloadFilename={download.filename}
       downloadMimeType={download.mimeType}
@@ -377,6 +421,7 @@ export function GeneratorToolLayout({
           outputLabel={t("outputLabel")}
           isGenerator
           interactiveOutput={
+            !!designId ||
             tool.category === "color" ||
             ui.outputRenderer === "markdown" ||
             ui.outputRenderer === "diagram" ||
@@ -384,24 +429,39 @@ export function GeneratorToolLayout({
           }
           isImage={ui.outputRenderer === "image"}
         >
-          <FormPanel
-            inputSchema={fields}
-            optionsSchema={optionsSchemaFormatted}
-            inputValues={generatorInputValues}
-            optionValues={options}
-            onInputChange={onGeneratorInputChange}
-            onOptionChange={onOptionsChange}
-            isExecuting={isExecuting}
-            onReset={onReset}
-            onLoadSample={onLoadSample}
-            hasChanges={
-              !!(
-                Object.keys(generatorInputValues).length ||
-                Object.keys(options).length ||
-                result
-              )
-            }
-          />
+          {designId ? (
+            <FieldPanel
+              onReset={onReset}
+              onLoadSample={onLoadSample}
+              hasChanges={Object.keys(generatorInputValues).length > 0}
+            >
+              <CssFields
+                toolId={designId}
+                schema={fields}
+                values={generatorInputValues}
+                onChange={onGeneratorInputChange}
+              />
+            </FieldPanel>
+          ) : (
+            <FormPanel
+              inputSchema={fields}
+              optionsSchema={optionsSchemaFormatted}
+              inputValues={generatorInputValues}
+              optionValues={options}
+              onInputChange={onGeneratorInputChange}
+              onOptionChange={onOptionsChange}
+              isExecuting={isExecuting}
+              onReset={onReset}
+              onLoadSample={onLoadSample}
+              hasChanges={
+                !!(
+                  Object.keys(generatorInputValues).length ||
+                  Object.keys(options).length ||
+                  result
+                )
+              }
+            />
+          )}
           {rendered}
         </ToolLayout>
       </div>

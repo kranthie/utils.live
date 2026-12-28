@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "Largeur",
+      "fit": "Ajuster",
+      "dark": "Fond sombre",
+      "preview": "Aperçu CSS",
+      "hint": "Copiez le CSS ci-dessus ou ouvrez HTML pour la page complète.",
+      "markup": "Copier le balisage",
+      "stop": "Arrêt {number}",
+      "add": "Ajouter un arrêt",
+      "remove": "Supprimer l’arrêt {number}",
+      "link": "Lier les coins",
+      "angle": "Angle",
+      "apply": "Appliquer le dégradé",
+      "color": "Choisir la couleur {number}"
+    },
     "lookup": {
       "count": "{count} sur {total}",
       "empty": "Aucun résultat dans cette liste",

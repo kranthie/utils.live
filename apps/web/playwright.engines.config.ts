@@ -6,6 +6,7 @@ export default defineConfig({
   ...base,
   testMatch: [
     "compact-options",
+    "css-designer",
     "tool-theme",
     "workspace",
     "guide-index",

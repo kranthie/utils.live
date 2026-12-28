@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "Width",
+      "fit": "Fit",
+      "dark": "Dark canvas",
+      "preview": "CSS preview",
+      "hint": "Copy CSS above or open the HTML tab for a complete page.",
+      "markup": "Copy markup",
+      "stop": "Stop {number}",
+      "add": "Add stop",
+      "remove": "Remove stop {number}",
+      "link": "Link corners",
+      "angle": "Angle",
+      "apply": "Apply gradient",
+      "color": "Choose color {number}"
+    },
     "lookup": {
       "count": "{count} of {total}",
       "empty": "No matches in this list",

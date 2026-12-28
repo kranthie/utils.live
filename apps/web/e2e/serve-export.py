@@ -4,6 +4,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
+class ExportServer(ThreadingHTTPServer):
+    # A single export page requests dozens of chunks. The default queue of
+    # five connections drops requests when browser workers open pages together.
+    request_queue_size = 128
+
+
 class ExportHandler(SimpleHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         # A full accessibility run makes over 100,000 local asset requests.
@@ -28,4 +34,4 @@ if __name__ == "__main__":
     if not (output / "index.html").is_file():
         raise SystemExit("Build the web export before starting the test server")
     handler = partial(ExportHandler, directory=output)
-    ThreadingHTTPServer(("127.0.0.1", 4100), handler).serve_forever()
+    ExportServer(("127.0.0.1", 4100), handler).serve_forever()
