@@ -3,6 +3,7 @@ import { extractJsonErrorPosition } from "../../src/core/errors";
 import { executeTool } from "../../src/core/executor";
 import { csvValidator } from "../../src/tools/csv/validator";
 import { csvValidator as textCsvValidator } from "../../src/tools/validation/csv-validator";
+import { jsonFormatter } from "../../src/tools/json/formatter";
 import { jsonValidator } from "../../src/tools/json/validator";
 import { jsonValidator as textJsonValidator } from "../../src/tools/validation/json-validator";
 
@@ -20,6 +21,19 @@ describe("JSON source locations", () => {
     expect(
       extractJsonErrorPosition(`At position ${text.indexOf("false")}`, text)
     ).toEqual({ line: 2, column: 9 });
+  });
+  it("retains exact parse locations in serialized formatter errors", async () => {
+    const result = await executeTool(jsonFormatter, { input: source });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.message).toContain("Invalid JSON");
+      expect(JSON.parse(JSON.stringify(result.error))).toEqual({
+        code: "JSON_PARSE_ERROR",
+        message: result.error.message,
+        line: 3,
+        column: 24,
+      });
+    }
   });
   it.each([jsonValidator, textJsonValidator])(
     "$meta.id locates the offending nested value",

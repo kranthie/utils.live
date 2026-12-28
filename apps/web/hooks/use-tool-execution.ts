@@ -1,5 +1,6 @@
 "use client";
 
+import type { ToolError } from "@utils-live/tools";
 import { isAssetLoadError } from "@/lib/release-recovery";
 import { useState, useCallback, useRef, useEffect } from "react";
 
@@ -168,24 +169,28 @@ export function useToolExecution<T = unknown>(
           typeof (err as { code: unknown }).code === "string" &&
           typeof (err as { message: unknown }).message === "string";
 
+        const issue = isToolError ? (err as ToolError) : undefined;
         const error =
-          err instanceof Error
-            ? err
-            : new Error(
-                isToolError ? (err as { message: string }).message : String(err)
-              );
-
+          err instanceof Error ? err : new Error(issue?.message ?? String(err));
+        const code = isAssetLoadError(error)
+          ? "ASSET_LOAD_ERROR"
+          : (issue?.code ?? "EXECUTION_ERROR");
+        // The status region supplies its own localized context. Show the
+        // parser message once and retain the engine's editor coordinates.
+        const message =
+          code === "EXEC_FAILED"
+            ? error.message.replace(/^Execution failed: /, "") || error.message
+            : error.message;
         const toolResult: ToolResult<T> = {
           success: false,
           sourceInput: input,
           sourceOptions: toolOptions,
           error: {
-            code: isAssetLoadError(error)
-              ? "ASSET_LOAD_ERROR"
-              : isToolError
-                ? (err as { code: string }).code
-                : "EXECUTION_ERROR",
-            message: error.message,
+            code,
+            message,
+            ...(issue?.line && {
+              details: { line: issue.line, column: issue.column },
+            }),
           },
           metadata: {
             executionTime,

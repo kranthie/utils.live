@@ -143,6 +143,12 @@
     }
   },
   "tools": {
+    "markdownPreview": {
+      "task": "Aufgabe",
+      "image": "Bild nicht geladen",
+      "code": "Codeblock",
+      "table": "Markdown-Tabelle"
+    },
     "batch": {
       "range": "{first}–{last} von {total}",
       "list": "Liste",
@@ -549,6 +555,7 @@
       "divisors": "{count} positive Teiler"
     },
     "jsonExplorer": {
+      "inspectValue": "Vollständigen Wert ansehen",
       "tree": "JSON-Struktur",
       "root": "Wurzel",
       "search": "Schlüssel oder Werte suchen",
@@ -724,6 +731,7 @@
       "statusProcessing": "Verarbeitung läuft...",
       "statusComplete": "Ausführung abgeschlossen.",
       "statusProcessedIn": " Verarbeitet in {time}.",
+      "copyError": "Fehler kopieren",
       "statusFailed": "Ausführung fehlgeschlagen: {message}"
     }
   },

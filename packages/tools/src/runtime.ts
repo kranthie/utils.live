@@ -1,6 +1,7 @@
 import type { Tool } from "./types";
 
 export { executeTool } from "./core/executor";
+export { ToolExecutionError } from "./types/error";
 
 // Literal imports let the browser load one category without registering the full catalog.
 const categories = new Map<string, () => Promise<Record<string, Tool>>>([

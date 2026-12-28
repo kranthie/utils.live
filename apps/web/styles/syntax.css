@@ -19,6 +19,20 @@
   --code-comment: #a2bdb6;
 }
 
+.output-markdown .task-list-item {
+  position: relative;
+  list-style: none;
+}
+.output-markdown .task-list-item > input[type="checkbox"],
+.output-markdown .task-list-item > p > input[type="checkbox"] {
+  position: absolute;
+  inset-inline-start: -1.375rem;
+  top: 0.35em;
+  width: 1em;
+  height: 1em;
+  accent-color: hsl(var(--primary));
+}
+
 .code-snippet {
   background-color: hsl(var(--canvas));
 }

@@ -6,7 +6,9 @@ import rehypeHighlight from "rehype-highlight";
 import { CopyButton } from "@/components/shared/copy-button";
 import { cn } from "@/lib/utils";
 import "@/styles/syntax.css";
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import { ImageOff } from "lucide-react";
 
 function codeText(children: ReactNode): string {
   return Children.toArray(children)
@@ -18,6 +20,25 @@ function codeText(children: ReactNode): string {
         : "";
     })
     .join("");
+}
+
+// GFM can put the task inside a paragraph in a loose list. Label it
+// from the task itself, without adding the text of nested tasks.
+function labelTask(children: ReactNode, fallback: string): ReactNode {
+  const inline = Children.toArray(children).filter(
+    (node) =>
+      !isValidElement(node) || (node.type !== "ul" && node.type !== "ol")
+  );
+  const name = codeText(inline).trim() || fallback;
+  return Children.map(children, (child) => {
+    if (!isValidElement<{ children?: ReactNode; "aria-label"?: string }>(child))
+      return child;
+    if (child.type === "input")
+      return cloneElement(child, { "aria-label": name });
+    if (child.type === "p")
+      return cloneElement(child, {}, labelTask(child.props.children, fallback));
+    return child;
+  });
 }
 
 interface MarkdownPreviewProps {
@@ -41,6 +62,7 @@ export function MarkdownPreview({
   showCodeCopy = true,
   className,
 }: MarkdownPreviewProps): React.ReactElement {
+  const t = useTranslations("tools.markdownPreview");
   return (
     <div
       className={cn(
@@ -72,8 +94,29 @@ export function MarkdownPreview({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
         components={{
+          li: ({ children, className }): React.ReactElement => (
+            <li className={className}>
+              {className?.split(" ").includes("task-list-item")
+                ? labelTask(children, t("task"))
+                : children}
+            </li>
+          ),
+          img: ({ alt }): React.ReactElement => (
+            <span className="bg-muted text-muted-foreground inline-flex max-w-full items-center gap-1.5 rounded border px-2 py-1 align-middle text-sm">
+              <ImageOff aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 wrap-anywhere">
+                {alt ? alt + " · " : ""}
+                {t("image")}
+              </span>
+            </span>
+          ),
           table: ({ children }): React.ReactElement => (
-            <div className="my-4 overflow-x-auto">
+            <div
+              role="group"
+              aria-label={t("table")}
+              tabIndex={0}
+              className="my-4 overflow-x-auto rounded"
+            >
               <table className="my-0 wrap-normal">{children}</table>
             </div>
           ),
@@ -86,7 +129,11 @@ export function MarkdownPreview({
                     <CopyButton value={text} size="sm" />
                   </div>
                 )}
-                <pre className="m-0 overflow-auto rounded-none border-0 p-4">
+                <pre
+                  tabIndex={0}
+                  aria-label={t("code")}
+                  className="focus-visible:ring-ring m-0 overflow-auto rounded-none border-0 p-4 focus-visible:ring-2 focus-visible:ring-inset"
+                >
                   {children}
                 </pre>
               </div>

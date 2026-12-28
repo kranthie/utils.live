@@ -125,3 +125,11 @@ Show the artifact that a user can paste into a project. Only unpack an example r
 When settings change, hide stale download actions and offer Update result inside the result panel. Keep the original sample action beside the form. Preserve a user's entered fields when hiding irrelevant options.
 
 For identifiers, render a short value directly, offer per-row copy and page large batches. Copy and download always include the full result in the selected format. The list, plain text and JSON array represent the same generation. Keep numeric IDs as strings and disclose duplicate counts. If a custom alphabet makes splitting ambiguous, leave the original text intact.
+
+## Reports and diagnostics
+
+Use the same searchable [JSON explorer](../apps/web/components/tools/json-explorer.tsx) for an object returned by a tool and a JSON document opened by the user. Show the selected pointer, let people inspect the complete value and keep the original source available. Copying a single value and downloading the full report are separate actions.
+
+Keep Markdown tables, code blocks and the preview keyboard scrollable. Label read-only task boxes with the task text and show image descriptions locally. Pasting Markdown should never load a linked image. Preserve the complete document in Source.
+
+Explain errors in one place, with a copyable message. When the parser returns a valid position in the current input, use it to focus and reveal that line and column. Discard coordinates when the input changes. Preserve the user's text for the next edit.

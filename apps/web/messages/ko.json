@@ -143,6 +143,12 @@
     }
   },
   "tools": {
+    "markdownPreview": {
+      "task": "작업",
+      "image": "이미지를 불러오지 않음",
+      "code": "코드 블록",
+      "table": "Markdown 표"
+    },
     "batch": {
       "range": "{total}개 중 {first}–{last}",
       "list": "목록",
@@ -549,6 +555,7 @@
       "divisors": "양의 약수 {count}개"
     },
     "jsonExplorer": {
+      "inspectValue": "전체 값 보기",
       "tree": "JSON 구조",
       "root": "루트",
       "search": "키 또는 값 찾기",
@@ -724,6 +731,7 @@
       "statusProcessing": "처리 중...",
       "statusComplete": "실행 완료.",
       "statusProcessedIn": " {time}에 처리됨.",
+      "copyError": "오류 복사",
       "statusFailed": "실행 실패: {message}"
     }
   },

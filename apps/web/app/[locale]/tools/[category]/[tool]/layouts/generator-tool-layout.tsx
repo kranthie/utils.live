@@ -91,7 +91,7 @@ export function GeneratorToolLayout({
       }
 
       // All tools run client-side in the browser
-      const { loadToolById, executeTool } =
+      const { loadToolById, executeTool, ToolExecutionError } =
         await import("@utils-live/tools/runtime");
       const toolInstance = await loadToolById(tool.id);
 
@@ -102,7 +102,7 @@ export function GeneratorToolLayout({
       const result = await executeTool(toolInstance, structuredInput, opts);
 
       if (!result.success) {
-        throw new Error(result.error?.message ?? "Tool execution failed");
+        throw new ToolExecutionError(result.error);
       }
 
       const data = result.data as Record<string, unknown>;
@@ -265,7 +265,12 @@ export function GeneratorToolLayout({
           inputLabel={t("configureLabel")}
           outputLabel={t("outputLabel")}
           isGenerator
-          interactiveOutput={tool.category === "color"}
+          interactiveOutput={
+            tool.category === "color" ||
+            ui.outputRenderer === "markdown" ||
+            ui.outputRenderer === "diagram" ||
+            ui.outputRenderer === "json-tree"
+          }
           isImage={ui.outputRenderer === "image"}
         >
           <FormPanel
