@@ -126,6 +126,7 @@ export function isFormBasedTool(
 export function getFileExtension(lang: string): string {
   const extensions: Record<string, string> = {
     csv: ".csv",
+    diff: ".patch",
     tsv: ".tsv",
     ndjson: ".ndjson",
     jsonc: ".jsonc",
@@ -165,6 +166,7 @@ const downloadMimeTypes: Record<string, string> = {
   xml: "application/xml",
   toml: "application/toml",
   csv: "text/csv;charset=utf-8",
+  diff: "text/x-patch;charset=utf-8",
   yaml: "application/yaml",
   json: "application/json",
   ics: "text/calendar;charset=utf-8",

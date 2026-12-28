@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Monaco from "monaco-editor";
 import Editor, {
   loader,
@@ -190,6 +190,14 @@ export function CodeEditor({
     textSize ?? (fullscreen ? Math.max(16, display.size) : display.size);
   const wordWrap = wrapMode ?? (display.wrap ? "on" : "off");
   const lineNumbers = showLineNumbers ?? display.numbers;
+  const mountedEditor = useRef<Monaco.editor.IStandaloneCodeEditor | null>(
+    null
+  );
+  // Monaco switches the color map globally before it schedules the line
+  // repaint. Flush stale token classes on all mounted panes in that turn.
+  useEffect(() => {
+    mountedEditor.current?.render(true);
+  }, [resolvedTheme]);
   const [ready, setReady] = useState(false);
   const [editingFallback, setEditingFallback] = useState(false);
   useEffect(() => {
@@ -211,6 +219,11 @@ export function CodeEditor({
       editorInstance: Monaco.editor.IStandaloneCodeEditor,
       monaco: MonacoInstance
     ): void => {
+      mountedEditor.current = editorInstance;
+      editorInstance.onDidDispose(() => {
+        if (mountedEditor.current === editorInstance)
+          mountedEditor.current = null;
+      });
       if (/Macintosh|Mac OS X/i.test(navigator.userAgent)) {
         setShortcut("Control+Shift+M");
       }

@@ -1,0 +1,115 @@
+@reference "../app/globals.css";
+
+.diff-view {
+  @apply flex min-h-0 flex-col overflow-auto;
+  container-type: inline-size;
+}
+.diff-controls {
+  @apply bg-card text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-2 gap-y-0.5 border-b px-2 py-1 text-xs font-medium;
+}
+.diff-controls button {
+  @apply hover:bg-accent hover:text-primary aria-pressed:text-primary flex min-h-11 min-w-10 cursor-pointer items-center justify-center gap-2 rounded-md px-2 md:min-h-8 md:min-w-8;
+}
+.diff-controls .diff-filter {
+  @apply aria-pressed:bg-accent aria-pressed:ring-brand/40 aria-pressed:ring-1;
+}
+.diff-pick {
+  @apply bg-muted flex items-center rounded-lg border p-0.5;
+}
+.diff-pick button {
+  @apply aria-pressed:bg-card aria-pressed:shadow-xs;
+}
+.diff-count {
+  @apply font-mono text-xs font-medium tabular-nums;
+}
+.diff-count b:first-child {
+  @apply text-success;
+}
+.diff-count b:last-child {
+  @apply text-destructive;
+}
+@container (width < 27rem) {
+  .diff-controls {
+    @apply gap-x-1 px-1;
+  }
+  .diff-controls button {
+    @apply px-1.5;
+  }
+  .diff-count {
+    @apply sr-only;
+  }
+}
+@container (width < 21rem) {
+  .diff-controls .diff-filter {
+    @apply min-w-0;
+  }
+}
+.diff-scroll {
+  @apply min-h-28 flex-1 overflow-auto font-mono text-[13px] focus-visible:-outline-offset-2;
+}
+.diff-split {
+  @apply grid grid-cols-2;
+}
+.diff-side {
+  @apply grid min-w-0 first:border-r;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+.diff-heading {
+  @apply bg-muted text-muted-foreground sticky top-0 z-[1] border-b px-3 py-1.5 font-sans text-xs font-medium;
+}
+.diff-line {
+  @apply flex min-w-0 gap-1 leading-6;
+}
+.diff-line .diff-number {
+  @apply text-muted-foreground min-w-[3ch] shrink-0 pl-1 text-right text-xs leading-6 tabular-nums select-none;
+}
+.diff-indicator {
+  @apply w-4 shrink-0 text-center font-semibold select-none;
+}
+.diff-line pre {
+  @apply min-w-0 flex-1 pr-2 wrap-anywhere whitespace-pre-wrap;
+}
+.diff-gap {
+  @apply bg-muted/35;
+}
+.diff-line[data-type="add"] {
+  @apply bg-emerald-500/10;
+}
+.diff-line[data-type="remove"] {
+  @apply bg-rose-500/10;
+}
+.diff-line[data-type="add"] .diff-indicator {
+  @apply text-emerald-800 dark:text-emerald-300;
+}
+.diff-line[data-type="remove"] .diff-indicator {
+  @apply text-rose-800 dark:text-rose-300;
+}
+.diff-line mark,
+.diff-words mark {
+  @apply rounded-[3px] text-inherit;
+}
+.diff-line[data-type="add"] mark,
+.diff-words mark[data-type="added"] {
+  @apply bg-emerald-500/25;
+}
+.diff-line[data-type="remove"] mark,
+.diff-words mark[data-type="removed"] {
+  @apply bg-rose-500/25;
+}
+.diff-words {
+  @apply grid h-full min-w-0 grid-cols-1 content-start overflow-auto text-sm md:grid-cols-2;
+}
+.diff-words section {
+  @apply min-w-0 border-b md:border-r md:last:border-r-0;
+}
+.diff-words header {
+  @apply bg-muted text-muted-foreground flex items-center justify-between gap-2 border-b px-4 py-2 text-xs font-medium;
+}
+.diff-words pre {
+  @apply p-4 leading-7 wrap-anywhere whitespace-pre-wrap;
+}
+.diff-words mark {
+  white-space: break-spaces;
+  @apply py-0.5 underline decoration-1 underline-offset-[3px];
+}

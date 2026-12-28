@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "差异查看器",
+      "left": "原始",
+      "right": "修改后",
+      "firstContent": "原始内容",
+      "secondContent": "修改后的内容",
+      "limit": "行数过多，无法高亮。下方显示两项输入。",
+      "split": "并排",
+      "unified": "合并",
+      "only": "仅更改",
+      "prev": "上一处更改",
+      "next": "下一处更改",
+      "same": "无更改",
+      "words": "词语",
+      "changes": "更改",
+      "lines": "行",
+      "score": "相似度",
+      "common": "共有词语",
+      "migration": "SQL 草稿",
+      "check": "使用前请检查 SQL。它可能删除数据或需要根据方言调整。",
+      "noMore": "显示 {count} 项，共 {total} 项。报告包含全部更改。"
+    },
     "grid": {
       "table": "表格",
       "search": "搜索预览",

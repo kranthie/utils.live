@@ -8,6 +8,7 @@ export type MonacoLanguage =
   | "tsv"
   | "jsonc"
   | "ndjson"
+  | "diff"
   | "mermaid"
   | "json"
   | "yaml"

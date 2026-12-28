@@ -17,10 +17,25 @@ test("editor theme keeps SQL syntax and structured results readable across site 
   await chooseTheme(page, "Light");
   await expect(inputEditor(page)).toHaveClass(/(?:^|\s)vs(?:\s|$)/);
   const tokens = lines.locator(".view-line span > span");
+  // Retokenization follows the canvas change. Verify actual SQL syntax
+  // returned before measuring contrast, as plain text can also pass.
+  await expect(tokens.filter({ hasText: /^SELECT$/ })).toHaveCSS(
+    "color",
+    "rgb(89, 66, 174)"
+  );
   const canvas = inputEditor(page).locator(".monaco-editor-background").first();
   expect(await minimumContrast(tokens, "text", canvas)).toBeGreaterThanOrEqual(
     4.5
   );
+  await chooseTheme(page, "Dark");
+  await expect(tokens.filter({ hasText: /^SELECT$/ })).toHaveCSS(
+    "color",
+    "rgb(199, 182, 255)"
+  );
+  expect(await minimumContrast(tokens, "text", canvas)).toBeGreaterThanOrEqual(
+    4.5
+  );
+  await chooseTheme(page, "Light");
   await page.goto("/en/tools/csv/stats");
   await lines.click();
   await page.keyboard.insertText("id,qty\n1,2\n3,4");

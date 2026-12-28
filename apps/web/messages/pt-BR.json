@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "Comparador",
+      "left": "Original",
+      "right": "Modificado",
+      "firstContent": "Conteúdo original",
+      "secondContent": "Conteúdo modificado",
+      "limit": "Muitas linhas para destacar. Ambas as entradas aparecem abaixo.",
+      "split": "Dividido",
+      "unified": "Unificado",
+      "only": "Só mudanças",
+      "prev": "Mudança anterior",
+      "next": "Próxima mudança",
+      "same": "Sem mudanças",
+      "words": "Palavras",
+      "changes": "Mudanças",
+      "lines": "Linhas",
+      "score": "Semelhança",
+      "common": "Palavras comuns",
+      "migration": "Rascunho SQL",
+      "check": "Revise o SQL antes de usar. Ele pode excluir dados ou exigir ajustes de dialeto.",
+      "noMore": "Mostrando {count} de {total}. O relatório contém todas as mudanças."
+    },
     "grid": {
       "table": "Tabela",
       "search": "Pesquisar na prévia",

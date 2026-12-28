@@ -34,44 +34,46 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 function levenshteinDistance(a: string, b: string): number {
-  const matrix: number[][] = [];
-
-  for (let i = 0; i <= b.length; i++) {
-    matrix[i] = [i];
+  // Trim shared edges. A small edit in a large document should need
+  // work proportional to its changed span, with only a single DP row.
+  let start = 0;
+  let endA = a.length;
+  let endB = b.length;
+  while (start < endA && start < endB && a[start] === b[start]) start++;
+  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
+    endA--;
+    endB--;
+  }
+  const left = a.slice(start, endA);
+  const right = b.slice(start, endB);
+  if (!left.length || !right.length) return left.length + right.length;
+  const [short, long] =
+    left.length <= right.length ? [left, right] : [right, left];
+  if (short.length * long.length > 25_000_000) {
+    throw new Error(
+      "The changed sections are too large for an exact edit distance. Compare shorter passages."
+    );
   }
 
-  for (let j = 0; j <= a.length; j++) {
-    const row = matrix[0];
-    if (row) row[j] = j;
-  }
-
-  for (let i = 1; i <= b.length; i++) {
-    for (let j = 1; j <= a.length; j++) {
-      const row = matrix[i];
-      const prevRow = matrix[i - 1];
-      if (row && prevRow) {
-        if (b[i - 1] === a[j - 1]) {
-          row[j] = prevRow[j - 1] ?? 0;
-        } else {
-          row[j] = Math.min(
-            (prevRow[j - 1] ?? 0) + 1, // substitution
-            (prevRow[j] ?? 0) + 1, // deletion
-            (row[j - 1] ?? 0) + 1 // insertion
-          );
-        }
-      }
+  const row = new Uint32Array(short.length + 1);
+  for (let j = 0; j <= short.length; j++) row[j] = j;
+  for (let i = 1; i <= long.length; i++) {
+    let diagonal = row[0]!;
+    row[0] = i;
+    for (let j = 1; j <= short.length; j++) {
+      const above = row[j]!;
+      row[j] =
+        short[j - 1] === long[i - 1]
+          ? diagonal
+          : Math.min(diagonal, above, row[j - 1]!) + 1;
+      diagonal = above;
     }
   }
-
-  const lastRow = matrix[b.length];
-  return lastRow ? (lastRow[a.length] ?? 0) : 0;
+  return row[short.length]!;
 }
 
 function getWords(text: string): string[] {
-  return text
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((w) => w.length > 0);
+  return text.split(/\s+/).filter((w) => w.length > 0);
 }
 
 function jaccardSimilarity(a: Set<string>, b: Set<string>): number {

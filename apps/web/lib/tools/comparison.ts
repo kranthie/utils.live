@@ -37,3 +37,38 @@ export function pairLabels(id: string): [string, string] {
       return ["Original", "Modified"];
   }
 }
+
+export type DetailMode =
+  | "lines"
+  | "report"
+  | "changes"
+  | "words"
+  | "score"
+  | "migration";
+
+export function detailModes(id: string): DetailMode[] | undefined {
+  switch (id) {
+    case "git/git-diff-viewer":
+      return ["lines", "report"];
+    case "text/diff":
+      return ["words", "lines", "report"];
+    case "text/semantic-diff":
+    case "text/similarity-score":
+      return ["score", "lines", "report"];
+    case "sql/schema-diff":
+      return ["changes", "lines", "migration", "report"];
+    case "api/openapi-diff":
+    case "sql/diff":
+    case "yaml/diff":
+    case "xml/diff":
+    case "csv/diff":
+      return ["changes", "lines", "report"];
+    default:
+      return undefined;
+  }
+}
+
+export interface DetailedComparison {
+  data: Record<string, unknown>;
+  report: string;
+}

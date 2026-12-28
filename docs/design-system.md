@@ -89,3 +89,9 @@ Treat column names as positions for display. Preserve duplicate headings, empty 
 For comparisons, validation and merges, label the inputs by role. Use the [shared input panel](../apps/web/components/editor/input-panel.tsx) for both sides. Keep the result below them in the same reading order on mobile. Show which inputs have values and preserve each editor through rotation. Cancel stale reads after a swap, clear, sample or other edit. Let the user try a sample in one step and protect a draft in either panel.
 
 Show separate, copyable examples for both inputs in their native syntax. When the tool produces a usable file, make that the primary download. Give a summary or alternate format its own name, syntax and extension.
+
+## Comparing versions
+
+Align shared lines across a single scrolling grid. Preserve line numbers, context and both source texts. On narrow screens start with a single column. Pair change colors with signs and labels, highlight changed spans, and offer keyboard controls to jump between groups. Limit alignment work for large inputs and fall back to the originals when the comparison is too large.
+
+Use the most useful result first. Text comparisons start with changed words, similarity with its individual metrics, and structured comparisons with copyable paths and values. Keep raw reports available. Label a generated migration as a draft and give it its own SQL download. A Git patch must preserve line endings, omit unrelated context and apply to the original file.
