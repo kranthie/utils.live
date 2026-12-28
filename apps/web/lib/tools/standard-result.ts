@@ -49,6 +49,8 @@ export function presentStandardResult(
     typeof data.modified === "string"
   )
     output = [data.original, data.modified].join("\n");
+  else if (toolId === "image/image-diff" && typeof data.modified === "string")
+    output = data.modified;
   else if (data.output !== undefined) output = JSON.stringify(data.output);
   else if (toolId === "markdown/to-html" && typeof data.html === "string")
     output = data.html;

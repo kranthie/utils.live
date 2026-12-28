@@ -22,7 +22,7 @@ interface Presentation {
   report: string;
 }
 
-function Value({
+export function ColorValue({
   value,
   label,
   hex,
@@ -115,13 +115,13 @@ function Contrast({
           </tr>
         </tbody>
       </table>
-      <Value label={t("foreground")} value={foreground} hex={foreground} />
-      <Value label={t("background")} value={background} hex={background} />
+      <ColorValue label={t("foreground")} value={foreground} hex={foreground} />
+      <ColorValue label={t("background")} value={background} hex={background} />
     </>
   );
 }
 
-function Palette({ colors, gradient }: ColorStrip): React.ReactElement {
+export function Palette({ colors, gradient }: ColorStrip): React.ReactElement {
   const t = useTranslations("tools.palette");
   return (
     <>
@@ -136,7 +136,7 @@ function Palette({ colors, gradient }: ColorStrip): React.ReactElement {
           ))}
       </div>
       {colors.map((stop, i) => (
-        <Value key={i} {...stop} />
+        <ColorValue key={i} {...stop} />
       ))}
       <div className="mt-3 flex flex-wrap gap-2">
         {gradient && (
@@ -196,7 +196,7 @@ function Result({ toolId, source, report }: Presentation): React.ReactElement {
       )}
       {named && nearest ? (
         <>
-          <Value value={nearest} hex={named} />
+          <ColorValue value={nearest} hex={named} />
           <p className="text-muted-foreground mt-2">{report}</p>
         </>
       ) : (
@@ -204,14 +204,14 @@ function Result({ toolId, source, report }: Presentation): React.ReactElement {
           if (!i && mixed && a && b && toolId === "color/color-mixer")
             return (
               <div key={i}>
-                <Value label={t("first")} value={a} hex={a} />
-                <Value label={t("second")} value={b} hex={b} />
+                <ColorValue label={t("first")} value={a} hex={a} />
+                <ColorValue label={t("second")} value={b} hex={b} />
               </div>
             );
           const label = /^([^:]+): (.+)$/.exec(row);
           const value = label?.[2] ?? row;
           return (
-            <Value
+            <ColorValue
               key={i}
               value={value}
               label={label?.[1]}

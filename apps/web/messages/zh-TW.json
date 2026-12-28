@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "拖曳裁切。方向鍵移動，Shift + 方向鍵調整大小。",
+      "full": "整張圖片"
+    },
+    "picture": {
+      "image": "圖片",
+      "choose": "選擇圖片",
+      "drop": "在此拖放或貼上圖片",
+      "original": "原圖",
+      "second": "第二張圖片",
+      "compare": "比較",
+      "fit": "符合視窗",
+      "zoomIn": "放大",
+      "zoomOut": "縮小",
+      "invalid": "請選擇支援的圖片格式。",
+      "limit": "檔案上限 {size}",
+      "pick": "在圖片上選取像素或使用方向鍵。",
+      "changed": "共 {total} 個像素，其中 {count} 個不同",
+      "similar": "相似度 {percent}%",
+      "tile": "圖塊 {row}, {col}"
+    },
     "palette": {
       "color": "顏色",
       "name": "CSS 色彩名稱",

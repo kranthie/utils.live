@@ -12,10 +12,11 @@ const inputSchema = z.object({
   input: z.string().describe("Image data as base64 or data URL"),
 });
 const optionsSchema = z.object({
-  x: z.number().min(0).default(0).describe("X coordinate to sample"),
-  y: z.number().min(0).default(0).describe("Y coordinate to sample"),
+  x: z.number().int().min(0).default(0).describe("X coordinate to sample"),
+  y: z.number().int().min(0).default(0).describe("Y coordinate to sample"),
   sampleSize: z
     .number()
+    .int()
     .min(1)
     .max(50)
     .default(1)
@@ -79,8 +80,8 @@ async function execute(
   // Sample the area
   const x1 = Math.max(0, x - half);
   const y1 = Math.max(0, y - half);
-  const x2 = Math.min(width, x + half + 1);
-  const y2 = Math.min(height, y + half + 1);
+  const x2 = Math.min(width, x + sampleSize - half);
+  const y2 = Math.min(height, y + sampleSize - half);
   const sw = x2 - x1;
   const sh = y2 - y1;
 
@@ -114,7 +115,7 @@ async function execute(
     "============",
     "",
     `Coordinates: (${x}, ${y})`,
-    `Sample size: ${sampleSize}x${sampleSize}px`,
+    `Sample size: ${sw}x${sh}px`,
     `Image size: ${width}x${height}px`,
     "",
     "Color Values:",

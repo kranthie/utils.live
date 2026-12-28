@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "拖动裁剪。方向键移动，Shift + 方向键调整大小。",
+      "full": "整张图像"
+    },
+    "picture": {
+      "image": "图像",
+      "choose": "选择图像",
+      "drop": "拖放或粘贴图像",
+      "original": "原图",
+      "second": "第二张图",
+      "compare": "对比",
+      "fit": "适应",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "invalid": "请选择支持的图像格式。",
+      "limit": "文件上限 {size}",
+      "pick": "在图像上选择像素或使用方向键。",
+      "changed": "共 {total} 个像素，其中 {count} 个不同",
+      "similar": "相似度 {percent}%",
+      "tile": "图块 {row}, {col}"
+    },
     "palette": {
       "color": "颜色",
       "name": "CSS 颜色名称",

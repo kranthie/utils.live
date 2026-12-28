@@ -48,6 +48,7 @@
     "comlink": "4.4.0",
     "date-fns": "4.1.0",
     "dompurify": "3.5.1",
+    "fflate": "0.8.4",
     "framer-motion": "12.33.0",
     "highlight.js": "11.11.1",
     "jsbarcode": "3.12.3",

@@ -1,0 +1,154 @@
+@reference "../app/globals.css";
+
+.form-pane:has(.picture-sources) {
+  @apply flex flex-col px-3 py-3 md:px-4;
+}
+.picture-sources {
+  @apply grid min-h-0 flex-1 gap-3;
+  grid-template-rows: minmax(13rem, 1fr);
+}
+.picture-sources[data-paired="true"] {
+  grid-template-rows: repeat(2, minmax(11rem, 1fr));
+}
+.picture-source {
+  @apply flex min-h-0 min-w-0 flex-col gap-2;
+}
+.picture-drop {
+  @apply text-muted-foreground bg-muted/30 hover:border-primary hover:bg-accent flex min-h-24 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-3 text-center text-[13px] leading-5;
+  border-color: hsl(var(--muted-foreground) / 0.5);
+}
+.picture-drop svg {
+  @apply bg-accent text-primary size-11 rounded-xl p-2.5;
+}
+.picture-drop span:first-of-type {
+  @apply text-foreground text-[15px];
+}
+.picture-source[data-drag="true"] {
+  @apply ring-primary rounded-lg ring-2;
+}
+.picture-sources[data-paired="true"] .picture-drop {
+  @apply flex-row gap-3;
+}
+.picture-result {
+  @apply flex h-full w-full min-w-0 flex-col;
+  container-type: inline-size;
+}
+.picture-actions,
+.picture-controls,
+.picture-comparison,
+.picture-summary {
+  @apply flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2;
+}
+.picture-controls,
+.picture-comparison {
+  @apply justify-end gap-1 border-t px-2 py-0.5 text-xs;
+}
+.picture-controls button {
+  @apply pointer-coarse:min-h-11 pointer-coarse:min-w-11;
+}
+.picture-controls [aria-pressed="true"] {
+  @apply bg-accent text-primary;
+}
+.picture-comparison input {
+  @apply accent-primary h-10 min-w-10 flex-1;
+}
+.picture-summary {
+  @apply text-muted-foreground pt-0 text-xs;
+}
+.picture-tiles {
+  @apply grid h-full w-full content-start gap-3 overflow-y-auto p-3;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+.picture-tiles a {
+  @apply hover:border-primary rounded-lg border p-2;
+}
+.picture-canvas,
+.picture-checker {
+  background-color: hsl(var(--canvas));
+  --square: color-mix(in srgb, hsl(var(--foreground)) 8%, transparent);
+  background-image: conic-gradient(
+    var(--square) 0 25%,
+    transparent 0 50%,
+    var(--square) 0 75%,
+    transparent 0
+  );
+  background-size: 18px 18px;
+}
+.picture-canvas {
+  @apply relative flex min-h-16 min-w-0 flex-1 overflow-auto;
+}
+.picture-source .picture-canvas {
+  @apply rounded-lg border;
+}
+.picture-plane {
+  @apply relative m-auto shrink-0;
+}
+.picture-plane img {
+  @apply select-none;
+}
+.picture-divider {
+  @apply pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-white shadow-[0_0_0_1px_#0007];
+}
+.picture-canvas[data-picker="true"] {
+  padding: 0.75rem;
+}
+.pixel-picker {
+  @apply absolute inset-0 cursor-crosshair focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset;
+}
+.pixel-picker span {
+  @apply pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_black,inset_0_0_0_1px_black];
+}
+.picture-chart {
+  @apply border-border grid h-36 items-stretch gap-px border-b;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+}
+.picture-chart div {
+  @apply flex items-end justify-stretch;
+}
+.picture-chart span {
+  @apply flex-1 rounded-t-sm;
+}
+.color-preview [data-channel="red"] {
+  @apply bg-rose-600 dark:bg-rose-400;
+}
+.color-preview [data-channel="green"] {
+  @apply bg-green-700 dark:bg-green-400;
+}
+.color-preview [data-channel="blue"] {
+  @apply bg-blue-600 dark:bg-blue-400;
+}
+@container (width<21rem) {
+  .picture-controls [aria-pressed] span {
+    @apply sr-only;
+  }
+  .picture-controls [aria-pressed] {
+    @apply w-11 px-1;
+  }
+}
+@media (max-width: 767px) {
+  .form-pane:has(.picture-sources) {
+    @apply min-h-[min(38svh,19rem)];
+  }
+  .form-pane:has(.picture-sources[data-paired="true"]) {
+    min-height: min(50svh, 27rem);
+  }
+  .picture-sources[data-paired="true"] {
+    grid-template-rows: repeat(2, minmax(9rem, 1fr));
+  }
+}
+
+.crop-surface {
+  @apply absolute inset-0 cursor-crosshair touch-none overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white;
+}
+.crop-surface span {
+  @apply pointer-events-none absolute block border border-white outline-1 outline-black/60;
+  box-shadow: 0 0 0 100vmax rgb(10 15 25 / 62%);
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), #fff6 0) 0 0/33.333%
+      100%,
+    linear-gradient(to bottom, transparent calc(100% - 1px), #fff6 0) 0 0/100%
+      33.333%;
+}
+.crop-surface:focus-visible span {
+  @apply outline-2 outline-sky-400;
+}

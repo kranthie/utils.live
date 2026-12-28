@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "드래그하여 자릅니다. 화살표로 이동하고 Shift + 화살표로 크기를 조절하세요.",
+      "full": "전체 이미지"
+    },
+    "picture": {
+      "image": "이미지",
+      "choose": "이미지 선택",
+      "drop": "여기에 이미지를 놓거나 붙여넣기",
+      "original": "원본",
+      "second": "두 번째 이미지",
+      "compare": "비교",
+      "fit": "맞춤",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "invalid": "지원되는 이미지를 선택하세요.",
+      "limit": "최대 {size}",
+      "pick": "이미지에서 선택하거나 화살표 키로 픽셀을 이동하세요.",
+      "changed": "{total}개 중 {count}개 픽셀 다름",
+      "similar": "유사도 {percent}%",
+      "tile": "타일 {row}, {col}"
+    },
     "palette": {
       "color": "색상",
       "name": "CSS 색상 이름",

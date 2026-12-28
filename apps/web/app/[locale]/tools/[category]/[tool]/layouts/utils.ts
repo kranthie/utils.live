@@ -250,10 +250,11 @@ export function getToolVariant(
   inputSchema: Record<string, unknown>,
   diffPatterns: string[]
 ): ToolVariant {
-  // A pair of colors is one editable form, even when its schema resembles a diff.
+  // Paired media use a single custom form, even when the schema resembles a text diff.
   const props = inputSchema.properties as Record<string, unknown> | undefined;
   const paired = props && "input1" in props && "input2" in props;
-  if (tool.category === "color" && paired) return "standard";
+  if ((tool.category === "color" || tool.category === "image") && paired)
+    return "standard";
   const toolName = tool.name.toLowerCase();
   const toolId = tool.id.toLowerCase();
   const isDiff = diffPatterns.some(

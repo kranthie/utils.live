@@ -192,6 +192,9 @@ importers:
       dompurify:
         specifier: 3.5.1
         version: 3.5.1
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       framer-motion:
         specifier: 12.33.0
         version: 12.33.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -5967,6 +5970,12 @@ packages:
     resolution:
       {
         integrity: sha512-5u2V/CDW15QM1XbbgS+0DfPxVB+jUKhWEKuuFuHncbk3tEEqzmoXL+2KyOFuKGqOnmdIy0/davWF1CkuwtibCw==,
+      }
+
+  fflate@0.8.4:
+    resolution:
+      {
+        integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==,
       }
 
   file-entry-cache@8.0.0:
@@ -13094,6 +13103,8 @@ snapshots:
       picomatch: 4.0.7
 
   fflate@0.7.4: {}
+
+  fflate@0.8.4: {}
 
   file-entry-cache@8.0.0:
     dependencies:

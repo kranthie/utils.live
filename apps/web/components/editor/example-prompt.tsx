@@ -23,7 +23,9 @@ export function ExamplePrompt({
   const ready = useHydrated();
   // Plain sample text only. Never try to render an uploaded file, markup or
   // a large data URL in the empty state.
-  const binary = /^data:[^,]{1,120};base64,/i.test(input);
+  const binary =
+    /data:image\/[^,]{1,80};base64,/i.test(input) ||
+    /^data:[^,]{1,120};base64,/i.test(input);
   const snippet =
     input.length <= 220
       ? input
