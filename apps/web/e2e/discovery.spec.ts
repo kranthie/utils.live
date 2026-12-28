@@ -10,6 +10,8 @@ test("a directory pin appears once in the palette and still works after clearing
     name: "Pin JSON to CSV",
     exact: true,
   });
+  // press() sends keys even when the static HTML control is still disabled.
+  await expect(pin).toBeEnabled();
   await pin.press("Enter");
   await expect(
     page.getByRole("button", { name: "Unpin JSON to CSV" })
