@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -69,13 +70,13 @@ function execute(input: Input): Output {
   // Background shape
   switch (shape) {
     case "square":
-      svg += `<rect width="${size}" height="${size}" fill="${bgColor}"/>`;
+      svg += `<rect width="${size}" height="${size}" fill="${escapeAttribute(bgColor)}"/>`;
       break;
     case "rounded":
-      svg += `<rect width="${size}" height="${size}" rx="${size * 0.15}" fill="${bgColor}"/>`;
+      svg += `<rect width="${size}" height="${size}" rx="${size * 0.15}" fill="${escapeAttribute(bgColor)}"/>`;
       break;
     default:
-      svg += `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${bgColor}"/>`;
+      svg += `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${escapeAttribute(bgColor)}"/>`;
   }
 
   switch (style) {
@@ -109,12 +110,12 @@ function execute(input: Input): Output {
         svg += `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,${opacity})" stroke-width="${size * 0.04}"/>`;
       }
       // Still show initials
-      svg += `<text x="${size / 2}" y="${size / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="${fSize}" font-weight="bold" fill="${textColor}">${escapeXml(initials)}</text>`;
+      svg += `<text x="${size / 2}" y="${size / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="${fSize}" font-weight="bold" fill="${escapeAttribute(textColor)}">${escapeXml(initials)}</text>`;
       break;
     }
     default:
       // Initials
-      svg += `<text x="${size / 2}" y="${size / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="${fSize}" font-weight="bold" fill="${textColor}">${escapeXml(initials)}</text>`;
+      svg += `<text x="${size / 2}" y="${size / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="${fSize}" font-weight="bold" fill="${escapeAttribute(textColor)}">${escapeXml(initials)}</text>`;
   }
 
   svg += "</svg>";

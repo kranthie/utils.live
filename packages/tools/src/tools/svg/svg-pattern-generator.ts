@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -46,25 +47,25 @@ function execute(input: Input): Output {
 
   switch (pattern) {
     case "dots":
-      patternContent = `<circle cx="${s / 2}" cy="${s / 2}" r="${s / 6}" fill="${color}"/>`;
+      patternContent = `<circle cx="${s / 2}" cy="${s / 2}" r="${s / 6}" fill="${escapeAttribute(color)}"/>`;
       break;
     case "lines":
-      patternContent = `<line x1="0" y1="${s}" x2="${s}" y2="${s}" stroke="${color}" stroke-width="1"/>`;
+      patternContent = `<line x1="0" y1="${s}" x2="${s}" y2="${s}" stroke="${escapeAttribute(color)}" stroke-width="1"/>`;
       break;
     case "grid":
-      patternContent = `<line x1="${s}" y1="0" x2="${s}" y2="${s}" stroke="${color}" stroke-width="0.5"/><line x1="0" y1="${s}" x2="${s}" y2="${s}" stroke="${color}" stroke-width="0.5"/>`;
+      patternContent = `<line x1="${s}" y1="0" x2="${s}" y2="${s}" stroke="${escapeAttribute(color)}" stroke-width="0.5"/><line x1="0" y1="${s}" x2="${s}" y2="${s}" stroke="${escapeAttribute(color)}" stroke-width="0.5"/>`;
       break;
     case "diagonal":
-      patternContent = `<line x1="0" y1="${s}" x2="${s}" y2="0" stroke="${color}" stroke-width="1"/>`;
+      patternContent = `<line x1="0" y1="${s}" x2="${s}" y2="0" stroke="${escapeAttribute(color)}" stroke-width="1"/>`;
       break;
     case "crosshatch":
-      patternContent = `<line x1="0" y1="0" x2="${s}" y2="${s}" stroke="${color}" stroke-width="0.5"/><line x1="${s}" y1="0" x2="0" y2="${s}" stroke="${color}" stroke-width="0.5"/>`;
+      patternContent = `<line x1="0" y1="0" x2="${s}" y2="${s}" stroke="${escapeAttribute(color)}" stroke-width="0.5"/><line x1="${s}" y1="0" x2="0" y2="${s}" stroke="${escapeAttribute(color)}" stroke-width="0.5"/>`;
       break;
     case "chevron":
-      patternContent = `<polyline points="0,${s * 0.75} ${s / 2},${s * 0.25} ${s},${s * 0.75}" fill="none" stroke="${color}" stroke-width="1.5"/>`;
+      patternContent = `<polyline points="0,${s * 0.75} ${s / 2},${s * 0.25} ${s},${s * 0.75}" fill="none" stroke="${escapeAttribute(color)}" stroke-width="1.5"/>`;
       break;
     case "zigzag":
-      patternContent = `<polyline points="0,${s * 0.5} ${s / 4},${s * 0.25} ${s / 2},${s * 0.5} ${(s * 3) / 4},${s * 0.75} ${s},${s * 0.5}" fill="none" stroke="${color}" stroke-width="1"/>`;
+      patternContent = `<polyline points="0,${s * 0.5} ${s / 4},${s * 0.25} ${s / 2},${s * 0.5} ${(s * 3) / 4},${s * 0.75} ${s},${s * 0.5}" fill="none" stroke="${escapeAttribute(color)}" stroke-width="1"/>`;
       break;
     case "hexagons": {
       const r = s / 2;
@@ -78,14 +79,14 @@ function execute(input: Input): Output {
             `${(cx + r * 0.45 * Math.cos(angle)).toFixed(1)},${(cy + r * 0.45 * Math.sin(angle)).toFixed(1)}`
           );
         }
-        return `<polygon points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="1"/>`;
+        return `<polygon points="${pts.join(" ")}" fill="none" stroke="${escapeAttribute(color)}" stroke-width="1"/>`;
       };
       patternContent =
         hex(r, h) + hex(r * 1.5 + r / 2, 0) + hex(r * 1.5 + r / 2, h * 2);
       break;
     }
     default:
-      patternContent = `<circle cx="${s / 2}" cy="${s / 2}" r="${s / 6}" fill="${color}"/>`;
+      patternContent = `<circle cx="${s / 2}" cy="${s / 2}" r="${s / 6}" fill="${escapeAttribute(color)}"/>`;
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
@@ -94,7 +95,7 @@ function execute(input: Input): Output {
       ${patternContent}
     </pattern>
   </defs>
-  <rect width="${width}" height="${height}" fill="${backgroundColor}"/>
+  <rect width="${width}" height="${height}" fill="${escapeAttribute(backgroundColor)}"/>
   <rect width="${width}" height="${height}" fill="url(#pattern)" opacity="${opacity}"/>
 </svg>`;
 
@@ -135,7 +136,7 @@ export const svgPatternGenerator = defineTool({
           opacity: 0.5,
         },
         output:
-          '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">...</svg>',
+          '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">\n  <defs>\n    <pattern id="pattern" width="20" height="20" patternUnits="userSpaceOnUse">\n      <circle cx="10" cy="10" r="3.3333333333333335" fill="#333333"/>\n    </pattern>\n  </defs>\n  <rect width="400" height="400" fill="#ffffff"/>\n  <rect width="400" height="400" fill="url(#pattern)" opacity="0.5"/>\n</svg>',
       },
     ],
     ui: {

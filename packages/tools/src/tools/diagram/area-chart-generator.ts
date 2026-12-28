@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -103,7 +104,7 @@ function execute(input: Input): Output {
     }
     path += " Z";
 
-    svg += `<path d="${path}" fill="${color}" opacity="0.6"/>`;
+    svg += `<path d="${path}" fill="${escapeAttribute(color)}" opacity="0.6"/>`;
 
     // Line on top
     let linePath = `M ${scaleX(0)} ${scaleY((input.stacked ? baseAt(0) : 0) + dataAt(series.data, 0))}`;
@@ -113,7 +114,7 @@ function execute(input: Input): Output {
         : dataAt(series.data, i);
       linePath += ` L ${scaleX(i)} ${scaleY(val)}`;
     }
-    svg += `<path d="${linePath}" fill="none" stroke="${color}" stroke-width="2"/>`;
+    svg += `<path d="${linePath}" fill="none" stroke="${escapeAttribute(color)}" stroke-width="2"/>`;
 
     if (input.stacked) {
       for (let i = 0; i < dataLen; i++) {
@@ -135,7 +136,7 @@ function execute(input: Input): Output {
     const ser = input.series[s]!;
     const color =
       ser.color ?? DEFAULT_COLORS[s % DEFAULT_COLORS.length] ?? "#4e79a7";
-    svg += `<rect x="${legendX}" y="${input.height - 15}" width="10" height="10" fill="${color}"/>`;
+    svg += `<rect x="${legendX}" y="${input.height - 15}" width="10" height="10" fill="${escapeAttribute(color)}"/>`;
     svg += `<text x="${legendX + 14}" y="${input.height - 6}" font-size="10">${escapeXml(ser.name)}</text>`;
     legendX += 14 + ser.name.length * 6 + 10;
   }

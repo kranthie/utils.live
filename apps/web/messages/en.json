@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "Preview background",
+      "grid": "Show transparency",
+      "light": "White background",
+      "dark": "Dark background",
+      "scan": "Test scan",
+      "dimensions": "PNG dimensions",
+      "download": "Download PNG",
+      "readable": "Decoded locally at this size. Check a printed code with your device.",
+      "unreadable": "Could not read it. Try a larger size or higher contrast.",
+      "unavailable": "Scan test unavailable.",
+      "error": "Could not save the PNG. The SVG is still available.",
+      "sizeLimit": "Too large for PNG. Download the SVG instead."
+    },
     "feed": {
       "filter": "Filter entries",
       "count": "{count} of {total}",

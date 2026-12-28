@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -53,7 +54,7 @@ function execute(input: Input): Output {
       fillPath += ` L ${scaleX(i)} ${scaleY(input.data[i] ?? 0)}`;
     }
     fillPath += ` L ${scaleX(input.data.length - 1)} ${padding + h} L ${scaleX(0)} ${padding + h} Z`;
-    svg += `<path d="${fillPath}" fill="${input.fillColor}" opacity="0.3"/>`;
+    svg += `<path d="${fillPath}" fill="${escapeAttribute(input.fillColor)}" opacity="0.3"/>`;
   }
 
   // Line
@@ -61,12 +62,12 @@ function execute(input: Input): Output {
   for (let i = 1; i < input.data.length; i++) {
     linePath += ` L ${scaleX(i)} ${scaleY(input.data[i] ?? 0)}`;
   }
-  svg += `<path d="${linePath}" fill="none" stroke="${input.color}" stroke-width="${input.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  svg += `<path d="${linePath}" fill="none" stroke="${escapeAttribute(input.color)}" stroke-width="${input.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
   // Dots
   if (input.showDots) {
     for (let i = 0; i < input.data.length; i++) {
-      svg += `<circle cx="${scaleX(i)}" cy="${scaleY(input.data[i] ?? 0)}" r="1.5" fill="${input.color}"/>`;
+      svg += `<circle cx="${scaleX(i)}" cy="${scaleY(input.data[i] ?? 0)}" r="1.5" fill="${escapeAttribute(input.color)}"/>`;
     }
   }
 

@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -50,15 +51,15 @@ function execute(input: Input): Output {
     shape === "circle" ? half : shape === "rounded" ? size * 0.15 : 0;
 
   if (shape === "circle") {
-    shapeElement = `<circle cx="${half}" cy="${half}" r="${half}" fill="${backgroundColor}"/>`;
+    shapeElement = `<circle cx="${half}" cy="${half}" r="${half}" fill="${escapeAttribute(backgroundColor)}"/>`;
   } else {
-    shapeElement = `<rect width="${size}" height="${size}" rx="${radius}" ry="${radius}" fill="${backgroundColor}"/>`;
+    shapeElement = `<rect width="${size}" height="${size}" rx="${radius}" ry="${radius}" fill="${escapeAttribute(backgroundColor)}"/>`;
   }
 
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
     `  ${shapeElement}`,
-    `  <text x="${half}" y="${half}" fill="${textColor}" font-size="${fontSize}" font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central">${text}</text>`,
+    `  <text x="${half}" y="${half}" fill="${escapeAttribute(textColor)}" font-size="${fontSize}" font-family="Arial, Helvetica, sans-serif" font-weight="bold" text-anchor="middle" dominant-baseline="central">${escapeAttribute(text)}</text>`,
     `</svg>`,
   ].join("\n");
 

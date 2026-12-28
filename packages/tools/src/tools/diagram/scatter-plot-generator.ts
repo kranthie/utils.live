@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -87,7 +88,7 @@ function execute(input: Input): Output {
   for (const point of input.points) {
     const px = scaleX(point.x);
     const py = scaleY(point.y);
-    svg += `<circle cx="${px}" cy="${py}" r="${input.pointSize}" fill="${input.color}" opacity="0.7"/>`;
+    svg += `<circle cx="${px}" cy="${py}" r="${input.pointSize}" fill="${escapeAttribute(input.color)}" opacity="0.7"/>`;
     if (point.label) {
       svg += `<text x="${px + input.pointSize + 3}" y="${py + 4}" font-size="9">${escapeXml(point.label)}</text>`;
     }

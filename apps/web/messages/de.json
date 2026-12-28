@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "Vorschauhintergrund",
+      "grid": "Transparenz anzeigen",
+      "light": "Weißer Hintergrund",
+      "dark": "Dunkler Hintergrund",
+      "scan": "Scan testen",
+      "dimensions": "PNG-Abmessungen",
+      "download": "PNG herunterladen",
+      "readable": "In dieser Größe lokal erkannt. Teste den Ausdruck mit deinem Gerät.",
+      "unreadable": "Nicht lesbar. Versuche es größer oder mit mehr Kontrast.",
+      "unavailable": "Scantest nicht verfügbar.",
+      "error": "PNG konnte nicht gespeichert werden. SVG bleibt verfügbar.",
+      "sizeLimit": "Zu groß für PNG. Lade die SVG-Datei herunter."
+    },
     "feed": {
       "filter": "Einträge filtern",
       "count": "{count} von {total}",

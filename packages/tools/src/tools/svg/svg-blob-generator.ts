@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -70,11 +71,11 @@ function execute(input: Input): Output {
   path += " Z";
 
   const strokeAttr = stroke
-    ? `stroke="${strokeColor}" stroke-width="${strokeWidth}"`
+    ? `stroke="${escapeAttribute(strokeColor)}" stroke-width="${strokeWidth}"`
     : `stroke="none"`;
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-  <path d="${path}" fill="${color}" ${strokeAttr}/>
+  <path d="${path}" fill="${escapeAttribute(color)}" ${strokeAttr}/>
 </svg>`;
 
   return { output: svg };
@@ -114,7 +115,7 @@ export const svgBlobGenerator = defineTool({
           strokeColor: "#2c5282",
         },
         output:
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">...</svg>',
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">\n  <path d="M 272.5 150.0 C 271.4 214.1, 267.1 218.3, 209.9 253.8 C 152.7 289.2, 138.0 299.3, 81.8 268.1 C 25.6 237.0, 21.6 219.1, 22.7 150.0 C 23.7 80.9, 27.9 70.7, 85.2 37.7 C 142.4 4.8, 157.3 6.4, 213.5 40.1 C 269.7 73.7, 273.5 85.9, 272.5 150.0 Z" fill="#4e79a7" stroke="none"/>\n</svg>',
       },
     ],
     ui: {

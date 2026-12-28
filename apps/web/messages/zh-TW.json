@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "預覽背景",
+      "grid": "顯示透明區域",
+      "light": "白色背景",
+      "dark": "深色背景",
+      "scan": "測試掃描",
+      "dimensions": "PNG 尺寸",
+      "download": "下載 PNG",
+      "readable": "已在本機成功辨識此尺寸的 QR 碼。列印後請用裝置再試一次。",
+      "unreadable": "無法辨識。請增大尺寸或提高對比度。",
+      "unavailable": "無法進行掃描測試。",
+      "error": "無法儲存 PNG。仍可下載 SVG。",
+      "sizeLimit": "尺寸過大，無法產生 PNG。請下載 SVG。"
+    },
     "feed": {
       "filter": "篩選項目",
       "count": "共 {total} 項，顯示 {count} 項",

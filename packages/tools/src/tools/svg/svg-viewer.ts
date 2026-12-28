@@ -98,7 +98,7 @@ export const svgViewer = defineTool({
         input:
           '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#3498DB"/></svg>',
         output:
-          '<div style="background:#f5f5f5;padding:20px;text-align:center;">\n  <div style="display:inline-block;background:white;padding:10px;border:1px solid #ddd;box-shadow:0 2px 4px rgba(0,0,0,0.1);">\n    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#3498DB"/></svg>\n  </div>\n  <div style="margin-top:10px;font-family:monospace;font-size:12px;color:#666;text-align:left;max-width:400px;margin-left:auto;margin-right:auto;">\n    <div>Width: 100</div><div>Height: 100</div><div>ViewBox: 0 0 100 100</div>\n    <div>Elements: circle(1)</div>\n  </div>\n</div>',
+          '<div style="background:#f5f5f5;padding:20px;text-align:center;">\n  <div style="display:inline-block;background:white;padding:10px;border:1px solid #ddd;box-shadow:0 2px 4px rgba(0,0,0,0.1);">\n    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#3498DB"></circle></svg>\n  </div>\n  <div style="margin-top:10px;font-family:monospace;font-size:12px;color:#666;text-align:left;max-width:400px;margin-left:auto;margin-right:auto;">\n    <div>Width: 100</div><div>Height: 100</div><div>ViewBox: 0 0 100 100</div>\n    <div>Elements: circle(1)</div>\n  </div>\n</div>',
       },
     ],
     ui: {

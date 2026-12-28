@@ -175,3 +175,11 @@ Currency uses fixed example rates. Show an explanation before input, include it 
 Use the [feed reader](../apps/web/components/renderers/feed-preview.tsx) for RSS, Atom, JSON Feed, OPML and merged articles. Show the feed title and match count before entries. Filter locally, keep each entry expandable, and offer a separate link copy action. Display embedded content as text. Avoid fetching URLs from pasted feeds.
 
 Edit entries as rows or paste a JSON array. Preview the actual generated XML. Keep the complete source and download available while filtering. Carry XML into validation and parsing in the current tab. Link malformed XML to the source location and send a parsed document to the JSON explorer. Label examples whose timestamps vary.
+
+## Generated graphics
+
+Keep a generated logo, QR code, barcode or illustration visible while editing. Use [the artwork controls](../apps/web/components/renderers/artwork-actions.tsx) for standalone generated SVGs. Show exact dimensions at each available scale, independent of panel width and zoom. Offer a lossless SVG source and download alongside PNG. Keep the scale when editing, discard results from old scans and retain a vector download if a raster would use too much memory. For transparent illustrations, show a checkerboard and offer light and dark backdrops. Keep them out of the export. Show URL lists as text.
+
+Test QR readability locally at the selected resolution. Decode the pixels on white in a disposable worker. Only the success flag returns to the interface. Avoid echoing encoded information, which can include contact details or passwords. Remind developers to check the printed code on a real device.
+
+Give published SVG examples a picture, expandable highlighted source and a copy action for the full file. Use an isolated image for the picture. Keep the source in the static page. Verify generated artwork with both file and pixel checks, including transparent backgrounds, narrow previews and a round trip through a QR reader.

@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "Arrière-plan de l’aperçu",
+      "grid": "Afficher la transparence",
+      "light": "Fond blanc",
+      "dark": "Fond sombre",
+      "scan": "Tester le scan",
+      "dimensions": "Dimensions du PNG",
+      "download": "Télécharger le PNG",
+      "readable": "Lu localement à cette taille. Vérifiez le code imprimé avec votre appareil.",
+      "unreadable": "Lecture impossible. Augmentez la taille ou le contraste.",
+      "unavailable": "Test indisponible.",
+      "error": "Impossible d’enregistrer le PNG. Le SVG reste disponible.",
+      "sizeLimit": "Trop grand pour le PNG. Téléchargez le SVG."
+    },
     "feed": {
       "filter": "Filtrer les entrées",
       "count": "{count} sur {total}",
