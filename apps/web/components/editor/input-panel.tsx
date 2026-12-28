@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useLayoutEffect } from "react";
 import dynamic from "next/dynamic";
+import { AssetBoundary, AssetNotice } from "./asset-recovery";
 import type { editor } from "monaco-editor";
 import type { SourceDiagnostic } from "@/lib/tools/standard-result";
 import {
@@ -504,20 +505,42 @@ export function InputPanel({
 
       {/* Editor */}
       <div className="editor-content">
-        <CodeEditor
-          minHeight="0px"
-          onMount={setInputEditor}
-          fullscreen={fullscreen}
-          value={value}
-          onChange={handleEditorChange}
-          language={language}
-          placeholder={
-            allowFileUpload
-              ? `${placeholder}\n\n${t("dragAndDrop")}`
-              : placeholder
+        <AssetBoundary
+          fallback={
+            <div className="flex h-full flex-col overflow-auto">
+              <AssetNotice part="editor" />
+              <textarea
+                aria-label={label ?? t("title")}
+                className="bg-canvas text-foreground min-h-24 w-full flex-1 resize-none p-3 font-mono text-base md:text-sm"
+                value={value}
+                onChange={(event) =>
+                  handleEditorChange(event.currentTarget.value)
+                }
+                placeholder={placeholder}
+                readOnly={disabled}
+                spellCheck={false}
+                autoCapitalize="off"
+                autoComplete="off"
+                autoCorrect="off"
+              />
+            </div>
           }
-          readOnly={disabled}
-        />
+        >
+          <CodeEditor
+            minHeight="0px"
+            onMount={setInputEditor}
+            fullscreen={fullscreen}
+            value={value}
+            onChange={handleEditorChange}
+            language={language}
+            placeholder={
+              allowFileUpload
+                ? `${placeholder}\n\n${t("dragAndDrop")}`
+                : placeholder
+            }
+            readOnly={disabled}
+          />
+        </AssetBoundary>
       </div>
       {!fullscreen && extraControls?.(handleEditorChange)}
       {!fullscreen && !fileAsDataUrl && (

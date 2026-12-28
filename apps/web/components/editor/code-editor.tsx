@@ -252,9 +252,31 @@ export function CodeEditor({
 
       // Keep Monaco's focus-aware Select All binding. Registering Ctrl/Cmd+A
       // per pane overrides the active editor with the last pane to mount.
+      // Typing a complete object over Select All must replace the document.
+      // Keep normal quote and bracket wrapping for smaller selections.
+      if (!readOnly) {
+        let replaceDocument = false;
+        editorInstance.onDidChangeCursorSelection(
+          ({ selection, secondarySelections }) => {
+            const all =
+              !selection.isEmpty() &&
+              !secondarySelections.length &&
+              editorInstance
+                .getModel()
+                ?.getFullModelRange()
+                .equalsRange(selection) === true;
+            if (all !== replaceDocument) {
+              replaceDocument = all;
+              editorInstance.updateOptions({
+                autoSurround: all ? "never" : "languageDefined",
+              });
+            }
+          }
+        );
+      }
       onMount?.(editorInstance, monaco);
     },
-    [onMount]
+    [onMount, readOnly]
   );
 
   const handleChange: OnChange = useCallback(

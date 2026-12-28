@@ -1,5 +1,6 @@
 "use client";
 
+import { isAssetLoadError } from "@/lib/release-recovery";
 import { useState, useCallback, useRef, useEffect } from "react";
 
 interface ToolResult<T> {
@@ -179,9 +180,11 @@ export function useToolExecution<T = unknown>(
           sourceInput: input,
           sourceOptions: toolOptions,
           error: {
-            code: isToolError
-              ? (err as { code: string }).code
-              : "EXECUTION_ERROR",
+            code: isAssetLoadError(error)
+              ? "ASSET_LOAD_ERROR"
+              : isToolError
+                ? (err as { code: string }).code
+                : "EXECUTION_ERROR",
             message: error.message,
           },
           metadata: {

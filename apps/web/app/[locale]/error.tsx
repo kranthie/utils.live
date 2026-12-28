@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { isAssetLoadError } from "@/lib/release-recovery";
+import { AssetNotice } from "@/components/editor/asset-recovery";
 import { Link } from "@/i18n/navigation";
 import { AlertTriangle, Home, RefreshCw, Bug } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -23,6 +25,8 @@ export default function ErrorPage({
     // Log the error to an error reporting service
     console.error("Application error:", error);
   }, [error]);
+
+  if (isAssetLoadError(error)) return <AssetNotice part="page" />;
 
   return (
     <div className="flex min-h-screen flex-col">

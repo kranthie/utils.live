@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { isAssetLoadError } from "@/lib/release-recovery";
+import { AssetNotice } from "@/components/editor/asset-recovery";
 import { Link } from "@/i18n/navigation";
 import { AlertTriangle, RefreshCw, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,8 @@ export default function ToolError({
   useEffect(() => {
     console.error("Tool page error:", error);
   }, [error]);
+
+  if (isAssetLoadError(error)) return <AssetNotice part="page" />;
 
   return (
     <div className="flex flex-col items-center justify-center gap-6 py-16 text-center">
