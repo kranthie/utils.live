@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "Mehrzeilig",
+      "single": "Einzeilig"
+    },
     "formAction": {
       "calculate": "Berechnen",
       "build": "Erstellen",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "Ergebnis vergrößern",
+      "exit": "Vollbildansicht schließen",
+      "refresh": "Vorschau aktualisieren"
+    },
     "start": {
       "tryExample": "Beispiel ausprobieren",
       "sampleInput": "Beispieleingabe",

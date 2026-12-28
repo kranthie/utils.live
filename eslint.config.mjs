@@ -14,6 +14,8 @@ export default tseslint.config(
       "**/coverage/",
       "**/*.config.js",
       "**/*.config.mjs",
+      // tsup deletes its temporary loader while Turbo can still be linting.
+      "packages/tools/tsup.config.bundled_*.mjs",
       "**/public/**",
       "specs/**/*.ts",
       "docs/**/*.ts",

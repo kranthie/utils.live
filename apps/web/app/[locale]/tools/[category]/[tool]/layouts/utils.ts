@@ -125,6 +125,19 @@ export function isFormBasedTool(
  */
 export function getFileExtension(lang: string): string {
   const extensions: Record<string, string> = {
+    csv: ".csv",
+    tsv: ".tsv",
+    ndjson: ".ndjson",
+    jsonc: ".jsonc",
+    ini: ".ini",
+    toml: ".toml",
+    shell: ".sh",
+    mermaid: ".mmd",
+    graphql: ".graphql",
+    java: ".java",
+    csharp: ".cs",
+    protobuf: ".proto",
+    dockerfile: ".dockerfile",
     json: ".json",
     yaml: ".yaml",
     xml: ".xml",
@@ -143,7 +156,14 @@ export function getFileExtension(lang: string): string {
   return extensions[lang] ?? ".txt";
 }
 
-const downloadMimeTypes = {
+const downloadMimeTypes: Record<string, string> = {
+  tsv: "text/tab-separated-values;charset=utf-8",
+  ndjson: "application/x-ndjson",
+  markdown: "text/markdown;charset=utf-8",
+  html: "text/html;charset=utf-8",
+  css: "text/css;charset=utf-8",
+  xml: "application/xml",
+  toml: "application/toml",
   csv: "text/csv;charset=utf-8",
   yaml: "application/yaml",
   json: "application/json",
@@ -157,12 +177,16 @@ export function getToolDownload(
   ui: ToolUIConfig,
   language: string = ui.outputLanguage ?? ui.inputLanguage
 ): { filename: string; mimeType: string } {
-  const slug = toolName.toLowerCase().replace(/\s+/g, "-");
+  const slug =
+    toolName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "tool";
   const format = ui.downloadFormat;
   const extension = format ? `.${format}` : getFileExtension(language);
   return {
     filename: `${slug}-output-${Date.now()}${extension}`,
-    mimeType: format ? downloadMimeTypes[format] : "text/plain",
+    mimeType: downloadMimeTypes[format ?? language] ?? "text/plain",
   };
 }
 

@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "Várias linhas",
+      "single": "Uma linha"
+    },
     "formAction": {
       "calculate": "Calcular",
       "build": "Criar",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "Ampliar resultado",
+      "exit": "Sair da tela cheia",
+      "refresh": "Atualizar prévia"
+    },
     "start": {
       "tryExample": "Testar exemplo",
       "sampleInput": "Entrada de exemplo",

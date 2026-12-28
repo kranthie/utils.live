@@ -2,6 +2,13 @@
  * Monaco Editor supported languages for syntax highlighting.
  */
 export type MonacoLanguage =
+  | "ini"
+  | "toml"
+  | "csv"
+  | "tsv"
+  | "jsonc"
+  | "ndjson"
+  | "mermaid"
   | "json"
   | "yaml"
   | "xml"

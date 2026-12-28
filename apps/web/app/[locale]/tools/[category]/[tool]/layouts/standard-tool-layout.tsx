@@ -26,6 +26,7 @@ import { presentStandardResult } from "@/lib/tools/standard-result";
 import { startToolHandoff, type ToolHandoff } from "@/lib/tools/tool-handoff";
 import { ExamplePrompt } from "@/components/editor/example-prompt";
 import { InputPanel } from "@/components/editor/input-panel";
+import { OutputView } from "@/components/editor/output-view";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -163,6 +164,8 @@ export function StandardToolLayout({
   );
   const csv = useCsvColumns(tool.id, input, settings);
   const { options } = csv;
+  const command = useTranslations("tools.command");
+  const [single, setSingle] = useState(false);
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
   const hasViews = regex || viewer || tool.id === "json/formatter";
@@ -243,7 +246,12 @@ export function StandardToolLayout({
         typeof data.output === "string" &&
         !/^\[\s*\]$/.test(data.output);
       return {
-        ...presentStandardResult(data),
+        ...presentStandardResult(data, tool.id),
+        commandOneLine:
+          tool.id === "network/curl-builder" &&
+          typeof data.commandOneLine === "string"
+            ? data.commandOneLine
+            : undefined,
         matchData: regex ? data : undefined,
         csvPreview:
           tool.id === "csv/to-json" ? (data.preview as CsvPreview) : undefined,
@@ -265,10 +273,19 @@ export function StandardToolLayout({
     () =>
       run && {
         ...run,
-        data: run.data?.output,
+        ...(single && run.data?.commandOneLine && run.metadata
+          ? {
+              metadata: {
+                ...run.metadata,
+                outputSize: new TextEncoder().encode(run.data.commandOneLine)
+                  .length,
+              },
+            }
+          : {}),
+        data: (single && run.data?.commandOneLine) || run.data?.output,
         validation: run.data?.validation,
       },
-    [run]
+    [run, single]
   );
 
   // Pattern edits can arrive on every keystroke. Start a worker only for
@@ -339,9 +356,26 @@ export function StandardToolLayout({
   );
 
   const curl = tool.id === "api/curl-converter";
-  const outputLanguage = curl
-    ? curlLanguage(options.target)
-    : (ui.outputLanguage ?? ui.inputLanguage);
+  const chosenLanguage =
+    ["code/comment-stripper", "code/syntax-highlighter"].includes(tool.id) &&
+    typeof options.language === "string" &&
+    [
+      "html",
+      "css",
+      "javascript",
+      "typescript",
+      "json",
+      "python",
+      "sql",
+    ].includes(options.language)
+      ? options.language
+      : undefined;
+  const outputLanguage =
+    tool.id === "code/comment-stripper" && chosenLanguage
+      ? chosenLanguage
+      : curl
+        ? curlLanguage(options.target)
+        : (ui.outputLanguage ?? ui.inputLanguage);
 
   // Compute the download filename once per result so the timestamp reflects
   // when the output was produced, not when the component last rendered.
@@ -418,26 +452,25 @@ export function StandardToolLayout({
   const liveView = regex ? t("matchesView") : t("treeView");
   // View state belongs to the tool, not a particular execution. Keep the
   // switch mounted while the input changes, including during validation errors.
-  const viewSwitcher = hasViews && (
-    <div
-      className="flex shrink-0 border-b px-2 sm:px-3"
-      role="group"
-      aria-label={t("outputView")}
-    >
-      {(regex || viewer ? [true, false] : [false, true]).map((visual) => (
-        <button
-          key={String(visual)}
-          type="button"
-          disabled={!ready}
-          aria-pressed={interactive === visual}
-          className="text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary min-h-11 min-w-0 cursor-pointer border-b-2 border-transparent px-2 text-[13px] font-medium wrap-anywhere sm:px-3 md:min-h-9"
-          onClick={() => setInteractive(visual)}
-        >
-          {visual ? liveView : textView}
-        </button>
-      ))}
-    </div>
-  );
+  const liveFirst = regex || viewer;
+  const viewSwitcher =
+    tool.id === "network/curl-builder" ? (
+      <OutputView
+        first={command("split")}
+        second={command("single")}
+        active={single}
+        onSelect={setSingle}
+      />
+    ) : (
+      hasViews && (
+        <OutputView
+          first={liveFirst ? liveView : textView}
+          second={liveFirst ? textView : liveView}
+          active={liveFirst ? !interactive : interactive}
+          onSelect={(second) => setInteractive(liveFirst ? !second : second)}
+        />
+      )
+    );
   const interactiveView =
     hasViews &&
     interactive &&
@@ -508,7 +541,9 @@ export function StandardToolLayout({
               sourceDiagnostics={current?.validation?.sourceDiagnostics}
               value={input}
               onChange={handleInputChange}
-              language={structuredInput ? "json" : ui.inputLanguage}
+              language={
+                structuredInput ? "json" : (chosenLanguage ?? ui.inputLanguage)
+              }
               placeholder={t("inputPlaceholder", {
                 toolName: tool.name.toLowerCase(),
               })}
@@ -543,7 +578,11 @@ export function StandardToolLayout({
                 </p>
               ) : !hasInput && sample && sampleDataProp ? (
                 <ExamplePrompt
-                  language={structuredInput ? "json" : ui.inputLanguage}
+                  language={
+                    structuredInput
+                      ? "json"
+                      : (chosenLanguage ?? ui.inputLanguage)
+                  }
                   title={sample.title}
                   description={sample.description}
                   input={sampleDataProp}

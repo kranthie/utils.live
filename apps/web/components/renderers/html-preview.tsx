@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface HtmlPreviewProps {
+  fitSvg?: boolean;
   /**
    * HTML content to render
    */
@@ -37,6 +38,7 @@ interface HtmlPreviewProps {
 export function HtmlPreview({
   content,
   sandboxed = true,
+  fitSvg = false,
   allowScripts = false,
   showToolbar = true,
   className,
@@ -60,13 +62,25 @@ export function HtmlPreview({
         line-height: 1.5;
       }
       img { max-width: 100%; height: auto; }
+      body > :first-child { margin-top: 0; }
+      body > :last-child { margin-bottom: 0; }
+      body > svg { max-width: 100%; }
+      ${
+        fitSvg
+          ? `
+        html, body { height:100%; }
+        body { display:grid; place-items:center; padding:10px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+        body > svg { display:block; width:100%; height:100%; }
+      `
+          : ``
+      }
     </style>
   </head>
   <body>
     ${content}
   </body>
 </html>`;
-  }, [content]);
+  }, [content, fitSvg]);
 
   const handleRefresh = (): void => {
     setKey((k) => k + 1);
@@ -88,7 +102,8 @@ export function HtmlPreview({
   return (
     <div
       className={cn(
-        "flex flex-col overflow-hidden rounded-md border",
+        "flex flex-col overflow-hidden",
+        showToolbar && "rounded-md border",
         isFullscreen && "bg-background fixed inset-4 z-50",
         className
       )}
@@ -123,13 +138,13 @@ export function HtmlPreview({
       )}
 
       {/* Preview iframe */}
-      <div className="min-h-[200px] flex-1 bg-white">
+      <div className="min-h-0 flex-1 bg-white">
         <iframe
           key={key}
           title="HTML Preview"
           sandbox={sandboxValue}
           srcDoc={srcdocContent}
-          className="h-full min-h-[200px] w-full border-0"
+          className="block h-full w-full border-0"
           style={{ colorScheme: "light" }}
         />
       </div>

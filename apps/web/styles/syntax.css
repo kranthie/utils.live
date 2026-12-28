@@ -1,7 +1,8 @@
 /* Each style is scoped to a read-only code sample. The Markdown preview and
-   the editable Monaco instance use their own renderers. */
+   the editor use the same semantic palette. */
 .code-snippet,
-.example-prompt {
+.example-prompt,
+.output-markdown {
   --code-name: #344ca1;
   --code-string: #076952;
   --code-keyword: #81328b;
@@ -9,7 +10,8 @@
   --code-comment: #566966;
 }
 .dark .code-snippet,
-.dark .example-prompt {
+.dark .example-prompt,
+.dark .output-markdown {
   --code-name: #aec5ff;
   --code-string: #82e5c3;
   --code-keyword: #eac3ff;
@@ -48,7 +50,7 @@
   outline: 2px solid hsl(var(--ring));
   outline-offset: -2px;
 }
-:is(.code-snippet, .example-prompt)
+:is(.code-snippet, .example-prompt, .output-markdown)
   :is(
     .hljs-attr,
     .hljs-attribute,
@@ -61,7 +63,7 @@
   ) {
   color: var(--code-name);
 }
-:is(.code-snippet, .example-prompt)
+:is(.code-snippet, .example-prompt, .output-markdown)
   :is(
     .hljs-string,
     .hljs-regexp,
@@ -71,7 +73,7 @@
   ) {
   color: var(--code-string);
 }
-:is(.code-snippet, .example-prompt)
+:is(.code-snippet, .example-prompt, .output-markdown)
   :is(
     .hljs-keyword,
     .hljs-literal,
@@ -82,7 +84,7 @@
   ) {
   color: var(--code-keyword);
 }
-:is(.code-snippet, .example-prompt)
+:is(.code-snippet, .example-prompt, .output-markdown)
   :is(
     .hljs-variable,
     .hljs-number,
@@ -92,7 +94,7 @@
   ) {
   color: var(--code-number);
 }
-:is(.code-snippet, .example-prompt)
+:is(.code-snippet, .example-prompt, .output-markdown)
   :is(.hljs-comment, .hljs-quote, .hljs-punctuation) {
   color: var(--code-comment);
 }

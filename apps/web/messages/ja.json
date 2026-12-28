@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "複数行",
+      "single": "1 行"
+    },
     "formAction": {
       "calculate": "計算",
       "build": "作成",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "結果を拡大",
+      "exit": "全画面表示を終了",
+      "refresh": "プレビューを更新"
+    },
     "start": {
       "tryExample": "例を試す",
       "sampleInput": "入力例",

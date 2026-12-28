@@ -57,7 +57,8 @@
     max-height: 60svh;
   }
 }
-.list-value > div > .tool-field-label {
+.list-value > div > .tool-field-label,
+.list-value > div > div:has(> .tool-field-label) {
   @apply sr-only;
 }
 .list-value > div {

@@ -334,7 +334,7 @@ body:has(.editor-wrapper[aria-modal="true"]) {
   height: auto;
 }
 
-.editor-wrapper[aria-modal="true"]
+.editor-wrapper[aria-modal="true"]:not(.result-panel)
   .editor-header-actions
   > :not(.editor-fullscreen-actions) {
   display: none;

@@ -5,7 +5,20 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { CopyButton } from "@/components/shared/copy-button";
 import { cn } from "@/lib/utils";
-import "highlight.js/styles/github-dark.css";
+import "@/styles/syntax.css";
+import { Children, isValidElement, type ReactNode } from "react";
+
+function codeText(children: ReactNode): string {
+  return Children.toArray(children)
+    .map((child): string => {
+      if (typeof child === "string" || typeof child === "number")
+        return String(child);
+      return isValidElement<{ children?: ReactNode }>(child)
+        ? codeText(child.props.children)
+        : "";
+    })
+    .join("");
+}
 
 interface MarkdownPreviewProps {
   /**
@@ -32,7 +45,7 @@ export function MarkdownPreview({
     <div
       className={cn(
         // Base typography — default (16px) size for readability, full-width
-        "prose dark:prose-invert marker:text-muted-foreground max-w-none wrap-anywhere",
+        "output-markdown prose dark:prose-invert marker:text-muted-foreground max-w-none wrap-anywhere",
         // Headings — theme foreground, semibold, scroll offset for sticky header
         "prose-headings:text-foreground prose-headings:font-semibold prose-headings:scroll-mt-20",
         // Body text — relaxed line-height for comfortable reading
@@ -64,31 +77,23 @@ export function MarkdownPreview({
               <table className="my-0 wrap-normal">{children}</table>
             </div>
           ),
-          pre: ({ children, ...props }): React.ReactElement => {
-            // Extract code content for the copy button
-            const codeElement = children as React.ReactElement<{
-              children?: unknown;
-            }>;
-            const codeContent =
-              typeof codeElement?.props?.children === "string"
-                ? codeElement.props.children
-                : "";
-
+          pre: ({ children }): React.ReactElement => {
+            const text = codeText(children);
             return (
-              <div className="group relative">
-                {showCodeCopy && codeContent && (
-                  <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
-                    <CopyButton value={codeContent} size="sm" />
+              <div className="bg-muted my-4 min-w-0 overflow-hidden rounded-lg border">
+                {showCodeCopy && text && (
+                  <div className="flex justify-end border-b px-2 py-1">
+                    <CopyButton value={text} size="sm" />
                   </div>
                 )}
-                <pre {...props} className="overflow-auto p-4">
+                <pre className="m-0 overflow-auto rounded-none border-0 p-4">
                   {children}
                 </pre>
               </div>
             );
           },
-          a: ({ children, href, ...props }): React.ReactElement => (
-            <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+          a: ({ children, href }): React.ReactElement => (
+            <a href={href} target="_blank" rel="noopener noreferrer">
               {children}
             </a>
           ),
