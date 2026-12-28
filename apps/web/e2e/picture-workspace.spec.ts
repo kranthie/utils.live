@@ -1,6 +1,7 @@
+import { enableTextClipboard } from "./clipboard";
 import { unzipSync } from "fflate";
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page, type Locator } from "@playwright/test";
+import { expect, test, type Page, type Locator } from "./browser-test";
 import {
   samplePng,
   samplePngBase64,
@@ -159,7 +160,7 @@ test("color picking maps displayed pixels to source coordinates with both pointe
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await enableTextClipboard(context);
   await page.setViewportSize({ width: 385, height: 840 });
   await page.goto("/en/tools/image/color-picker-from-image");
   await page.getByRole("button", { name: "Load sample data" }).click();
@@ -190,7 +191,7 @@ test("an image file can be copied as a data URL and a base64 text file decodes t
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await enableTextClipboard(context);
   await page.goto("/en/tools/image/image-to-data-url");
   await expect(
     page.getByRole("button", { name: /Choose image/ })

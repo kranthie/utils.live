@@ -1,9 +1,10 @@
-import { test, expect, type Page } from "@playwright/test";
-import { inputEditor } from "./input-editor";
+import { enableTextClipboard } from "./clipboard";
+import { test, expect, type Page } from "./browser-test";
+import { inputEditor, selectEditorText } from "./input-editor";
 
 async function typeInput(page: Page, text: string): Promise<void> {
   await inputEditor(page).locator(".view-lines").click();
-  await page.keyboard.press("ControlOrMeta+a");
+  await selectEditorText(page);
   await page.keyboard.insertText(text);
 }
 
@@ -11,7 +12,7 @@ test("epoch values can be copied at full precision in another time zone", async 
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await enableTextClipboard(context);
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/en/tools/datetime/epoch-converter");
   await typeInput(page, "1969-12-31T23:59:59.999999999Z");
@@ -117,7 +118,7 @@ test("both date fields stay visible on phones and preserve a date-time draft", a
   const panel = page.locator("#dual-panel-original");
   await expect(panel.locator(".view-lines")).toContainText("2026-01-05");
   await panel.locator(".view-lines").click();
-  await page.keyboard.press("ControlOrMeta+a");
+  await selectEditorText(page);
   await page.keyboard.insertText("2026-01-05T01:30:00Z");
   await expect(
     page

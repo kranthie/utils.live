@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 const path = "/en/tools/json/formatter";

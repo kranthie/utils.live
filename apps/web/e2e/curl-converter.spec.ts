@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test("cURL request edits stay local and export the selected language on a phone", async ({

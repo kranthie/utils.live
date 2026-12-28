@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./browser-test";
 import { readFile } from "node:fs/promises";
 
 async function download(page: Page, extension: string): Promise<string> {

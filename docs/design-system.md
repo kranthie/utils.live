@@ -68,6 +68,16 @@ Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check b
 
 Run the relevant tests in [e2e](../apps/web/e2e), then build the static export and run `python3 scripts/check-export.py` from `apps/web`. Keep the export size limits intact. Verify the deployed preview and production release against their respective commit IDs.
 
+## Browser coverage
+
+After building the site, run these commands from the repository root. Install Playwright's Chromium, Firefox and WebKit binaries for the engines you use. Keep the generated export unchanged for the duration of a run.
+
+- `PLAYWRIGHT_STATIC_EXPORT=1 pnpm --filter @utils-live/web test:e2e` runs the Chromium workflow suite, including ten representative routes in desktop light and narrow-screen dark mode. Pull requests run this suite on the export.
+- `pnpm --filter @utils-live/web test:e2e:catalog` reads every route from the local sitemap. It checks the HTTP response, hydration, first example or intended validation feedback, uncaught errors, missing messages, page width and axe findings in both layouts. Use `-g 'tools/css/'` to narrow a run. This audit accepts a loopback server only.
+- `pnpm --filter @utils-live/web test:e2e:engines` exercises selected interactions, file imports, downloads, failure recovery, keyboard input and theme changes in Firefox and WebKit. Chromium checks the native clipboard. A local text clipboard records copy payloads in the other two engines.
+
+Keep manual checks for keyboard order, touch input, focus return, visual hierarchy, useful alt text, screen reader announcements and physical devices. Automated scans can only check the states they reach.
+
 ## Color controls and results
 
 A color belongs in an editable field beside a swatch. Offer the [same parser](../packages/tools/src/tools/color/color-utils.ts) to the tool and controls, preserve incomplete text, and round only for presentation. Keep a keyboard path through presets and channels. For paired colors provide independent fields and a swap action. Keep the source text or JSON in reach.

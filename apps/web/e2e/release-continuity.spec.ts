@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 const scripts = "**/_next/static/chunks/*.js*";

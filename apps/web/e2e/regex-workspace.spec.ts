@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { inputEditor } from "./input-editor";
+import { expect, test } from "./browser-test";
+import { inputEditor, uploadText } from "./input-editor";
 
 const route = "/en/tools/regex/regex-tester";
 
@@ -121,8 +121,7 @@ test("regex workspace separates adjacent matches and wraps long matches on a pho
     .getByRole("textbox", { name: "Pattern", exact: true })
     .fill("a|b+\\r?\\nc");
   const source = "aa" + "b".repeat(70) + "\nc";
-  await inputEditor(page).locator(".view-lines").click();
-  await page.keyboard.insertText(source);
+  await uploadText(page.locator("#panel-input"), source);
   const view = page.getByRole("region", { name: "Match inspector" });
   await expect(view).toContainText("Match 1 of 3");
   const matches = view.locator("[data-match]");

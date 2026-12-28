@@ -24,6 +24,7 @@ describe("gitDiffViewer", () => {
         { filename: "src/config.js" }
       );
       expect(result.success).toBe(true);
+      if (!result.success) throw new Error(result.error.message);
       const patch = (result.data as { patch: string }).patch;
       expect(patch).toMatch(
         /^--- a\/src\/config\.js\n\+\+\+ b\/src\/config\.js\n@@/
@@ -35,6 +36,7 @@ describe("gitDiffViewer", () => {
         input1: "first\nsame\nold",
         input2: "changed\nsame\nnew",
       });
+      if (!result.success) throw new Error(result.error.message);
       expect(result.data).toMatchObject({
         patch:
           "--- a/file.txt\n+++ b/file.txt\n@@ -1,3 +1,3 @@\n-first\n+changed\n same\n-old\n\\ No newline at end of file\n+new\n\\ No newline at end of file\n",
@@ -45,6 +47,7 @@ describe("gitDiffViewer", () => {
       const input1 = "first\n" + middle + "last\n";
       const input2 = "new\nfirst\n" + middle;
       const result = await executeTool(gitDiffViewer, { input1, input2 });
+      if (!result.success) throw new Error(result.error.message);
       const patch = (result.data as { patch: string }).patch;
       expect(patch).toContain("@@ -1,3 +1,4 @@");
       expect(patch).toContain("@@ -8,4 +9,3 @@");

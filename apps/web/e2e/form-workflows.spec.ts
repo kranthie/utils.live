@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test("Find & Replace edits fields live, keeps raw drafts and accepts an empty replacement", async ({

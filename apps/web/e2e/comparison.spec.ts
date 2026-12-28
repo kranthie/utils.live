@@ -1,5 +1,7 @@
+import { enableTextClipboard } from "./clipboard";
+import { uploadText } from "./input-editor";
 import { readFile } from "node:fs/promises";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./browser-test";
 
 async function sample(page: Page, id: string): Promise<void> {
   await page.goto("/en/tools/" + id);
@@ -82,8 +84,7 @@ test("split lines remain aligned after a long wrapped insertion and a deletion",
   ] as const) {
     const panel = page.locator("#dual-panel-" + side);
     await expect(panel.locator(".monaco-editor")).toBeVisible();
-    await panel.locator(".view-lines").click();
-    await page.keyboard.insertText(text);
+    await uploadText(panel, text);
   }
   const out = page.locator("#panel-output");
   await expect(out.getByRole("button", { name: "Split" })).toHaveAttribute(
@@ -127,7 +128,7 @@ test("OpenAPI change paths are copyable and each similarity score is labelled", 
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await enableTextClipboard(context);
   await sample(page, "api/openapi-diff");
   const out = page.locator("#panel-output");
   await expect(out.getByRole("listitem")).toHaveCount(3);
