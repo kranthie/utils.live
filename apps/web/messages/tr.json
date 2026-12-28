@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{total} içinde {count}",
+      "empty": "Bu listede eşleşme yok",
+      "copy": "{name} kopyala",
+      "dialCode": "Telefon kodu",
+      "code": "Kod",
+      "symbol": "Simge",
+      "command": "Komut",
+      "example": "Örnek",
+      "header": "Başlık",
+      "extension": "Uzantı",
+      "character": "Karakter",
+      "entity": "Ad",
+      "decimal": "Ondalık"
+    },
     "markdownPreview": {
       "task": "Görev",
       "image": "Resim yüklenmedi",

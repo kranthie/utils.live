@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{count} de {total}",
+      "empty": "Nenhuma correspondência nesta lista",
+      "copy": "Copiar {name}",
+      "dialCode": "Prefixo",
+      "code": "Código",
+      "symbol": "Símbolo",
+      "command": "Comando",
+      "example": "Exemplo",
+      "header": "Cabeçalho",
+      "extension": "Extensão",
+      "character": "Caractere",
+      "entity": "Nome",
+      "decimal": "Decimal"
+    },
     "markdownPreview": {
       "task": "Tarefa",
       "image": "Imagem não carregada",

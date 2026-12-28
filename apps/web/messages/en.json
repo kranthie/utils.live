@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{count} of {total}",
+      "empty": "No matches in this list",
+      "copy": "Copy {name}",
+      "dialCode": "Dialing code",
+      "code": "Code",
+      "symbol": "Symbol",
+      "command": "Command",
+      "example": "Example",
+      "header": "Header",
+      "extension": "Extension",
+      "character": "Character",
+      "entity": "Named",
+      "decimal": "Decimal"
+    },
     "markdownPreview": {
       "task": "Task",
       "image": "Image not loaded",

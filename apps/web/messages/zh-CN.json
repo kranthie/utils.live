@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{count} / {total}",
+      "empty": "此列表中没有匹配项",
+      "copy": "复制{name}",
+      "dialCode": "电话区号",
+      "code": "代码",
+      "symbol": "符号",
+      "command": "命令",
+      "example": "示例",
+      "header": "标头",
+      "extension": "扩展名",
+      "character": "字符",
+      "entity": "名称",
+      "decimal": "十进制"
+    },
     "markdownPreview": {
       "task": "任务",
       "image": "图片未加载",

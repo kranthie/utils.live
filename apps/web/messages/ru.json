@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{count} из {total}",
+      "empty": "Совпадений в списке нет",
+      "copy": "Копировать {name}",
+      "dialCode": "Телефонный код",
+      "code": "Код",
+      "symbol": "Символ",
+      "command": "Команда",
+      "example": "Пример",
+      "header": "Заголовок",
+      "extension": "Расширение",
+      "character": "Знак",
+      "entity": "Имя",
+      "decimal": "Десятичный код"
+    },
     "markdownPreview": {
       "task": "Задача",
       "image": "Изображение не загружено",

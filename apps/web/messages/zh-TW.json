@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{count} / {total}",
+      "empty": "此清單中沒有符合的項目",
+      "copy": "複製{name}",
+      "dialCode": "電話區碼",
+      "code": "代碼",
+      "symbol": "符號",
+      "command": "指令",
+      "example": "範例",
+      "header": "標頭",
+      "extension": "副檔名",
+      "character": "字元",
+      "entity": "名稱",
+      "decimal": "十進位"
+    },
     "markdownPreview": {
       "task": "工作",
       "image": "圖片未載入",

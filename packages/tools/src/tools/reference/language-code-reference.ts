@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { referenceFields, searchReference } from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -6,6 +7,7 @@ const inputSchema = z.object({
   filter: z.string().optional().describe("Search by language code or name"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("Language codes reference"),
 });
 
@@ -71,19 +73,21 @@ const LANGUAGES: Array<[string, string, string]> = [
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  let filtered = LANGUAGES;
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    filtered = filtered.filter(
-      ([a2, a3, name]) =>
-        a2.includes(q) || a3.includes(q) || name.toLowerCase().includes(q)
-    );
-  }
+  const catalog = LANGUAGES;
+  const filtered = searchReference(catalog, input.filter, (row) => row);
   const header = `${"ISO1".padEnd(6)}${"ISO2".padEnd(6)}Language`;
   const lines = filtered.map(
     ([a2, a3, name]) => `${a2.padEnd(6)}${a3.padEnd(6)}${name}`
   );
-  return { output: [header, "-".repeat(30), ...lines].join("\n") };
+  return {
+    total: catalog.length,
+    entries: filtered.map(([alpha2, alpha3, name]) => ({
+      alpha2,
+      alpha3,
+      name,
+    })),
+    output: [header, "-".repeat(30), ...lines].join("\n"),
+  };
 }
 
 export const languageCodeReference = defineTool({

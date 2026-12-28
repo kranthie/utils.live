@@ -1,11 +1,16 @@
 import { z } from "zod";
+import { referenceFields, searchReference } from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  filter: z.string().optional().describe("Search by country name or code"),
+  filter: z
+    .string()
+    .optional()
+    .describe("Search by country, alpha code or dialing prefix"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("Country codes reference"),
 });
 
@@ -68,23 +73,23 @@ const COUNTRIES: Array<[string, string, string, string]> = [
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  let filtered = COUNTRIES;
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    filtered = filtered.filter(
-      ([a2, a3, name, phone]) =>
-        a2.toLowerCase().includes(q) ||
-        a3.toLowerCase().includes(q) ||
-        name.toLowerCase().includes(q) ||
-        phone.includes(q)
-    );
-  }
+  const catalog = COUNTRIES;
+  const filtered = searchReference(catalog, input.filter, (row) => row);
   const header = `${"ISO2".padEnd(6)}${"ISO3".padEnd(6)}${"Phone".padEnd(8)}Country`;
   const lines = filtered.map(
     ([a2, a3, name, phone]) =>
       `${a2.padEnd(6)}${a3.padEnd(6)}${phone.padEnd(8)}${name}`
   );
-  return { output: [header, "-".repeat(50), ...lines].join("\n") };
+  return {
+    total: catalog.length,
+    entries: filtered.map(([alpha2, alpha3, name, dialCode]) => ({
+      alpha2,
+      alpha3,
+      name,
+      dialCode,
+    })),
+    output: [header, "-".repeat(50), ...lines].join("\n"),
+  };
 }
 
 export const countryCodeReference = defineTool({

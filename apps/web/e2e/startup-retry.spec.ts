@@ -69,21 +69,24 @@ test("an edge still serving the old document cannot trigger a reload loop", asyn
   page,
 }) => {
   const { counts } = await stage(page, "still-stale");
+  // Seeing a second request does not guarantee that its document has
+  // committed. Evaluating in the outgoing page can race the reload.
+  const reloaded = page.waitForEvent(
+    "framenavigated",
+    (frame) => frame === page.mainFrame() && counts.documents === 2
+  );
   await page.goto(path, { waitUntil: "commit" });
-  await expect.poll(() => counts.documents).toBe(2);
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (
-            performance.getEntriesByType(
-              "navigation"
-            )[0] as PerformanceNavigationTiming
-          ).type
-      )
-    )
-    .toBe("reload");
+  await reloaded;
   await page.waitForLoadState("load");
+  const navigation = await page.evaluate(
+    () =>
+      (
+        performance.getEntriesByType(
+          "navigation"
+        )[0] as PerformanceNavigationTiming
+      ).type
+  );
+  expect(navigation).toBe("reload");
   await expect(page.locator("#startup-notice")).toBeVisible();
   expect(counts).toEqual({ documents: 2, checks: 1 });
 });

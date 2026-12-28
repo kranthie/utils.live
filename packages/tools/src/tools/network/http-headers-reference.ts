@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { referenceFields, searchReference } from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -18,10 +19,11 @@ const inputSchema = z.object({
   search: z
     .string()
     .default("")
-    .describe("Filter headers by name or description"),
+    .describe("Search by name, description or example"),
 });
 
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("HTTP headers reference"),
 });
 
@@ -254,24 +256,27 @@ function execute(
     entries = entries.filter(([, info]) => info.type === input.category);
   }
 
-  if (input.search.trim()) {
-    const search = input.search.toLowerCase().trim();
-    entries = entries.filter(
-      ([name, info]) =>
-        name.toLowerCase().includes(search) ||
-        info.description.toLowerCase().includes(search)
-    );
-  }
-
-  if (entries.length === 0) {
-    return { output: "No matching headers found." };
-  }
+  const total = entries.length;
+  entries = searchReference(entries, input.search, ([name, info]) => [
+    name,
+    info.description,
+    info.example,
+  ]);
 
   const lines = entries.map(
     ([name, info]) =>
       `${name} [${info.type}]\n  ${info.description}\n  Example: ${info.example}`
   );
-  return { output: lines.join("\n\n") };
+  return {
+    total,
+    entries: entries.map(([header, { type, description, example }]) => ({
+      header,
+      category: type,
+      description,
+      example,
+    })),
+    output: lines.join("\n\n") || "No matching headers found.",
+  };
 }
 
 export const httpHeadersReference = defineTool({
@@ -279,7 +284,7 @@ export const httpHeadersReference = defineTool({
     id: "network/http-headers-reference",
     name: "HTTP Headers Reference",
     description:
-      "Free online HTTP headers reference — browse 40+ standard headers by category (request, response, security, CORS, caching) with descriptions and usage examples instantly in your browser. No data is stored. Search by name or description.",
+      "Free online HTTP headers reference — browse 40+ standard headers by category (request, response, security, CORS, caching) with descriptions and usage examples instantly in your browser. No data is stored. Search by name, description or example.",
     category: "network",
     subgroup: "HTTP Tools",
     tier: ToolTier.CLIENT,
@@ -301,8 +306,7 @@ export const httpHeadersReference = defineTool({
         description:
           "List all security headers like HSTS, CSP, X-Frame-Options with descriptions",
         input: { category: "security", search: "" },
-        output:
-          '{"output":"Strict-Transport-Security [security]\\n  Force HTTPS connections\\n  Example: Strict-Transport-Security: max-age=31536000; includeSubDomains\\n\\nX-Content-Type-Options [security]\\n  Prevents MIME type sniffing\\n  Example: X-Content-Type-Options: nosniff\\n\\nX-Frame-Options [security]\\n  Controls iframe embedding\\n  Example: X-Frame-Options: DENY\\n\\nX-XSS-Protection [security]\\n  Enables cross-site scripting filter\\n  Example: X-XSS-Protection: 1; mode=block\\n\\nContent-Security-Policy [security]\\n  Controls resources the user agent is allowed to load\\n  Example: Content-Security-Policy: default-src \'self\'\\n\\nReferrer-Policy [security]\\n  Controls how much referrer info is sent\\n  Example: Referrer-Policy: strict-origin-when-cross-origin\\n\\nPermissions-Policy [security]\\n  Controls browser features and APIs\\n  Example: Permissions-Policy: camera=(), microphone=()"}',
+        output: execute({ category: "security", search: "" }).output,
       },
     ],
   },

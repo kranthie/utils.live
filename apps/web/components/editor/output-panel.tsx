@@ -211,6 +211,7 @@ interface OutputPanelProps {
   /** Switching presentation keeps the original report available for copy and download. */
   viewSwitcher?: ReactNode;
   interactiveView?: ReactNode;
+  successLabel?: string;
   /**
    * Tool execution result
    */
@@ -266,6 +267,7 @@ export function OutputPanel({
   empty,
   viewSwitcher,
   interactiveView,
+  successLabel,
   result,
   rendererType = "code",
   language = "plaintext",
@@ -349,6 +351,7 @@ export function OutputPanel({
         ? verdict + ". " + result.validation.diagnostic
         : verdict;
     } else if (result?.success) {
+      if (successLabel) return successLabel;
       const timeStr =
         result.metadata?.executionTime !== undefined
           ? t("statusProcessedIn", {
@@ -362,7 +365,7 @@ export function OutputPanel({
       return t("statusFailed", { message: result.error.message });
     }
     return "";
-  }, [result, isLoading, t, assetFailed]);
+  }, [result, isLoading, t, assetFailed, successLabel]);
 
   const renderStatus = (): React.ReactElement | null => {
     if (isLoading) {
@@ -396,8 +399,8 @@ export function OutputPanel({
       return (
         <span className="output-status output-status-success">
           <CheckCircle className="h-3 w-3" />
-          {t("success")}
-          {result.metadata?.executionTime !== undefined && (
+          {successLabel ?? t("success")}
+          {!successLabel && result.metadata?.executionTime !== undefined && (
             <span className="output-duration text-muted-foreground">
               ({formatDuration(result.metadata.executionTime)})
             </span>

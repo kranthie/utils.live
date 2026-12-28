@@ -292,7 +292,6 @@ const wrappedExamples = new Set([
   "network/ipv6-expander",
   "network/range-to-cidr",
   "network/har-analyzer",
-  "network/http-headers-reference",
   "network/http-header-parser",
   "network/mime-type-lookup",
 ]);

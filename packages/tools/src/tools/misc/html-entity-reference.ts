@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  referenceFields,
+  searchReference,
+  unicodeSequence,
+} from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -6,9 +11,10 @@ const inputSchema = z.object({
   filter: z
     .string()
     .optional()
-    .describe("Filter by entity name, character, or code"),
+    .describe("Search by character, entity, decimal or Unicode code"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("HTML entities reference"),
 });
 
@@ -18,7 +24,7 @@ const ENTITIES: Array<[string, string, string, string]> = [
   ["&gt;", ">", "&#62;", "Greater than"],
   ["&quot;", '"', "&#34;", "Quotation mark"],
   ["&apos;", "'", "&#39;", "Apostrophe"],
-  ["&nbsp;", " ", "&#160;", "Non-breaking space"],
+  ["&nbsp;", "\u00A0", "&#160;", "Non-breaking space"],
   ["&copy;", "\u00A9", "&#169;", "Copyright"],
   ["&reg;", "\u00AE", "&#174;", "Registered"],
   ["&trade;", "\u2122", "&#8482;", "Trademark"],
@@ -60,28 +66,34 @@ const ENTITIES: Array<[string, string, string, string]> = [
   ["&spades;", "\u2660", "&#9824;", "Spade"],
   ["&check;", "\u2713", "&#10003;", "Check mark"],
   ["&cross;", "\u2717", "&#10007;", "Cross mark"],
-  ["&star;", "\u2605", "&#9733;", "Star"],
+  ["&starf;", "\u2605", "&#9733;", "Black star"],
+  ["&star;", "\u2606", "&#9734;", "White star"],
 ];
 
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  let filtered = ENTITIES;
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    filtered = filtered.filter(
-      ([entity, , code, desc]) =>
-        entity.toLowerCase().includes(q) ||
-        code.includes(q) ||
-        desc.toLowerCase().includes(q)
-    );
-  }
+  const catalog = ENTITIES;
+  const filtered = searchReference(catalog, input.filter, (row) => [
+    ...row,
+    unicodeSequence(row[1]),
+  ]);
   const header = `${"Entity".padEnd(14)} ${"Char".padEnd(5)} ${"Code".padEnd(10)} Description`;
   const lines = filtered.map(
     ([entity, ch, code, desc]) =>
       `${entity.padEnd(14)} ${ch.padEnd(5)} ${code.padEnd(10)} ${desc}`
   );
-  return { output: [header, "-".repeat(50), ...lines].join("\n") };
+  return {
+    total: catalog.length,
+    entries: filtered.map(([entity, character, decimal, description]) => ({
+      entity,
+      character,
+      decimal,
+      description,
+      unicode: unicodeSequence(character),
+    })),
+    output: [header, "-".repeat(50), ...lines].join("\n"),
+  };
 }
 
 export const htmlEntityReference = defineTool({

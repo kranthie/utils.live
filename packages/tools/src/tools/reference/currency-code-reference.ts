@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { referenceFields, searchReference } from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -9,6 +10,7 @@ const inputSchema = z.object({
     .describe("Search by currency code, name, or symbol"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("Currency codes reference"),
 });
 
@@ -60,21 +62,17 @@ const CURRENCIES: Array<[string, string, string]> = [
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  let filtered = CURRENCIES;
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    filtered = filtered.filter(
-      ([code, name, sym]) =>
-        code.toLowerCase().includes(q) ||
-        name.toLowerCase().includes(q) ||
-        sym.toLowerCase().includes(q)
-    );
-  }
+  const catalog = CURRENCIES;
+  const filtered = searchReference(catalog, input.filter, (row) => row);
   const header = `${"Code".padEnd(6)}${"Symbol".padEnd(8)}Currency Name`;
   const lines = filtered.map(
     ([code, name, sym]) => `${code.padEnd(6)}${sym.padEnd(8)}${name}`
   );
-  return { output: [header, "-".repeat(40), ...lines].join("\n") };
+  return {
+    total: catalog.length,
+    entries: filtered.map(([code, name, symbol]) => ({ code, name, symbol })),
+    output: [header, "-".repeat(40), ...lines].join("\n"),
+  };
 }
 
 export const currencyCodeReference = defineTool({
