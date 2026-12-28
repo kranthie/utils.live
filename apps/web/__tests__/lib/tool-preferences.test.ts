@@ -98,3 +98,26 @@ it("keeps only declared choices and setup counts from generator inputs", () => {
     format: "hex",
   });
 });
+
+it.each(["utils.live:preferences:v2:options:", "utils.live:tool-options:"])(
+  "migrates stored nautical miles once from %s",
+  (prefix) => {
+    const id = "math/length-converter";
+    const unit = { enum: ["m", "nm", "nmi"] };
+    const properties = { from: unit, to: unit };
+    localStorage.setItem(
+      prefix + id,
+      JSON.stringify({ from: "nm", to: "m", value: secret })
+    );
+    expect(readPreferences(id, "options", { properties })).toEqual({
+      from: "nmi",
+      to: "m",
+    });
+    expect(localStorage.getItem(prefix + id)).toBeNull();
+    savePreferences(id, "options", { from: "m", to: "nm" }, { properties });
+    expect(readPreferences(id, "options", { properties })).toEqual({
+      from: "m",
+      to: "nm",
+    });
+  }
+);

@@ -508,9 +508,14 @@ function ToolPageBody({
       optionsCount <= 3 &&
       (!isMobile || needsEntry));
   const prime = tool.id === "math/prime-factorization";
+  const converter =
+    tool.category === "math" && tool.subgroup === "Unit Converters";
+  const labels = useTranslations("tools");
+  const [unitText, setUnitText] = useState(false);
   const regex = tool.id === "regex/regex-tester";
   const showOptions =
     hasOptions &&
+    !converter &&
     variant !== "generator" &&
     tool.id !== "json/path-query" &&
     !regex;
@@ -623,6 +628,30 @@ function ToolPageBody({
                 lookup && "reference-toolbar"
               )}
             >
+              {converter && (
+                <div
+                  className="form-toggle"
+                  role="group"
+                  aria-label={inputLabel}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={!unitText}
+                    disabled={!ready}
+                    onClick={() => setUnitText(false)}
+                  >
+                    {labels("units.unitView")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={unitText}
+                    disabled={!ready}
+                    onClick={() => setUnitText(true)}
+                  >
+                    {t("textView")}
+                  </button>
+                </div>
+              )}
               {lookup && (
                 <ReferenceSearch
                   toolId={tool.id}
@@ -773,7 +802,9 @@ function ToolPageBody({
                 )}
                 <WorkspaceControls
                   showDisplay={
-                    variant !== "generator" || ui.outputRenderer === "code"
+                    converter
+                      ? unitText
+                      : variant !== "generator" || ui.outputRenderer === "code"
                   }
                 />
                 {/* Keyboard shortcuts popover (UTI-64) */}
@@ -893,6 +924,11 @@ function ToolPageBody({
         )}
         {variant === "standard" && !prime && (
           <StandardToolLayout
+            {...(converter && {
+              unitSchema: optionsSchema,
+              unitText,
+              onResetUnits: handleResetOptions,
+            })}
             onOptionsChange={handleOptionsChange}
             structuredInput={structuredInput}
             inputSchema={inputSchema}

@@ -45,7 +45,9 @@ function filter(values: unknown, schema: Values, kind: Kind): Values {
 }
 
 function key(id: string, kind: Kind): string {
-  return `utils.live:preferences:v2:${kind}:${id}`;
+  const version =
+    id === "math/length-converter" && kind === "options" ? "v3" : "v2";
+  return `utils.live:preferences:${version}:${kind}:${id}`;
 }
 
 export function savePreferences(
@@ -57,6 +59,11 @@ export function savePreferences(
   try {
     const saved = filter(values, schema, kind);
     localStorage.removeItem(legacyPrefixes[kind] + id);
+    if (id === "math/length-converter" && kind === "options") {
+      localStorage.removeItem(
+        "utils.live:preferences:v2:options:math/length-converter"
+      );
+    }
     if (Object.keys(saved).length)
       localStorage.setItem(key(id, kind), JSON.stringify(saved));
     else localStorage.removeItem(key(id, kind));
@@ -72,11 +79,23 @@ export function readPreferences(
 ): Values {
   try {
     const legacyKey = legacyPrefixes[kind] + id;
-    const raw =
-      localStorage.getItem(key(id, kind)) ?? localStorage.getItem(legacyKey);
+    const current = localStorage.getItem(key(id, kind));
+    const length = id === "math/length-converter" && kind === "options";
+    const old = length
+      ? localStorage.getItem(
+          "utils.live:preferences:v2:options:math/length-converter"
+        )
+      : null;
+    const raw = current ?? old ?? localStorage.getItem(legacyKey);
     if (raw === null) return {};
     localStorage.removeItem(legacyKey);
     const saved = filter(JSON.parse(raw), schema, kind);
+    if (length && current === null) {
+      // The legacy "nm" option meant nautical miles. Preserve the distance
+      // while allowing newly selected nanometers to persist independently.
+      for (const side of ["from", "to"])
+        if (saved[side] === "nm") saved[side] = "nmi";
+    }
     savePreferences(id, kind, saved, schema);
     return saved;
   } catch {

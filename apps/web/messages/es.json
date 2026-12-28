@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "Cifras significativas",
+      "amount": "Cantidad",
+      "from": "De",
+      "to": "A",
+      "swap": "Intercambiar unidades y mantener la cantidad",
+      "result": "Resultado",
+      "placeholder": "Introduce un número",
+      "unitView": "Conversor",
+      "equivalents": "Todas las unidades",
+      "choose": "Mostrar resultado en {unit}",
+      "copyUnit": "Copiar valor en {unit}",
+      "rounded": "Redondeado",
+      "exampleRates": "Solo tipos ilustrativos. Los tipos reales varían. Evita tomar decisiones financieras con estas cifras.",
+      "presets": "Pares frecuentes"
+    },
     "cssDemo": {
       "width": "Ancho",
       "fit": "Ajustar",

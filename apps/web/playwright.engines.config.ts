@@ -7,6 +7,7 @@ export default defineConfig({
   testMatch: [
     "compact-options",
     "css-designer",
+    "unit-workspace",
     "tool-theme",
     "workspace",
     "guide-index",

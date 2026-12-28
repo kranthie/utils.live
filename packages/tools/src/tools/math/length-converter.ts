@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
 const units = [
   "km",
@@ -13,9 +20,10 @@ const units = [
   "in",
   "nm",
   "um",
+  "nmi",
 ] as const;
 
-const toMeters: Record<string, number> = {
+const toMeters: Factors = {
   km: 1000,
   m: 1,
   cm: 0.01,
@@ -24,8 +32,9 @@ const toMeters: Record<string, number> = {
   yd: 0.9144,
   ft: 0.3048,
   in: 0.0254,
-  nm: 1852,
+  nm: 1e-9,
   um: 0.000001,
+  nmi: 1852,
 };
 
 const inputSchema = z.object({
@@ -33,12 +42,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("km").describe("Source unit"),
   to: z.enum(units).default("mi").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const lengthConverter = defineTool({
@@ -46,7 +52,7 @@ export const lengthConverter = defineTool({
     id: "math/length-converter",
     name: "Length Converter",
     description:
-      "Free online Length Converter — convert between length and distance units instantly in your browser. No data is stored. Supports kilometers, meters, centimeters, millimeters, miles, yards, feet, inches, and nautical miles.",
+      "Convert metric and imperial distances, from nanometers (nm) and micrometers (µm) to miles and nautical miles (nmi).",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -65,24 +71,23 @@ export const lengthConverter = defineTool({
         title: "Kilometers to Miles",
         description: "Convert a marathon distance (42.195 km) to miles",
         input: "42.195",
-        output: "26.218757456454306",
+        output: "26.218757456454306848",
       },
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "km";
     const to = options?.to ?? "mi";
-    const fromFactor = toMeters[from];
-    const toFactor = toMeters[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const meters = value * fromFactor;
-    const result = meters / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toMeters),
+      options?.digits
+    );
   },
 });

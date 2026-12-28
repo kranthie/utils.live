@@ -157,3 +157,11 @@ Give each short field a copy action with its label and subject. Keep a symbol an
 Grid, Flexbox, gradients, corners and shadows show the result as the controls change. Keep native numeric inputs next to sliders. A picker edits one color without discarding stop positions or the remaining gradient. A change to the type should always give a valid starting direction. Avoid saving CSS text in site preferences.
 
 Use the same generated document for the sandboxed frame and the HTML tab. Keep the CSS download free of markup. Offer the bare element markup as a separate copy action. Verify changes to the preview width and the canvas color leave the source alone. Render only fixed example markup, validate each CSS value and keep scripts and network requests disabled in the example.
+
+## Measurements
+
+Give a single quantity a labeled field with units. Keep the live result in the same reading order on a phone. Most conversions start with a common pair. The pair shortcuts and swap button change the units and preserve the amount. Use the same draft in Text mode when a file, selection or full editor is useful.
+
+Derive valid choices from each tool’s schema. Spell out similar symbols such as nm and nmi, MB and MiB, US and Imperial gallons. Preserve the entered digits in the source row, mark rounded conversions, and keep the result, clipboard and exported CSV in sync. The significant digits setting applies to converted values. Default to automatic precision and never base a new calculation on a rounded display value. Only preferences belong in storage.
+
+Currency uses fixed example rates. Show an explanation before input, include it in copies and identify the rates as illustrative in the CSV. Avoid presenting any calculated amount as a current quote.

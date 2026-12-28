@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "Signifikante Stellen",
+      "amount": "Betrag",
+      "from": "Von",
+      "to": "In",
+      "swap": "Einheiten tauschen und Betrag behalten",
+      "result": "Ergebnis",
+      "placeholder": "Zahl eingeben",
+      "unitView": "Umrechner",
+      "equivalents": "Alle Einheiten",
+      "choose": "Ergebnis in {unit} anzeigen",
+      "copyUnit": "Wert in {unit} kopieren",
+      "rounded": "Gerundet",
+      "exampleRates": "Nur Beispielkurse. Tatsächliche Wechselkurse variieren. Treffen Sie damit keine finanziellen Entscheidungen.",
+      "presets": "Häufige Paare"
+    },
     "cssDemo": {
       "width": "Breite",
       "fit": "Einpassen",

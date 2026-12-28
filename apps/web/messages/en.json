@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "Significant digits",
+      "amount": "Amount",
+      "from": "From",
+      "to": "To",
+      "swap": "Swap units and keep the entered amount",
+      "result": "Result",
+      "placeholder": "Enter a number",
+      "unitView": "Converter",
+      "equivalents": "All units",
+      "choose": "Show result in {unit}",
+      "copyUnit": "Copy value in {unit}",
+      "rounded": "Rounded",
+      "exampleRates": "Illustrative rates only. Actual exchange rates vary. Avoid using these figures for financial decisions.",
+      "presets": "Common pairs"
+    },
     "cssDemo": {
       "width": "Width",
       "fit": "Fit",
@@ -3273,67 +3289,67 @@
     "math": {
       "length-converter": {
         "name": "Length Converter",
-        "description": "Free online Length Converter — convert between length and distance units instantly in your browser. No data is stored. Supports kilometers, meters, centimeters, millimeters, miles, yards, feet, inches, and nautical miles."
+        "description": "Convert metric and imperial distances, from nanometers (nm) and micrometers (µm) to miles and nautical miles (nmi)."
       },
       "weight-converter": {
         "name": "Weight Converter",
-        "description": "Free online Weight Converter — convert between weight and mass units instantly in your browser. No data is stored. Supports kilograms, grams, milligrams, pounds, ounces, tons, stones, and micrograms."
+        "description": "Convert weights from micrograms to metric tons. Compare pounds, ounces, stones and US short tons side by side."
       },
       "temperature-converter": {
         "name": "Temperature Converter",
-        "description": "Free online Temperature Converter — convert between temperature scales instantly in your browser. No data is stored. Supports Celsius, Fahrenheit, and Kelvin conversions."
+        "description": "Convert temperatures between Celsius, Fahrenheit and Kelvin. Enter negative readings or paste a value in scientific notation."
       },
       "volume-converter": {
         "name": "Volume Converter",
-        "description": "Free online Volume Converter — convert between volume units instantly in your browser. No data is stored. Supports liters, milliliters, gallons, quarts, pints, cups, fluid ounces, tablespoons, teaspoons, and cubic meters."
+        "description": "Convert liters, cubic meters and US liquid measures. Compare US gallons and Imperial gallons directly."
       },
       "area-converter": {
         "name": "Area Converter",
-        "description": "Free online Area Converter — convert between area units instantly in your browser. No data is stored. Supports square meters, square feet, acres, hectares, square kilometers, square yards, square inches, and square centimeters."
+        "description": "Convert square units, acres and hectares. Copy individual areas or download the full table."
       },
       "speed-converter": {
         "name": "Speed Converter",
-        "description": "Free online Speed Converter — convert between speed units instantly in your browser. No data is stored. Supports km/h, mph, m/s, knots, ft/s, and Mach number."
+        "description": "Compare speed in km/h, mph, m/s, ft/s, knots and Mach. The Mach scale here assumes a fixed speed of sound of 343 m/s."
       },
       "time-unit-converter": {
         "name": "Time Unit Converter",
-        "description": "Free online Time Unit Converter — convert between time units instantly in your browser. No data is stored. Supports milliseconds, seconds, minutes, hours, days, weeks, months, and years."
+        "description": "Convert durations from nanoseconds to years. Calculations use fixed 30-day months and 365-day years."
       },
       "data-size-converter": {
         "name": "Data Size Converter",
-        "description": "Free online Data Size Converter — convert between data size units instantly in your browser. No data is stored. Supports bytes, KB, MB, GB, TB, PB, and binary units (KiB, MiB, GiB, TiB)."
+        "description": "Compare bits, bytes and decimal and binary storage units. One KB is 1,000 bytes and one KiB is 1,024 bytes."
       },
       "pressure-converter": {
         "name": "Pressure Converter",
-        "description": "Free online Pressure Converter — convert between pressure units instantly in your browser. No data is stored. Supports pascal, kilopascal, megapascal, bar, atmosphere, PSI, torr, and mmHg."
+        "description": "Convert pressure between pascals, bar, atmospheres, psi, torr and millimeters of mercury."
       },
       "energy-converter": {
         "name": "Energy Converter",
-        "description": "Free online Energy Converter — convert between energy units instantly in your browser. No data is stored. Supports joules, kilojoules, calories, kilocalories, watt-hours, kilowatt-hours, BTU, and electron volts."
+        "description": "Compare joules, watt-hours, thermochemical calories, international table BTU and electronvolts."
       },
       "power-converter": {
         "name": "Power Converter",
-        "description": "Free online Power Converter — convert between power units instantly in your browser. No data is stored. Supports watts, kilowatts, megawatts, horsepower, PS, BTU/h, and ft-lbs/s."
+        "description": "Convert watts, BTU per hour and foot-pounds per second. Compare mechanical horsepower (hp) and metric horsepower (PS)."
       },
       "frequency-converter": {
         "name": "Frequency Converter",
-        "description": "Free online Frequency Converter — convert between frequency units instantly in your browser. No data is stored. Supports Hz, kHz, MHz, GHz, THz, and RPM."
+        "description": "Convert frequency from hertz to terahertz or calculate revolutions per minute. One hertz equals 60 rpm for one cycle per revolution."
       },
       "angle-converter": {
         "name": "Angle Converter",
-        "description": "Free online Angle Converter — convert between angle units instantly in your browser. No data is stored. Supports degrees, radians, gradians, turns, arcminutes, and arcseconds."
+        "description": "Convert degrees, radians, gradians, turns, arcminutes and arcseconds. Copy the angle or export all units."
       },
       "force-converter": {
         "name": "Force Converter",
-        "description": "Free online Force Converter — convert between force units instantly in your browser. No data is stored. Supports newtons, kilonewtons, pounds-force, dynes, kilogram-force, and ounce-force."
+        "description": "Convert newtons, kilonewtons, dynes and units of force based on pounds, ounces or kilograms."
       },
       "fuel-economy-converter": {
         "name": "Fuel Economy Converter",
-        "description": "Free online Fuel Economy Converter — convert between fuel economy units instantly in your browser. No data is stored. Supports miles per gallon (US/UK), liters per 100 km, and kilometers per liter."
+        "description": "Convert fuel consumption in liters per 100 km to km per liter or miles per gallon. Choose US or Imperial gallons."
       },
       "currency-converter": {
         "name": "Currency Converter",
-        "description": "Free online Currency Converter — convert between currencies instantly in your browser. No data is stored. WARNING: Uses static approximate exchange rates, NOT live market data. Supports USD, EUR, GBP, JPY, CAD, AUD, CHF, CNY, INR, and BRL."
+        "description": "Explore how currency conversion works with fixed example rates for ten currencies. Current market rates may differ."
       },
       "number-formatter": {
         "name": "Number Formatter",

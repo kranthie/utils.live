@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "Chiffres significatifs",
+      "amount": "Valeur",
+      "from": "De",
+      "to": "Vers",
+      "swap": "Inverser les unités et conserver la valeur saisie",
+      "result": "Résultat",
+      "placeholder": "Saisir un nombre",
+      "unitView": "Convertisseur",
+      "equivalents": "Toutes les unités",
+      "choose": "Afficher le résultat en {unit}",
+      "copyUnit": "Copier la valeur en {unit}",
+      "rounded": "Arrondi",
+      "exampleRates": "Taux fournis à titre indicatif. Les taux réels varient. Évitez de prendre des décisions financières à partir de ces chiffres.",
+      "presets": "Paires courantes"
+    },
     "cssDemo": {
       "width": "Largeur",
       "fit": "Ajuster",

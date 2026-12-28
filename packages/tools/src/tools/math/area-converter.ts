@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
 const units = [
   "sqm",
@@ -14,13 +21,13 @@ const units = [
   "sqcm",
 ] as const;
 
-const toSqMeters: Record<string, number> = {
+const toSqMeters: Factors = {
   sqm: 1,
   sqkm: 1e6,
-  sqft: 0.092903,
-  sqyd: 0.836127,
-  sqmi: 2.59e6,
-  acre: 4046.86,
+  sqft: "0.09290304",
+  sqyd: "0.83612736",
+  sqmi: "2589988.110336",
+  acre: "4046.8564224",
   ha: 10000,
   sqin: 0.00064516,
   sqcm: 0.0001,
@@ -31,12 +38,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("sqm").describe("Source unit"),
   to: z.enum(units).default("sqft").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const areaConverter = defineTool({
@@ -44,7 +48,7 @@ export const areaConverter = defineTool({
     id: "math/area-converter",
     name: "Area Converter",
     description:
-      "Free online Area Converter — convert between area units instantly in your browser. No data is stored. Supports square meters, square feet, acres, hectares, square kilometers, square yards, square inches, and square centimeters.",
+      "Convert square units, acres and hectares. Copy individual areas or download the full table.",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -62,24 +66,23 @@ export const areaConverter = defineTool({
         title: "Square Meters to Square Feet",
         description: "Convert 100 square meters to square feet",
         input: "100",
-        output: "1076.3915051182416",
+        output: "1076.3910416709722308",
       },
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "sqm";
     const to = options?.to ?? "sqft";
-    const fromFactor = toSqMeters[from];
-    const toFactor = toSqMeters[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const sqMeters = value * fromFactor;
-    const result = sqMeters / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toSqMeters),
+      options?.digits
+    );
   },
 });

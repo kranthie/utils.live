@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "Algarismos significativos",
+      "amount": "Quantidade",
+      "from": "De",
+      "to": "Para",
+      "swap": "Trocar as unidades e manter o valor digitado",
+      "result": "Resultado",
+      "placeholder": "Digite um número",
+      "unitView": "Conversor",
+      "equivalents": "Todas as unidades",
+      "choose": "Mostrar resultado em {unit}",
+      "copyUnit": "Copiar valor em {unit}",
+      "rounded": "Arredondado",
+      "exampleRates": "Taxas ilustrativas. As taxas reais variam. Evite usar esses valores em decisões financeiras.",
+      "presets": "Pares comuns"
+    },
     "cssDemo": {
       "width": "Largura",
       "fit": "Ajustar",

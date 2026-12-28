@@ -1,18 +1,26 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
-const units = ["kg", "g", "mg", "lb", "oz", "ton", "st", "ug"] as const;
+const units = ["kg", "g", "mg", "lb", "oz", "ton", "st", "ug", "t"] as const;
 
-const toGrams: Record<string, number> = {
+const toGrams: Factors = {
   kg: 1000,
   g: 1,
   mg: 0.001,
-  lb: 453.592,
-  oz: 28.3495,
-  ton: 907185,
-  st: 6350.29,
+  lb: "453.59237",
+  oz: ["453.59237", 16],
+  ton: "907184.74",
+  st: "6350.29318",
   ug: 0.000001,
+  t: 1000000,
 };
 
 const inputSchema = z.object({
@@ -20,12 +28,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("kg").describe("Source unit"),
   to: z.enum(units).default("lb").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const weightConverter = defineTool({
@@ -33,7 +38,7 @@ export const weightConverter = defineTool({
     id: "math/weight-converter",
     name: "Weight Converter",
     description:
-      "Free online Weight Converter — convert between weight and mass units instantly in your browser. No data is stored. Supports kilograms, grams, milligrams, pounds, ounces, tons, stones, and micrograms.",
+      "Convert weights from micrograms to metric tons. Compare pounds, ounces, stones and US short tons side by side.",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -43,24 +48,23 @@ export const weightConverter = defineTool({
         title: "Kilograms to Pounds",
         description: "Convert 75 kg to pounds",
         input: "75",
-        output: "165.34683151378331",
+        output: "165.34669663865818554",
       },
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "kg";
     const to = options?.to ?? "lb";
-    const fromFactor = toGrams[from];
-    const toFactor = toGrams[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const grams = value * fromFactor;
-    const result = grams / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toGrams),
+      options?.digits
+    );
   },
 });

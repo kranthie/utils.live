@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
 const currencies = [
   "USD",
@@ -16,7 +22,7 @@ const currencies = [
 ] as const;
 
 // Placeholder rates (not live)
-const toUSD: Record<string, number> = {
+const toUSD: Factors = {
   USD: 1,
   EUR: 1.08,
   GBP: 1.27,
@@ -38,16 +44,12 @@ const optionsSchema = z.object({
   to: z.enum(currencies).default("EUR").describe("Target currency"),
 });
 
-const outputSchema = z.object({
-  output: z.string().describe("Converted value (placeholder rates - not live)"),
-});
-
 export const currencyConverter = defineTool({
   meta: {
     id: "math/currency-converter",
     name: "Currency Converter",
     description:
-      "Free online Currency Converter — convert between currencies instantly in your browser. No data is stored. WARNING: Uses static approximate exchange rates, NOT live market data. Supports USD, EUR, GBP, JPY, CAD, AUD, CHF, CNY, INR, and BRL.",
+      "Explore how currency conversion works with fixed example rates for ten currencies. Current market rates may differ.",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -63,21 +65,22 @@ export const currencyConverter = defineTool({
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "USD";
     const to = options?.to ?? "EUR";
-    const fromRate = toUSD[from];
-    const toRate = toUSD[to];
-    if (fromRate === undefined || toRate === undefined)
-      throw new Error("Unknown currency");
-    const usd = value * fromRate;
-    const result = usd / toRate;
+    const converted = measurement(
+      input.input,
+      currencies,
+      from,
+      to,
+      scale(toUSD),
+      "currency"
+    );
     return {
-      output: `${result.toFixed(2)}\n\n⚠ WARNING: This result uses static approximate exchange rates, NOT live market data. Actual rates may differ significantly. Do not use for financial decisions.`,
+      ...converted,
+      output: `${converted.output}\n\n⚠ WARNING: This result uses static approximate exchange rates, NOT live market data. Actual rates may differ significantly. Do not use for financial decisions.`,
     };
   },
 });

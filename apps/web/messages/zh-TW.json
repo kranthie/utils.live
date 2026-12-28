@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "有效數字",
+      "amount": "數值",
+      "from": "從",
+      "to": "到",
+      "swap": "交換單位並保留輸入值",
+      "result": "結果",
+      "placeholder": "輸入數字",
+      "unitView": "轉換器",
+      "equivalents": "所有單位",
+      "choose": "用 {unit} 顯示結果",
+      "copyUnit": "複製以 {unit} 為單位的數值",
+      "rounded": "已捨入",
+      "exampleRates": "匯率僅供示例。實際匯率可能變動，請勿依據這些數值做出財務決策。",
+      "presets": "常用組合"
+    },
     "cssDemo": {
       "width": "寬度",
       "fit": "符合",

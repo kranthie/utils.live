@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "유효 숫자",
+      "amount": "값",
+      "from": "변환 전",
+      "to": "변환 후",
+      "swap": "입력값을 유지하고 단위 바꾸기",
+      "result": "결과",
+      "placeholder": "숫자 입력",
+      "unitView": "변환기",
+      "equivalents": "모든 단위",
+      "choose": "결과를 {unit} 단위로 표시",
+      "copyUnit": "{unit} 단위의 값 복사",
+      "rounded": "반올림됨",
+      "exampleRates": "예시 환율입니다. 실제 환율은 변동됩니다. 재무 결정에 이 수치를 사용하지 마세요.",
+      "presets": "자주 쓰는 조합"
+    },
     "cssDemo": {
       "width": "너비",
       "fit": "맞춤",

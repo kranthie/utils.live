@@ -15,6 +15,7 @@ const cases: [string, readonly string[]][] = [
   ["api/curl-converter", ["curl"]],
   ["math/prime-factorization", ["primeWorkspace"]],
   ["css/gradient-generator", ["cssDemo"]],
+  ["math/data-size-converter", ["units"]],
   ["json/formatter", []],
 ];
 
