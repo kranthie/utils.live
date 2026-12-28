@@ -143,6 +143,15 @@
     }
   },
   "tools": {
+    "batch": {
+      "range": "{first}–{last} из {total}",
+      "list": "Список",
+      "copy": "Скопировать ID {index}",
+      "update": "Обновить результат",
+      "ready": "Используйте текущие настройки.",
+      "json": "Массив JSON",
+      "duplicates": "Повторы"
+    },
     "clock": {
       "values": "Значения",
       "now": "Сейчас",

@@ -85,3 +85,44 @@
     display: block;
   }
 }
+
+/* A short generated value should be readable without loading a code editor. */
+@media (min-width: 48rem) {
+  .workspace-panels.identifier-panels {
+    height: clamp(23rem, calc(100svh - 22rem), 29rem);
+  }
+  .workspace-panels.identifier-panels.short-fields {
+    height: clamp(20rem, calc(100svh - 26rem), 24rem);
+  }
+}
+@media (width < 48rem) {
+  .identifier-panels #panel-output:has(.id-values[data-single="true"]) {
+    height: 14.5rem;
+  }
+}
+.id-values {
+  @apply m-0 min-h-0 flex-1 list-none overflow-auto p-0;
+  scrollbar-gutter: stable;
+}
+.id-values > li {
+  @apply flex min-w-0 items-center gap-2 border-b py-1 pr-1 pl-3 last:border-0;
+}
+.id-value {
+  @apply min-w-0 flex-1;
+  container-type: inline-size;
+}
+.id-value code {
+  @apply text-foreground block font-mono break-all whitespace-pre-wrap select-all;
+  font-size: clamp(0.8125rem, 4.45cqw, 0.9375rem);
+}
+.id-values[data-single="true"] {
+  @apply flex flex-col gap-2 p-3 md:p-5;
+  scrollbar-gutter: auto;
+}
+.id-values[data-single="true"] > li {
+  @apply bg-accent/45 my-auto shrink-0 rounded-lg border px-2 py-5 text-center sm:px-3;
+}
+.id-values[data-single="true"] code {
+  font-size: clamp(0.8125rem, 4.42cqw, 1.25rem);
+  @apply font-medium;
+}

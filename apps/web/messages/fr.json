@@ -143,6 +143,15 @@
     }
   },
   "tools": {
+    "batch": {
+      "range": "{first}–{last} sur {total}",
+      "list": "Liste",
+      "copy": "Copier l’identifiant {index}",
+      "update": "Mettre à jour",
+      "ready": "Utilisez vos réglages actuels.",
+      "json": "Tableau JSON",
+      "duplicates": "Valeurs répétées"
+    },
     "clock": {
       "values": "Valeurs",
       "now": "Maintenant",

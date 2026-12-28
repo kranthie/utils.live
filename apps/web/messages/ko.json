@@ -143,6 +143,15 @@
     }
   },
   "tools": {
+    "batch": {
+      "range": "{total}개 중 {first}–{last}",
+      "list": "목록",
+      "copy": "ID {index} 복사",
+      "update": "결과 업데이트",
+      "ready": "현재 설정을 사용하세요.",
+      "json": "JSON 배열",
+      "duplicates": "중복된 값"
+    },
     "clock": {
       "values": "값",
       "now": "지금",

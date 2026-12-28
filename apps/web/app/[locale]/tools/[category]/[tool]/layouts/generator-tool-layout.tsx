@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useCallback, useMemo, useRef } from "react";
+import dynamic from "next/dynamic";
+import { Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { identifierValues } from "@/lib/tools/identifier-values";
+import { OutputChoices } from "@/components/editor/output-view";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { useTranslations } from "next-intl";
 import { ToolLayout } from "@/components/tools/tool-layout";
@@ -12,6 +17,10 @@ import { resultFormat } from "@/lib/tools/result-format";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
+
+const IdentifierList = dynamic(() =>
+  import("@/components/tools/identifier-list").then((m) => m.IdentifierList)
+);
 
 interface GeneratorToolLayoutProps {
   sample?: {
@@ -41,6 +50,7 @@ interface GeneratorToolLayoutProps {
 
 interface GeneratedArtifact {
   output: string;
+  values?: string[];
   barcode?: { upce: string; upca: string; checkDigit: number };
 }
 
@@ -64,6 +74,9 @@ export function GeneratorToolLayout({
   onExecuteReady,
 }: GeneratorToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
+  const batch = useTranslations("tools.batch");
+  const [idView, setIdView] = useState(0);
+  const identifiers = tool.category === "identifiers";
 
   const executeFormBasedTool = useCallback(
     async (
@@ -109,7 +122,10 @@ export function GeneratorToolLayout({
           },
         };
       }
-      return { output };
+      return {
+        output,
+        values: identifierValues(tool.id, output, structuredInput),
+      };
     },
     [tool.id]
   );
@@ -171,19 +187,26 @@ export function GeneratorToolLayout({
 
   const inputSchemaFormatted = inputSchema as unknown as FormattedSchema;
   const optionsSchemaFormatted = optionsSchema as unknown as FormattedSchema;
-
-  const artifact = resultFormat(tool.id, generatorInputValues);
-  const outputLanguage =
-    artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage;
-  const extension = artifact?.extension ?? ui.downloadFormat;
-  const download = useMemo(() => {
-    void result; // Recompute timestamp when a new result arrives.
-    return getToolDownload(
-      tool.name,
-      { ...ui, downloadFormat: extension },
-      outputLanguage
-    );
-  }, [tool.name, ui, outputLanguage, result, extension]);
+  // Hide irrelevant fields without discarding the values the user entered.
+  const idType = generatorInputValues.type ?? "uuid-v4";
+  const hidden =
+    tool.id === "identifiers/bulk-id-generator" &&
+    (idType === "uuid-v4" || idType === "uuid-v7")
+      ? "length"
+      : tool.id === "identifiers/uuid-v5-generator" &&
+          generatorInputValues.namespace !== "custom"
+        ? "customNamespace"
+        : undefined;
+  const fields = hidden
+    ? {
+        ...inputSchemaFormatted,
+        properties: Object.fromEntries(
+          Object.entries(inputSchemaFormatted.properties).filter(
+            ([name]) => name !== hidden
+          )
+        ),
+      }
+    : inputSchemaFormatted;
 
   const currentResult =
     !isExecuting &&
@@ -192,10 +215,45 @@ export function GeneratorToolLayout({
       ? result
       : null;
   const barcode = currentResult?.data?.barcode;
+  const ids = currentResult?.data?.values;
+  const json = ids && idView === 2;
+  // Changing views reformats the same run. Never regenerate random values
+  // or parse a numeric identifier as a JavaScript number.
+  const jsonOutput = useMemo(
+    () => (json ? JSON.stringify(ids, null, 2) : undefined),
+    [ids, json]
+  );
+  const artifact = resultFormat(tool.id, generatorInputValues);
+  const outputLanguage = json
+    ? "json"
+    : (artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage);
+  const extension = artifact?.extension ?? ui.downloadFormat;
+  const download = useMemo(() => {
+    void result;
+    return getToolDownload(
+      tool.name,
+      { ...ui, downloadFormat: extension },
+      outputLanguage
+    );
+  }, [tool.name, ui, outputLanguage, result, extension]);
+  const readyToRun =
+    !currentResult &&
+    (result ||
+      Object.keys(generatorInputValues).length > 0 ||
+      Object.keys(options).length > 0);
 
   return (
     <>
-      <div className="workspace-panels">
+      <div
+        className={
+          identifiers
+            ? "workspace-panels identifier-panels" +
+              (Object.keys(fields.properties).length <= 2
+                ? " short-fields"
+                : "")
+            : "workspace-panels"
+        }
+      >
         <ToolLayout
           tool={{
             id: tool.id,
@@ -211,7 +269,7 @@ export function GeneratorToolLayout({
           isImage={ui.outputRenderer === "image"}
         >
           <FormPanel
-            inputSchema={inputSchemaFormatted}
+            inputSchema={fields}
             optionsSchema={optionsSchemaFormatted}
             inputValues={generatorInputValues}
             optionValues={options}
@@ -231,7 +289,19 @@ export function GeneratorToolLayout({
           <OutputPanel
             toolId={tool.id}
             empty={
-              sample && onLoadSample ? (
+              readyToRun ? (
+                <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 overflow-auto p-3 text-center text-sm">
+                  <p>{batch("ready")}</p>
+                  <Button
+                    type="button"
+                    onClick={stableExecute}
+                    disabled={isExecuting}
+                  >
+                    <Play aria-hidden />
+                    {batch("update")}
+                  </Button>
+                </div>
+              ) : sample && onLoadSample ? (
                 <ExamplePrompt
                   title={sample.title}
                   description={sample.description}
@@ -241,10 +311,30 @@ export function GeneratorToolLayout({
                 />
               ) : undefined
             }
+            viewSwitcher={
+              ids && (
+                <OutputChoices
+                  choices={[batch("list"), t("textView"), batch("json")]}
+                  active={idView}
+                  onSelect={setIdView}
+                />
+              )
+            }
+            interactiveView={
+              ids &&
+              idView === 0 && <IdentifierList key={ids.length} values={ids} />
+            }
             result={
               currentResult && {
                 ...currentResult,
-                data: currentResult.data?.output,
+                data: jsonOutput ?? currentResult.data?.output,
+                metadata:
+                  jsonOutput && currentResult.metadata
+                    ? {
+                        ...currentResult.metadata,
+                        outputSize: new TextEncoder().encode(jsonOutput).length,
+                      }
+                    : currentResult.metadata,
               }
             }
             rendererType={ui.outputRenderer}

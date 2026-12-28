@@ -143,6 +143,15 @@
     }
   },
   "tools": {
+    "batch": {
+      "range": "第 {first}–{last} 項，共 {total} 項",
+      "list": "清單",
+      "copy": "複製第 {index} 個 ID",
+      "update": "更新結果",
+      "ready": "使用目前設定。",
+      "json": "JSON 陣列",
+      "duplicates": "重複值"
+    },
     "clock": {
       "values": "值",
       "now": "現在",
