@@ -12,6 +12,7 @@ import {
   FieldPanel,
   FormPanel,
 } from "@/components/tools/generator-options-panel";
+import { analysisFor } from "@/lib/tools/image-workspace";
 import { useCsvColumns } from "@/hooks/use-csv-columns";
 import { useHydrated } from "@/hooks/use-hydrated";
 import type {
@@ -35,6 +36,9 @@ import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
 
+const PictureInputs = dynamic(() =>
+  import("@/components/tools/picture-inputs").then((m) => m.PictureInputs)
+);
 const ColorInputs = dynamic(() =>
   import("@/components/tools/color-inputs").then((m) => m.ColorInputs)
 );
@@ -77,6 +81,7 @@ interface StandardToolLayoutProps {
   tool: ToolMeta;
   ui: ToolUIConfig;
   options: Record<string, unknown>;
+  onOptionsChange: (values: Record<string, unknown>) => void;
   inputLabel: string;
   outputLabel: string;
   exampleInput?: string;
@@ -104,6 +109,7 @@ export function StandardToolLayout({
   tool,
   ui,
   options: settings,
+  onOptionsChange,
   inputLabel,
   outputLabel,
   exampleInput,
@@ -125,9 +131,14 @@ export function StandardToolLayout({
     [structuredInput, input]
   );
   const color = tool.category === "color";
+  const picture =
+    tool.category === "image" && tool.id !== "image/base64-to-image";
+  const picker = tool.id === "image/color-picker-from-image";
+  const pictures = useTranslations("tools.picture");
+  const [fileRevision, setFileRevision] = useState(0);
   const palette = useTranslations("tools.palette");
   const form =
-    (color || structuredInput) &&
+    (picture || color || structuredInput) &&
     !sourceMode &&
     (!structuredInput || values !== null);
   const missing =
@@ -140,7 +151,7 @@ export function StandardToolLayout({
         return false;
       const value = values[key];
       return (
-        (color && typeof value === "string" && !value.trim()) ||
+        ((color || picture) && typeof value === "string" && !value.trim()) ||
         value === undefined ||
         (Array.isArray(value) && !value.length) ||
         (value === "" &&
@@ -150,7 +161,7 @@ export function StandardToolLayout({
             )))
       );
     });
-  const modeSwitch = (color || structuredInput) && (
+  const modeSwitch = (picture || color || structuredInput) && (
     <div className="form-toggle" role="group" aria-label={inputLabel}>
       <button
         type="button"
@@ -164,7 +175,11 @@ export function StandardToolLayout({
           setSourceMode(false);
         }}
       >
-        {color ? palette("color") : fields("fields")}
+        {picture
+          ? pictures("image")
+          : color
+            ? palette("color")
+            : fields("fields")}
       </button>
       <button
         type="button"
@@ -261,6 +276,7 @@ export function StandardToolLayout({
         !/^\[\s*\]$/.test(data.output);
       return {
         ...presentStandardResult(data, tool.id),
+        analysis: analysisFor(tool.id, data),
         commandOneLine:
           tool.id === "network/curl-builder" &&
           typeof data.commandOneLine === "string"
@@ -335,6 +351,7 @@ export function StandardToolLayout({
 
   const stableReset = useCallback(() => {
     setInput("");
+    setFileRevision((n) => n + 1);
     resetRef.current();
   }, []);
 
@@ -533,9 +550,50 @@ export function StandardToolLayout({
           outputLabel={outputLabel}
           isGenerator={form}
           isImage={ui.outputRenderer === "image"}
-          interactiveOutput={color || (hasViews && interactive)}
+          interactiveOutput={picture || color || (hasViews && interactive)}
         >
-          {color && form ? (
+          {picture && form ? (
+            <FieldPanel
+              modeSwitch={modeSwitch}
+              onLoadSample={onLoadSample}
+              hasChanges={input.length > 0}
+              onReset={stableReset}
+            >
+              <PictureInputs
+                key={String(exampleInputSeq) + "-" + fileRevision}
+                source={input}
+                values={values}
+                onChange={handleInputChange}
+                types={ui.acceptedFileTypes}
+                limit={ui.maxFileSize}
+                disabled={!ready}
+                crop={
+                  tool.id === "image/image-cropper"
+                    ? {
+                        region: {
+                          x: Number(options.x ?? 0),
+                          y: Number(options.y ?? 0),
+                          width: Number(options.width ?? 100),
+                          height: Number(options.height ?? 100),
+                        },
+                        select: (next) =>
+                          onOptionsChange({ ...options, ...next }),
+                      }
+                    : undefined
+                }
+                point={
+                  picker
+                    ? { x: Number(options.x ?? 0), y: Number(options.y ?? 0) }
+                    : undefined
+                }
+                onPick={
+                  picker
+                    ? ({ x, y }) => onOptionsChange({ ...options, x, y })
+                    : undefined
+                }
+              />
+            </FieldPanel>
+          ) : color && form ? (
             <FieldPanel
               modeSwitch={modeSwitch}
               onLoadSample={onLoadSample}
@@ -579,7 +637,7 @@ export function StandardToolLayout({
               onLoadSample={onLoadSample}
               sampleRevision={exampleInputSeq}
               clearOnFileSelection={tool.id === "image/exif-remover"}
-              fileAsDataUrl={tool.category === "image" && !structuredInput}
+              fileAsDataUrl={picture && !structuredInput}
               allowFileUpload={
                 ui.allowFileUpload &&
                 !(tool.category === "image" && structuredInput)
@@ -592,6 +650,7 @@ export function StandardToolLayout({
             />
           )}
           <OutputPanel
+            analysis={current?.success ? run?.data?.analysis : undefined}
             toolId={tool.id}
             empty={
               missing ? (

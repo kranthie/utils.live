@@ -128,7 +128,19 @@ export function workspaceFormats(
   if (id === "markdown/to-html") ui.outputRenderer = "html";
   if (id === "csv/to-markdown" || id === "api/openapi-viewer")
     ui.outputRenderer = "markdown";
-  if (id === "svg/svg-to-png" || id === "svg/svg-to-jpg")
+  if (
+    [
+      "image/image-to-base64",
+      "image/image-to-data-url",
+      "image/aspect-ratio-calculator",
+    ].includes(id)
+  )
+    ui.outputRenderer = "code";
+  if (
+    id === "svg/svg-to-png" ||
+    id === "svg/svg-to-jpg" ||
+    id === "image/image-diff"
+  )
     ui.outputRenderer = "image";
   if (category === "markdown" && output[id] === "plaintext")
     ui.outputRenderer = "code";

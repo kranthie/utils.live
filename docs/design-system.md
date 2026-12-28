@@ -69,3 +69,11 @@ Run the relevant tests in [e2e](../apps/web/e2e), then build the static export a
 A color belongs in an editable field beside a swatch. Offer the [same parser](../packages/tools/src/tools/color/color-utils.ts) to the tool and controls, preserve incomplete text, and round only for presentation. Keep a keyboard path through presets and channels. For paired colors provide independent fields and a swap action. Keep the source text or JSON in reach.
 
 For results, pair each value with its own copy button. Keep the complete report as a second view and the default download. Render palettes in order, including repeated stops. Only paint validated values and generated gradients. Compare unrounded contrast against each threshold and label the outcome in text outside the preview colors.
+
+## Image workspaces
+
+Start with an [image field](../apps/web/components/tools/picture-inputs.tsx) for each source. Keep the file picker, drop target and keyboard paste in the same region. Preview only local data. For text input such as a Base64 decoder, keep the text editor and read text files as text. When a new file is selected, invalidate any download from the previous run.
+
+Show the output’s pixel dimensions, format and actual byte size next to the download. Compare and zoom change only the view. Position measurements and labels outside the exported image. Multi-image results should expose each image and a single download for the set. Keep the source available separately.
+
+For color sampling use coordinates in the original image. Map the pointer through the onscreen image bounds, offer arrow keys for precise movement and keep the selected coordinates visible. Pair visualizations with copyable measurements and the complete report.

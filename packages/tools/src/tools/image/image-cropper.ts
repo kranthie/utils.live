@@ -15,10 +15,10 @@ const inputSchema = z.object({
   input: z.string().describe("Image data as base64 or data URL"),
 });
 const optionsSchema = z.object({
-  x: z.number().min(0).default(0).describe("Crop X offset"),
-  y: z.number().min(0).default(0).describe("Crop Y offset"),
-  width: z.number().min(1).default(100).describe("Crop width"),
-  height: z.number().min(1).default(100).describe("Crop height"),
+  x: z.number().int().min(0).default(0).describe("Crop X offset"),
+  y: z.number().int().min(0).default(0).describe("Crop Y offset"),
+  width: z.number().int().min(1).default(100).describe("Crop width"),
+  height: z.number().int().min(1).default(100).describe("Crop height"),
 });
 const outputSchema = z.object({
   output: z.string().describe("Cropped image as data URL"),
@@ -33,14 +33,18 @@ async function execute(
   const dataUrl = ensureDataUrl(input.input);
   const sx = options?.x ?? 0;
   const sy = options?.y ?? 0;
-  const sw = options?.width ?? 100;
-  const sh = options?.height ?? 100;
 
   if (!isCanvasAvailable()) {
     return { output: dataUrl };
   }
 
-  const { image } = await loadImage(dataUrl);
+  const { image, width, height } = await loadImage(dataUrl);
+  if (sx >= width || sy >= height)
+    throw new Error(
+      "The starting pixel is outside the image. Choose a position inside the image."
+    );
+  const sw = Math.min(options?.width ?? 100, width - sx);
+  const sh = Math.min(options?.height ?? 100, height - sy);
   const canvas = createCanvas(sw, sh);
   const ctx = getContext(canvas);
 

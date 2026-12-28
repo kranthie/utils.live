@@ -5,6 +5,7 @@ import { ArrowUp, BookOpen, Code2, Play, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Image from "next/image";
 import { CodeSnippet } from "@/components/shared/code-snippet";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { toolIntro } from "@/lib/tools/tool-intro";
@@ -45,6 +46,7 @@ function exampleLanguage(
 
 export const ToolDocumentation = memo(function ToolDocumentation({
   name,
+  category,
   description,
   examples = [],
   onLoadExample,
@@ -102,6 +104,21 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                 typeof example.input === "string"
                   ? example.input
                   : JSON.stringify(example.input, null, 2);
+              // Only small raster fixtures from the catalog are rendered here.
+              const images =
+                category === "image"
+                  ? (typeof example.input === "string"
+                      ? [example.input]
+                      : [example.input.input1, example.input.input2]
+                    ).filter(
+                      (v): v is string =>
+                        typeof v === "string" &&
+                        v.length < 12000 &&
+                        /^data:image\/(?:jpeg|png|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(
+                          v
+                        )
+                    )
+                  : [];
               return (
                 <TabsContent
                   key={i}
@@ -143,7 +160,40 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                               inputLanguage
                             )
                       }
-                    />
+                    >
+                      {images.length > 0 ? (
+                        <div className="px-3 py-2">
+                          <div className="flex gap-3">
+                            {images.map((src, index) => (
+                              <span
+                                className="bg-muted relative h-24 min-w-0 flex-1 rounded-md"
+                                key={index}
+                              >
+                                <Image
+                                  unoptimized
+                                  src={src}
+                                  alt={t("input") + " " + (index + 1)}
+                                  fill
+                                  style={{ objectFit: "contain" }}
+                                />
+                              </span>
+                            ))}
+                          </div>
+                          <details className="mt-2">
+                            <summary className="text-muted-foreground cursor-pointer py-2 font-mono text-xs">
+                              Base64
+                            </summary>
+                            <pre
+                              tabIndex={0}
+                              aria-label={t("input")}
+                              className="max-h-52"
+                            >
+                              <code>{input}</code>
+                            </pre>
+                          </details>
+                        </div>
+                      ) : undefined}
+                    </CodeSnippet>
                     <CodeSnippet
                       label={t("output")}
                       value={example.output}

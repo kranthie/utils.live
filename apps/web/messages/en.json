@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "Drag to crop. Use arrows to move, Shift + arrows to resize.",
+      "full": "Full image"
+    },
+    "picture": {
+      "image": "Image",
+      "choose": "Choose image",
+      "drop": "Drop or paste an image here",
+      "original": "Original",
+      "second": "Second image",
+      "compare": "Compare",
+      "fit": "Fit",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "invalid": "Choose a supported image file.",
+      "limit": "File limit {size}",
+      "pick": "Select a pixel on the image or use the arrow keys.",
+      "changed": "{count} of {total} pixels differ",
+      "similar": "{percent}% similar",
+      "tile": "Tile {row}, {col}"
+    },
     "palette": {
       "color": "Color",
       "name": "CSS color name",
@@ -2844,7 +2865,7 @@
       },
       "image-splitter": {
         "name": "Image Splitter",
-        "description": "Free online image splitter — divide images into a grid of equal tiles by rows and columns instantly in your browser. No data is stored. Outputs individual tile images as data URLs."
+        "description": "Free online image splitter — divide an image into rows and columns without losing edge pixels. Download individual PNG tiles or a ZIP archive, all in your browser."
       },
       "grayscale": {
         "name": "Grayscale",
@@ -2904,11 +2925,11 @@
       },
       "dominant-colors": {
         "name": "Dominant Colors",
-        "description": "Free online dominant color extractor — analyze images and extract the top colors using k-means clustering instantly in your browser. No data is stored. Returns HEX values with percentage weights."
+        "description": "Free online dominant color extractor — analyze images and extract the most frequent colors instantly in your browser. No data is stored. Returns HEX values with percentage weights."
       },
       "image-histogram": {
         "name": "Image Histogram",
-        "description": "Free online image histogram analyzer — visualize the distribution of red, green, blue, and luminance channels in images instantly in your browser. No data is stored. Generates SVG histogram charts."
+        "description": "Free online image histogram analyzer — visualize the distribution of red, green, blue, and luminance channels in images instantly in your browser. No data is stored. Includes per-channel statistics and color intensity counts."
       },
       "image-diff": {
         "name": "Image Diff",

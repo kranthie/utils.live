@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "ドラッグして範囲を選択。矢印で移動、Shift + 矢印でサイズ変更。",
+      "full": "画像全体"
+    },
+    "picture": {
+      "image": "画像",
+      "choose": "画像を選択",
+      "drop": "ここに画像をドロップまたは貼り付け",
+      "original": "元画像",
+      "second": "2 枚目の画像",
+      "compare": "比較",
+      "fit": "全体表示",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "invalid": "対応する画像を選択してください。",
+      "limit": "上限 {size}",
+      "pick": "画像上または矢印キーでピクセルを選択します。",
+      "changed": "全 {total} ピクセル中 {count} が異なります",
+      "similar": "一致率 {percent}%",
+      "tile": "タイル {row}, {col}"
+    },
     "palette": {
       "color": "色",
       "name": "CSS の色名",

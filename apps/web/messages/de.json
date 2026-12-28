@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "Zum Zuschneiden ziehen. Mit Pfeilen verschieben, mit Umschalt + Pfeilen die Größe ändern.",
+      "full": "Ganzes Bild"
+    },
+    "picture": {
+      "image": "Bild",
+      "choose": "Bild auswählen",
+      "drop": "Bild ablegen oder einfügen",
+      "original": "Original",
+      "second": "Zweites Bild",
+      "compare": "Vergleichen",
+      "fit": "Einpassen",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "invalid": "Unterstützte Bilddatei wählen.",
+      "limit": "Dateilimit {size}",
+      "pick": "Pixel im Bild oder mit den Pfeiltasten auswählen.",
+      "changed": "{count} von {total} Pixeln unterscheiden sich",
+      "similar": "{percent}% ähnlich",
+      "tile": "Kachel {row}, {col}"
+    },
     "palette": {
       "color": "Farbe",
       "name": "CSS-Farbname",

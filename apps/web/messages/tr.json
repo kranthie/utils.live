@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "Kırpmak için sürükleyin. Oklarla taşıyın, Shift + oklarla boyutlandırın.",
+      "full": "Tüm görsel"
+    },
+    "picture": {
+      "image": "Görsel",
+      "choose": "Görsel seç",
+      "drop": "Görseli buraya bırakın veya yapıştırın",
+      "original": "Asıl",
+      "second": "İkinci görsel",
+      "compare": "Karşılaştır",
+      "fit": "Sığdır",
+      "zoomIn": "Büyüt",
+      "zoomOut": "Küçült",
+      "invalid": "Desteklenen bir görsel seçin.",
+      "limit": "Dosya sınırı {size}",
+      "pick": "Görselden veya ok tuşlarıyla bir piksel seçin.",
+      "changed": "{total} pikselden {count} tanesi farklı",
+      "similar": "%{percent} benzer",
+      "tile": "Parça {row}, {col}"
+    },
     "palette": {
       "color": "Renk",
       "name": "CSS renk adı",

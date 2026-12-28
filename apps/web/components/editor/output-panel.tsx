@@ -1,5 +1,7 @@
 "use client";
 
+import { imageReports, type ImageAnalysis } from "@/lib/tools/image-workspace";
+
 import type { ValidationOutcome } from "@/lib/tools/standard-result";
 import { OutputView } from "./output-view";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
@@ -98,6 +100,19 @@ const MermaidRenderer = dynamic(
   { loading: () => <LoadingSpinner label="Loading diagram..." />, ssr: false }
 );
 
+const ImageTiles = dynamic(
+  () =>
+    import("@/components/renderers/image-preview").then((m) => m.ImageTiles),
+  { ssr: false }
+);
+const PictureReport = dynamic(
+  () =>
+    import("@/components/renderers/picture-report").then(
+      (m) => m.PictureReport
+    ),
+  { ssr: false }
+);
+
 const ImagePreview = dynamic(
   () =>
     import("@/components/renderers/image-preview").then(
@@ -131,6 +146,7 @@ export type OutputRendererType =
 
 interface ToolResult<T> {
   sourceInput?: string;
+  sourceOptions?: Record<string, unknown>;
   success: boolean;
   data?: T | undefined;
   validation?: ValidationOutcome | undefined;
@@ -179,6 +195,7 @@ interface ImageOutput {
 
 interface OutputPanelProps {
   toolId?: string;
+  analysis?: ImageAnalysis;
   empty?: ReactNode;
   /** Switching presentation keeps the original report available for copy and download. */
   viewSwitcher?: ReactNode;
@@ -233,6 +250,7 @@ interface OutputPanelProps {
 
 export function OutputPanel({
   toolId,
+  analysis,
   empty,
   viewSwitcher,
   interactiveView,
@@ -260,10 +278,14 @@ export function OutputPanel({
     t("title"),
     true
   );
+  const pictureReport = !!toolId && imageReports.includes(toolId);
+  const tiles = toolId === "image/image-splitter";
   const colors = rendererType === "color" || rendererType === "color-palette";
   const hasPreview =
     !viewSwitcher &&
-    (colors ||
+    (pictureReport ||
+      tiles ||
+      colors ||
       ["html", "markdown", "diagram", "json-tree"].includes(rendererType));
   const showSource = hasPreview && source;
   // Get string representation for copy/download
@@ -283,7 +305,9 @@ export function OutputPanel({
       ? result.data
       : (result?.data as ImageOutput | undefined)?.src;
   const hasImage =
-    rendererType === "image" && !!imageSource?.startsWith("data:image/");
+    rendererType === "image" &&
+    !tiles &&
+    !!imageSource?.startsWith("data:image/");
 
   // Check if output is copyable/downloadable based on renderer type
   const canCopyDownload = useMemo(() => {
@@ -445,6 +469,21 @@ export function OutputPanel({
           readOnly
         />
       );
+    if (pictureReport)
+      return (
+        <PictureReport
+          toolId={toolId}
+          report={outputValue}
+          analysis={analysis}
+        />
+      );
+    if (tiles)
+      return (
+        <ImageTiles
+          report={outputValue}
+          columns={Number(result.sourceOptions?.cols ?? 2)}
+        />
+      );
     // Render based on type
     switch (rendererType) {
       case "code":
@@ -539,17 +578,24 @@ export function OutputPanel({
           );
         const imageData = result.data as ImageOutput | string;
         const src = typeof imageData === "string" ? imageData : imageData.src;
-        const alt = typeof imageData === "string" ? "Output" : imageData.alt;
-        const fileName =
-          typeof imageData === "string" ? "image" : imageData.fileName;
+        const alt =
+          typeof imageData === "string"
+            ? t("title")
+            : (imageData.alt ?? t("title"));
+        const fileName = toolId?.split("/")[1] ?? "image";
         return (
           <ImagePreview
             src={src}
             alt={alt}
             fileName={fileName}
-            showToolbar
-            interactive
-            className="h-full"
+            analysis={analysis}
+            before={
+              analysis?.original ??
+              (toolId?.startsWith("image/") &&
+              toolId !== "image/base64-to-image"
+                ? result.sourceInput
+                : undefined)
+            }
           />
         );
       }
@@ -594,7 +640,8 @@ export function OutputPanel({
           {renderStatus()}
         </div>
         <div className="editor-header-actions">
-          {canCopyDownload && outputValue && (
+          {(hasImage || (fullscreen && !hasPreview)) && toggle}
+          {canCopyDownload && outputValue && (!tiles || showSource) && (
             <>
               <DownloadButton
                 content={outputValue}
@@ -629,7 +676,9 @@ export function OutputPanel({
               ? shell("treeView")
               : shell("previewLabel")
           }
-          second={colors ? shell("reportView") : shell("sourceLabel")}
+          second={
+            colors || pictureReport ? shell("reportView") : shell("sourceLabel")
+          }
           active={source}
           onSelect={setSource}
           detail={
@@ -662,7 +711,7 @@ export function OutputPanel({
       {/* Content */}
       <div className="editor-content">{renderContent()}</div>
       {!interactiveView &&
-        (rendererType === "code" || showSource) &&
+        ((rendererType === "code" && !pictureReport) || showSource) &&
         canCopyDownload && (
           <EditorMetrics
             value={outputValue}

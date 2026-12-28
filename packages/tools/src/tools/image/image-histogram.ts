@@ -13,6 +13,7 @@ const inputSchema = z.object({
 });
 const outputSchema = z.object({
   output: z.string().describe("Image histogram data as text report"),
+  bins: z.array(z.tuple([z.number(), z.number(), z.number()])).optional(),
 });
 
 async function execute(
@@ -121,7 +122,12 @@ async function execute(
     );
   }
 
-  return { output: lines.join("\n") };
+  return {
+    output: lines.join("\n"),
+    bins: redBins.map(
+      (r, i) => [r, greenBins[i]!, blueBins[i]!] as [number, number, number]
+    ),
+  };
 }
 
 export const imageHistogram = defineTool({
@@ -129,7 +135,7 @@ export const imageHistogram = defineTool({
     id: "image/image-histogram",
     name: "Image Histogram",
     description:
-      "Free online image histogram analyzer — visualize the distribution of red, green, blue, and luminance channels in images instantly in your browser. No data is stored. Generates SVG histogram charts.",
+      "Free online image histogram analyzer — visualize the distribution of red, green, blue, and luminance channels in images instantly in your browser. No data is stored. Includes per-channel statistics and color intensity counts.",
     category: "image",
     subgroup: "Analysis",
     tier: ToolTier.CLIENT,

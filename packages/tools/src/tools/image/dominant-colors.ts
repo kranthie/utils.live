@@ -24,7 +24,7 @@ const outputSchema = z.object({
 });
 
 /**
- * Simple median-cut color quantization.
+ * Quantize visible pixels into color buckets.
  * Samples pixels and finds the N most dominant colors.
  */
 function extractDominantColors(
@@ -44,9 +44,9 @@ function extractDominantColors(
     if (a < 128) continue; // Skip transparent pixels
     // Quantize to reduce color space (group similar colors)
     colors.push([
-      Math.round(r / 16) * 16,
-      Math.round(g / 16) * 16,
-      Math.round(b / 16) * 16,
+      Math.min(255, Math.round(r / 16) * 16),
+      Math.min(255, Math.round(g / 16) * 16),
+      Math.min(255, Math.round(b / 16) * 16),
     ]);
   }
 
@@ -106,6 +106,10 @@ async function execute(
   const imageData = ctx.getImageData(0, 0, width, height);
   const colors = extractDominantColors(imageData.data, width * height, count);
 
+  if (!colors.length)
+    throw new Error(
+      "No visible colors found. Select an image with opaque pixels."
+    );
   const lines: string[] = [
     "Dominant Colors",
     "===============",
@@ -129,7 +133,7 @@ export const dominantColors = defineTool({
     id: "image/dominant-colors",
     name: "Dominant Colors",
     description:
-      "Free online dominant color extractor — analyze images and extract the top colors using k-means clustering instantly in your browser. No data is stored. Returns HEX values with percentage weights.",
+      "Free online dominant color extractor — analyze images and extract the most frequent colors instantly in your browser. No data is stored. Returns HEX values with percentage weights.",
     category: "image",
     subgroup: "Analysis",
     tier: ToolTier.CLIENT,

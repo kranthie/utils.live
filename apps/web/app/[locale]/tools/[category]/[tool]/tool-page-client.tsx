@@ -807,6 +807,7 @@ function ToolPageBody({
         )}
         {variant === "standard" && !prime && (
           <StandardToolLayout
+            onOptionsChange={handleOptionsChange}
             structuredInput={structuredInput}
             inputSchema={inputSchema}
             tool={tool}
@@ -869,10 +870,7 @@ function ToolPageBody({
         inputLanguage={ui.inputLanguage}
         outputLanguage={ui.outputLanguage}
         acceptedFileTypes={
-          ui.allowFileUpload &&
-          !prime &&
-          variant !== "generator" &&
-          !(tool.category === "image" && structuredInput)
+          ui.allowFileUpload && !prime && variant !== "generator"
             ? ui.acceptedFileTypes
             : undefined
         }

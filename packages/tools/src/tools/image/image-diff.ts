@@ -28,6 +28,8 @@ const optionsSchema = z.object({
 const outputSchema = z.object({
   original: z.string().describe("First image data URL"),
   modified: z.string().describe("Diff visualization as data URL"),
+  changedPixels: z.number().int().optional(),
+  totalPixels: z.number().int().optional(),
 });
 
 async function execute(
@@ -51,6 +53,16 @@ async function execute(
   // Use the larger dimensions
   const width = Math.max(img1.width, img2.width);
   const height = Math.max(img1.height, img2.height);
+  // Two very differently shaped inputs can require a much larger rectangle
+  // than either image. Avoid allocating three oversized RGBA canvas buffers.
+  if (
+    width * height > 16777216 &&
+    width * height > 2 * (img1.width * img1.height + img2.width * img2.height)
+  ) {
+    throw new Error(
+      "The combined canvas is too large for these aspect ratios. Resize the images before comparing."
+    );
+  }
 
   // Draw both images to canvases
   const canvas1 = createCanvas(width, height);
@@ -76,42 +88,33 @@ async function execute(
     const gDiff = Math.abs(data1.data[i + 1]! - data2.data[i + 1]!);
     const bDiff = Math.abs(data1.data[i + 2]! - data2.data[i + 2]!);
 
-    const maxDiff = Math.max(rDiff, gDiff, bDiff);
+    const aDiff = Math.abs(data1.data[i + 3]! - data2.data[i + 3]!);
+    const maxDiff = Math.max(rDiff, gDiff, bDiff, aDiff);
 
     if (maxDiff > threshold) {
       // Highlight difference in red
       diffData.data[i] = 255;
       diffData.data[i + 1] = 0;
       diffData.data[i + 2] = 0;
-      diffData.data[i + 3] = Math.min(255, maxDiff * 3);
+      diffData.data[i + 3] = 255;
       diffPixels++;
     } else {
       // Show original pixel dimmed
       diffData.data[i] = data1.data[i]!;
       diffData.data[i + 1] = data1.data[i + 1]!;
       diffData.data[i + 2] = data1.data[i + 2]!;
-      diffData.data[i + 3] = 128;
+      diffData.data[i + 3] = Math.round(data1.data[i + 3]! * 0.5);
     }
   }
 
   diffCtx.putImageData(diffData, 0, 0);
 
-  const similarity = ((1 - diffPixels / totalPixels) * 100).toFixed(2);
-
-  // Draw similarity text on the diff image
-  diffCtx.globalAlpha = 1;
-  diffCtx.fillStyle = "#ffffff";
-  diffCtx.strokeStyle = "#000000";
-  diffCtx.lineWidth = 2;
-  diffCtx.font = "bold 14px sans-serif";
-  const text = `${similarity}% similar | ${diffPixels} pixels differ`;
-  diffCtx.strokeText(text, 5, 18);
-  diffCtx.fillText(text, 5, 18);
-
+  // Present counts beside the image. An annotation would paint over the
+  // pixels the user is trying to inspect, especially in icons and small crops.
   const original = await canvasToDataUrl(canvas1, "image/png");
   const modified = await canvasToDataUrl(diffCanvas, "image/png");
 
-  return { original, modified };
+  return { original, modified, changedPixels: diffPixels, totalPixels };
 }
 
 export const imageDiff = defineTool({

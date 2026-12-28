@@ -1,13 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { sampleMetadataJpeg } from "../../../packages/tools/src/tools/image/sample-images";
-import { inputEditor } from "./input-editor";
 
 test("downloads a metadata-cleaned progressive JPEG with the original pixels", async ({
   page,
 }) => {
   await page.goto("/en/tools/image/exif-remover");
-  await expect(inputEditor(page)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Choose image/ })
+  ).toBeEnabled();
   const upload = page.locator('input[type="file"]');
   const source = Buffer.from(sampleMetadataJpeg.split(",")[1]!, "base64");
   await upload.setInputFiles({
@@ -74,7 +75,9 @@ test("keeps the download reachable on a narrow phone screen", async ({
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/en/tools/image/exif-remover");
-  await expect(inputEditor(page)).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Choose image/ })
+  ).toBeEnabled();
   await page.locator('input[type="file"]').setInputFiles({
     name: "photo.jpg",
     mimeType: "image/jpeg",

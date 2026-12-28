@@ -143,6 +143,27 @@
     }
   },
   "tools": {
+    "crop": {
+      "hint": "Arrastra para recortar. Usa flechas para mover y Mayús + flechas para ajustar el tamaño.",
+      "full": "Imagen completa"
+    },
+    "picture": {
+      "image": "Imagen",
+      "choose": "Elegir imagen",
+      "drop": "Suelta o pega una imagen aquí",
+      "original": "Original",
+      "second": "Segunda imagen",
+      "compare": "Comparar",
+      "fit": "Ajustar",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "invalid": "Elige un formato de imagen compatible.",
+      "limit": "Límite de {size}",
+      "pick": "Elige un píxel en la imagen o con las flechas.",
+      "changed": "Difieren {count} de {total} píxeles",
+      "similar": "{percent}% de similitud",
+      "tile": "Mosaico {row}, {col}"
+    },
     "palette": {
       "color": "Color",
       "name": "Nombre CSS del color",
