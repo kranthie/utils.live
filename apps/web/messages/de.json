@@ -639,6 +639,13 @@
     }
   },
   "editor": {
+    "recovery": {
+      "tool": "Tool nicht verfügbar. Kopiere deine Eingabe für einen neuen Tab.",
+      "editor": "Einfacher Texteditor aktiv.",
+      "view": "Vorschau nicht verfügbar. Der Quelltext wird angezeigt.",
+      "page": "Einige Dateien konnten nicht geladen werden.",
+      "open": "Neuen Tab öffnen"
+    },
     "preview": {
       "expand": "Ergebnis vergrößern",
       "exit": "Vollbildansicht schließen",

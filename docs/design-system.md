@@ -103,3 +103,9 @@ Keep timestamp units visible near the input. Offer a deliberate Now action, a ca
 Use [copyable values](../apps/web/components/tools/time-values.tsx) for instants and durations. Copy decimal strings at the input precision. Changing the display zone only changes that row. Label ambiguous clock times, estimated input units, approximate calendar units and inclusive day counts. Keep the plain-text report available.
 
 For an interval, show both endpoints together and preserve text mode for offset-bearing dates. Duration fields must accept hours beyond 24. Use the focused editor’s own Select All command when multiple editors share a page.
+
+## Deployment and connectivity
+
+A tab can outlive the files that first loaded it. Keep the user's draft in its original tab. If a view fails to load, show its source with the normal copy and download actions. A missing editor module should leave a labelled textarea. Offer a fresh tab for recovery, using only the path with no referrer, query string, fragment or opener. Never auto-reload a working session or persist its contents for error recovery.
+
+When typing over a full selection, replace the document even if the first character is a bracket or quote. Keep the usual wrapping behavior for a smaller selection.

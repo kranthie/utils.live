@@ -639,6 +639,13 @@
     }
   },
   "editor": {
+    "recovery": {
+      "tool": "Outil indisponible. Copiez votre saisie pour l’utiliser dans un nouvel onglet.",
+      "editor": "Éditeur de texte brut actif.",
+      "view": "Aperçu indisponible. La source est affichée.",
+      "page": "Certains fichiers de la page n’ont pas pu être chargés.",
+      "open": "Ouvrir un nouvel onglet"
+    },
     "preview": {
       "expand": "Agrandir le résultat",
       "exit": "Quitter le plein écran",

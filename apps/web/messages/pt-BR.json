@@ -639,6 +639,13 @@
     }
   },
   "editor": {
+    "recovery": {
+      "tool": "Ferramenta indisponível. Copie a entrada para usá-la em outra aba.",
+      "editor": "Editor de texto simples ativo.",
+      "view": "Prévia indisponível. Exibindo o código-fonte.",
+      "page": "Não foi possível carregar alguns arquivos.",
+      "open": "Abrir outra aba"
+    },
     "preview": {
       "expand": "Ampliar resultado",
       "exit": "Sair da tela cheia",

@@ -639,6 +639,13 @@
     }
   },
   "editor": {
+    "recovery": {
+      "tool": "Araç yüklenemedi. Yeni sekmede kullanmak için girdinizi kopyalayın.",
+      "editor": "Düz metin düzenleyicisi etkin.",
+      "view": "Önizleme kullanılamıyor. Kaynak gösteriliyor.",
+      "page": "Bazı sayfa dosyaları yüklenemedi.",
+      "open": "Yeni sekme aç"
+    },
     "preview": {
       "expand": "Sonucu genişlet",
       "exit": "Tam ekrandan çık",

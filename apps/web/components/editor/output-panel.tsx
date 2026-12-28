@@ -7,6 +7,7 @@ import type { ValidationOutcome } from "@/lib/tools/standard-result";
 import { OutputView } from "./output-view";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { AssetBoundary, AssetNotice } from "./asset-recovery";
 import { useFullscreenEditor } from "./use-fullscreen-editor";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, XCircle, Clock, FileCode, RefreshCw } from "lucide-react";
@@ -336,6 +337,7 @@ export function OutputPanel({
   }, [result, hasImage]);
 
   // UX-021: Accessible status announcements for screen readers
+  const assetFailed = result?.error?.code === "ASSET_LOAD_ERROR";
   const statusAnnouncement = useMemo(() => {
     if (isLoading) {
       return t("statusProcessing");
@@ -355,10 +357,12 @@ export function OutputPanel({
           : "";
       return `${t("statusComplete")}${timeStr}`;
     } else if (result && !result.success && result.error) {
+      // The recovery notice announces itself, without exposing internal URLs.
+      if (assetFailed) return "";
       return t("statusFailed", { message: result.error.message });
     }
     return "";
-  }, [result, isLoading, t]);
+  }, [result, isLoading, t, assetFailed]);
 
   const renderStatus = (): React.ReactElement | null => {
     if (isLoading) {
@@ -440,6 +444,12 @@ export function OutputPanel({
     }
 
     // Error result
+    if (assetFailed)
+      return (
+        <div className="h-full overflow-auto">
+          <AssetNotice part="tool" />
+        </div>
+      );
     if (!result.success && result.error) {
       return (
         <div className="h-full overflow-auto p-4">
@@ -648,6 +658,7 @@ export function OutputPanel({
     }
   };
 
+  const content = renderContent();
   return (
     <div
       {...panelProps}
@@ -744,7 +755,30 @@ export function OutputPanel({
         />
       )}
       {/* Content */}
-      <div className="editor-content">{renderContent()}</div>
+      <div className="editor-content">
+        <AssetBoundary
+          key={
+            showSource ? "source" : interactiveView ? "interactive" : "default"
+          }
+          fallback={
+            !result?.success || isLoading ? (
+              content
+            ) : (
+              <div className="flex h-full flex-col overflow-auto">
+                <AssetNotice part="view" />
+                <textarea
+                  readOnly
+                  className="bg-canvas text-foreground min-h-24 w-full flex-1 resize-none p-3 font-mono text-sm"
+                  value={outputValue}
+                  aria-label={t("title")}
+                />
+              </div>
+            )
+          }
+        >
+          {content}
+        </AssetBoundary>
+      </div>
       {!interactiveView &&
         ((rendererType === "code" && !hasPreview) || showSource) &&
         canCopyDownload && (

@@ -639,6 +639,13 @@
     }
   },
   "editor": {
+    "recovery": {
+      "tool": "Tool unavailable. Copy your input to use it in a fresh tab.",
+      "editor": "Using the plain text editor.",
+      "view": "Preview unavailable. Showing the source.",
+      "page": "Some page files couldn’t load.",
+      "open": "Open fresh tab"
+    },
     "preview": {
       "expand": "Expand result",
       "exit": "Exit full-screen result",

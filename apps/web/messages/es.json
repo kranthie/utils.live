@@ -639,6 +639,13 @@
     }
   },
   "editor": {
+    "recovery": {
+      "tool": "Herramienta no disponible. Copia tu entrada para usarla en otra pestaña.",
+      "editor": "Editor de texto sin formato activo.",
+      "view": "Vista previa no disponible. Se muestra el código fuente.",
+      "page": "No se pudieron cargar algunos archivos.",
+      "open": "Abrir otra pestaña"
+    },
     "preview": {
       "expand": "Ampliar resultado",
       "exit": "Salir de pantalla completa",

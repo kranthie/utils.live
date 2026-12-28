@@ -7,6 +7,10 @@ import { ToolPreferenceMigration } from "@/components/providers/tool-preference-
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { KeyboardProvider } from "@/components/providers/keyboard-provider";
+import {
+  StartupGuard,
+  StartupNotice,
+} from "@/components/layout/startup-notice";
 import { GlobalSearch } from "@/components/search/global-search";
 import { getToolCountLabel } from "@/lib/tools/get-tool";
 import { routing } from "@/i18n/routing";
@@ -146,6 +150,10 @@ export default async function LocaleLayout({
   const { hero, toolDemo } = home as AbstractIntlMessages;
   const { form } = (marketing as AbstractIntlMessages)
     .contact as AbstractIntlMessages;
+  const recovery = (messages.editor as AbstractIntlMessages).recovery as {
+    page: string;
+    open: string;
+  };
   const clientMessages = {
     ...shared,
     home: { hero, toolDemo },
@@ -158,10 +166,14 @@ export default async function LocaleLayout({
       className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <StartupGuard />
+      </head>
       <body className="font-sans antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
+        <StartupNotice page={recovery.page} open={recovery.open} />
         <NextIntlClientProvider locale={locale} messages={clientMessages}>
           <ToolPreferenceMigration />
           <ThemeProvider>
