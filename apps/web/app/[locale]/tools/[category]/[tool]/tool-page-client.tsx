@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   Play,
+  BookOpen,
   SlidersHorizontal,
   ArrowDown,
   ChevronDown,
@@ -53,6 +54,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
 import { readPreferences, savePreferences } from "@/lib/tools/tool-preferences";
@@ -179,6 +181,8 @@ function ToolPageBody({
   shortcutsEnabled?: boolean;
 }): React.ReactElement {
   const t = useTranslations("tools.shell");
+  const entry = useTranslations("editor.input");
+  const ready = useHydrated();
   // Determine tool variant
   const variant = useMemo(
     () => getToolVariant(tool, inputSchema, DIFF_TOOL_PATTERNS),
@@ -590,6 +594,20 @@ function ToolPageBody({
                   onReset={handleResetOptions}
                 />
               )}
+              {variant === "diff" && examples[0] && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!ready}
+                  className="h-11 gap-1.5 px-3 md:h-10"
+                  aria-label={entry("loadSampleAriaLabel")}
+                  title={examples[0].title}
+                  onClick={() => requestExample(examples[0]!, false)}
+                >
+                  <BookOpen aria-hidden="true" />
+                  {entry("sampleButton")}
+                </Button>
+              )}
               {showOptions && !formatSettings && (
                 <CollapsibleTrigger asChild>
                   <button
@@ -614,40 +632,39 @@ function ToolPageBody({
               {/* Action buttons */}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
                 {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
-                {variant !== "generator" &&
-                  (!isMobile || variant === "diff") && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Badge
-                            variant="secondary"
-                            className="text-success mr-2 flex cursor-default items-center gap-1.5 border-0 bg-transparent px-0 text-xs font-medium"
-                          >
-                            <span
-                              className={cn(
-                                "inline-block h-1.5 w-1.5 rounded-full",
-                                isDebouncing
-                                  ? "animate-pulse bg-yellow-500"
-                                  : isExecuting
-                                    ? "animate-pulse bg-blue-500"
-                                    : "bg-success"
-                              )}
-                              aria-hidden="true"
-                            />
-                            {t("auto")}
-                            <span className="sr-only">
-                              {isDebouncing
-                                ? t("autoWaiting")
+                {variant !== "generator" && !isMobile && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Badge
+                          variant="secondary"
+                          className="text-success mr-2 flex cursor-default items-center gap-1.5 border-0 bg-transparent px-0 text-xs font-medium"
+                        >
+                          <span
+                            className={cn(
+                              "inline-block h-1.5 w-1.5 rounded-full",
+                              isDebouncing
+                                ? "animate-pulse bg-yellow-500"
                                 : isExecuting
-                                  ? t("autoExecuting")
-                                  : t("autoReady")}
-                            </span>
-                          </Badge>
-                        </TooltipTrigger>
-                        <TooltipContent>{t("autoTooltip")}</TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
+                                  ? "animate-pulse bg-blue-500"
+                                  : "bg-success"
+                            )}
+                            aria-hidden="true"
+                          />
+                          {t("auto")}
+                          <span className="sr-only">
+                            {isDebouncing
+                              ? t("autoWaiting")
+                              : isExecuting
+                                ? t("autoExecuting")
+                                : t("autoReady")}
+                          </span>
+                        </Badge>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("autoTooltip")}</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                )}
                 {variant === "generator" && (
                   <Button
                     className="min-h-11"
@@ -661,7 +678,7 @@ function ToolPageBody({
                     </span>
                   </Button>
                 )}
-                {isMobile && variant !== "diff" && (
+                {isMobile && (
                   <button
                     type="button"
                     onClick={() => jumpToPanel("output")}
@@ -762,6 +779,12 @@ function ToolPageBody({
         {/* Main tool layout - variant-specific */}
         {variant === "diff" && (
           <DiffToolLayout
+            sample={examples[0]}
+            onLoadSample={
+              examples[0]
+                ? () => requestExample(examples[0]!, false)
+                : undefined
+            }
             tool={tool}
             ui={ui}
             options={options}
@@ -865,6 +888,7 @@ function ToolPageBody({
       </Workspace>
       {/* Documentation section */}
       <ToolDocumentation
+        pairId={variant === "diff" ? tool.id : undefined}
         name={tool.name}
         description={tool.description}
         category={tool.category}

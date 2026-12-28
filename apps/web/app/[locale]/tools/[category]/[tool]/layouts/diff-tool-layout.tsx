@@ -14,6 +14,10 @@ import {
   SchemaReport,
   type SchemaResult,
 } from "@/components/tools/schema-report";
+import { inputPair, pairLabels } from "@/lib/tools/comparison";
+import type { Example } from "@/components/tools/tool-documentation";
+import { ExamplePrompt } from "@/components/editor/example-prompt";
+import { OutputView } from "@/components/editor/output-view";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -39,6 +43,8 @@ interface DiffToolLayoutProps {
   tool: ToolMeta;
   ui: ToolUIConfig;
   options: Record<string, unknown>;
+  sample?: Example;
+  onLoadSample?: () => void;
   exampleInput?: string;
   exampleInputSeq?: number;
   onCopy?: () => void;
@@ -56,6 +62,8 @@ export function DiffToolLayout({
   tool,
   ui,
   options,
+  sample,
+  onLoadSample,
   exampleInput,
   exampleInputSeq,
   onCopy,
@@ -63,6 +71,11 @@ export function DiffToolLayout({
 }: DiffToolLayoutProps): React.ReactElement {
   const isMobile = useIsMobile();
   const outputText = useTranslations("editor.output");
+  const labels = pairLabels(tool.id);
+  const [resetRevision, setResetRevision] = useState(0);
+  const pkg = tool.id === "code/package-json-merger";
+  const [summary, setSummary] = useState(false);
+  const shell = useTranslations("tools.shell");
   const jsonDiff = tool.id === "json/diff";
   const [view, setView] = useState<(typeof views)[number]>("Lines");
   const validatesData = tool.id === "json/json-schema-validator-tool";
@@ -84,12 +97,12 @@ export function DiffToolLayout({
       return;
     prevExampleSeqRef.current = exampleInputSeq;
     try {
-      const parsed = JSON.parse(exampleInput) as Record<string, unknown>;
-      if (typeof parsed.input1 === "string") {
-        setInput1(parsed.input1);
-      }
-      if (typeof parsed.input2 === "string") {
-        setInput2(parsed.input2);
+      const pair = inputPair(
+        JSON.parse(exampleInput) as Record<string, unknown>
+      );
+      if (pair) {
+        setInput1(pair[0]);
+        setInput2(pair[1]);
       }
     } catch {
       // If not JSON, set as input1
@@ -151,6 +164,11 @@ export function DiffToolLayout({
         return { original: parsed.input1, modified: parsed.input2, ...data };
       }
 
+      if (tool.id === "code/package-json-merger")
+        return {
+          manifest: data.original as string,
+          summary: data.modified as string,
+        };
       if (typeof data.output === "string") return data.output;
       if (data.output !== undefined) return JSON.stringify(data.output);
       if (typeof data.markdown === "string") return data.markdown;
@@ -195,7 +213,22 @@ export function DiffToolLayout({
   const comparison =
     jsonDiff && current?.success ? (current.data as JsonComparison) : undefined;
   const patch = view === "JSON Patch" ? comparison?.patch : undefined;
+  const merged =
+    pkg && current?.success
+      ? (current.data as { manifest: string; summary: string })
+      : undefined;
   const displayed = useMemo(() => {
+    if (merged && current) {
+      const data = summary ? merged.summary : merged.manifest;
+      return {
+        ...current,
+        data,
+        metadata: current.metadata && {
+          ...current.metadata,
+          outputSize: new TextEncoder().encode(data).length,
+        },
+      };
+    }
     if (report && current)
       return {
         ...current,
@@ -213,7 +246,7 @@ export function DiffToolLayout({
         outputSize: new TextEncoder().encode(patch).length,
       },
     };
-  }, [current, patch, report]);
+  }, [current, patch, report, merged, summary]);
 
   // Store latest values in refs to avoid re-render loop
   const input1Ref = useRef(input1);
@@ -238,6 +271,7 @@ export function DiffToolLayout({
   }, []);
 
   const stableReset = useCallback(() => {
+    setResetRevision((n) => n + 1);
     setInput1("");
     setInput2("");
     resetRef.current();
@@ -286,6 +320,13 @@ export function DiffToolLayout({
 
   const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
+    if (pkg)
+      return summary
+        ? {
+            filename: "merge-summary.md",
+            mimeType: "text/markdown;charset=utf-8",
+          }
+        : { filename: "package.json", mimeType: "application/json" };
     if (patch !== undefined) {
       return {
         filename: "json-diff.patch.json",
@@ -293,36 +334,45 @@ export function DiffToolLayout({
       };
     }
     return getToolDownload(tool.name, ui);
-  }, [tool.name, ui, result, patch]);
+  }, [tool.name, ui, result, patch, pkg, summary]);
 
-  const viewSwitcher = jsonDiff && (
-    <div
-      className="flex shrink-0 flex-wrap items-center border-b px-1 sm:px-3"
-      role="group"
-      aria-label="Output view"
-    >
-      {views.map((name) => (
-        <button
-          key={name}
-          type="button"
-          aria-pressed={view === name}
-          onClick={() => setView(name)}
-          className="text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary min-h-11 cursor-pointer border-b-2 border-transparent px-2 text-[13px] font-medium sm:px-3 md:min-h-9"
-        >
-          {name}
-          {name === "Changes" &&
-            comparison &&
-            ` (${comparison.differences.length})`}
-        </button>
-      ))}
-      {comparison && (
-        <span className="text-muted-foreground ml-auto hidden text-xs sm:inline">
-          {patch === undefined
-            ? "Copy or download the change report"
-            : "Apply this patch to Original to get Modified"}
-        </span>
-      )}
-    </div>
+  const viewSwitcher = pkg ? (
+    <OutputView
+      first="package.json"
+      second={shell("reportView")}
+      active={summary}
+      onSelect={setSummary}
+    />
+  ) : (
+    jsonDiff && (
+      <div
+        className="flex shrink-0 flex-wrap items-center border-b px-1 sm:px-3"
+        role="group"
+        aria-label="Output view"
+      >
+        {views.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={view === name}
+            onClick={() => setView(name)}
+            className="text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary min-h-11 cursor-pointer border-b-2 border-transparent px-2 text-[13px] font-medium sm:px-3 md:min-h-9"
+          >
+            {name}
+            {name === "Changes" &&
+              comparison &&
+              ` (${comparison.differences.length})`}
+          </button>
+        ))}
+        {comparison && (
+          <span className="text-muted-foreground ml-auto hidden text-xs sm:inline">
+            {patch === undefined
+              ? "Copy or download the change report"
+              : "Apply this patch to Original to get Modified"}
+          </span>
+        )}
+      </div>
+    )
   );
 
   return (
@@ -337,8 +387,9 @@ export function DiffToolLayout({
       >
         <DualInputLayout
           navigationRef={navigate}
-          originalLabel={validatesData ? "JSON data" : undefined}
-          modifiedLabel={validatesData ? "JSON Schema" : undefined}
+          revision={(exampleInputSeq ?? 0) + resetRevision}
+          originalLabel={labels[0] === "Original" ? undefined : labels[0]}
+          modifiedLabel={labels[1] === "Modified" ? undefined : labels[1]}
           originalValue={input1}
           modifiedValue={input2}
           onOriginalChange={handleInput1Change}
@@ -347,7 +398,6 @@ export function DiffToolLayout({
           allowFileUpload={ui.allowFileUpload}
           acceptedFileTypes={ui.acceptedFileTypes}
           maxFileSize={ui.maxFileSize}
-          disabled={isExecuting}
         />
       </div>
 
@@ -357,14 +407,37 @@ export function DiffToolLayout({
         tabIndex={-1}
         className={cn(
           "focus-visible:ring-ring min-h-[200px] min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
-          jsonDiff
-            ? "h-[clamp(320px,44vh,500px)]"
+          pkg ||
+            jsonDiff ||
+            ui.outputRenderer === "diff" ||
+            ui.outputLanguage === "csv" ||
+            validatesData ||
+            !hasDraft
+            ? "h-[clamp(338px,44vh,500px)]"
             : isMobile
               ? "h-[30vh] max-h-[350px]"
               : "h-[calc(50vh-200px)] max-h-[400px]"
         )}
       >
         <OutputPanel
+          toolId={tool.id}
+          empty={
+            !hasDraft && sample && onLoadSample ? (
+              <ExamplePrompt
+                title={sample.title}
+                description={sample.description}
+                input={inputPair(sample.input)?.[0] ?? ""}
+                language={ui.inputLanguage}
+                onTry={onLoadSample}
+              />
+            ) : !hasInput && hasDraft ? (
+              <div className="text-muted-foreground flex h-full items-center justify-center p-4 text-sm">
+                {(!input1.trim() ? labels[0] : labels[1]) +
+                  " · " +
+                  outputText("enterInputInstant")}
+              </div>
+            ) : undefined
+          }
           result={displayed}
           viewSwitcher={viewSwitcher}
           interactiveView={
@@ -379,7 +452,11 @@ export function DiffToolLayout({
             )
           }
           rendererType={patch !== undefined ? "code" : ui.outputRenderer}
-          language={ui.outputLanguage ?? ui.inputLanguage}
+          language={
+            pkg && summary
+              ? "markdown"
+              : (ui.outputLanguage ?? ui.inputLanguage)
+          }
           isLoading={isExecuting || isDebouncing}
           isAutoMode={tool.tier === ToolTier.CLIENT}
           htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}

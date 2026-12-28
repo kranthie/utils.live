@@ -666,7 +666,7 @@ export function OutputPanel({
           {renderStatus()}
         </div>
         <div className="editor-header-actions">
-          {(hasImage || (fullscreen && !hasPreview)) && toggle}
+          {!hasPreview && (canCopyDownload || hasImage || fullscreen) && toggle}
           {canCopyDownload && outputValue && (!tiles || showSource) && (
             <>
               <DownloadButton

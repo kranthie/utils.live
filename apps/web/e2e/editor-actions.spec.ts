@@ -64,10 +64,26 @@ test.describe("Editor actions on a phone", () => {
 
     const output = page.getByRole("region", { name: "Output", exact: true });
     await expect(output.locator(".output-status-success")).toBeVisible();
-    await expectActionsInside(output.locator(".editor-header"), 2);
+    await expectActionsInside(output.locator(".editor-header"), 3);
+    const rows = await output
+      .locator(".editor-header button")
+      .evaluateAll(
+        (buttons) =>
+          new Set(
+            buttons.map((button) =>
+              Math.round(button.getBoundingClientRect().top)
+            )
+          ).size
+      );
+    expect(rows).toBe(1);
     await page.getByRole("button", { name: "Live output" }).tap();
     await expect(output).toBeFocused();
     await expect(output.locator(".editor-header")).toBeInViewport();
+    await output.getByRole("button", { name: "Expand result" }).tap();
+    const dialog = page.getByRole("dialog", { name: "Output" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Exit full-screen result" }).tap();
+    await expect(dialog).toHaveCount(0);
     const downloading = page.waitForEvent("download");
     await output.getByRole("button", { name: "Download" }).tap();
     expect((await downloading).suggestedFilename()).toMatch(/\.json$/);
@@ -98,7 +114,7 @@ test("editor actions still fit after resizing either desktop panel", async ({
       page.locator(".editor-header").first(),
       direction === "ArrowRight" ? 5 : 4
     );
-    await expectActionsInside(page.locator(".editor-header").last(), 2);
+    await expectActionsInside(page.locator(".editor-header").last(), 3);
   }
 });
 

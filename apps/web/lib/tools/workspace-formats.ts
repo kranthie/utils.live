@@ -4,6 +4,10 @@ import type { MonacoLanguage, ToolUIConfig } from "@utils-live/tools/constants";
 // formats. Inputs and outputs are independent: a validator's report can be
 // JSON even if its input is SQL, and an SVG preview still exports XML.
 const input: Record<string, MonacoLanguage> = {
+  "yaml/diff": "yaml",
+  "xml/diff": "xml",
+  "api/openapi-merger": "json",
+  "feeds/feed-merger": "json",
   "data/ini-formatter": "ini",
   "data/ini-validator": "ini",
   "data/ini-to-json": "ini",
@@ -44,6 +48,13 @@ const input: Record<string, MonacoLanguage> = {
 };
 
 const output: Record<string, MonacoLanguage> = {
+  "api/openapi-diff": "json",
+  "sql/diff": "json",
+  "sql/schema-diff": "json",
+  "text/diff": "json",
+  "text/semantic-diff": "json",
+  "json/diff": "json",
+  "datetime/date-difference": "plaintext",
   "json/to-csv": "csv",
   "xml/to-csv": "csv",
   "toml/formatter": "toml",
@@ -125,6 +136,7 @@ export function workspaceFormats(
       ...new Set([...base.acceptedFileTypes, ...extensions]),
     ];
 
+  if (id === "datetime/date-difference") ui.outputRenderer = "code";
   if (id === "markdown/to-html") ui.outputRenderer = "html";
   if (id === "csv/to-markdown" || id === "api/openapi-viewer")
     ui.outputRenderer = "markdown";
@@ -192,12 +204,19 @@ export function exampleResult(id: string, text: string): string {
   if (
     !id.startsWith("csv/") &&
     !id.startsWith("markdown/") &&
+    id !== "code/package-json-merger" &&
+    id !== "network/ip-in-cidr-checker" &&
     id !== "network/curl-builder"
   )
     return text;
   if (!text.trimStart().startsWith("{")) return text;
   try {
     const envelope = JSON.parse(text) as Record<string, unknown>;
+    if (
+      id === "code/package-json-merger" &&
+      typeof envelope.original === "string"
+    )
+      return envelope.original;
     const key =
       id === "markdown/formatter"
         ? "formatted"
