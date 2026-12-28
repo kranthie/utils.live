@@ -31,7 +31,7 @@ export function Header({
   return (
     <header
       className={cn(
-        "bg-card/95 sticky top-0 z-50 w-full border-b backdrop-blur-lg",
+        "bg-card/95 sticky top-0 z-40 w-full border-b backdrop-blur-lg",
         className
       )}
     >

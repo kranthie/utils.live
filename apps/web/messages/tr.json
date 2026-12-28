@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "Örneği dene",
+      "sampleInput": "Örnek girdi",
+      "exampleTitle": "Nasıl çalışır"
+    },
+    "view": {
+      "settings": "Düzenleyici ayarları",
+      "size": "Metin boyutu",
+      "wrap": "Satırları kaydır",
+      "numbers": "Satır numaraları",
+      "focus": "Çalışma alanını genişlet",
+      "exit": "Genişletilmiş görünümden çık",
+      "find": "Düzenleyicide bul",
+      "paste": "Yapıştır",
+      "failed": "Panoya erişilemiyor. Doğrudan düzenleyiciye yapıştırın."
+    },
     "keyboard": {
       "tabHint": "Tab tuşunun işlevini girinti ve odak taşıma arasında değiştirmek için {shortcut} tuşlarına basın.",
       "inputLabel": "Düzenleyici girişi. {hint}"

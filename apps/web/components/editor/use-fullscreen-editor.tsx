@@ -15,47 +15,8 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { jumpToPanel } from "@/components/tools/tool-layout";
 import { Button } from "@/components/ui/button";
 
-// Keep Monaco in its original DOM node. A portal would recreate its model,
-// selection and undo stack. Only the siblings outside the active panel are inert.
-function isolate(panel: HTMLElement): () => void {
-  const outside = new Set<HTMLElement>();
-  function disable(node: Node): void {
-    if (
-      node instanceof HTMLElement &&
-      !node.contains(panel) &&
-      !node.inert &&
-      !node.matches("script, style, link")
-    ) {
-      node.inert = true;
-      outside.add(node);
-    }
-  }
-
-  // Results can add actions and rotation can replace toolbars. Watch only
-  // siblings along the route to the document, never Monaco's changing subtree.
-  const observer = new MutationObserver((changes) => {
-    for (const { addedNodes, removedNodes } of changes) {
-      for (const node of removedNodes) {
-        if (node instanceof HTMLElement && outside.delete(node))
-          node.inert = false;
-      }
-      addedNodes.forEach(disable);
-    }
-  });
-  for (
-    let parent = panel.parentElement;
-    parent;
-    parent = parent.parentElement
-  ) {
-    for (const child of parent.children) disable(child);
-    observer.observe(parent, { childList: true });
-    if (parent === document.body) break;
-  }
-  return () => {
-    observer.disconnect();
-    for (const sibling of outside) sibling.inert = false;
-  };
-}
+import { WorkspaceControls } from "./workspace";
+import { isolate } from "./isolate";
 
 function currentEntry(): string | undefined {
   return (history.state as { fullscreenEditor?: string } | null)
@@ -110,7 +71,7 @@ export function useFullscreenEditor(
   useLayoutEffect(() => {
     const element = panel.current;
     if (!fullscreen || !element) return;
-    const restore = isolate(element);
+    const restore = isolate(element, true);
     const viewport = window.visualViewport;
     // The keyboard can shrink or pan the visual viewport without changing dvh.
     function resize(): void {
@@ -125,7 +86,11 @@ export function useFullscreenEditor(
     input?.focus();
 
     function onKeyDown(event: KeyboardEvent): void {
-      if (event.isComposing) return;
+      if (
+        event.isComposing ||
+        element?.querySelector('.workspace-settings[aria-expanded="true"]')
+      )
+        return;
       if (event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
         event.stopPropagation();
@@ -171,6 +136,7 @@ export function useFullscreenEditor(
 
   const toggle = fullscreen ? (
     <div className="editor-fullscreen-actions flex items-center gap-1">
+      <WorkspaceControls showDisplay mobileEditor />
       <Button
         type="button"
         variant="ghost"
@@ -195,7 +161,7 @@ export function useFullscreenEditor(
       type="button"
       size="icon"
       variant="ghost"
-      className="editor-fullscreen-trigger size-11 text-indigo-700 hover:bg-indigo-500/10 dark:text-indigo-300"
+      className="editor-fullscreen-trigger text-primary hover:bg-accent size-11"
       disabled={!input}
       onClick={open}
       aria-haspopup="dialog"

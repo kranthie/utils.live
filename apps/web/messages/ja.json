@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "例を試す",
+      "sampleInput": "入力例",
+      "exampleTitle": "使い方"
+    },
+    "view": {
+      "settings": "エディタ設定",
+      "size": "文字サイズ",
+      "wrap": "行を折り返す",
+      "numbers": "行番号",
+      "focus": "作業領域を拡大",
+      "exit": "拡大表示を終了",
+      "find": "エディタ内で検索",
+      "paste": "貼り付け",
+      "failed": "クリップボードを利用できません。エディタに直接貼り付けてください。"
+    },
     "keyboard": {
       "tabHint": "{shortcut} を押すと、Tab キーの動作がインデントとフォーカス移動の間で切り替わります。",
       "inputLabel": "エディター入力。{hint}"

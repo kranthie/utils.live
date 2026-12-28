@@ -328,7 +328,7 @@ function DualInputPanel({
       <div className="editor-content">
         <CodeEditor
           minHeight="0px"
-          fontSize={fullscreen ? 16 : 14}
+          fullscreen={fullscreen}
           onMount={(instance) => {
             editorRef.current = instance;
             setInputEditor(instance);

@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "Try example",
+      "sampleInput": "Example input",
+      "exampleTitle": "How it works"
+    },
+    "view": {
+      "settings": "Editor settings",
+      "size": "Text size",
+      "wrap": "Wrap lines",
+      "numbers": "Line numbers",
+      "focus": "Expand workspace",
+      "exit": "Exit expanded workspace",
+      "find": "Find in editor",
+      "paste": "Paste",
+      "failed": "Clipboard unavailable. Paste directly into the editor."
+    },
     "keyboard": {
       "tabHint": "Press {shortcut} to switch Tab between indentation and moving focus.",
       "inputLabel": "Editor input. {hint}"

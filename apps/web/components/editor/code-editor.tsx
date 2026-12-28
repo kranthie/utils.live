@@ -1,15 +1,26 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type * as Monaco from "monaco-editor";
-import Editor, { type OnMount, type OnChange } from "@monaco-editor/react";
+import Editor, {
+  loader,
+  type OnMount,
+  type OnChange,
+} from "@monaco-editor/react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { Skeleton } from "@/components/ui/skeleton";
+import { version } from "monaco-editor/package.json";
+import { useHydrated } from "@/hooks/use-hydrated";
+import { usePrefersReducedMotion } from "@/hooks/use-media-query";
+import { useEditorDisplay } from "./workspace";
 import { cn } from "@/lib/utils";
 import "@/styles/editor.css";
 
 type MonacoInstance = typeof Monaco;
+
+// Load the editor and workers from the static export. A network interruption
+// must leave an editable textarea, including while the library initializes.
+loader.config({ paths: { vs: `/monaco/${version}/vs` } });
 
 // Monaco keeps one global theme registry. Define the palette once for all
 // input, output and documentation editors and switch via the existing prop.
@@ -21,6 +32,18 @@ function defineThemes(monaco: MonacoInstance): void {
       base: dark ? "vs-dark" : "vs",
       inherit: true,
       rules: [
+        { token: "", foreground: dark ? "e7f2ee" : "1b302f" },
+        { token: "string", foreground: dark ? "80dfbd" : "077055" },
+        { token: "keyword", foreground: dark ? "deb1ff" : "8238a0" },
+        {
+          token: "keyword.sql",
+          foreground: dark ? "c7b6ff" : "5942ae",
+          fontStyle: "bold",
+        },
+        { token: "tag", foreground: dark ? "97cfff" : "205e9b" },
+        { token: "delimiter", foreground: dark ? "b6cac4" : "4e605d" },
+        { token: "type", foreground: dark ? "f7c391" : "974319" },
+        { token: "identifier", foreground: dark ? "e9f3ef" : "202f30" },
         // A few inherited Monaco colors disappear against the light canvas,
         // including SQL operators, HTML attributes and YAML numbers.
         { token: "comment", foreground: dark ? "93b884" : "226735" },
@@ -36,30 +59,38 @@ function defineThemes(monaco: MonacoInstance): void {
           foreground: dark ? "b5cea8" : "067454",
         },
         { token: "string.sql", foreground: dark ? "ffa38f" : "b91c35" },
-        { token: "operator.sql", foreground: dark ? "a6b2c9" : "505c75" },
-        { token: "predefined.sql", foreground: dark ? "e79aee" : "9535a5" },
+        { token: "operator.sql", foreground: dark ? "afc3bd" : "505c75" },
+        { token: "predefined.sql", foreground: dark ? "f0b2ea" : "8b358e" },
         { token: "metatag", foreground: dark ? "ffa38f" : "b91c35" },
         { token: "metatag.html", foreground: dark ? "79b7f0" : "505c75" },
         { token: "metatag.xml", foreground: dark ? "79b7f0" : "505c75" },
-        { token: "string.key.json", foreground: dark ? "9facff" : "3148ce" },
-        { token: "string.value.json", foreground: dark ? "54deb3" : "067454" },
-        { token: "number.json", foreground: dark ? "e79aee" : "9535a5" },
-        { token: "keyword.json", foreground: dark ? "e79aee" : "9535a5" },
+        { token: "string.key.json", foreground: dark ? "aabfff" : "344ca1" },
+        { token: "string.value.json", foreground: dark ? "7ce6c1" : "067454" },
+        { token: "number.json", foreground: dark ? "f0b2ea" : "8b358e" },
+        { token: "keyword.json", foreground: dark ? "f0b2ea" : "8b358e" },
       ],
       colors: {
-        "editor.background": dark ? "#10131b" : "#ffffff",
-        "editor.foreground": dark ? "#eff3ff" : "#121828",
-        "editorLineNumber.foreground": dark ? "#96a4bf" : "#606a80",
-        "editorLineNumber.dimmedForeground": dark ? "#96a4bf" : "#606a80",
-        "editorBracketHighlight.foreground2": dark ? "#da70d6" : "#187037",
+        "editor.background": dark ? "#121717" : "#ffffff",
+        "editor.foreground": dark ? "#edf5f2" : "#182b2a",
+        "editorLineNumber.foreground": dark ? "#8ea39d" : "#64736f",
+        "editorLineNumber.dimmedForeground": dark ? "#8ea39d" : "#64736f",
+        "editorBracketHighlight.foreground1": dark ? "#b3abf7" : "#6353a0",
+        "editorBracketHighlight.foreground2": dark ? "#79d5b7" : "#126b56",
+        "editorBracketHighlight.foreground3": dark ? "#e9b282" : "#97501a",
+        "editorIndentGuide.background1": dark ? "#273634" : "#e3ebe9",
+        "editorIndentGuide.activeBackground1": dark ? "#56877b" : "#9dbbb4",
+        "editorCursor.foreground": dark ? "#80e5c5" : "#056653",
+        "scrollbarSlider.background": dark ? "#c7e6e12a" : "#385f5728",
+        "scrollbarSlider.hoverBackground": dark ? "#c7e6e155" : "#385f5756",
+        "scrollbarSlider.activeBackground": dark ? "#c7e6e199" : "#385f5784",
         "editorBracketHighlight.unexpectedBracket.foreground": dark
           ? "#ff8f9e"
           : "#b91c35",
-        "editorLineNumber.activeForeground": dark ? "#d9e0ff" : "#3148ce",
-        "editor.lineHighlightBackground": dark ? "#171c27" : "#f6f8fc",
+        "editorLineNumber.activeForeground": dark ? "#c0f6e4" : "#344ca1",
+        "editor.lineHighlightBackground": dark ? "#1b2725" : "#f3f8f6",
         "editor.lineHighlightBorder": "#00000000",
-        "editor.selectionBackground": dark ? "#4156ac90" : "#a9bbff80",
-        "editor.placeholder.foreground": dark ? "#a6b2c9" : "#5d687d",
+        "editor.selectionBackground": dark ? "#357b7070" : "#86d6bf70",
+        "editor.placeholder.foreground": dark ? "#afc3bd" : "#596b67",
       },
     });
   }
@@ -67,6 +98,7 @@ function defineThemes(monaco: MonacoInstance): void {
 }
 
 interface CodeEditorProps {
+  fullscreen?: boolean;
   /**
    * The current value of the editor
    */
@@ -138,16 +170,36 @@ export function CodeEditor({
   placeholder,
   loading,
   readOnly = false,
-  lineNumbers = true,
+  fullscreen = false,
+  lineNumbers: showLineNumbers,
   minimap = false,
-  wordWrap = "on",
-  fontSize = 14,
+  wordWrap: wrapMode,
+  fontSize: textSize,
   tabSize = 2,
   minHeight = "200px",
   className,
   onMount,
 }: CodeEditorProps): React.ReactElement {
   const { resolvedTheme } = useTheme();
+  const hydrated = useHydrated();
+  const reducedMotion = usePrefersReducedMotion();
+  const display = useEditorDisplay();
+  const fontSize =
+    textSize ?? (fullscreen ? Math.max(16, display.size) : display.size);
+  const wordWrap = wrapMode ?? (display.wrap ? "on" : "off");
+  const lineNumbers = showLineNumbers ?? display.numbers;
+  const [ready, setReady] = useState(false);
+  const [editingFallback, setEditingFallback] = useState(false);
+  useEffect(() => {
+    const pending = loader.init();
+    void pending.then(
+      () => setReady(true),
+      () => {
+        /* Keep plain text available. */
+      }
+    );
+    return () => pending.cancel();
+  }, []);
   const t = useTranslations("editor");
   const [shortcut, setShortcut] = useState("Ctrl+M");
   const tabHint = t("keyboard.tabHint", { shortcut });
@@ -161,6 +213,14 @@ export function CodeEditor({
         setShortcut("Control+Shift+M");
       }
 
+      // The font name is resolved before Monaco measures glyph widths.
+      const font = getComputedStyle(document.documentElement)
+        .getPropertyValue("--type-code")
+        .trim();
+      if (font)
+        editorInstance.updateOptions({
+          fontFamily: font + ", ui-monospace, monospace",
+        });
       // Configure editor
       editorInstance.updateOptions({
         scrollBeyondLastLine: false,
@@ -224,15 +284,15 @@ export function CodeEditor({
       tabSize,
       renderLineHighlight: "line" as const,
       renderWhitespace: "selection" as const,
-      cursorBlinking: "smooth" as const,
-      smoothScrolling: true,
+      cursorBlinking: reducedMotion ? ("solid" as const) : ("blink" as const),
+      smoothScrolling: !reducedMotion,
       contextmenu: true,
       folding: true,
       foldingHighlight: true,
       showFoldingControls: "mouseover" as const,
       bracketPairColorization: { enabled: true },
       guides: {
-        bracketPairs: true,
+        bracketPairs: false,
         indentation: true,
       },
       padding: { top: 12, bottom: 12 },
@@ -240,7 +300,17 @@ export function CodeEditor({
       hideCursorInOverviewRuler: true,
       overviewRulerBorder: false,
     }),
-    [readOnly, lineNumbers, minimap, wordWrap, fontSize, tabSize, t, tabHint]
+    [
+      readOnly,
+      lineNumbers,
+      minimap,
+      wordWrap,
+      fontSize,
+      tabSize,
+      t,
+      tabHint,
+      reducedMotion,
+    ]
   );
 
   return (
@@ -255,27 +325,47 @@ export function CodeEditor({
       aria-roledescription="code editor"
     >
       <div className="min-h-0 flex-1">
-        <Editor
-          value={value}
-          language={language}
-          beforeMount={defineThemes}
-          theme={resolvedTheme === "dark" ? "utils-dark" : "utils-light"}
-          onChange={handleChange}
-          onMount={handleEditorDidMount}
-          options={editorOptions}
-          loading={
-            loading ?? (
-              <div className="flex h-full min-h-0 flex-col items-center justify-center gap-2 p-4">
-                <Skeleton className="min-h-0 w-full flex-1" />
-                <span className="text-muted-foreground text-sm">
-                  Loading editor...
-                </span>
-              </div>
-            )
-          }
-        />
+        {!hydrated ? (
+          (loading ?? (
+            <span className="text-muted-foreground text-sm">
+              {t("output.loadingEditor")}
+            </span>
+          ))
+        ) : !ready || editingFallback ? (
+          (loading ?? (
+            <textarea
+              className="bg-canvas text-foreground placeholder:text-muted-foreground focus-visible:ring-ring block size-full resize-none p-3 font-mono outline-hidden focus-visible:ring-2 focus-visible:ring-inset"
+              style={{ fontSize }}
+              wrap={wordWrap === "off" ? "off" : "soft"}
+              aria-label={
+                placeholder ?? t(readOnly ? "output.title" : "input.title")
+              }
+              placeholder={readOnly ? undefined : t("input.typeOrPaste")}
+              value={value}
+              readOnly={readOnly}
+              onChange={(e) => onChange?.(e.target.value)}
+              onFocus={() => setEditingFallback(true)}
+              onBlur={() => setEditingFallback(false)}
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+          ))
+        ) : (
+          <Editor
+            value={value}
+            language={language}
+            beforeMount={defineThemes}
+            theme={resolvedTheme === "dark" ? "utils-dark" : "utils-light"}
+            onChange={handleChange}
+            onMount={handleEditorDidMount}
+            options={editorOptions}
+            loading={loading ?? null}
+          />
+        )}
       </div>
-      {!readOnly && (
+      {!readOnly && ready && !editingFallback && (
         <p className="editor-keyboard-hint text-muted-foreground border-border hidden shrink-0 border-t px-3 py-1 text-xs group-focus-within/editor:block [@media(pointer:coarse)]:group-focus-within/editor:sr-only">
           {tabHint}
         </p>

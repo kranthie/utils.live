@@ -180,7 +180,7 @@ export default async function ToolPage({
     <>
       <JsonLd data={jsonLd} />
 
-      <div className="mx-auto flex w-full max-w-[1196px] min-w-0 flex-col gap-4 sm:gap-6">
+      <div className="mx-auto flex w-full min-w-0 flex-col gap-4 sm:gap-5">
         {/* Breadcrumb navigation */}
         <Breadcrumb
           locale={locale}
@@ -188,13 +188,13 @@ export default async function ToolPage({
           className="text-[13px] font-medium [&_li:last-child]:sr-only"
         />
 
-        <div className="min-w-0 space-y-2 md:space-y-3">
+        <div className="min-w-0 space-y-1.5 md:space-y-2">
           <div className="flex items-center gap-2 sm:gap-3">
             <ToolIcon
               id={meta.id}
-              className="size-9 sm:size-12 sm:[&>svg]:size-6"
+              className="size-9 sm:size-11 sm:[&>svg]:size-[22px]"
             />
-            <h1 className="min-w-0 text-[clamp(1.25rem,6.2vw,1.5rem)] leading-tight font-[675] tracking-[-0.045em] wrap-anywhere sm:text-[clamp(1.625rem,3.1vw,2.375rem)]">
+            <h1 className="min-w-0 text-[clamp(1.25rem,6.2vw,1.5rem)] leading-tight font-[675] tracking-[-0.045em] wrap-anywhere sm:text-[clamp(1.625rem,2.8vw,2.125rem)]">
               {toolName}
             </h1>
             <PinTool

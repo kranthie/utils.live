@@ -15,6 +15,13 @@ async function expectActionsInside(
     );
     return Array.from(controls)
       .filter((control) => {
+        // Find is an extra shortcut on wide panels. The visible button count
+        // above still checks that no primary action was hidden at this width.
+        if (
+          control.matches(".editor-find") &&
+          getComputedStyle(control).display === "none"
+        )
+          return false;
         const rect = control.getBoundingClientRect();
         return (
           rect.width === 0 ||
@@ -42,7 +49,7 @@ test.describe("Editor actions on a phone", () => {
     const input = page.getByRole("region", { name: "Input", exact: true });
     const header = input.locator(".editor-header");
     await expect(inputEditor(page)).toBeVisible();
-    await expectActionsInside(header, 3);
+    await expectActionsInside(header, 4);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth)
     ).toBe(320);
@@ -71,7 +78,7 @@ test.describe("Editor actions on a phone", () => {
     await header.getByRole("button", { name: "Clear input" }).tap();
     await expect(input.getByTitle(name)).toHaveCount(0);
     await expectActionsInside(output.locator(".editor-header"), 0);
-    await expectActionsInside(header, 3);
+    await expectActionsInside(header, 4);
   });
 });
 
@@ -87,7 +94,10 @@ test("editor actions still fit after resizing either desktop panel", async ({
     const width = direction === "ArrowLeft" ? "20" : "80";
     for (let i = 0; i < 6; i++) await resize.press("Shift+" + direction);
     await expect(resize).toHaveAttribute("aria-valuenow", width);
-    await expectActionsInside(page.locator(".editor-header").first(), 4);
+    await expectActionsInside(
+      page.locator(".editor-header").first(),
+      direction === "ArrowRight" ? 5 : 4
+    );
     await expectActionsInside(page.locator(".editor-header").last(), 2);
   }
 });

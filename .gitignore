@@ -67,6 +67,9 @@ prisma/migrations/.migration_lock.toml
 # Docker
 *.tar
 
+# Monaco assets copied by the web app from its pinned dependency
+/apps/web/public/monaco/
+
 # Misc
 *.tmp
 *.temp

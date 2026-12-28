@@ -1,14 +1,23 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useLayoutEffect } from "react";
 import dynamic from "next/dynamic";
 import type { editor } from "monaco-editor";
 import type { SourceDiagnostic } from "@/lib/tools/standard-result";
-import { Upload, FileText, Trash2, AlertCircle, BookOpen } from "lucide-react";
+import {
+  Upload,
+  FileText,
+  Trash2,
+  AlertCircle,
+  BookOpen,
+  ClipboardPaste,
+  Search,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { useFullscreenEditor } from "./use-fullscreen-editor";
+import { EditorLanguage } from "./editor-language";
 import { EditorMetrics } from "./editor-metrics";
 import { EditorFallback } from "./editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -102,6 +111,7 @@ export function InputPanel({
   className,
 }: InputPanelProps): React.ReactElement {
   const t = useTranslations("editor.input");
+  const view = useTranslations("editor.view");
   const ready = useHydrated();
   const [inputEditor, setInputEditor] =
     useState<editor.IStandaloneCodeEditor | null>(null);
@@ -118,6 +128,18 @@ export function InputPanel({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  // A permission prompt can outlive a keystroke, a sample, or an entire tool.
+  // A new file may intentionally clear the field before its read completes.
+  useLayoutEffect(() => {
+    if (value) readSequence.current++;
+  }, [value]);
+  useLayoutEffect(
+    () => () => {
+      readSequence.current++;
+    },
+    []
+  );
+
   const handleEditorChange = useCallback(
     (next: string) => {
       readSequence.current++;
@@ -127,6 +149,22 @@ export function InputPanel({
     },
     [onChange]
   );
+
+  const paste = async (): Promise<void> => {
+    if (value || disabled) return;
+    const sequence = ++readSequence.current;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (sequence !== readSequence.current) return;
+      if (text.length === 0) throw new Error("empty");
+      handleEditorChange(text);
+      inputEditor?.focus();
+    } catch {
+      if (sequence !== readSequence.current) return;
+      setUploadError(view("failed"));
+      inputEditor?.focus();
+    }
+  };
 
   const handleClear = useCallback(() => {
     readSequence.current++;
@@ -286,7 +324,23 @@ export function InputPanel({
       {/* Header */}
       <div className="editor-header">
         <span className="editor-header-title">{t("title")}</span>
+        <EditorLanguage language={language} />
         <div className="editor-header-actions">
+          {!value && !fileAsDataUrl && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={disabled || !ready}
+              onClick={() => void paste()}
+              className="editor-paste editor-compact-action gap-1.5 px-1.5"
+              aria-label={view("paste")}
+              title={view("paste")}
+            >
+              <ClipboardPaste aria-hidden="true" />
+              <span>{view("paste")}</span>
+            </Button>
+          )}
           {sampleData && (
             <Button
               variant="ghost"
@@ -295,6 +349,7 @@ export function InputPanel({
               disabled={disabled || !ready}
               className="editor-compact-action text-muted-foreground hover:text-foreground gap-1 px-1.5"
               aria-label={t("loadSampleAriaLabel")}
+              title={t("loadSampleAriaLabel")}
             >
               <BookOpen className="editor-action-icon" />
               <span>{t("sampleButton")}</span>
@@ -319,6 +374,7 @@ export function InputPanel({
                 disabled={disabled || !ready}
                 onClick={() => fileInputRef.current?.click()}
                 aria-label={t("uploadButton")}
+                title={t("uploadButton")}
               >
                 <Upload className="editor-action-icon" />
                 <span>{t("uploadButton")}</span>
@@ -327,6 +383,21 @@ export function InputPanel({
           )}
           {value && (
             <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="editor-find hidden w-11"
+                title={view("find")}
+                aria-label={view("find")}
+                disabled={!inputEditor}
+                onClick={() => {
+                  inputEditor?.focus();
+                  void inputEditor?.getAction("actions.find")?.run();
+                }}
+              >
+                <Search aria-hidden="true" />
+              </Button>
               <CopyButton value={value} size="sm" className="w-11" />
               <Button
                 variant="ghost"
@@ -335,6 +406,7 @@ export function InputPanel({
                 disabled={disabled}
                 className="editor-clear-input text-muted-foreground hover:text-destructive w-11"
                 aria-label={t("clearAriaLabel")}
+                title={t("clearAriaLabel")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -395,7 +467,7 @@ export function InputPanel({
         <CodeEditor
           minHeight="0px"
           onMount={setInputEditor}
-          fontSize={fullscreen ? 16 : 14}
+          fullscreen={fullscreen}
           value={value}
           onChange={handleEditorChange}
           language={language}

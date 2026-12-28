@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "예제 실행",
+      "sampleInput": "입력 예제",
+      "exampleTitle": "사용 방법"
+    },
+    "view": {
+      "settings": "편집기 설정",
+      "size": "글자 크기",
+      "wrap": "줄 바꿈",
+      "numbers": "줄 번호",
+      "focus": "작업 영역 확대",
+      "exit": "확대 보기 종료",
+      "find": "편집기에서 찾기",
+      "paste": "붙여넣기",
+      "failed": "클립보드를 사용할 수 없습니다. 편집기에 직접 붙여넣으세요."
+    },
     "keyboard": {
       "tabHint": "{shortcut} 키를 눌러 Tab 키의 동작을 들여쓰기와 포커스 이동 사이에서 전환하세요.",
       "inputLabel": "편집기 입력. {hint}"
