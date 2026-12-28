@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import DOMPurify from "dompurify";
-import { ZoomIn, ZoomOut, RotateCcw, Download } from "lucide-react";
+import { Download } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { PreviewZoom } from "./preview-zoom";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/display/loading-spinner";
 import { ErrorDisplay } from "@/components/display/error-display";
@@ -44,7 +46,13 @@ export function MermaidRenderer({
   const [svg, setSvg] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState<number>();
+  const [size, setSize] = useState<{
+    width: number;
+    height: number;
+    fit: number;
+  }>();
+  const actions = useTranslations("common.actions");
 
   useEffect(() => {
     let mounted = true;
@@ -113,17 +121,22 @@ export function MermaidRenderer({
     };
   }, [content, theme]);
 
-  const handleZoomIn = (): void => {
-    setZoom((z) => Math.min(z + 0.25, 3));
-  };
-
-  const handleZoomOut = (): void => {
-    setZoom((z) => Math.max(z - 0.25, 0.25));
-  };
-
-  const handleReset = (): void => {
-    setZoom(1);
-  };
+  useEffect(() => {
+    const frame = containerRef.current;
+    const box = frame?.querySelector("svg")?.viewBox.baseVal;
+    if (!frame || !box?.width || !box.height || isLoading) return;
+    const { width, height } = box;
+    // Use the sanitized diagram's own aspect ratio and the available pane,
+    // including when switching orientation or expanding the output.
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const area = entry.contentRect;
+      const fit = Math.min(area.width / width, area.height / height, 2);
+      if (fit > 0) setSize({ width, height, fit });
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [svg, isLoading]);
 
   const handleDownload = (): void => {
     if (!svg) return;
@@ -178,62 +191,45 @@ export function MermaidRenderer({
     <div className={cn("flex flex-col", className)}>
       {/* Controls */}
       {showControls && (
-        <div className="bg-muted flex flex-wrap items-center justify-between border-b px-3 py-2">
-          <span className="text-muted-foreground text-sm">
-            {Math.round(zoom * 100)}%
-          </span>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleZoomOut}
-              disabled={zoom <= 0.25}
-              aria-label="Zoom out"
-            >
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleReset}
-              aria-label="Reset zoom"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleZoomIn}
-              disabled={zoom >= 3}
-              aria-label="Zoom in"
-            >
-              <ZoomIn className="h-4 w-4" />
-            </Button>
-            <div className="bg-border mx-1 h-4 w-px" />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleDownload}
-              aria-label="Download SVG"
-            >
-              <Download className="h-4 w-4" />
-            </Button>
-          </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-1 border-b px-2 py-0.5">
+          <PreviewZoom fit={size?.fit ?? 1} zoom={zoom} setZoom={setZoom} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="ml-auto gap-1.5 px-2"
+            onClick={handleDownload}
+            aria-label={actions("download") + " SVG"}
+            title={actions("download") + " SVG"}
+          >
+            <Download aria-hidden="true" />
+            SVG
+          </Button>
         </div>
       )}
 
       {/* Diagram */}
       <div
         ref={containerRef}
-        className="bg-canvas min-h-0 flex-1 overflow-auto p-4"
+        role="region"
+        aria-label="Diagram viewport"
+        tabIndex={0}
+        className="bg-canvas focus-visible:ring-ring min-h-0 flex-1 overflow-auto p-4 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
       >
-        <div
-          className="mermaid-stage mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-none!"
-          style={{ width: String(zoom * 100) + "%" }}
-          role="img"
-          aria-label="Mermaid diagram"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+        <div className="flex min-h-full w-max min-w-full items-center justify-center">
+          <div
+            className="mermaid-stage shrink-0 [&_svg]:block [&_svg]:h-full! [&_svg]:w-full! [&_svg]:max-w-none!"
+            style={
+              size && {
+                width: size.width * (zoom ?? size.fit),
+                height: size.height * (zoom ?? size.fit),
+              }
+            }
+            role="img"
+            aria-label="Mermaid diagram"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        </div>
       </div>
     </div>
   );

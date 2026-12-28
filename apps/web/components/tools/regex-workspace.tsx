@@ -299,13 +299,13 @@ export function RegexMatches({
       )}
       <div
         ref={text}
-        className="min-h-20 flex-1 overflow-auto p-3 font-mono text-sm leading-6 break-all whitespace-pre-wrap"
+        className="min-h-20 overflow-auto p-3 font-mono text-sm leading-6 break-all whitespace-pre-wrap"
       >
         {highlights}
       </div>
       <div
         key={index}
-        className="bg-muted/30 max-h-[55%] min-h-20 overflow-auto border-t px-3"
+        className="bg-muted/30 max-h-[55%] min-h-20 shrink-0 overflow-auto border-y px-3"
       >
         <p className="text-muted-foreground py-2 text-xs tabular-nums">
           {current.start === current.end ? t("zeroWidth") + " · " : ""}

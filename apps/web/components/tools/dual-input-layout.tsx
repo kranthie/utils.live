@@ -193,33 +193,61 @@ export function DualInputLayout({
           "bg-muted/30 shrink-0 items-center border-b",
           isMobile ? "flex" : "hidden"
         )}
-        role="tablist"
-        aria-label="Input panels"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileActiveTab === "original"}
-          id="dual-tab-original"
-          tabIndex={mobileActiveTab === "original" ? 0 : -1}
-          onKeyDown={switchInput}
-          aria-controls="dual-panel-original"
-          className={cn(
-            "min-w-0 flex-1 touch-manipulation px-2 py-3 text-sm font-medium wrap-anywhere transition-colors",
-            mobileActiveTab === "original"
-              ? "bg-background border-primary text-primary border-b-2"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-          onClick={() => setMobileActiveTab("original")}
+        <div
+          role="tablist"
+          aria-label="Input panels"
+          className="flex min-w-0 flex-1 items-stretch"
         >
-          {originalLabel ?? "Original"}
-          {originalValue && (
-            <span
-              aria-hidden="true"
-              className="bg-primary ml-1.5 inline-block size-1.5 rounded-full align-middle"
-            />
-          )}
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileActiveTab === "original"}
+            id="dual-tab-original"
+            tabIndex={mobileActiveTab === "original" ? 0 : -1}
+            onKeyDown={switchInput}
+            aria-controls="dual-panel-original"
+            className={cn(
+              "min-w-0 flex-1 touch-manipulation px-2 py-3 text-sm font-medium wrap-anywhere transition-colors",
+              mobileActiveTab === "original"
+                ? "bg-background border-primary text-primary border-b-2"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            onClick={() => setMobileActiveTab("original")}
+          >
+            {originalLabel ?? "Original"}
+            {originalValue && (
+              <span
+                aria-hidden="true"
+                className="bg-primary ml-1.5 inline-block size-1.5 rounded-full align-middle"
+              />
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileActiveTab === "modified"}
+            id="dual-tab-modified"
+            tabIndex={mobileActiveTab === "modified" ? 0 : -1}
+            onKeyDown={switchInput}
+            aria-controls="dual-panel-modified"
+            className={cn(
+              "min-w-0 flex-1 touch-manipulation px-2 py-3 text-sm font-medium wrap-anywhere transition-colors",
+              mobileActiveTab === "modified"
+                ? "bg-background border-primary text-primary border-b-2"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+            onClick={() => setMobileActiveTab("modified")}
+          >
+            {modifiedLabel ?? "Modified"}
+            {modifiedValue && (
+              <span
+                aria-hidden="true"
+                className="bg-primary ml-1.5 inline-block size-1.5 rounded-full align-middle"
+              />
+            )}
+          </button>
+        </div>
         <Button
           variant="ghost"
           size="icon"
@@ -231,30 +259,6 @@ export function DualInputLayout({
         >
           <ArrowLeftRight className="h-4 w-4" />
         </Button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileActiveTab === "modified"}
-          id="dual-tab-modified"
-          tabIndex={mobileActiveTab === "modified" ? 0 : -1}
-          onKeyDown={switchInput}
-          aria-controls="dual-panel-modified"
-          className={cn(
-            "min-w-0 flex-1 touch-manipulation px-2 py-3 text-sm font-medium wrap-anywhere transition-colors",
-            mobileActiveTab === "modified"
-              ? "bg-background border-primary text-primary border-b-2"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-          onClick={() => setMobileActiveTab("modified")}
-        >
-          {modifiedLabel ?? "Modified"}
-          {modifiedValue && (
-            <span
-              aria-hidden="true"
-              className="bg-primary ml-1.5 inline-block size-1.5 rounded-full align-middle"
-            />
-          )}
-        </button>
       </div>
       {renderPanel("original")}
       <div

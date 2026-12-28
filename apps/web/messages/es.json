@@ -403,6 +403,7 @@
       "convertRows": "Convertir las filas filtradas a JSON",
       "options": "Opciones",
       "optionsCount": "({count})",
+      "detectUnit": "Detectar unidad",
       "optionsChanged": "Modificado",
       "liveOutput": "Salida en vivo",
       "viewResult": "Ver resultado",

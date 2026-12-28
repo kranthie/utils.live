@@ -403,6 +403,7 @@
       "convertRows": "Convert filtered rows to JSON",
       "options": "Options",
       "optionsCount": "({count})",
+      "detectUnit": "Auto-detect unit",
       "optionsChanged": "Modified",
       "liveOutput": "Live output",
       "viewResult": "View result",

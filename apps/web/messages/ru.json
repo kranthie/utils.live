@@ -403,6 +403,7 @@
       "convertRows": "Преобразовать выбранные строки в JSON",
       "options": "Опции",
       "optionsCount": "({count})",
+      "detectUnit": "Автовыбор единицы",
       "optionsChanged": "Изменено",
       "liveOutput": "Вывод в реальном времени",
       "viewResult": "Показать результат",

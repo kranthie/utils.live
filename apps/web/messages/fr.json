@@ -403,6 +403,7 @@
       "convertRows": "Convertir les lignes filtrées en JSON",
       "options": "Options",
       "optionsCount": "({count})",
+      "detectUnit": "Détection auto",
       "optionsChanged": "Modifié",
       "liveOutput": "Sortie en direct",
       "viewResult": "Voir le résultat",

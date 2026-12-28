@@ -403,6 +403,7 @@
       "convertRows": "Gefilterte Zeilen in JSON umwandeln",
       "options": "Optionen",
       "optionsCount": "({count})",
+      "detectUnit": "Einheit erkennen",
       "optionsChanged": "Geändert",
       "liveOutput": "Live-Ausgabe",
       "viewResult": "Ergebnis ansehen",

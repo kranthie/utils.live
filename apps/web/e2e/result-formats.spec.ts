@@ -172,7 +172,10 @@ test("database config switches the syntax and actual download as a pair", async 
     "postgresql://demo:test%22x@localhost:5432/001"
   );
   const output = page.locator("#panel-output");
-  const format = page.getByRole("combobox", { name: "Target Format" });
+  const format = page.getByRole("combobox", {
+    name: "Target Format",
+    exact: true,
+  });
   await expect(output.locator(".view-lines")).toContainText("DB_NAME=001");
   expect(await fileText(page, ".env")).toContain("DB_HOST=localhost");
   for (const [name, syntax, suffix] of [

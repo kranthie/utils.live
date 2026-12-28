@@ -87,6 +87,24 @@ test("editor theme keeps Mermaid labels visible and changes contrast without los
     .first();
   await expect(label).toBeVisible();
   await expectDiagramFits();
+  const viewport = page.getByRole("region", { name: "Diagram viewport" });
+  const fitsViewport = async (): Promise<boolean> =>
+    viewport.evaluate(
+      (node) =>
+        node.scrollHeight <= node.clientHeight + 1 &&
+        node.scrollWidth <= node.clientWidth + 1
+    );
+  await expect.poll(fitsViewport).toBe(true);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(fitsViewport).toBe(false);
+  await viewport.focus();
+  await expect(viewport).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect
+    .poll(() => viewport.evaluate((node) => node.scrollTop))
+    .toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  await expect.poll(fitsViewport).toBe(true);
   const fill = await label.evaluate((node) => getComputedStyle(node).fill);
   await chooseTheme(page, "Dark");
   await expect(label).toBeVisible();

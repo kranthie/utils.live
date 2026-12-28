@@ -9,6 +9,9 @@
 }
 
 @media (min-width: 48rem) {
+  .workspace-panels.regex-panels {
+    height: clamp(22rem, calc(100svh - 27rem), 48rem);
+  }
   .workspace-panels {
     height: clamp(25rem, calc(100svh - 21rem), 52rem);
     min-width: 0;
@@ -58,6 +61,76 @@
 .example-prompt p + p {
   margin-top: 0.25rem;
 }
+.compact-option {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.compact-choice {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  column-gap: 0.625rem;
+}
+.compact-choice > label {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+.compact-choice > button {
+  width: 12rem;
+  min-width: 0;
+  margin: 0;
+}
+.compact-choice > p {
+  @apply sr-only;
+}
+
+@media (width < 40rem) {
+  .has-compact-option .compact-option {
+    flex: 1 1 0;
+  }
+  .compact-choice {
+    width: min(100%, 13.5rem);
+  }
+  .compact-choice > label {
+    position: absolute;
+    inset-inline-start: 0.6875rem;
+    top: 0.375rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.71875rem;
+    pointer-events: none;
+  }
+  .compact-choice > button {
+    width: 100%;
+    height: auto;
+    min-height: 2.875rem;
+    gap: 0.25rem;
+    padding: 1.125rem 0.625rem 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+  .compact-choice > button > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+  .compact-choice > button > div {
+    transform: translateY(-0.375rem);
+  }
+}
+@media (width < 31rem) {
+  .has-compact-option:has(> .paired-sample) .compact-option {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+/* The generated 50% backdrop lets connectors cross through the label. */
+.mermaid-stage .edgeLabel rect.background {
+  opacity: 1 !important;
+}
+
 /* Monaco Editor Container - let Monaco handle its own background */
 .monaco-editor-container {
   @apply h-full min-h-[200px] w-full;

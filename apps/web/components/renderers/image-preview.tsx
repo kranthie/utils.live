@@ -4,8 +4,9 @@ import { useState, useMemo } from "react";
 import Image from "next/image";
 import { downloadBlob } from "@/components/shared/download-button";
 import { useTranslations } from "next-intl";
-import { Columns2, Download, ZoomIn, ZoomOut } from "lucide-react";
+import { Columns2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PreviewZoom } from "./preview-zoom";
 import { PictureCanvas } from "./picture-canvas";
 import {
   localImage,
@@ -137,45 +138,7 @@ export function ImagePreview({
             <span>{t("compare")}</span>
           </Button>
         )}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={t("zoomOut")}
-          title={t("zoomOut")}
-          disabled={(zoom ?? fit) <= 0.015625}
-          onClick={() =>
-            setZoom(
-              Math.max(0.015625, 2 ** (Math.ceil(Math.log2(zoom ?? fit)) - 1))
-            )
-          }
-        >
-          <ZoomOut />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          title={t("fit")}
-          aria-label={t("fit")}
-          className="min-w-14 px-1 font-mono text-xs"
-          onClick={() => setZoom(undefined)}
-        >
-          {zoom ? +(zoom * 100).toFixed(1) + "%" : t("fit")}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          title={t("zoomIn")}
-          aria-label={t("zoomIn")}
-          disabled={zoom !== undefined && zoom >= 16}
-          onClick={() =>
-            setZoom(Math.min(16, 2 ** (Math.floor(Math.log2(zoom ?? fit)) + 1)))
-          }
-        >
-          <ZoomIn />
-        </Button>
+        <PreviewZoom fit={fit} zoom={zoom} setZoom={setZoom} />
       </div>
     </div>
   );

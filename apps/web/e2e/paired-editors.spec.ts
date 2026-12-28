@@ -133,3 +133,20 @@ test("a date interval returns calculated durations and plain text", async ({
   expect(text.content).toContain("2025-01-15");
   expect(text.content).toMatch(/166 days|days:\s*166/i);
 });
+
+test("phone input tabs use arrow keys and Swap is a separate action", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/en/tools/json/diff");
+  const list = page.getByRole("tablist", { name: "Input panels" });
+  await expect(list.getByRole("button")).toHaveCount(0);
+  const tabs = list.getByRole("tab");
+  await expect(tabs).toHaveCount(2);
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.last()).toBeFocused();
+  await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /^Swap / })).toBeFocused();
+});
