@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
 const units = [
   "B",
@@ -13,9 +20,17 @@ const units = [
   "MiB",
   "GiB",
   "TiB",
+  "bit",
+  "kbit",
+  "Mbit",
+  "Gbit",
+  "Tbit",
+  "PiB",
+  "EiB",
+  "EB",
 ] as const;
 
-const toBytes: Record<string, number> = {
+const toBytes: Factors = {
   B: 1,
   KB: 1000,
   MB: 1e6,
@@ -26,6 +41,14 @@ const toBytes: Record<string, number> = {
   MiB: 1048576,
   GiB: 1073741824,
   TiB: 1099511627776,
+  bit: [1, 8],
+  kbit: 125,
+  Mbit: 125000,
+  Gbit: 125000000,
+  Tbit: 125000000000,
+  PiB: "1125899906842624",
+  EiB: "1152921504606846976",
+  EB: "1000000000000000000",
 };
 
 const inputSchema = z.object({
@@ -33,12 +56,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("MB").describe("Source unit"),
   to: z.enum(units).default("GB").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const dataSizeConverter = defineTool({
@@ -46,7 +66,7 @@ export const dataSizeConverter = defineTool({
     id: "math/data-size-converter",
     name: "Data Size Converter",
     description:
-      "Free online Data Size Converter — convert between data size units instantly in your browser. No data is stored. Supports bytes, KB, MB, GB, TB, PB, and binary units (KiB, MiB, GiB, TiB).",
+      "Compare bits, bytes and decimal and binary storage units. One KB is 1,000 bytes and one KiB is 1,024 bytes.",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -61,19 +81,18 @@ export const dataSizeConverter = defineTool({
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "MB";
     const to = options?.to ?? "GB";
-    const fromFactor = toBytes[from];
-    const toFactor = toBytes[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const bytes = value * fromFactor;
-    const result = bytes / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toBytes),
+      options?.digits
+    );
   },
 });

@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "有效数字",
+      "amount": "数值",
+      "from": "从",
+      "to": "到",
+      "swap": "交换单位并保留输入值",
+      "result": "结果",
+      "placeholder": "输入数字",
+      "unitView": "转换器",
+      "equivalents": "所有单位",
+      "choose": "用 {unit} 显示结果",
+      "copyUnit": "复制以 {unit} 为单位的数值",
+      "rounded": "已舍入",
+      "exampleRates": "汇率仅供示例。实际汇率会有变化，请勿根据这些数值做出财务决策。",
+      "presets": "常用组合"
+    },
     "cssDemo": {
       "width": "宽度",
       "fit": "适应",

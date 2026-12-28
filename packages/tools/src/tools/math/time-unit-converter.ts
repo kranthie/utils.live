@@ -1,10 +1,28 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
-const units = ["ms", "s", "min", "h", "d", "wk", "mo", "yr"] as const;
+const units = [
+  "ms",
+  "s",
+  "min",
+  "h",
+  "d",
+  "wk",
+  "mo",
+  "yr",
+  "ns",
+  "us",
+] as const;
 
-const toSeconds: Record<string, number> = {
+const toSeconds: Factors = {
   ms: 0.001,
   s: 1,
   min: 60,
@@ -13,6 +31,8 @@ const toSeconds: Record<string, number> = {
   wk: 604800,
   mo: 2592000,
   yr: 31536000,
+  ns: 1e-9,
+  us: 1e-6,
 };
 
 const inputSchema = z.object({
@@ -20,12 +40,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("s").describe("Source unit"),
   to: z.enum(units).default("min").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const timeUnitConverter = defineTool({
@@ -33,7 +50,7 @@ export const timeUnitConverter = defineTool({
     id: "math/time-unit-converter",
     name: "Time Unit Converter",
     description:
-      "Free online Time Unit Converter — convert between time units instantly in your browser. No data is stored. Supports milliseconds, seconds, minutes, hours, days, weeks, months, and years.",
+      "Convert durations from nanoseconds to years. Calculations use fixed 30-day months and 365-day years.",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -48,19 +65,18 @@ export const timeUnitConverter = defineTool({
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "s";
     const to = options?.to ?? "min";
-    const fromFactor = toSeconds[from];
-    const toFactor = toSeconds[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const seconds = value * fromFactor;
-    const result = seconds / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toSeconds),
+      options?.digits
+    );
   },
 });

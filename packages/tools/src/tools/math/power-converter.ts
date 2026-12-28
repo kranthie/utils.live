@@ -1,17 +1,24 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
 const units = ["W", "kW", "MW", "hp", "PS", "BTUh", "ftlbs"] as const;
 
-const toWatts: Record<string, number> = {
+const toWatts: Factors = {
   W: 1,
   kW: 1000,
   MW: 1e6,
-  hp: 745.7,
-  PS: 735.499,
-  BTUh: 0.293071,
-  ftlbs: 1.35582,
+  hp: "745.69987158227022000",
+  PS: "735.49875",
+  BTUh: ["1055.05585262", 3600],
+  ftlbs: "1.35581794833140040",
 };
 
 const inputSchema = z.object({
@@ -19,12 +26,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("W").describe("Source unit"),
   to: z.enum(units).default("hp").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const powerConverter = defineTool({
@@ -32,7 +36,7 @@ export const powerConverter = defineTool({
     id: "math/power-converter",
     name: "Power Converter",
     description:
-      "Free online Power Converter — convert between power units instantly in your browser. No data is stored. Supports watts, kilowatts, megawatts, horsepower, PS, BTU/h, and ft-lbs/s.",
+      "Convert watts, BTU per hour and foot-pounds per second. Compare mechanical horsepower (hp) and metric horsepower (PS).",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -42,24 +46,23 @@ export const powerConverter = defineTool({
         title: "Watts to Horsepower",
         description: "Convert 746 watts to horsepower",
         input: "746",
-        output: "1.0004023065575969",
+        output: "1.000402478837890839",
       },
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "W";
     const to = options?.to ?? "hp";
-    const fromFactor = toWatts[from];
-    const toFactor = toWatts[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const watts = value * fromFactor;
-    const result = watts / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toWatts),
+      options?.digits
+    );
   },
 });

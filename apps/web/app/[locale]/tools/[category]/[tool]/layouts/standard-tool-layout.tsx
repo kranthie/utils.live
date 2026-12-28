@@ -38,6 +38,9 @@ import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
 
+const UnitWorkspace = dynamic(() =>
+  import("@/components/tools/unit-workspace").then((m) => m.UnitWorkspace)
+);
 const TimeControls = dynamic(() =>
   import("@/components/tools/time-controls").then((m) => m.TimeControls)
 );
@@ -75,6 +78,9 @@ interface StandardToolLayoutProps {
   sample?: { title: string; description?: string };
   structuredInput: boolean;
   inputSchema: SchemaField;
+  unitSchema?: SchemaField;
+  unitText?: boolean;
+  onResetUnits?: () => void;
   tool: ToolMeta;
   ui: ToolUIConfig;
   options: Record<string, unknown>;
@@ -103,6 +109,9 @@ const getOutputText = (
 export function StandardToolLayout({
   structuredInput,
   inputSchema,
+  unitSchema,
+  unitText,
+  onResetUnits,
   tool,
   ui,
   options: settings,
@@ -214,7 +223,7 @@ export function StandardToolLayout({
     }
   }, [exampleInput, exampleInputSeq]);
 
-  const debouncedInput = useDebounce(input, color ? 95 : 300);
+  const debouncedInput = useDebounce(input, color || unitSchema ? 95 : 300);
 
   // All tools run client-side in the browser
   const executeClientTool = useCallback(
@@ -303,6 +312,7 @@ export function StandardToolLayout({
             ? data.commandOneLine
             : undefined,
         timeData: clockOutput ? data : undefined,
+        unitData: unitSchema ? data : undefined,
         matchData: regex ? data : undefined,
         csvPreview:
           tool.id === "csv/to-json" ? (data.preview as CsvPreview) : undefined,
@@ -311,7 +321,7 @@ export function StandardToolLayout({
         hasRows,
       };
     },
-    [tool.id, structuredInput, regex, clockOutput]
+    [tool.id, structuredInput, regex, clockOutput, unitSchema]
   );
 
   const {
@@ -577,7 +587,7 @@ export function StandardToolLayout({
     current?.success && run?.data?.hasRows ? current.data : undefined;
   const removal = current?.success ? run?.data?.removal : undefined;
   const pointer = current?.success ? run?.data?.pointer : undefined;
-  return (
+  const editors = (
     <>
       {tool.id === "csv/filter" && hasInput && (
         <CsvFilter
@@ -850,5 +860,24 @@ export function StandardToolLayout({
         </div>
       )}
     </>
+  );
+  if (!unitSchema) return editors;
+  return (
+    <UnitWorkspace
+      id={tool.id}
+      schema={unitSchema}
+      options={options}
+      onOptionsChange={onOptionsChange}
+      text={!!unitText}
+      input={input}
+      onChange={handleInputChange}
+      output={current?.success ? run?.data?.unitData : undefined}
+      error={current?.error?.message}
+      onLoadSample={onLoadSample}
+      onReset={onResetUnits}
+      onCopy={onCopy}
+    >
+      {editors}
+    </UnitWorkspace>
   );
 }

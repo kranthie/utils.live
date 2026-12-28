@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "有効桁数",
+      "amount": "数値",
+      "from": "変換元",
+      "to": "変換先",
+      "swap": "入力値を変えずに単位を入れ替える",
+      "result": "結果",
+      "placeholder": "数値を入力",
+      "unitView": "変換",
+      "equivalents": "すべての単位",
+      "choose": "{unit} で結果を表示",
+      "copyUnit": "{unit} の値をコピー",
+      "rounded": "丸め済み",
+      "exampleRates": "例示用の為替レートです。実際のレートは変動します。金銭に関する判断には使用しないでください。",
+      "presets": "よく使う組み合わせ"
+    },
     "cssDemo": {
       "width": "幅",
       "fit": "合わせる",

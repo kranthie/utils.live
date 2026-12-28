@@ -1,16 +1,23 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import {
+  measurement,
+  measurementSchema,
+  digitsSchema,
+  scale,
+  type Factors,
+} from "./measurement";
 
 const units = ["N", "kN", "lbf", "dyn", "kgf", "ozf"] as const;
 
-const toNewtons: Record<string, number> = {
+const toNewtons: Factors = {
   N: 1,
   kN: 1000,
-  lbf: 4.44822,
+  lbf: "4.4482216152605",
   dyn: 0.00001,
   kgf: 9.80665,
-  ozf: 0.278014,
+  ozf: ["4.4482216152605", 16],
 };
 
 const inputSchema = z.object({
@@ -18,12 +25,9 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  digits: digitsSchema,
   from: z.enum(units).default("N").describe("Source unit"),
   to: z.enum(units).default("lbf").describe("Target unit"),
-});
-
-const outputSchema = z.object({
-  output: z.string().describe("Converted value"),
 });
 
 export const forceConverter = defineTool({
@@ -31,7 +35,7 @@ export const forceConverter = defineTool({
     id: "math/force-converter",
     name: "Force Converter",
     description:
-      "Free online Force Converter — convert between force units instantly in your browser. No data is stored. Supports newtons, kilonewtons, pounds-force, dynes, kilogram-force, and ounce-force.",
+      "Convert newtons, kilonewtons, dynes and units of force based on pounds, ounces or kilograms.",
     category: "math",
     subgroup: "Unit Converters",
     tier: ToolTier.CLIENT,
@@ -41,24 +45,23 @@ export const forceConverter = defineTool({
         title: "Newtons to Pounds-force",
         description: "Convert 100 Newtons to pounds-force",
         input: "100",
-        output: "22.48090247334889",
+        output: "22.480894309971048291",
       },
     ],
   },
   inputSchema,
-  outputSchema,
+  outputSchema: measurementSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
     const from = options?.from ?? "N";
     const to = options?.to ?? "lbf";
-    const fromFactor = toNewtons[from];
-    const toFactor = toNewtons[to];
-    if (fromFactor === undefined || toFactor === undefined)
-      throw new Error("Unknown unit");
-    const newtons = value * fromFactor;
-    const result = newtons / toFactor;
-    return { output: `${result}` };
+    return measurement(
+      input.input,
+      units,
+      from,
+      to,
+      scale(toNewtons),
+      options?.digits
+    );
   },
 });

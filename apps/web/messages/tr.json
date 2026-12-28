@@ -143,6 +143,22 @@
     }
   },
   "tools": {
+    "units": {
+      "digits": "Anlamlı basamaklar",
+      "amount": "Değer",
+      "from": "Kaynak",
+      "to": "Hedef",
+      "swap": "Girilen miktarı koruyarak birimleri değiştir",
+      "result": "Sonuç",
+      "placeholder": "Sayı girin",
+      "unitView": "Dönüştürücü",
+      "equivalents": "Tüm birimler",
+      "choose": "Sonucu {unit} cinsinden göster",
+      "copyUnit": "{unit} cinsinden değeri kopyala",
+      "rounded": "Yuvarlandı",
+      "exampleRates": "Kurlar örnektir. Gerçek kurlar değişir. Bu değerleri mali kararlar için kullanmayın.",
+      "presets": "Sık kullanılan çiftler"
+    },
     "cssDemo": {
       "width": "Genişlik",
       "fit": "Sığdır",

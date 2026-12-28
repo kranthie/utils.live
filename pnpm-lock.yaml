@@ -354,6 +354,9 @@ importers:
       css-tree:
         specifier: 3.1.0
         version: 3.1.0
+      decimal.js:
+        specifier: 10.6.0
+        version: 10.6.0
       diff:
         specifier: 5.2.2
         version: 5.2.2
