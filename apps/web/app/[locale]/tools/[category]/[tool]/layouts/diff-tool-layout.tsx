@@ -48,6 +48,7 @@ interface DiffToolLayoutProps {
     isExecuting: boolean;
     isDebouncing: boolean;
     hasInput: boolean;
+    hasDraft?: boolean;
   }) => void;
 }
 
@@ -242,6 +243,7 @@ export function DiffToolLayout({
     resetRef.current();
   }, []);
 
+  const hasDraft = input1.length > 0 || input2.length > 0;
   // Report execution state to parent
   useEffect(() => {
     onExecuteReady({
@@ -250,11 +252,13 @@ export function DiffToolLayout({
       isExecuting,
       isDebouncing,
       hasInput,
+      hasDraft,
     });
   }, [
     isExecuting,
     isDebouncing,
     hasInput,
+    hasDraft,
     onExecuteReady,
     stableExecute,
     stableReset,

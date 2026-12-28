@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "ツールに戻る",
+      "options": "オプション",
+      "upload": "対応ファイル",
+      "max": "最大 {size}",
+      "show": "コードをすべて表示",
+      "hide": "折りたたむ",
+      "replace": "現在の入力を置き換えますか？",
+      "keep": "編集を続ける"
+    },
     "csvColumns": {
       "title": "列の型",
       "reset": "列の型をリセット",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "このページの内容",
+      "filter": "ガイドを検索",
+      "noResults": "該当するガイドがありません。",
+      "backTop": "ページ上部に戻る",
+      "link": "セクションへのリンク"
+    },
     "metadata": {
       "title": "開発者ツールブログ | utils.live",
       "description": "Base64、JWT、正規表現、UUID、ハッシュなど、開発者ツールの概念について学びましょう。ライブ例を使った実践的なガイド。",

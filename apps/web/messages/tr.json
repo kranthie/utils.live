@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "Araca dön",
+      "options": "Seçenekler",
+      "upload": "Desteklenen dosyalar",
+      "max": "En fazla {size}",
+      "show": "Tüm kodu göster",
+      "hide": "Daha az göster",
+      "replace": "Geçerli girdi değiştirilsin mi?",
+      "keep": "Düzenlemeye devam et"
+    },
     "csvColumns": {
       "title": "Sütun türleri",
       "reset": "Sütun türlerini sıfırla",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "Bu sayfada",
+      "filter": "Kılavuzlarda ara",
+      "noResults": "Eşleşen kılavuz bulunamadı.",
+      "backTop": "Yukarı dön",
+      "link": "Bölüm bağlantısı"
+    },
     "metadata": {
       "title": "Geliştirici Araçları Blogu | utils.live",
       "description": "Geliştirici araçları kavramlarını öğrenin — Base64, JWT'ler, regex, UUID'ler, hashing ve daha fazlası. Canlı örneklerle pratik rehberler.",

@@ -5,8 +5,20 @@ import { Link } from "@/i18n/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
+import { guideOutline, snippetSource } from "@/lib/blog/outline";
+import { CodeSnippet } from "@/components/shared/code-snippet";
+import { ToolIcon } from "@/components/shared/tool-icon";
+import { GuideContents } from "@/components/blog/guide-contents";
+import "@/styles/guides.css";
 import { getPostBySlug, getAllSlugs } from "@/lib/blog";
-import { Clock, Calendar, ArrowLeft, ExternalLink } from "lucide-react";
+import {
+  Clock,
+  Calendar,
+  ArrowLeft,
+  ArrowUpRight,
+  ArrowUp,
+  Link2,
+} from "lucide-react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
 interface PageProps {
@@ -58,93 +70,147 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  const outline = guideOutline(post.content);
+  const anchors = new Map(outline.map((item) => [item.line, item]));
   return (
-    <div className="container py-12 sm:py-20">
-      <div className="mx-auto max-w-3xl">
-        {/* Back link */}
-        <Link
-          href="/blog"
-          className="text-muted-foreground hover:text-foreground mb-10 inline-flex items-center gap-2 text-sm transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t("page.allArticles")}
-        </Link>
-
-        {/* Post header */}
-        <header className="mb-10">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <span className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-semibold">
-              {post.category}
-            </span>
-            <span className="text-muted-foreground flex items-center gap-1.5 text-sm">
-              <Calendar className="h-3.5 w-3.5" />
+    <div
+      id="guide-start"
+      className="site-width max-w-[70rem] pt-5 pb-12 sm:pt-8 sm:pb-16"
+    >
+      <Link
+        href="/blog"
+        prefetch={false}
+        className="text-muted-foreground hover:text-primary mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium hover:underline sm:mb-6"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />{" "}
+        {t("page.backToArticles")}
+      </Link>
+      <div className="guide-layout">
+        <header className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+            <span className="text-primary font-semibold">{post.category}</span>
+            <time
+              className="text-muted-foreground inline-flex items-center gap-1.5"
+              dateTime={post.publishedAt}
+            >
+              <Calendar className="size-3.5" aria-hidden="true" />
               {formatDate(post.publishedAt)}
-            </span>
-            <span className="text-muted-foreground flex items-center gap-1.5 text-sm">
-              <Clock className="h-3.5 w-3.5" />
+            </time>
+            <span className="text-muted-foreground inline-flex items-center gap-1.5">
+              <Clock className="size-3.5" aria-hidden="true" />
               {t("page.minRead", { count: post.readingTimeMinutes })}
             </span>
           </div>
-          <h1 className="mb-4 text-3xl leading-tight font-bold sm:text-4xl">
+          <h1 className="text-[clamp(1.75rem,3.6vw,2.875rem)] leading-[1.14] font-[655] tracking-[-.045em] wrap-anywhere">
             {post.title}
           </h1>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <p className="text-muted-foreground mt-4 text-base leading-relaxed sm:text-lg">
             {post.description}
           </p>
         </header>
-
-        {/* Divider */}
-        <hr className="border-border mb-10" />
-
-        {/* Markdown content */}
-        <div className="guide-prose prose max-w-none wrap-anywhere">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeHighlight]}
-            components={{
-              table: ({ children }) => (
-                <div className="my-8 overflow-x-auto">
-                  <table className="my-0 wrap-normal">{children}</table>
-                </div>
-              ),
-            }}
-          >
-            {post.content}
-          </ReactMarkdown>
-        </div>
-
-        {/* CTA section */}
-        {post.ctaTools.length > 0 && (
-          <div className="bg-primary/5 border-primary/20 mt-14 rounded-2xl border p-6 sm:p-8">
-            <h2 className="mb-2 text-xl font-semibold">{t("cta.heading")}</h2>
-            <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-              {t("cta.description")}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {post.ctaTools.map((tool) => (
-                <Link
-                  key={tool.href}
-                  href={tool.href}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors"
-                >
-                  {tool.name}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
-              ))}
+        <aside className="min-w-0 space-y-5 lg:space-y-8">
+          {post.ctaTools.length > 0 && (
+            <div>
+              <h2 className="section-label mb-3">{t("cta.heading")}</h2>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                {post.ctaTools.map((tool) => (
+                  <Link
+                    key={tool.href}
+                    href={tool.href}
+                    prefetch={false}
+                    className="tool-link surface flex min-h-12 items-center gap-2.5 p-2.5 pr-3 text-sm font-medium"
+                  >
+                    <ToolIcon
+                      id={tool.href.replace("/tools/", "")}
+                      className="size-8 [&>svg]:size-4"
+                    />
+                    {tool.name}
+                    <ArrowUpRight
+                      className="text-primary ml-auto size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
+              </div>
             </div>
+          )}
+          {outline.length > 0 && <GuideContents items={outline} />}
+        </aside>
+        <article className="min-w-0">
+          <div className="guide-prose prose max-w-none wrap-anywhere">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeHighlight]}
+              components={{
+                h2: ({ node, children }) => {
+                  const entry = anchors.get(node?.position?.start.line ?? -1);
+                  return (
+                    <h2 id={entry?.id} tabIndex={-1}>
+                      {children}
+                      {entry && (
+                        <a
+                          href={"#" + entry.id}
+                          aria-label={
+                            t("navigation.link") + " · " + entry.title
+                          }
+                          className="ml-2 inline-flex items-center"
+                        >
+                          <Link2 aria-hidden="true" className="size-4" />
+                        </a>
+                      )}
+                    </h2>
+                  );
+                },
+                pre: ({ node, children }) => {
+                  const code = node?.children[0];
+                  const classes =
+                    code?.type === "element"
+                      ? code.properties.className
+                      : undefined;
+                  const language = Array.isArray(classes)
+                    ? classes
+                        .map(String)
+                        .find((name) => name.startsWith("language-"))
+                        ?.slice(9)
+                    : undefined;
+                  const value = snippetSource(code).replace(/\n$/, "");
+                  return (
+                    <CodeSnippet language={language} value={value}>
+                      <pre tabIndex={0}>{children}</pre>
+                    </CodeSnippet>
+                  );
+                },
+                table: ({ children }) => (
+                  <div
+                    className="guide-table my-7 overflow-x-auto rounded-xl border"
+                    tabIndex={0}
+                  >
+                    <table className="my-0 wrap-normal">{children}</table>
+                  </div>
+                ),
+              }}
+            >
+              {post.content}
+            </ReactMarkdown>
           </div>
-        )}
-
-        {/* Bottom nav */}
-        <div className="mt-12 border-t pt-8">
-          <Link
-            href="/blog"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {t("page.backToArticles")}
-          </Link>
-        </div>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t pt-5 text-sm font-medium">
+            <Link
+              href="/blog"
+              prefetch={false}
+              className="text-primary inline-flex min-h-11 items-center gap-2 hover:underline"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {t("page.backToArticles")}
+            </Link>
+            <a
+              className="text-muted-foreground hover:text-primary inline-flex min-h-11 items-center gap-2 hover:underline"
+              href="#guide-start"
+            >
+              <ArrowUp className="size-4" aria-hidden="true" />
+              {t("navigation.backTop")}
+            </a>
+          </div>
+        </article>
       </div>
     </div>
   );

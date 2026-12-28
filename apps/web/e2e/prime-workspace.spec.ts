@@ -43,6 +43,10 @@ test("prime factorization explores branches and highlights repeated primes by ke
   ).toBeVisible();
   await expect(chart.getByRole("button")).toHaveCount(0);
   await page.getByRole("button", { name: "Load Example" }).first().click();
+  await page
+    .getByRole("dialog", { name: "Replace current input?" })
+    .getByRole("button", { name: "Load Example" })
+    .click();
   await expect(twos).toHaveCount(3);
 });
 

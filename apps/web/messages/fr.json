@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "Retour à l’outil",
+      "options": "Options",
+      "upload": "Fichiers acceptés",
+      "max": "Jusqu’à {size}",
+      "show": "Afficher le code complet",
+      "hide": "Réduire",
+      "replace": "Remplacer la saisie actuelle ?",
+      "keep": "Continuer la saisie"
+    },
     "csvColumns": {
       "title": "Types des colonnes",
       "reset": "Réinitialiser les types des colonnes",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "Sur cette page",
+      "filter": "Rechercher des guides",
+      "noResults": "Aucun guide ne correspond à cette recherche.",
+      "backTop": "Retour en haut",
+      "link": "Lien vers la section"
+    },
     "metadata": {
       "title": "Blog d'outils pour développeurs | utils.live",
       "description": "Découvrez les concepts des outils pour développeurs — Base64, JWTs, regex, UUIDs, hachage, et bien plus. Guides pratiques avec exemples en direct.",

@@ -1,0 +1,97 @@
+.guide-layout {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 64rem) {
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 25%);
+    column-gap: clamp(3.25rem, 6vw, 6.5rem);
+    row-gap: 2.5rem;
+  }
+  .guide-layout > aside {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    max-height: calc(100svh - var(--header-height) - 3rem);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 0.3rem;
+    margin: -0.3rem;
+    scrollbar-width: thin;
+  }
+  .guide-layout > header {
+    border-bottom: 1px solid hsl(var(--border));
+    padding-bottom: 2rem;
+  }
+}
+.prose.guide-prose {
+  font-size: clamp(1rem, 1.4vw, 1.0625rem);
+  line-height: 1.8;
+  letter-spacing: -0.006em;
+  max-width: 72ch;
+}
+.guide-prose h2 {
+  margin-top: 1.75em;
+  margin-bottom: 0.65em;
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  line-height: 1.27;
+  font-weight: 640;
+  letter-spacing: -0.033em;
+}
+.guide-prose h2:first-child {
+  margin-top: 0;
+}
+.guide-prose h2 a {
+  vertical-align: middle;
+  min-height: 0;
+}
+.guide-prose h2 a:hover {
+  background-color: hsl(var(--accent));
+}
+.guide-prose a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.guide-prose h3 {
+  font-weight: 625;
+  letter-spacing: -0.025em;
+}
+.guide-prose hr {
+  margin-block: 2.5rem;
+}
+.guide-prose p code,
+.guide-prose li code,
+.guide-prose td code {
+  background: hsl(var(--secondary));
+  font-size: 0.875em;
+  font-weight: 500;
+  padding: 0.15em 0.28em;
+  border-radius: 0.28rem;
+}
+.guide-prose code::before,
+.guide-prose code::after {
+  content: none;
+}
+.guide-prose .code-snippet {
+  margin-block: 1.5rem;
+}
+.guide-prose .code-snippet pre {
+  max-height: min(70svh, 32rem);
+}
+.guide-prose .guide-table table {
+  background: hsl(var(--card));
+  margin: 0;
+}
+.guide-prose .guide-table th {
+  background: hsl(var(--muted));
+}
+.guide-prose .guide-table :is(th, td) {
+  padding: 0.75rem 1rem;
+  min-width: 6rem;
+}
+.guide-prose .guide-table td:last-child {
+  min-width: 10rem;
+}

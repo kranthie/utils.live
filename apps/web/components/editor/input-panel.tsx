@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useFullscreenEditor } from "./use-fullscreen-editor";
 import { EditorLanguage } from "./editor-language";
 import { EditorMetrics } from "./editor-metrics";
+import { preloadEditor } from "@/components/editor/editor-assets";
 import { EditorFallback } from "./editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ const CodeEditor = dynamic(
 );
 
 interface InputPanelProps {
+  sampleRevision?: number;
   inputSize?: number | undefined;
   sourceDiagnostics?: SourceDiagnostic[] | undefined;
   /**
@@ -104,12 +106,14 @@ export function InputPanel({
   onFileUpload,
   disabled = false,
   sampleData,
+  sampleRevision = 0,
   onLoadSample,
   fileAsDataUrl = false,
   clearOnFileSelection = false,
   sourceDiagnostics,
   className,
 }: InputPanelProps): React.ReactElement {
+  preloadEditor();
   const t = useTranslations("editor.input");
   const view = useTranslations("editor.view");
   const ready = useHydrated();
@@ -128,6 +132,13 @@ export function InputPanel({
   const [isDragging, setIsDragging] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
+  const [fileRevision, setFileRevision] = useState(sampleRevision);
+  // Only clear file metadata after a replacement has actually been applied.
+  if (fileRevision !== sampleRevision) {
+    setFileRevision(sampleRevision);
+    setUploadedFile(null);
+    setUploadError(null);
+  }
   // A permission prompt can outlive a keystroke, a sample, or an entire tool.
   // A new file may intentionally clear the field before its read completes.
   useLayoutEffect(() => {
@@ -176,8 +187,8 @@ export function InputPanel({
   const handleLoadSample = useCallback(() => {
     if (sampleData) {
       readSequence.current++;
-      if (onLoadSample) onLoadSample();
-      else onChange(sampleData);
+      if (onLoadSample) return onLoadSample();
+      onChange(sampleData);
       setUploadedFile(null);
       setUploadError(null);
     }

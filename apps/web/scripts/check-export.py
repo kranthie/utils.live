@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import quantiles
 import sys
 from urllib.robotparser import RobotFileParser
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1] / "out"
@@ -23,6 +23,9 @@ class Document(HTMLParser):
         self.canonical = []
         self.scripts = set()
         self.links = set()
+        self.ids = Counter()
+        self.editor_assets = set()
+        self.snippets = 0
         self.in_title = False
         self.title = ""
         self.blocked = False
@@ -40,6 +43,12 @@ class Document(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attributes = {key: value or "" for key, value in attrs}
+        if attributes.get("id"):
+            self.ids[attributes["id"]] += 1
+        if "code-snippet" in attributes.get("class", "").split():
+            self.snippets += 1
+        if tag == "link" and attributes.get("rel") == "preload" and attributes.get("href", "").startswith("/monaco/"):
+            self.editor_assets.add(attributes["href"])
         if tag == "title":
             self.in_title = True
         if tag == "h1":
@@ -107,15 +116,22 @@ def audit(root):
             errors.append(f"Check canonical, robots, title and H1 for {url}")
         titles[doc.title] += 1
         graph[url] = set()
+        for src in doc.editor_assets:
+            if not (root / src[1:]).is_file():
+                errors.append(f"Missing editor asset {src} on {path}")
         for href in doc.links:
             target = urlsplit(urljoin(url, href))
             if target.netloc != "utils.live" or not target.path.startswith("/en"):
                 continue
             destination = ORIGIN + target.path
+            if destination == url and target.fragment and doc.ids[unquote(target.fragment)] != 1:
+                errors.append(f"Missing or ambiguous section {href} on {path}")
             if destination not in urls:
                 errors.append(f"{path} links to unlisted {href}")
             graph[url].add(destination)
         if url in tool_urls:
+            if doc.snippets < 2 or any(doc.ids[name] != 1 for name in ("workspace", "examples", "documentation")):
+                errors.append(f"Check the static workspace, sample and documentation on {path}")
             html_sizes.append(page.stat().st_size)
             navigation_sizes.append(page.with_suffix(".txt").stat().st_size)
             if not doc.scripts:

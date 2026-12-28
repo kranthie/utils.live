@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "Back to tool",
+      "options": "Options",
+      "upload": "Accepted files",
+      "max": "Up to {size}",
+      "show": "Show full code",
+      "hide": "Show less",
+      "replace": "Replace current input?",
+      "keep": "Keep editing"
+    },
     "csvColumns": {
       "title": "Column types",
       "reset": "Reset column types",
@@ -694,19 +704,26 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "On this page",
+      "filter": "Search guides",
+      "noResults": "No guides match this search.",
+      "backTop": "Back to top",
+      "link": "Link to section"
+    },
     "metadata": {
       "title": "Developer Tools Blog | utils.live",
       "description": "Learn about developer tools concepts — Base64, JWTs, regex, UUIDs, hashing, and more. Practical guides with live examples.",
       "postNotFound": "Post Not Found"
     },
     "page": {
-      "heading": "Developer Tool Guides",
+      "heading": "Developer guides",
       "gradientText": "Blog",
-      "description": "Practical guides on encoding, hashing, tokens, and more. Understand the tools you use every day.",
+      "description": "Find a working example, copy a snippet or open the matching tool to try it in your browser.",
       "readArticle": "Read article",
       "minRead": "{count} min read",
-      "allArticles": "All articles",
-      "backToArticles": "Back to all articles"
+      "allArticles": "All guides",
+      "backToArticles": "All guides"
     },
     "cta": {
       "heading": "Try it on utils.live",

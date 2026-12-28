@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Code2, BookOpen } from "lucide-react";
 import { notFound } from "next/navigation";
 import {
   setRequestLocale,
@@ -182,13 +182,45 @@ export default async function ToolPage({
 
       <div className="mx-auto flex w-full min-w-0 flex-col gap-4 sm:gap-5">
         {/* Breadcrumb navigation */}
-        <Breadcrumb
-          locale={locale}
-          items={breadcrumbs}
-          className="text-[13px] font-medium [&_li:last-child]:sr-only"
-        />
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <Breadcrumb
+            locale={locale}
+            items={breadcrumbs}
+            className="text-[13px] font-medium [&_li:last-child]:sr-only"
+          />
+          <div className="text-muted-foreground hidden items-center gap-5 text-[13px] font-medium md:flex">
+            {examples.length > 0 && (
+              <a
+                href="#examples"
+                className="hover:text-primary flex items-center gap-2 hover:underline"
+              >
+                <Code2 className="size-4" aria-hidden="true" />
+                {t("documentation.examples")}
+              </a>
+            )}
+            <a
+              href="#documentation"
+              className="hover:text-primary flex items-center gap-2 hover:underline"
+            >
+              <BookOpen className="size-4" aria-hidden="true" />
+              {t("documentation.title")}
+            </a>
+            {guides.length > 0 && (
+              <a
+                href="#tool-guides"
+                className="hover:text-primary hover:underline"
+              >
+                {nav("guides")}
+              </a>
+            )}
+          </div>
+        </div>
 
-        <div className="min-w-0 space-y-1.5 md:space-y-2">
+        <div
+          id="workspace"
+          tabIndex={-1}
+          className="min-w-0 space-y-1.5 md:space-y-2"
+        >
           <div className="flex items-center gap-2 sm:gap-3">
             <ToolIcon
               id={meta.id}
@@ -225,7 +257,7 @@ export default async function ToolPage({
         />
         {guides.length > 0 && (
           <section aria-labelledby="tool-guides" className="grid gap-2">
-            <h2 id="tool-guides" className="text-lg font-semibold">
+            <h2 id="tool-guides" tabIndex={-1} className="section-title mb-1">
               {nav("guides")}
             </h2>
             {guides.map((post) => (

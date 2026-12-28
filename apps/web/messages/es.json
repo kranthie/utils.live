@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "Volver a la herramienta",
+      "options": "Opciones",
+      "upload": "Archivos admitidos",
+      "max": "Hasta {size}",
+      "show": "Mostrar todo el código",
+      "hide": "Mostrar menos",
+      "replace": "¿Reemplazar la entrada actual?",
+      "keep": "Seguir editando"
+    },
     "csvColumns": {
       "title": "Tipos de columna",
       "reset": "Restablecer los tipos de columna",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "En esta página",
+      "filter": "Buscar guías",
+      "noResults": "No hay guías para esta búsqueda.",
+      "backTop": "Volver arriba",
+      "link": "Enlace a la sección"
+    },
     "metadata": {
       "title": "Blog de Herramientas para Desarrolladores | utils.live",
       "description": "Aprende sobre conceptos de herramientas para desarrolladores — Base64, JWTs, regex, UUIDs, hashing y más. Guías prácticas con ejemplos en vivo.",

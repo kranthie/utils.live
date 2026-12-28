@@ -36,7 +36,10 @@ import {
 import dynamic from "next/dynamic";
 import { CharsetDetectorModes } from "@/components/tools/charset-detector-modes";
 import { Workspace, WorkspaceControls } from "@/components/editor/workspace";
-import { ToolDocumentation } from "@/components/tools/tool-documentation";
+import {
+  ToolDocumentation,
+  type Example,
+} from "@/components/tools/tool-documentation";
 import { takeToolHandoff } from "@/lib/tools/tool-handoff";
 import { RelatedTools } from "@/components/tools/related-tools";
 import {
@@ -182,6 +185,14 @@ function ToolPageBody({
     [tool, inputSchema]
   );
 
+  const reference = useTranslations("tools.reference");
+  const docs = useTranslations("tools.documentation");
+  const confirmReplace = useRef<HTMLDialogElement>(null);
+  const pendingLoad = useRef<{ example: Example; jump: boolean } | null>(null);
+  const protectInput = useRef(false);
+  const generatorEdited = useRef(false);
+  const optionsEdited = useRef(false);
+
   const structuredInput = requiresJsonInput(inputSchema);
 
   // Options state (shared across all variants)
@@ -201,6 +212,16 @@ function ToolPageBody({
 
   const handleOptionsChange = useCallback(
     (newOptions: Record<string, unknown>) => {
+      optionsEdited.current = Object.entries(newOptions).some(
+        ([key, value]) =>
+          typeof value === "string" &&
+          value !== "" &&
+          !(
+            optionsSchema.properties as
+              | Record<string, { enum?: unknown[] }>
+              | undefined
+          )?.[key]?.enum
+      );
       onRegexOptionsChange?.(newOptions);
       setOptions(newOptions);
       savePreferences(tool.id, "options", newOptions, optionsSchema);
@@ -216,6 +237,14 @@ function ToolPageBody({
     [tool.id, inputSchema]
   );
 
+  const editGenerator = useCallback(
+    (next: Record<string, unknown>) => {
+      generatorEdited.current = true;
+      handleGeneratorInputChange(next);
+    },
+    [handleGeneratorInputChange]
+  );
+
   // Pending generator example: when set, a useEffect applies values and triggers execution
   const [pendingGeneratorExample, setPendingGeneratorExample] = useState<{
     values: Record<string, unknown>;
@@ -228,9 +257,11 @@ function ToolPageBody({
       input: string | Record<string, unknown>;
       options?: Record<string, unknown>;
     }) => {
-      if (example.options) {
-        handleOptionsChange(example.options);
-      }
+      // Reproduce the documented run without replacing remembered settings.
+      // Only changes the user makes directly should be persisted.
+      const previewOptions = example.options ?? {};
+      setOptions(previewOptions);
+      onRegexOptionsChange?.(previewOptions);
 
       // Generator tools: load values into form fields via state
       if (variant === "generator") {
@@ -248,7 +279,7 @@ function ToolPageBody({
           )?.[0];
           values = firstStringKey ? { [firstStringKey]: example.input } : {};
         }
-        handleGeneratorInputChange(values);
+        setGeneratorInputValues(values);
         setPendingGeneratorExample((prev) => ({ values, seq: prev.seq + 1 }));
         toast.success(t("exampleLoaded"));
         return;
@@ -262,14 +293,37 @@ function ToolPageBody({
       setExampleInput((prev) => ({ value: inputStr, seq: prev.seq + 1 }));
       toast.success(t("exampleLoaded"));
     },
-    [
-      handleOptionsChange,
-      handleGeneratorInputChange,
-      variant,
-      inputSchema,
-      structuredInput,
-      t,
-    ]
+    [onRegexOptionsChange, variant, inputSchema, structuredInput, t]
+  );
+
+  const loadExample = useCallback(
+    (example: Example, jump: boolean): void => {
+      handleLoadExample(example);
+      generatorEdited.current = false;
+      optionsEdited.current = false;
+      if (jump) {
+        const section = document.getElementById("workspace");
+        section?.focus({ preventScroll: true });
+        section?.scrollIntoView({ block: "start" });
+      }
+    },
+    [handleLoadExample]
+  );
+  const requestExample = useCallback(
+    (example: Example, jump = true): void => {
+      if (
+        (protectInput.current ||
+          generatorEdited.current ||
+          optionsEdited.current) &&
+        confirmReplace.current
+      ) {
+        pendingLoad.current = { example, jump };
+        confirmReplace.current.showModal();
+        return;
+      }
+      loadExample(example, jump);
+    },
+    [loadExample]
   );
 
   // Child layout execution state
@@ -286,11 +340,13 @@ function ToolPageBody({
       isExecuting: boolean;
       isDebouncing: boolean;
       hasInput: boolean;
+      hasDraft?: boolean;
     }) => {
       executeFnRef.current = fns.execute;
       resetFnRef.current = fns.reset;
       setIsExecuting(fns.isExecuting);
       setIsDebouncing(fns.isDebouncing);
+      protectInput.current = fns.hasDraft ?? false;
       setHasInput(fns.hasInput);
     },
     []
@@ -713,7 +769,7 @@ function ToolPageBody({
             options={options}
             onOptionsChange={handleOptionsChange}
             generatorInputValues={generatorInputValues}
-            onGeneratorInputChange={handleGeneratorInputChange}
+            onGeneratorInputChange={editGenerator}
             onCopy={trackCopy}
             onExecuteReady={handleExecuteReady}
           />
@@ -731,14 +787,45 @@ function ToolPageBody({
             sampleData={sampleInput}
             sample={examples[0]}
             onLoadSample={
-              examples[0]?.options
-                ? () => handleLoadExample(examples[0]!)
+              examples[0]
+                ? () => requestExample(examples[0]!, false)
                 : undefined
             }
             onCopy={trackCopy}
             onExecuteReady={handleExecuteReady}
           />
         )}
+        <dialog
+          ref={confirmReplace}
+          aria-labelledby="replace-title"
+          className="bg-popover text-popover-foreground fixed inset-0 z-[110] m-auto w-[min(25rem,calc(100%_-_2rem))] rounded-xl border p-5 shadow-lg backdrop:bg-black/50"
+          onClose={() => {
+            pendingLoad.current = null;
+          }}
+        >
+          <h2 id="replace-title" className="mb-5 text-lg font-semibold">
+            {reference("replace")}
+          </h2>
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => confirmReplace.current?.close()}
+            >
+              {reference("keep")}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                const pending = pendingLoad.current;
+                confirmReplace.current?.close();
+                if (pending) loadExample(pending.example, pending.jump);
+              }}
+            >
+              {docs("loadExample")}
+            </Button>
+          </div>
+        </dialog>
       </Workspace>
       {/* Documentation section */}
       <ToolDocumentation
@@ -746,9 +833,19 @@ function ToolPageBody({
         description={tool.description}
         category={tool.category}
         examples={examples}
-        onLoadExample={handleLoadExample}
+        onLoadExample={requestExample}
         inputLanguage={ui.inputLanguage}
         outputLanguage={ui.outputLanguage}
+        acceptedFileTypes={
+          ui.allowFileUpload &&
+          !prime &&
+          variant !== "generator" &&
+          !(tool.category === "image" && structuredInput)
+            ? ui.acceptedFileTypes
+            : undefined
+        }
+        maxFileSize={ui.maxFileSize}
+        fields={optionsSchemaFormatted.properties}
       />
 
       {/* Related tools */}
