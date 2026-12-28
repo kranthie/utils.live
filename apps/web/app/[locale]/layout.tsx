@@ -12,6 +12,7 @@ import { StartupNotice } from "@/components/layout/startup-notice";
 import { releaseId } from "@/lib/release-id";
 import { GlobalSearch } from "@/components/search/global-search";
 import { getToolCountLabel } from "@/lib/tools/get-tool";
+import { workspaceMessages } from "@/i18n/workspace-messages";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -155,6 +156,7 @@ export default async function LocaleLayout({
   };
   const clientMessages = {
     ...shared,
+    tools: workspaceMessages(messages),
     home: { hero, toolDemo },
     marketing: { contact: { form } },
   } as AbstractIntlMessages;
