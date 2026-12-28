@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "Tableau",
+      "search": "Rechercher dans l’aperçu",
+      "rows": "Lignes {first}–{last} sur {total}",
+      "column": "Colonne {n}",
+      "inspect": "Ligne {row} · {name}",
+      "copy": "Copier la cellule",
+      "hint": "Sélectionnez une cellule pour la lire. Le tri et la recherche ne modifient que cette vue.",
+      "preview": "{count} premières lignes sur {total}",
+      "invalid": "Tableau indisponible. Ouvrez la vue texte pour voir le résultat.",
+      "condition": "Filtrer les lignes",
+      "operator": "Condition",
+      "value": "Valeur",
+      "apply": "Appliquer",
+      "clear": "Effacer le filtre",
+      "filtered": "{count} lignes conservées sur {total}"
+    },
     "crop": {
       "hint": "Faites glisser pour recadrer. Déplacez avec les flèches et redimensionnez avec Maj + flèches.",
       "full": "Image entière"

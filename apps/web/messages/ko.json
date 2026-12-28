@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "표",
+      "search": "미리보기 검색",
+      "rows": "{total}행 중 {first}–{last}행",
+      "column": "열 {n}",
+      "inspect": "행 {row} · {name}",
+      "copy": "셀 복사",
+      "hint": "셀을 선택하여 내용을 확인하세요. 정렬 및 검색은 이 화면에만 적용됩니다.",
+      "preview": "{total}행 중 처음 {count}행",
+      "invalid": "표를 표시할 수 없습니다. 텍스트 보기에서 결과를 확인하세요.",
+      "condition": "행 필터링",
+      "operator": "조건",
+      "value": "값",
+      "apply": "적용",
+      "clear": "필터 지우기",
+      "filtered": "{total}행 중 {count}행 유지"
+    },
     "crop": {
       "hint": "드래그하여 자릅니다. 화살표로 이동하고 Shift + 화살표로 크기를 조절하세요.",
       "full": "전체 이미지"

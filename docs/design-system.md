@@ -77,3 +77,9 @@ Start with an [image field](../apps/web/components/tools/picture-inputs.tsx) for
 Show the output’s pixel dimensions, format and actual byte size next to the download. Compare and zoom change only the view. Position measurements and labels outside the exported image. Multi-image results should expose each image and a single download for the set. Keep the source available separately.
 
 For color sampling use coordinates in the original image. Map the pointer through the onscreen image bounds, offer arrow keys for precise movement and keep the selected coordinates visible. Pair visualizations with copyable measurements and the complete report.
+
+## Delimited data
+
+Use the [table preview](../apps/web/components/renderers/csv-table.tsx) first for CSV Viewer. For conversions, lead with the source and put the table alongside it as an alternate view. Search and column sort apply to the preview only. Keep the original row numbers, paged columns, exact selected value and full download accessible. Always label a partial preview.
+
+Treat column names as positions for display. Preserve duplicate headings, empty cells, whitespace and long IDs. Use a distinct mark for a missing cell in a short row. A filter changes the actual result, so expose the active expression and row count. Quote literal equality to distinguish IDs with leading zeros. Keep the advanced expression field in Options.

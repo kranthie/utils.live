@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "Table",
+      "search": "Search preview",
+      "rows": "Rows {first}–{last} of {total}",
+      "column": "Column {n}",
+      "inspect": "Row {row} · {name}",
+      "copy": "Copy cell",
+      "hint": "Select a cell to inspect it. Sorting and search affect only this view.",
+      "preview": "First {count} of {total} rows",
+      "invalid": "Unable to display this table. Open the text view to see the result.",
+      "condition": "Filter rows",
+      "operator": "Condition",
+      "value": "Value",
+      "apply": "Apply",
+      "clear": "Clear filter",
+      "filtered": "Kept {count} of {total} rows"
+    },
     "crop": {
       "hint": "Drag to crop. Use arrows to move, Shift + arrows to resize.",
       "full": "Full image"
@@ -1181,7 +1198,7 @@
       },
       "viewer": {
         "name": "CSV Viewer",
-        "description": "Free online CSV viewer — display CSV data as a formatted, aligned table instantly in your browser. No data is stored. Supports line numbers, column alignment, row limits, and custom delimiters."
+        "description": "Search CSV rows, sort columns, and copy exact cell values. Choose a delimiter, set the preview limit, or copy an aligned text report."
       },
       "to-sql": {
         "name": "CSV to SQL",

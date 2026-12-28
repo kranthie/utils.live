@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "表",
+      "search": "プレビューを検索",
+      "rows": "{first}～{last} 行目（全 {total} 行）",
+      "column": "列 {n}",
+      "inspect": "行 {row} · {name}",
+      "copy": "セルをコピー",
+      "hint": "セルを選択して内容を確認できます。並べ替えと検索はこの表示のみで有効です。",
+      "preview": "全 {total} 行のうち最初の {count} 行",
+      "invalid": "表を表示できません。テキスト表示で結果を確認してください。",
+      "condition": "行を絞り込む",
+      "operator": "条件",
+      "value": "値",
+      "apply": "適用",
+      "clear": "絞り込みを解除",
+      "filtered": "全 {total} 行中 {count} 行を保持"
+    },
     "crop": {
       "hint": "ドラッグして範囲を選択。矢印で移動、Shift + 矢印でサイズ変更。",
       "full": "画像全体"

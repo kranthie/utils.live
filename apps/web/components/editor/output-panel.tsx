@@ -1,5 +1,6 @@
 "use client";
 
+import type { DataGrid } from "@utils-live/tools/csv-preview";
 import { imageReports, type ImageAnalysis } from "@/lib/tools/image-workspace";
 
 import type { ValidationOutcome } from "@/lib/tools/standard-result";
@@ -69,6 +70,14 @@ const MarkdownPreview = dynamic(
     ),
   {
     loading: () => <LoadingSpinner label="Loading markdown preview..." />,
+    ssr: false,
+  }
+);
+
+const CsvTable = dynamic(
+  () => import("@/components/renderers/csv-table").then((m) => m.CsvTable),
+  {
+    loading: () => <LoadingSpinner label="Loading table..." />,
     ssr: false,
   }
 );
@@ -195,6 +204,7 @@ interface ImageOutput {
 
 interface OutputPanelProps {
   toolId?: string;
+  grid?: DataGrid;
   analysis?: ImageAnalysis;
   empty?: ReactNode;
   /** Switching presentation keeps the original report available for copy and download. */
@@ -250,6 +260,7 @@ interface OutputPanelProps {
 
 export function OutputPanel({
   toolId,
+  grid,
   analysis,
   empty,
   viewSwitcher,
@@ -281,13 +292,19 @@ export function OutputPanel({
   const pictureReport = !!toolId && imageReports.includes(toolId);
   const tiles = toolId === "image/image-splitter";
   const colors = rendererType === "color" || rendererType === "color-palette";
+  const tableText = useTranslations("tools.grid");
+  const tableFirst = toolId === "csv/viewer";
+  const tabular =
+    rendererType === "code" &&
+    (tableFirst || language === "csv" || language === "tsv");
   const hasPreview =
     !viewSwitcher &&
-    (pictureReport ||
+    (tabular ||
+      pictureReport ||
       tiles ||
       colors ||
       ["html", "markdown", "diagram", "json-tree"].includes(rendererType));
-  const showSource = hasPreview && source;
+  const showSource = hasPreview && (tabular && !tableFirst ? !source : source);
   // Get string representation for copy/download
   const outputValue = useMemo(() => {
     if (!result?.success || result.data == null || result.data === "")
@@ -467,6 +484,15 @@ export function OutputPanel({
           language={language}
           minHeight="0px"
           readOnly
+        />
+      );
+    if (tabular)
+      return (
+        <CsvTable
+          grid={grid}
+          source={outputValue}
+          options={result.sourceOptions}
+          tsv={language === "tsv"}
         />
       );
     if (pictureReport)
@@ -672,12 +698,22 @@ export function OutputPanel({
       {hasPreview && (canCopyDownload || fullscreen) && (
         <OutputView
           first={
-            rendererType === "json-tree"
-              ? shell("treeView")
-              : shell("previewLabel")
+            tabular
+              ? tableFirst
+                ? tableText("table")
+                : shell("sourceLabel")
+              : rendererType === "json-tree"
+                ? shell("treeView")
+                : shell("previewLabel")
           }
           second={
-            colors || pictureReport ? shell("reportView") : shell("sourceLabel")
+            tabular
+              ? tableFirst
+                ? shell("textView")
+                : tableText("table")
+              : colors || pictureReport
+                ? shell("reportView")
+                : shell("sourceLabel")
           }
           active={source}
           onSelect={setSource}
@@ -711,7 +747,7 @@ export function OutputPanel({
       {/* Content */}
       <div className="editor-content">{renderContent()}</div>
       {!interactiveView &&
-        ((rendererType === "code" && !pictureReport) || showSource) &&
+        ((rendererType === "code" && !hasPreview) || showSource) &&
         canCopyDownload && (
           <EditorMetrics
             value={outputValue}

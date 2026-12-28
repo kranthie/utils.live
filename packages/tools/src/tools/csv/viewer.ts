@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { gridFromRows } from "./preview";
 import { parse } from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
+import { CSV_PARSE_ERROR, INPUT_TOO_LARGE } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to view"),
@@ -11,7 +12,13 @@ const inputSchema = z.object({
 
 const optionsSchema = z.object({
   delimiter: z.string().max(1).default(",").describe("Field delimiter"),
-  limit: z.number().min(1).max(1000).default(100).describe("Max rows to show"),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(1000)
+    .default(100)
+    .describe("Max rows to show"),
   showLineNumbers: z.boolean().default(true).describe("Show line numbers"),
 });
 
@@ -20,6 +27,9 @@ const outputSchema = z.object({
   rowCount: z.number().describe("Total number of rows"),
   columnCount: z.number().describe("Number of columns"),
   columns: z.array(z.string()).describe("Column headers"),
+  rows: z
+    .array(z.array(z.string()))
+    .describe("Visible records in source order"),
 });
 
 type Input = z.infer<typeof inputSchema>;
@@ -53,17 +63,34 @@ function execute(input: Input, options?: Options): Output {
       rowCount: 0,
       columnCount: 0,
       columns: [],
+      rows: [],
     };
   }
 
-  const headers = rows[0] ?? [];
-  const dataRows = rows.slice(1, limit + 1);
-  const totalRows = rows.length - 1;
+  const {
+    columns: headers,
+    rows: dataRows,
+    total: totalRows,
+  } = gridFromRows(rows, true, limit);
+
+  // A single wide record in an otherwise narrow CSV can turn into
+  // millions of padded cells. Limit only the formatted preview.
+  const cells = headers.length * (dataRows.length + 2);
+  if (cells > 2_000_000 || headers.length > 32_768) {
+    throw createToolError({
+      code: INPUT_TOO_LARGE,
+      message:
+        "The table is too large to align. Lower the row limit or select fewer columns.",
+    });
+  }
+  const maxPadding = Math.min(100, Math.floor(8_000_000 / cells));
 
   // Calculate column widths
   const widths = headers.map((h, i) => {
     const values = [h, ...dataRows.map((r) => r[i] ?? "")];
-    return Math.max(...values.map((v) => String(v).length));
+    // Bound alignment padding, never the actual cell. One long field should
+    // not force every row to allocate the same amount of whitespace.
+    return Math.min(maxPadding, Math.max(...values.map((v) => v.length)));
   });
 
   // Build table
@@ -114,6 +141,7 @@ function execute(input: Input, options?: Options): Output {
     rowCount: totalRows,
     columnCount: headers.length,
     columns: headers,
+    rows: dataRows,
   };
 }
 
@@ -126,7 +154,7 @@ export const csvViewer = defineTool({
     id: "csv/viewer",
     name: "CSV Viewer",
     description:
-      "Free online CSV viewer — display CSV data as a formatted, aligned table instantly in your browser. No data is stored. Supports line numbers, column alignment, row limits, and custom delimiters.",
+      "Search CSV rows, sort columns, and copy exact cell values. Choose a delimiter, set the preview limit, or copy an aligned text report.",
     category: "csv",
     tier: ToolTier.CLIENT,
     keywords: [

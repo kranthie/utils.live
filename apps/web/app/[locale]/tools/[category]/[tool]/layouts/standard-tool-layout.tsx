@@ -43,6 +43,9 @@ const ColorInputs = dynamic(() =>
   import("@/components/tools/color-inputs").then((m) => m.ColorInputs)
 );
 
+const CsvFilter = dynamic(() =>
+  import("@/components/tools/csv-filter").then((m) => m.CsvFilter)
+);
 const CsvColumnTypes = dynamic(() =>
   import("@/components/tools/csv-column-types").then((m) => m.CsvColumnTypes)
 );
@@ -277,6 +280,21 @@ export function StandardToolLayout({
       return {
         ...presentStandardResult(data, tool.id),
         analysis: analysisFor(tool.id, data),
+        grid:
+          tool.id === "csv/viewer"
+            ? {
+                columns: data.columns as string[],
+                rows: data.rows as string[][],
+                total: Number(data.rowCount),
+              }
+            : undefined,
+        filterSummary:
+          tool.id === "csv/filter"
+            ? {
+                count: Number(data.filteredCount),
+                total: Number(data.originalCount),
+              }
+            : undefined,
         commandOneLine:
           tool.id === "network/curl-builder" &&
           typeof data.commandOneLine === "string"
@@ -531,6 +549,15 @@ export function StandardToolLayout({
   const pointer = current?.success ? run?.data?.pointer : undefined;
   return (
     <>
+      {tool.id === "csv/filter" && hasInput && (
+        <CsvFilter
+          key={exampleInputSeq}
+          source={debouncedInput}
+          options={options}
+          summary={current?.success ? run?.data?.filterSummary : undefined}
+          onApply={(filter) => onOptionsChange({ ...options, filter })}
+        />
+      )}
       {curl && (
         <CurlRequestPreview
           source={input === debouncedInput ? input : ""}
@@ -550,7 +577,14 @@ export function StandardToolLayout({
           outputLabel={outputLabel}
           isGenerator={form}
           isImage={ui.outputRenderer === "image"}
-          interactiveOutput={picture || color || (hasViews && interactive)}
+          interactiveOutput={
+            picture ||
+            color ||
+            tool.id === "csv/viewer" ||
+            outputLanguage === "csv" ||
+            outputLanguage === "tsv" ||
+            (hasViews && interactive)
+          }
         >
           {picture && form ? (
             <FieldPanel
@@ -650,6 +684,7 @@ export function StandardToolLayout({
             />
           )}
           <OutputPanel
+            grid={current?.success ? run?.data?.grid : undefined}
             analysis={current?.success ? run?.data?.analysis : undefined}
             toolId={tool.id}
             empty={

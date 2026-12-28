@@ -1,5 +1,6 @@
 import { z } from "zod";
 import Papa from "papaparse";
+import { parseCondition } from "./preview";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -36,26 +37,16 @@ function makeFilter(
 ): (row: string[]) => boolean {
   const expression = filter.trim();
   if (!expression) return () => true;
-  const match =
-    expression.match(/^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/) ??
-    expression.match(/^(.+?)\s+(contains|startsWith|endsWith)\s+(.+)$/i);
-  if (!match)
+  const parsed = parseCondition(expression);
+  if (!parsed)
     throw new Error("Invalid filter. Use a condition such as age > 30.");
 
-  const column = match[1]!.trim().replace(/^"(.*)"$/, "$1");
-  const operator = match[2]!.toLowerCase();
-  const rawValue = match[3]!;
+  const { column, operator, value, quoted } = parsed;
   const index = headers ? headers.indexOf(column) : Number(column);
   if (!Number.isInteger(index) || index < 0)
     throw new Error(`Unknown filter column: ${column}`);
   if (headers && headers.lastIndexOf(column) !== index)
     throw new Error(`Ambiguous filter column: ${column}`);
-  const literal = rawValue.trim();
-  const quoted =
-    literal.length >= 2 &&
-    (literal[0] === '"' || literal[0] === "'") &&
-    literal.at(-1) === literal[0];
-  const value = quoted ? literal.slice(1, -1) : literal;
   return (row) => {
     const cell = row[index];
     if (cell === undefined) return false;
@@ -85,7 +76,7 @@ function makeFilter(
         return cell.trim() !== "" && left <= right;
       case "contains":
         return cell.toLowerCase().includes(value.toLowerCase());
-      case "startswith":
+      case "startsWith":
         return cell.toLowerCase().startsWith(value.toLowerCase());
       default:
         return cell.toLowerCase().endsWith(value.toLowerCase());
