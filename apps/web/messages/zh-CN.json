@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "筛选条目",
+      "count": "共 {total} 项，显示 {count} 项",
+      "title": "订阅源预览",
+      "none": "没有可显示的条目",
+      "untitled": "无标题",
+      "copyLink": "复制 {title} 的链接",
+      "parse": "解析订阅源",
+      "validate": "验证 RSS",
+      "unavailable": "预览不可用。打开源代码检查结果。",
+      "more": "显示更多"
+    },
     "units": {
       "digits": "有效数字",
       "amount": "数值",
@@ -571,6 +583,7 @@
       "input": "输入",
       "output": "输出",
       "options": "选项",
+      "variableOutput": "示例输出 · 数值会变化",
       "loadExample": "加载示例"
     },
     "toolCard": {

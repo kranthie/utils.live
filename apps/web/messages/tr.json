@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "Girdileri filtrele",
+      "count": "{total} girdiden {count} tanesi",
+      "title": "Akış önizlemesi",
+      "none": "Gösterilecek girdi yok",
+      "untitled": "Başlıksız",
+      "copyLink": "{title} bağlantısını kopyala",
+      "parse": "Akışı ayrıştır",
+      "validate": "RSS doğrula",
+      "unavailable": "Önizleme kullanılamıyor. Sonucu kontrol etmek için kaynağı açın.",
+      "more": "Daha fazla göster"
+    },
     "units": {
       "digits": "Anlamlı basamaklar",
       "amount": "Değer",
@@ -571,6 +583,7 @@
       "input": "Giriş",
       "output": "Çıkış",
       "options": "Seçenekler",
+      "variableOutput": "Örnek çıktı · değerler değişir",
       "loadExample": "Örnek Yükle"
     },
     "toolCard": {

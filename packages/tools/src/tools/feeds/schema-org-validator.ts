@@ -168,7 +168,8 @@ export const schemaOrgValidator = defineTool({
           "Check a Product schema for required fields (name, offers) and structural validity",
         input:
           '{"@context":"https://schema.org","@type":"Product","name":"Laptop","offers":{"@type":"Offer","price":"999","priceCurrency":"USD"}}',
-        output: "Valid Product schema with 2 properties",
+        output:
+          '{\n  "valid": true,\n  "type": "Product",\n  "errors": [],\n  "warnings": [],\n  "properties": [\n    "name",\n    "offers"\n  ]\n}',
       },
     ],
   },

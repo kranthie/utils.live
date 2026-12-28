@@ -155,7 +155,8 @@ export const richSnippetPreview = defineTool({
           "See how an Article JSON-LD document renders as a Google search result",
         input:
           '{"@context":"https://schema.org","@type":"Article","name":"Guide to TypeScript","description":"A comprehensive guide to TypeScript for beginners","url":"https://example.com/typescript-guide"}',
-        output: "HTML preview of Article rich snippet",
+        output:
+          '<div style="font-family: Arial, sans-serif; max-width: 600px; border: 1px solid #ddd; border-radius: 8px; padding: 16px; background: #fff;">\n  <div style="color: #666; font-size: 12px; margin-bottom: 4px;">Article Rich Snippet Preview</div>\n  <div style="font-size: 18px; color: #1a0dab; margin-bottom: 4px;">Guide to TypeScript</div>\n  <div style="font-size: 13px; color: #006621; margin-bottom: 4px;">https://example.com/typescript-guide</div>\n  <div style="font-size: 14px; color: #545454; margin-bottom: 8px;">A comprehensive guide to TypeScript for beginners</div>\n</div>',
       },
     ],
   },

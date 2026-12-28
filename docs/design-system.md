@@ -169,3 +169,9 @@ Give a single quantity a labeled field with units. Keep the live result in the s
 Derive valid choices from each tool’s schema. Spell out similar symbols such as nm and nmi, MB and MiB, US and Imperial gallons. Preserve the entered digits in the source row, mark rounded conversions, and keep the result, clipboard and exported CSV in sync. The significant digits setting applies to converted values. Default to automatic precision and never base a new calculation on a rounded display value. Only preferences belong in storage.
 
 Currency uses fixed example rates. Show an explanation before input, include it in copies and identify the rates as illustrative in the CSV. Avoid presenting any calculated amount as a current quote.
+
+## Feeds
+
+Use the [feed reader](../apps/web/components/renderers/feed-preview.tsx) for RSS, Atom, JSON Feed, OPML and merged articles. Show the feed title and match count before entries. Filter locally, keep each entry expandable, and offer a separate link copy action. Display embedded content as text. Avoid fetching URLs from pasted feeds.
+
+Edit entries as rows or paste a JSON array. Preview the actual generated XML. Keep the complete source and download available while filtering. Carry XML into validation and parsing in the current tab. Link malformed XML to the source location and send a parsed document to the JSON explorer. Label examples whose timestamps vary.

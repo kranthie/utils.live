@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "Filtrer les entrées",
+      "count": "{count} sur {total}",
+      "title": "Aperçu du flux",
+      "none": "Aucune entrée à afficher",
+      "untitled": "Sans titre",
+      "copyLink": "Copier le lien de {title}",
+      "parse": "Analyser ce flux",
+      "validate": "Valider le RSS",
+      "unavailable": "Aperçu indisponible. Ouvrez la source pour examiner le résultat.",
+      "more": "Afficher plus"
+    },
     "units": {
       "digits": "Chiffres significatifs",
       "amount": "Valeur",
@@ -571,6 +583,7 @@
       "input": "Entrée",
       "output": "Sortie",
       "options": "Options",
+      "variableOutput": "Exemple de résultat · valeurs variables",
       "loadExample": "Charger un exemple"
     },
     "toolCard": {

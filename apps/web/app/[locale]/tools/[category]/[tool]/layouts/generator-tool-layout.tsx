@@ -1,5 +1,6 @@
 "use client";
 
+import { isFeedGenerator } from "@/lib/tools/feed";
 import dynamic from "next/dynamic";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -106,7 +107,8 @@ export function GeneratorToolLayout({
   const [view, setView] = useState(0);
   const lookup = hasReferenceList(tool.id);
   const designId = isCssDesigner(tool.id) ? tool.id : undefined;
-  const live = lookup || !!designId;
+  const feed = isFeedGenerator(tool.id);
+  const live = lookup || !!designId || feed;
   const [canvas, setCanvas] = useState<CanvasSettings>({});
   const identifiers = tool.category === "identifiers";
 
@@ -199,13 +201,13 @@ export function GeneratorToolLayout({
     void execute(inputJson, options);
   }, [buildStructuredInput, options, execute]);
 
-  // Deterministic local lookups and CSS workspaces update as you type.
+  // Keep lookups, CSS and feed previews in sync while editing.
   // Keep explicit execution for generators with random or expensive results.
   useEffect(() => {
     if (!live) return;
-    const timer = setTimeout(handleFormBasedExecute, 0);
+    const timer = setTimeout(handleFormBasedExecute, feed ? 130 : 0);
     return () => clearTimeout(timer);
-  }, [live, handleFormBasedExecute]);
+  }, [live, feed, handleFormBasedExecute]);
 
   // Store latest values in refs to avoid re-render loop
   const handleFormBasedExecuteRef = useRef(handleFormBasedExecute);
@@ -422,6 +424,7 @@ export function GeneratorToolLayout({
           isGenerator
           interactiveOutput={
             !!designId ||
+            feed ||
             tool.category === "color" ||
             ui.outputRenderer === "markdown" ||
             ui.outputRenderer === "diagram" ||
@@ -450,7 +453,7 @@ export function GeneratorToolLayout({
               optionValues={options}
               onInputChange={onGeneratorInputChange}
               onOptionChange={onOptionsChange}
-              isExecuting={isExecuting}
+              isExecuting={!feed && isExecuting}
               onReset={onReset}
               onLoadSample={onLoadSample}
               hasChanges={

@@ -12,6 +12,8 @@ export interface ToolExample {
   description?: string;
   /** Example input (string for standard tools, object for generator tools) */
   input: string | Record<string, unknown>;
+  /** Mark illustrative output whose values can change on each run. */
+  outputKind?: "variable";
   /** Expected output string */
   output: string;
   /** Optional example options/configuration */

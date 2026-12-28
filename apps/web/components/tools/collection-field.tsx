@@ -156,8 +156,12 @@ export function CollectionField({
   const [expanded, setExpanded] = useState(
     depth === 0 && isRequired && fieldKey === "root"
   );
+  const caption =
+    record && isRecord(value) && typeof value.title === "string"
+      ? value.title.trim()
+      : "";
   const heading = (
-    <span className="tool-field-label">
+    <span className="tool-field-label shrink-0">
       {label}
       {isRequired && field.default === undefined && (
         <span aria-hidden="true" className="text-destructive ml-1">
@@ -174,11 +178,17 @@ export function CollectionField({
   const preview = typeof value === "undefined" ? "" : JSON.stringify(value);
   return (
     <div role="group" aria-label={label} className="min-w-0">
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-1">
+      <div
+        className={
+          "flex min-w-0 items-center justify-between gap-1" +
+          (record ? "" : " flex-wrap")
+        }
+      >
         {record ? (
           <button
             type="button"
-            className="flex min-h-10 min-w-0 cursor-pointer items-center gap-1.5 text-left"
+            className="flex min-h-10 max-w-full min-w-0 cursor-pointer items-center gap-1.5 text-left"
+            id={idPrefix + fieldKey}
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
           >
@@ -186,6 +196,11 @@ export function CollectionField({
               className={"size-4 shrink-0 " + (expanded ? "" : "-rotate-90")}
             />
             {heading}
+            {!expanded && caption && (
+              <span className="text-muted-foreground truncate text-sm font-normal">
+                {caption}
+              </span>
+            )}
           </button>
         ) : (
           heading
@@ -215,7 +230,13 @@ export function CollectionField({
       {rows && item && (
         <div className="space-y-1.5">
           {items.map((entry, index) => {
-            const name = label + " " + (index + 1);
+            const rowLabel =
+              label === "Entries"
+                ? "Entry"
+                : label === "Items"
+                  ? "Item"
+                  : label;
+            const name = rowLabel + " " + (index + 1);
             const title = item.type === "object" || item.type === "array";
             return (
               <div key={index} className="flex min-w-0 items-start gap-1">
@@ -270,9 +291,12 @@ export function CollectionField({
             }
             onClick={() => {
               update([...items, newItem(item)]);
-              requestAnimationFrame(() =>
-                document.getElementById(prefix + items.length)?.focus()
-              );
+              requestAnimationFrame(() => {
+                const control = document.getElementById(prefix + items.length);
+                control?.focus();
+                if (control?.getAttribute("aria-expanded") === "false")
+                  control.click();
+              });
             }}
           >
             <Plus className="size-3.5" aria-hidden />

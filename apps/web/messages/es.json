@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "Filtrar entradas",
+      "count": "{count} de {total}",
+      "title": "Vista previa del feed",
+      "none": "No hay entradas para mostrar",
+      "untitled": "Sin título",
+      "copyLink": "Copiar enlace de {title}",
+      "parse": "Analizar el feed",
+      "validate": "Validar RSS",
+      "unavailable": "Vista previa no disponible. Abre el código para revisar el resultado.",
+      "more": "Mostrar más"
+    },
     "units": {
       "digits": "Cifras significativas",
       "amount": "Cantidad",
@@ -571,6 +583,7 @@
       "input": "Entrada",
       "output": "Salida",
       "options": "Opciones",
+      "variableOutput": "Ejemplo de salida · los valores varían",
       "loadExample": "Cargar ejemplo"
     },
     "toolCard": {

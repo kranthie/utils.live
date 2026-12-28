@@ -1,6 +1,7 @@
 "use client";
 
 import type { DataGrid } from "@utils-live/tools/csv-preview";
+import { hasFeedPreview } from "@/lib/tools/feed";
 import { imageReports, type ImageAnalysis } from "@/lib/tools/image-workspace";
 
 import type { ValidationOutcome } from "@/lib/tools/standard-result";
@@ -73,6 +74,12 @@ const MarkdownPreview = dynamic(
     loading: () => <LoadingSpinner label="Loading markdown preview..." />,
     ssr: false,
   }
+);
+
+const FeedPreview = dynamic(
+  () =>
+    import("@/components/renderers/feed-preview").then((m) => m.FeedPreview),
+  { loading: () => <LoadingSpinner />, ssr: false }
 );
 
 const CsvTable = dynamic(
@@ -292,6 +299,7 @@ export function OutputPanel({
     t("title"),
     true
   );
+  const feedId = hasFeedPreview(toolId) ? toolId : undefined;
   const pictureReport = !!toolId && imageReports.includes(toolId);
   const tiles = toolId === "image/image-splitter";
   const colors = rendererType === "color" || rendererType === "color-palette";
@@ -302,7 +310,8 @@ export function OutputPanel({
     (tableFirst || language === "csv" || language === "tsv");
   const hasPreview =
     !viewSwitcher &&
-    (tabular ||
+    (feedId ||
+      tabular ||
       pictureReport ||
       tiles ||
       colors ||
@@ -516,6 +525,7 @@ export function OutputPanel({
           readOnly
         />
       );
+    if (feedId) return <FeedPreview toolId={feedId} source={outputValue} />;
     if (tabular)
       return (
         <CsvTable

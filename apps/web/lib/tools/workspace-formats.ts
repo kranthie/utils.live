@@ -279,7 +279,6 @@ const wrappedExamples = new Set([
   "css/flexbox-generator",
   "css/grid-generator",
   "feeds/rss-parser",
-  "feeds/atom-parser",
   "feeds/json-feed-parser",
   "feeds/opml-parser",
   "feeds/json-ld-editor",

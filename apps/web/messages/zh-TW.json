@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "篩選項目",
+      "count": "共 {total} 項，顯示 {count} 項",
+      "title": "摘要預覽",
+      "none": "沒有可顯示的項目",
+      "untitled": "無標題",
+      "copyLink": "複製 {title} 的連結",
+      "parse": "解析摘要",
+      "validate": "驗證 RSS",
+      "unavailable": "無法預覽。請開啟原始碼檢查結果。",
+      "more": "顯示更多"
+    },
     "units": {
       "digits": "有效數字",
       "amount": "數值",
@@ -571,6 +583,7 @@
       "input": "輸入",
       "output": "輸出",
       "options": "選項",
+      "variableOutput": "範例輸出 · 數值會變化",
       "loadExample": "載入範例"
     },
     "toolCard": {

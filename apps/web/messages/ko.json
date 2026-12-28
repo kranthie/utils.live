@@ -143,6 +143,18 @@
     }
   },
   "tools": {
+    "feed": {
+      "filter": "항목 필터링",
+      "count": "전체 {total}개 중 {count}개",
+      "title": "피드 미리보기",
+      "none": "표시할 항목이 없습니다",
+      "untitled": "제목 없음",
+      "copyLink": "{title} 링크 복사",
+      "parse": "피드 분석",
+      "validate": "RSS 검사",
+      "unavailable": "미리보기를 사용할 수 없습니다. 소스를 열어 결과를 확인하세요.",
+      "more": "더 보기"
+    },
     "units": {
       "digits": "유효 숫자",
       "amount": "값",
@@ -571,6 +583,7 @@
       "input": "입력",
       "output": "출력",
       "options": "옵션",
+      "variableOutput": "출력 예시 · 값은 매번 달라집니다",
       "loadExample": "예제 로드"
     },
     "toolCard": {

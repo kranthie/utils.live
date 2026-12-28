@@ -1,5 +1,6 @@
 "use client";
 
+import type { ToolExample } from "@utils-live/tools";
 import { memo } from "react";
 import { ArrowUp, BookOpen, Code2, Play, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -12,13 +13,8 @@ import { inputPair, pairLabels } from "@/lib/tools/comparison";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { formatBytes } from "@/lib/utils";
 
-export interface Example {
-  title: string;
+export interface Example extends ToolExample {
   resultLanguage?: string;
-  description?: string;
-  input: string | Record<string, unknown>;
-  output: string;
-  options?: Record<string, unknown>;
 }
 
 interface ToolDocumentationProps {
@@ -213,7 +209,11 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                       </CodeSnippet>
                     )}
                     <CodeSnippet
-                      label={t("output")}
+                      label={
+                        example.outputKind === "variable"
+                          ? t("variableOutput")
+                          : t("output")
+                      }
                       value={example.output}
                       language={
                         example.resultLanguage ??

@@ -80,7 +80,8 @@ export const breadcrumbGenerator = defineTool({
           items:
             '[{"name":"Home","url":"https://shop.example.com"},{"name":"Electronics","url":"https://shop.example.com/electronics"},{"name":"Laptops","url":"https://shop.example.com/electronics/laptops"}]',
         },
-        output: "BreadcrumbList JSON-LD with 3 items",
+        output:
+          '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "BreadcrumbList",\n  "itemListElement": [\n    {\n      "@type": "ListItem",\n      "position": 1,\n      "name": "Home",\n      "item": "https://shop.example.com"\n    },\n    {\n      "@type": "ListItem",\n      "position": 2,\n      "name": "Electronics",\n      "item": "https://shop.example.com/electronics"\n    },\n    {\n      "@type": "ListItem",\n      "position": 3,\n      "name": "Laptops",\n      "item": "https://shop.example.com/electronics/laptops"\n    }\n  ]\n}\n</script>',
       },
     ],
   },

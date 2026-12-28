@@ -94,7 +94,8 @@ export const faqSchemaGenerator = defineTool({
         input: {
           faqs: '[{"question":"What are your hours?","answer":"We are open Monday to Friday, 9am to 5pm."},{"question":"Where are you located?","answer":"123 Main Street, Portland, OR."}]',
         },
-        output: "FAQPage JSON-LD with 2 questions",
+        output:
+          '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [\n    {\n      "@type": "Question",\n      "name": "What are your hours?",\n      "acceptedAnswer": {\n        "@type": "Answer",\n        "text": "We are open Monday to Friday, 9am to 5pm."\n      }\n    },\n    {\n      "@type": "Question",\n      "name": "Where are you located?",\n      "acceptedAnswer": {\n        "@type": "Answer",\n        "text": "123 Main Street, Portland, OR."\n      }\n    }\n  ]\n}\n</script>',
       },
     ],
   },

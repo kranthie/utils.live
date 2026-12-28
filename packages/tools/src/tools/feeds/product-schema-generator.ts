@@ -109,7 +109,8 @@ export const productSchemaGenerator = defineTool({
           url: "https://shop.example.com/headphones",
           image: "https://shop.example.com/headphones.jpg",
         },
-        output: "Product JSON-LD with offers and brand",
+        output:
+          '<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "Product",\n  "name": "Wireless Headphones",\n  "description": "Noise-canceling Bluetooth headphones",\n  "image": "https://shop.example.com/headphones.jpg",\n  "url": "https://shop.example.com/headphones",\n  "brand": {\n    "@type": "Brand",\n    "name": "AudioTech"\n  },\n  "offers": {\n    "@type": "Offer",\n    "price": "79.99",\n    "priceCurrency": "USD",\n    "availability": "https://schema.org/InStock",\n    "url": "https://shop.example.com/headphones"\n  }\n}\n</script>',
       },
     ],
   },
