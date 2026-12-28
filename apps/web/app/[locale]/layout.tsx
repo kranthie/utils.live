@@ -130,12 +130,27 @@ export default async function LocaleLayout({
     }
   ).default;
 
-  // Tool and category metadata are consumed by server pages and the search index.
+  // Keep catalog labels and marketing copy used exclusively by server
+  // components out of every page's hydration data.
   const {
     toolMeta: _toolMeta,
     categoryMeta: _categoryMeta,
-    ...clientMessages
+    subgroupMeta: _subgroup,
+    categoryGroups: _groups,
+    metadata: _metadata,
+    footer: _footer,
+    marketing,
+    home,
+    ...shared
   } = messages;
+  const { hero, toolDemo } = home as AbstractIntlMessages;
+  const { form } = (marketing as AbstractIntlMessages)
+    .contact as AbstractIntlMessages;
+  const clientMessages = {
+    ...shared,
+    home: { hero, toolDemo },
+    marketing: { contact: { form } },
+  } as AbstractIntlMessages;
 
   return (
     <html

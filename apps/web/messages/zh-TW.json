@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "表格",
+      "search": "搜尋預覽",
+      "rows": "第 {first}–{last} 列，共 {total} 列",
+      "column": "第 {n} 欄",
+      "inspect": "第 {row} 列 · {name}",
+      "copy": "複製儲存格",
+      "hint": "選取儲存格查看內容。排序和搜尋僅影響此檢視。",
+      "preview": "前 {count} 列，共 {total} 列",
+      "invalid": "無法顯示表格。請開啟文字檢視查看結果。",
+      "condition": "篩選列",
+      "operator": "條件",
+      "value": "值",
+      "apply": "套用",
+      "clear": "清除篩選",
+      "filtered": "保留 {count} 列，共 {total} 列"
+    },
     "crop": {
       "hint": "拖曳裁切。方向鍵移動，Shift + 方向鍵調整大小。",
       "full": "整張圖片"

@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "Tablo",
+      "search": "Önizlemede ara",
+      "rows": "{total} satırdan {first}–{last}",
+      "column": "Sütun {n}",
+      "inspect": "Satır {row} · {name}",
+      "copy": "Hücreyi kopyala",
+      "hint": "İncelemek için hücre seçin. Sıralama ve arama yalnızca bu görünümü etkiler.",
+      "preview": "{total} satırdan ilk {count} satır",
+      "invalid": "Tablo görüntülenemiyor. Sonucu metin görünümünde açın.",
+      "condition": "Satırları filtrele",
+      "operator": "Koşul",
+      "value": "Değer",
+      "apply": "Uygula",
+      "clear": "Filtreyi temizle",
+      "filtered": "{total} satırdan {count} satır tutuldu"
+    },
     "crop": {
       "hint": "Kırpmak için sürükleyin. Oklarla taşıyın, Shift + oklarla boyutlandırın.",
       "full": "Tüm görsel"

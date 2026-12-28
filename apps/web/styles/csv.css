@@ -1,0 +1,109 @@
+@reference "../app/globals.css";
+
+.csv-sheet {
+  @apply text-muted-foreground flex h-full min-w-0 flex-col overflow-auto text-xs;
+}
+.csv-search,
+.csv-cell {
+  @apply bg-card flex shrink-0 items-center gap-x-3 gap-y-1 px-3 py-2;
+}
+.csv-search {
+  @apply flex-wrap justify-between border-b;
+}
+.csv-search label {
+  @apply bg-canvas border-border focus-within:border-primary flex min-w-0 flex-[1_1_9rem] items-center gap-2 rounded-lg border px-2;
+}
+.csv-search input {
+  @apply text-foreground min-h-10 w-full min-w-0 bg-transparent text-base outline-none md:min-h-8 md:text-[13px];
+}
+.csv-pages {
+  @apply ml-auto flex min-w-0 items-center gap-1 tabular-nums;
+}
+.csv-pages span {
+  @apply mr-1;
+}
+.csv-pages button {
+  @apply hover:bg-muted flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border disabled:cursor-default disabled:opacity-45 md:size-8;
+}
+.csv-pages svg {
+  @apply size-4;
+}
+.csv-scroll {
+  @apply min-h-32 flex-1 overflow-auto;
+  scroll-padding-block-start: 3rem;
+}
+.csv-scroll table {
+  @apply text-foreground w-full border-separate border-spacing-0 text-left text-[13px];
+}
+.csv-scroll th,
+.csv-scroll td {
+  @apply border-border border-r border-b p-0 last:border-r-0;
+}
+.csv-scroll thead th {
+  @apply bg-muted sticky top-0 z-[1] font-semibold;
+}
+.csv-scroll th[aria-sort] {
+  @apply text-primary;
+}
+.csv-scroll th:first-child:not(:has(button)) {
+  @apply text-muted-foreground w-9 px-3 text-right font-mono text-xs font-normal;
+}
+.csv-scroll tbody tr:nth-child(even) {
+  @apply bg-muted/35;
+}
+.csv-scroll tbody tr:has(button[aria-pressed="true"]) {
+  @apply bg-brand/5;
+}
+.csv-scroll button {
+  @apply hover:bg-brand/10 flex min-h-11 w-full cursor-pointer items-center gap-2 px-3 py-2 text-left focus-visible:-outline-offset-2 md:min-h-9;
+}
+.csv-scroll button span {
+  @apply block max-w-56 truncate whitespace-pre;
+}
+.csv-scroll thead button span {
+  @apply flex-1;
+}
+.csv-scroll thead button svg {
+  @apply text-muted-foreground;
+}
+.csv-scroll td button {
+  @apply aria-pressed:bg-brand/10 aria-pressed:inset-ring-primary font-mono aria-pressed:inset-ring-2;
+}
+.csv-scroll i {
+  @apply text-muted-foreground font-sans text-xs italic;
+}
+.csv-cell {
+  @apply text-muted-foreground min-h-14 border-t leading-relaxed;
+}
+.csv-cell code {
+  @apply text-foreground block max-h-24 overflow-auto text-[13px] wrap-anywhere whitespace-pre-wrap;
+}
+
+.csv-condition {
+  @apply bg-card shadow-panel grid min-w-0 gap-2 rounded-xl border p-3;
+}
+.csv-condition form {
+  @apply flex min-w-0 flex-wrap items-center gap-2;
+}
+.csv-condition select,
+.csv-condition input {
+  @apply text-foreground bg-canvas border-input focus-visible:ring-ring min-h-11 min-w-0 flex-[1_1_9rem] rounded-lg border px-2 text-base focus-visible:ring-2 md:min-h-10 md:text-sm;
+}
+.csv-condition select:nth-child(2) {
+  @apply max-w-48 flex-[1_1_7rem];
+}
+.csv-condition button {
+  @apply min-h-11 md:min-h-10;
+}
+
+@media (max-width: 639px) {
+  .csv-condition form {
+    @apply grid grid-cols-2;
+  }
+  .csv-condition select:nth-child(2) {
+    @apply max-w-none;
+  }
+  .csv-condition button:last-child:not(:only-of-type) {
+    @apply col-span-full;
+  }
+}

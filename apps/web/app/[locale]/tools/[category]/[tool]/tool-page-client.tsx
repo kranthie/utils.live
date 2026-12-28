@@ -455,7 +455,10 @@ function ToolPageBody({
   );
   const [expanded, setExpanded] = useState<boolean>();
   const optionsOpen =
-    expanded ?? (optionsCount <= 3 && (!isMobile || needsEntry));
+    expanded ??
+    (tool.id !== "csv/filter" &&
+      optionsCount <= 3 &&
+      (!isMobile || needsEntry));
   const prime = tool.id === "math/prime-factorization";
   const regex = tool.id === "regex/regex-tester";
   const showOptions =

@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "Tabla",
+      "search": "Buscar en la vista previa",
+      "rows": "Filas {first}–{last} de {total}",
+      "column": "Columna {n}",
+      "inspect": "Fila {row} · {name}",
+      "copy": "Copiar celda",
+      "hint": "Selecciona una celda para verla. Ordenar y buscar solo afecta a esta vista.",
+      "preview": "Primeras {count} de {total} filas",
+      "invalid": "No se puede mostrar la tabla. Abre la vista de texto para ver el resultado.",
+      "condition": "Filtrar filas",
+      "operator": "Condición",
+      "value": "Valor",
+      "apply": "Aplicar",
+      "clear": "Borrar filtro",
+      "filtered": "Se conservaron {count} de {total} filas"
+    },
     "crop": {
       "hint": "Arrastra para recortar. Usa flechas para mover y Mayús + flechas para ajustar el tamaño.",
       "full": "Imagen completa"

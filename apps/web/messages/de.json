@@ -143,6 +143,23 @@
     }
   },
   "tools": {
+    "grid": {
+      "table": "Tabelle",
+      "search": "Vorschau durchsuchen",
+      "rows": "Zeilen {first}–{last} von {total}",
+      "column": "Spalte {n}",
+      "inspect": "Zeile {row} · {name}",
+      "copy": "Zelle kopieren",
+      "hint": "Zelle auswählen, um sie anzusehen. Suche und Sortierung gelten nur für diese Ansicht.",
+      "preview": "Erste {count} von {total} Zeilen",
+      "invalid": "Tabelle nicht verfügbar. Ergebnis in der Textansicht öffnen.",
+      "condition": "Zeilen filtern",
+      "operator": "Bedingung",
+      "value": "Wert",
+      "apply": "Anwenden",
+      "clear": "Filter entfernen",
+      "filtered": "{count} von {total} Zeilen beibehalten"
+    },
     "crop": {
       "hint": "Zum Zuschneiden ziehen. Mit Pfeilen verschieben, mit Umschalt + Pfeilen die Größe ändern.",
       "full": "Ganzes Bild"

@@ -18,6 +18,7 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
+    "./csv-preview": "./src/tools/csv/preview.ts",
     "./color-utils": "./src/tools/color/color-utils.ts",
     "./json-source-tree": "./src/tools/json/parse-source-tree.ts",
     "./curl-request": "./src/tools/api/curl-request.ts",
