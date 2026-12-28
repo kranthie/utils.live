@@ -1,0 +1,37 @@
+import type { AbstractIntlMessages } from "next-intl";
+
+// Keys outside this list stay in the shared dictionary. Only split a group
+// when every use of it lives under the relevant ToolPageClient.
+const base64 = [
+  "encoding/base64-encode",
+  "encoding/base64-decode",
+  "encoding/base64url-encode",
+  "encoding/base64url-decode",
+];
+const routesByGroup: Record<string, readonly string[]> = {
+  regexWorkspace: ["regex/regex-tester"],
+  regexSuite: ["regex/regex-tester"],
+  charsetFile: [
+    "encoding/charset-detector",
+    "web/sri-hash-generator",
+    ...base64,
+  ],
+  base64File: base64,
+  sriFile: ["web/sri-hash-generator"],
+  curl: ["api/curl-converter"],
+  primeWorkspace: ["math/prime-factorization"],
+};
+
+/** Omit the tool ID in the locale layout to get shared UI strings. */
+export function workspaceMessages(
+  messages: AbstractIntlMessages,
+  toolId?: string
+): AbstractIntlMessages {
+  const tools = messages.tools as AbstractIntlMessages;
+  return Object.fromEntries(
+    Object.entries(tools).filter(([key]) => {
+      const routes = routesByGroup[key];
+      return toolId ? routes?.includes(toolId) : !routes;
+    })
+  );
+}

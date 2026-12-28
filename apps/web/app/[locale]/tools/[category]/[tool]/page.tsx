@@ -20,6 +20,8 @@ import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { PinTool } from "@/components/tools/pin-tool";
 import { ToolIcon } from "@/components/shared/tool-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
+import { WorkspaceMessages } from "@/components/providers/workspace-messages";
+import { workspaceMessages } from "@/i18n/workspace-messages";
 import { ToolPageClient } from "./tool-page-client";
 import { Link } from "@/i18n/navigation";
 import { allPosts } from "@/lib/blog";
@@ -176,6 +178,20 @@ export default async function ToolPage({
     description: toolIntro(toolDescription),
   });
 
+  const groups = workspaceMessages(messages, meta.id);
+  const workspace = (
+    <ToolPageClient
+      key={meta.id}
+      tool={meta}
+      ui={ui}
+      inputSchema={inputSchema}
+      optionsSchema={optionsSchema}
+      outputSchema={outputSchema}
+      relatedTools={relatedTools}
+      examples={examples}
+    />
+  );
+
   return (
     <>
       <JsonLd data={jsonLd} />
@@ -245,16 +261,11 @@ export default async function ToolPage({
         </div>
 
         {/* Tool interface (client component) */}
-        <ToolPageClient
-          key={meta.id}
-          tool={meta}
-          ui={ui}
-          inputSchema={inputSchema}
-          optionsSchema={optionsSchema}
-          outputSchema={outputSchema}
-          relatedTools={relatedTools}
-          examples={examples}
-        />
+        {Object.keys(groups).length ? (
+          <WorkspaceMessages groups={groups}>{workspace}</WorkspaceMessages>
+        ) : (
+          workspace
+        )}
         {guides.length > 0 && (
           <section aria-labelledby="tool-guides" className="grid gap-2">
             <h2 id="tool-guides" tabIndex={-1} className="section-title mb-1">
