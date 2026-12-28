@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "여러 줄",
+      "single": "한 줄"
+    },
     "formAction": {
       "calculate": "계산",
       "build": "만들기",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "결과 확대",
+      "exit": "전체 화면 종료",
+      "refresh": "미리보기 새로고침"
+    },
     "start": {
       "tryExample": "예제 실행",
       "sampleInput": "입력 예제",

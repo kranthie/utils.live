@@ -34,13 +34,30 @@ export function getValidationOutcome(
   return { valid };
 }
 
-export function presentStandardResult(data: Record<string, unknown>): {
+export function presentStandardResult(
+  data: Record<string, unknown>,
+  toolId?: string
+): {
   output: string;
   validation: ValidationOutcome | undefined;
 } {
   let output: string;
   if (typeof data.output === "string") output = data.output;
   else if (data.output !== undefined) output = JSON.stringify(data.output);
+  else if (toolId === "markdown/to-html" && typeof data.html === "string")
+    output = data.html;
+  else if (
+    toolId === "markdown/formatter" &&
+    typeof data.formatted === "string"
+  )
+    output = data.formatted;
+  else if (toolId === "markdown/toc-generator" && typeof data.toc === "string")
+    output = data.toc;
+  else if (
+    toolId === "network/curl-builder" &&
+    typeof data.command === "string"
+  )
+    output = data.command;
   else if (typeof data.markdown === "string") output = data.markdown;
   else output = JSON.stringify(data, null, 2);
   const validation = getValidationOutcome(data);

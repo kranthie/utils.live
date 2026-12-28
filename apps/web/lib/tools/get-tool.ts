@@ -7,7 +7,8 @@ import {
 } from "@utils-live/tools";
 import type { Tool, ToolMeta, ToolExample } from "@utils-live/tools";
 import { getToolUIConfig } from "@utils-live/tools";
-import type { ToolUIConfig } from "@utils-live/tools";
+import type { ToolUIConfig } from "@utils-live/tools/constants";
+import { workspaceFormats, exampleResult } from "./workspace-formats";
 import { toJSONSchema } from "zod";
 import type { ZodType } from "zod";
 import { cache } from "react";
@@ -69,17 +70,30 @@ export const getTool = cache(
       return null;
     }
 
-    const ui = getToolUIConfig(tool.meta);
+    const outputSchema = tool.outputSchema
+      ? convertSchema(tool.outputSchema)
+      : {};
+    const ui = workspaceFormats(
+      toolId,
+      getToolUIConfig(tool.meta),
+      outputSchema
+    );
 
+    // Share the exact array with metadata. Duplicating the very same QR
+    // example in the React payload can cost nearly 100 KB on its own.
+    const examples = (tool.meta.examples ?? []).map((example) => ({
+      ...example,
+      output: exampleResult(toolId, example.output),
+    }));
     return {
-      meta: tool.meta,
+      meta: { ...tool.meta, examples },
       ui,
       inputSchema: tool.inputSchema ? convertSchema(tool.inputSchema) : {},
       optionsSchema: tool.optionsSchema
         ? convertSchema(tool.optionsSchema)
         : {},
-      outputSchema: tool.outputSchema ? convertSchema(tool.outputSchema) : {},
-      examples: tool.meta.examples ?? [],
+      outputSchema,
+      examples,
     };
   }
 );

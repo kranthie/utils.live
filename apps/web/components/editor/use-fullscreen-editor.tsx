@@ -36,8 +36,10 @@ interface FullscreenEditor {
 
 export function useFullscreenEditor(
   input: editor.IStandaloneCodeEditor | null,
-  label: string
+  label: string,
+  output = false
 ): FullscreenEditor {
+  const preview = useTranslations("editor.preview");
   const t = useTranslations("editor.input");
   const mobile = useIsMobile();
   const [fullscreen, setFullscreen] = useState(false);
@@ -84,6 +86,10 @@ export function useFullscreenEditor(
     viewport?.addEventListener("scroll", resize);
     input?.layout();
     input?.focus();
+    if (output)
+      element
+        .querySelector<HTMLButtonElement>(".editor-fullscreen-trigger")
+        ?.focus({ preventScroll: true });
 
     function onKeyDown(event: KeyboardEvent): void {
       if (
@@ -132,9 +138,22 @@ export function useFullscreenEditor(
         else input?.focus();
       });
     };
-  }, [fullscreen, input, close]);
+  }, [fullscreen, input, close, output]);
 
-  const toggle = fullscreen ? (
+  const title = preview(fullscreen ? "exit" : "expand");
+  const toggle = output ? (
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      aria-label={title}
+      title={title}
+      className="editor-fullscreen-trigger text-muted-foreground size-11 md:size-9"
+      onClick={fullscreen ? () => close() : open}
+    >
+      {fullscreen ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+    </Button>
+  ) : fullscreen ? (
     <div className="editor-fullscreen-actions flex items-center gap-1">
       <WorkspaceControls showDisplay mobileEditor />
       <Button

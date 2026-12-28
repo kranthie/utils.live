@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "Çok satır",
+      "single": "Tek satır"
+    },
     "formAction": {
       "calculate": "Hesapla",
       "build": "Oluştur",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "Sonucu genişlet",
+      "exit": "Tam ekrandan çık",
+      "refresh": "Önizlemeyi yenile"
+    },
     "start": {
       "tryExample": "Örneği dene",
       "sampleInput": "Örnek girdi",

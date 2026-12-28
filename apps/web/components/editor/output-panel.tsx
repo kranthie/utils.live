@@ -1,13 +1,16 @@
 "use client";
 
 import type { ValidationOutcome } from "@/lib/tools/standard-result";
-import { Suspense, useMemo, type ReactNode } from "react";
+import { OutputView } from "./output-view";
+import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { CheckCircle, XCircle, Clock, FileCode } from "lucide-react";
+import { useFullscreenEditor } from "./use-fullscreen-editor";
+import { Button } from "@/components/ui/button";
+import { CheckCircle, XCircle, Clock, FileCode, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EditorLanguage } from "./editor-language";
 import { EditorMetrics } from "./editor-metrics";
-import { EditorFallback } from "./editor-fallback";
+
 import { CopyButton } from "@/components/shared/copy-button";
 import { DownloadButton } from "@/components/shared/download-button";
 import { LoadingSpinner } from "@/components/display/loading-spinner";
@@ -16,16 +19,28 @@ import { EmptyState } from "@/components/display/empty-state";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils";
 
-// Lazy load Monaco Editor
-const CodeEditor = dynamic(
-  () => import("./code-editor").then((mod) => mod.CodeEditor),
-  {
-    loading: () => (
-      <EditorFallback value="" placeholder="Loading editor..." readOnly />
-    ),
-    ssr: false,
-  }
+// Never hide a finished result while the editor chunk or workers load.
+const LazyResultEditor = lazy(() =>
+  import("./code-editor").then((m) => ({ default: m.CodeEditor }))
 );
+function CodeEditor(
+  props: React.ComponentProps<typeof LazyResultEditor>
+): React.ReactElement {
+  const t = useTranslations("editor.output");
+  const fallback = (
+    <textarea
+      readOnly
+      className="bg-canvas text-foreground block size-full resize-none p-3 font-mono text-sm"
+      value={props.value}
+      aria-label={t("title")}
+    />
+  );
+  return (
+    <Suspense fallback={fallback}>
+      <LazyResultEditor {...props} loading={fallback} />
+    </Suspense>
+  );
+}
 
 // Lazy load specialized renderers
 const DiffViewer = dynamic(
@@ -239,6 +254,21 @@ export function OutputPanel({
   className,
 }: OutputPanelProps): React.ReactElement {
   const t = useTranslations("editor.output");
+  const shell = useTranslations("tools.shell");
+  // The preview and the downloadable source always refer to the same run.
+  // Keep a chosen mode through edits, including syntax errors.
+  const [source, setSource] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const previewText = useTranslations("editor.preview");
+  const { panelProps, toggle, fullscreen } = useFullscreenEditor(
+    null,
+    t("title"),
+    true
+  );
+  const hasPreview =
+    !viewSwitcher &&
+    ["html", "markdown", "diagram", "json-tree"].includes(rendererType);
+  const showSource = hasPreview && source;
   // Get string representation for copy/download
   const outputValue = useMemo(() => {
     if (!result?.success || result.data == null || result.data === "")
@@ -409,6 +439,15 @@ export function OutputPanel({
       );
     }
 
+    if (showSource)
+      return (
+        <CodeEditor
+          value={outputValue}
+          language={language}
+          minHeight="0px"
+          readOnly
+        />
+      );
     // Render based on type
     switch (rendererType) {
       case "code":
@@ -477,10 +516,12 @@ export function OutputPanel({
       case "html":
         return (
           <HtmlPreview
+            key={refresh}
+            fitSvg={downloadFilename.endsWith(".svg")}
             content={typeof result.data === "string" ? result.data : ""}
             sandboxed
             allowScripts={htmlPreviewAllowScripts}
-            showToolbar
+            showToolbar={false}
             className="h-full"
           />
         );
@@ -550,12 +591,15 @@ export function OutputPanel({
   };
 
   return (
-    <div className={cn("editor-wrapper", className)}>
+    <div
+      {...panelProps}
+      className={cn("editor-wrapper result-panel", className)}
+    >
       {/* Header */}
       <div className="editor-header">
         <div className="flex flex-wrap items-center gap-2">
           <span className="editor-header-title">{t("title")}</span>
-          {!result && !isLoading && (
+          {(!result || rendererType === "code") && !isLoading && (
             <EditorLanguage
               language={rendererType === "code" ? language : rendererType}
             />
@@ -591,14 +635,53 @@ export function OutputPanel({
       </div>
 
       {viewSwitcher}
-      {/* Content */}
-      <div className="editor-content">{renderContent()}</div>
-      {!interactiveView && rendererType === "code" && canCopyDownload && (
-        <EditorMetrics
-          value={outputValue}
-          bytes={result?.metadata?.outputSize}
+      {hasPreview && (canCopyDownload || fullscreen) && (
+        <OutputView
+          first={
+            rendererType === "json-tree"
+              ? shell("treeView")
+              : shell("previewLabel")
+          }
+          second={shell("sourceLabel")}
+          active={source}
+          onSelect={setSource}
+          detail={
+            <div className="ml-auto flex shrink-0 items-center">
+              <span
+                className="text-muted-foreground mr-1 hidden max-w-24 truncate font-mono text-[11px] min-[355px]:block"
+                dir="ltr"
+              >
+                {downloadFilename.slice(downloadFilename.lastIndexOf("."))}
+              </span>
+              {rendererType === "html" &&
+                !showSource &&
+                htmlPreviewAllowScripts && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="text-muted-foreground size-11 md:size-9"
+                    aria-label={previewText("refresh")}
+                    title={previewText("refresh")}
+                    onClick={() => setRefresh((n) => n + 1)}
+                  >
+                    <RefreshCw />
+                  </Button>
+                )}
+              {toggle}
+            </div>
+          }
         />
       )}
+      {/* Content */}
+      <div className="editor-content">{renderContent()}</div>
+      {!interactiveView &&
+        (rendererType === "code" || showSource) &&
+        canCopyDownload && (
+          <EditorMetrics
+            value={outputValue}
+            bytes={result?.metadata?.outputSize}
+          />
+        )}
     </div>
   );
 }

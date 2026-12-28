@@ -36,6 +36,7 @@ export function resolveField(
 const acronyms: Record<string, string> = {
   url: "URL",
   ssid: "SSID",
+  gfm: "GFM",
   id: "ID",
   ip: "IP",
   uuid: "UUID",

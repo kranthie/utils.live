@@ -50,6 +50,14 @@ Use the [field renderer](../apps/web/components/tools/schema-field-renderer.tsx)
 
 Use editable rows for lists, with a separate JSON action for bulk changes and unusual shapes. Keep the previous value until the draft is accepted. Limit how many controls a single pasted structure can mount. Keep the output below configuration on phones and remove stale results as soon as someone edits a value.
 
+## Source, preview and downloads
+
+Use the tool’s actual source language and the result’s own format. Define format-specific exceptions in [workspace formats](../apps/web/lib/tools/workspace-formats.ts) at export time. Use the same artifact for preview, Source, Copy and Download. A validation report can be JSON for an XML input. Show a generated file directly even when the engine returns it alongside counts and diagnostics.
+
+Offer [OutputView](../apps/web/components/editor/output-view.tsx) for preview and source or two useful representations. Keep the user’s choice through edits. Expanding a result should keep the editor mounted and support Escape and Back. Never mix user markup with the host document. Keep generated HTML in the sandbox, fit single SVGs in the preview and use the appropriate extension on export. Give source and rendered diagram exports distinct names.
+
+The live editor registers [supplementary grammars](../apps/web/components/editor/format-tokens.ts) only when Monaco lacks them. Syntax coloring must never transform input, decide validity or change the bytes the user downloads.
+
 ## Reviewing a change
 
 Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.

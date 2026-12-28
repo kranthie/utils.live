@@ -225,12 +225,11 @@ export function MermaidRenderer({
       {/* Diagram */}
       <div
         ref={containerRef}
-        className="bg-background overflow-auto p-4"
-        style={{ maxHeight: "500px" }}
+        className="bg-canvas min-h-0 flex-1 overflow-auto p-4"
       >
         <div
-          className="inline-block origin-top-left transition-transform duration-200"
-          style={{ transform: `scale(${zoom})` }}
+          className="mermaid-stage mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-none!"
+          style={{ width: String(zoom * 100) + "%" }}
           role="img"
           aria-label="Mermaid diagram"
           dangerouslySetInnerHTML={{ __html: svg }}

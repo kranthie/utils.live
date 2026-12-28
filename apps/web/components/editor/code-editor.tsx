@@ -9,6 +9,7 @@ import Editor, {
 } from "@monaco-editor/react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import { registerFormats } from "./format-tokens";
 import { editorPath } from "./editor-assets";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
@@ -27,6 +28,7 @@ loader.config({ paths: { vs: editorPath } });
 const themed = new WeakSet<MonacoInstance>();
 function defineThemes(monaco: MonacoInstance): void {
   if (themed.has(monaco)) return;
+  registerFormats(monaco);
   for (const dark of [false, true]) {
     monaco.editor.defineTheme(dark ? "utils-dark" : "utils-light", {
       base: dark ? "vs-dark" : "vs",

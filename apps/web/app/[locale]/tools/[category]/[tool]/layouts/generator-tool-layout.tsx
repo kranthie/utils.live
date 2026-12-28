@@ -92,7 +92,7 @@ export function GeneratorToolLayout({
       }
 
       const data = result.data as Record<string, unknown>;
-      const { output } = presentStandardResult(data);
+      const { output } = presentStandardResult(data, tool.id);
       if (
         tool.id === "diagram/upc-e-generator" &&
         typeof data.upce === "string" &&
@@ -171,10 +171,16 @@ export function GeneratorToolLayout({
   const inputSchemaFormatted = inputSchema as unknown as FormattedSchema;
   const optionsSchemaFormatted = optionsSchema as unknown as FormattedSchema;
 
+  const outputLanguage =
+    tool.id === "api/request-builder"
+      ? !generatorInputValues.format || generatorInputValues.format === "fetch"
+        ? "javascript"
+        : "shell"
+      : (ui.outputLanguage ?? ui.inputLanguage);
   const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
-    return getToolDownload(tool.name, ui);
-  }, [tool.name, ui, result]);
+    return getToolDownload(tool.name, ui, outputLanguage);
+  }, [tool.name, ui, outputLanguage, result]);
 
   const currentResult =
     !isExecuting &&
@@ -237,7 +243,7 @@ export function GeneratorToolLayout({
               }
             }
             rendererType={ui.outputRenderer}
-            language={ui.outputLanguage ?? ui.inputLanguage}
+            language={outputLanguage}
             isLoading={isExecuting}
             isAutoMode={false}
             htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}

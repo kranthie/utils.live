@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "多行",
+      "single": "單行"
+    },
     "formAction": {
       "calculate": "計算",
       "build": "建立",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "展開結果",
+      "exit": "結束全螢幕",
+      "refresh": "重新整理預覽"
+    },
     "start": {
       "tryExample": "試用範例",
       "sampleInput": "輸入範例",

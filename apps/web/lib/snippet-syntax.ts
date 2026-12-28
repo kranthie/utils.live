@@ -2,6 +2,8 @@
 // belongs to the live editor. Guide fences are already highlighted at build.
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
+import csharp from "highlight.js/lib/languages/csharp";
+import protobuf from "highlight.js/lib/languages/protobuf";
 import css from "highlight.js/lib/languages/css";
 import dockerfile from "highlight.js/lib/languages/dockerfile";
 import go from "highlight.js/lib/languages/go";
@@ -21,6 +23,8 @@ import yaml from "highlight.js/lib/languages/yaml";
 
 const grammars = {
   bash,
+  csharp,
+  protobuf,
   css,
   dockerfile,
   go,
@@ -40,6 +44,8 @@ const grammars = {
 };
 for (const [name, grammar] of Object.entries(grammars))
   hljs.registerLanguage(name, grammar);
+hljs.registerAliases(["toml"], { languageName: "ini" });
+hljs.registerAliases(["jsonc", "ndjson"], { languageName: "json" });
 hljs.registerAliases(["shell", "sh"], { languageName: "bash" });
 
 export function highlightSnippet(

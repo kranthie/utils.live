@@ -143,6 +143,10 @@
     }
   },
   "tools": {
+    "command": {
+      "split": "多行",
+      "single": "单行"
+    },
     "formAction": {
       "calculate": "计算",
       "build": "构建",
@@ -534,6 +538,11 @@
     }
   },
   "editor": {
+    "preview": {
+      "expand": "展开结果",
+      "exit": "退出全屏",
+      "refresh": "刷新预览"
+    },
     "start": {
       "tryExample": "试用示例",
       "sampleInput": "输入示例",
