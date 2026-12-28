@@ -1,6 +1,7 @@
 // Only example literals from the registry use this lazy chunk. User input
 // belongs to the live editor. Guide fences are already highlighted at build.
 import hljs from "highlight.js/lib/core";
+import diff from "highlight.js/lib/languages/diff";
 import bash from "highlight.js/lib/languages/bash";
 import csharp from "highlight.js/lib/languages/csharp";
 import protobuf from "highlight.js/lib/languages/protobuf";
@@ -23,6 +24,7 @@ import yaml from "highlight.js/lib/languages/yaml";
 
 const grammars = {
   bash,
+  diff,
   csharp,
   protobuf,
   css,

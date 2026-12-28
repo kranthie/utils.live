@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "Diff viewer",
+      "left": "Original",
+      "right": "Modified",
+      "firstContent": "Original content",
+      "secondContent": "Modified content",
+      "limit": "Too many lines to highlight. Both inputs are shown below.",
+      "split": "Split",
+      "unified": "Unified",
+      "only": "Changes only",
+      "prev": "Previous change",
+      "next": "Next change",
+      "same": "No changes",
+      "words": "Words",
+      "changes": "Changes",
+      "lines": "Lines",
+      "score": "Similarity",
+      "common": "Shared words",
+      "migration": "SQL draft",
+      "check": "Review the SQL before use. It may drop data or need dialect-specific changes.",
+      "noMore": "Showing {count} of {total}. The report includes every change."
+    },
     "grid": {
       "table": "Table",
       "search": "Search preview",
@@ -3072,7 +3094,7 @@
       },
       "git-diff-viewer": {
         "name": "Git Diff Viewer",
-        "description": "Free online git diff viewer — compare two text versions side by side with additions, deletions, and unchanged lines highlighted instantly in your browser. No data is stored. Uses LCS-based algorithm for accurate visual diffing."
+        "description": "Free online git diff viewer — compare two text versions side by side with additions, deletions, and unchanged lines highlighted instantly in your browser. No data is stored. Set a relative file path and download a unified patch."
       },
       "gitignore-builder": {
         "name": ".gitignore Builder",

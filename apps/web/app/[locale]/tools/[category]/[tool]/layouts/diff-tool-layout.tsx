@@ -14,7 +14,13 @@ import {
   SchemaReport,
   type SchemaResult,
 } from "@/components/tools/schema-report";
-import { inputPair, pairLabels } from "@/lib/tools/comparison";
+import {
+  inputPair,
+  pairLabels,
+  detailModes,
+  type DetailMode,
+  type DetailedComparison,
+} from "@/lib/tools/comparison";
 import type { Example } from "@/components/tools/tool-documentation";
 import { ExamplePrompt } from "@/components/editor/example-prompt";
 import { OutputView } from "@/components/editor/output-view";
@@ -24,6 +30,12 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { getToolDownload } from "./utils";
+
+const ComparisonDetail = dynamic(() =>
+  import("@/components/renderers/comparison-detail").then(
+    (m) => m.ComparisonDetail
+  )
+);
 
 const JsonChanges = dynamic(() =>
   import("@/components/tools/json-changes").then((mod) => mod.JsonChanges)
@@ -76,6 +88,9 @@ export function DiffToolLayout({
   const pkg = tool.id === "code/package-json-merger";
   const [summary, setSummary] = useState(false);
   const shell = useTranslations("tools.shell");
+  const modes = useMemo(() => detailModes(tool.id), [tool.id]);
+  const [detail, setDetail] = useState<DetailMode | undefined>(modes?.[0]);
+  const compare = useTranslations("tools.compare");
   const jsonDiff = tool.id === "json/diff";
   const [view, setView] = useState<(typeof views)[number]>("Lines");
   const validatesData = tool.id === "json/json-schema-validator-tool";
@@ -148,6 +163,14 @@ export function DiffToolLayout({
       if (tool.id === "json/json-schema-validator-tool")
         return data as unknown as SchemaResult;
 
+      if (modes)
+        return {
+          data,
+          report:
+            tool.id === "git/git-diff-viewer"
+              ? (data.patch as string)
+              : JSON.stringify(data, null, 2),
+        } satisfies DetailedComparison;
       // For diff renderer, return structured data so DiffViewer gets original/modified
       if (ui.outputRenderer === "diff") {
         if (tool.id === "json/diff" && typeof data.output === "string") {
@@ -174,13 +197,13 @@ export function DiffToolLayout({
       if (typeof data.markdown === "string") return data.markdown;
       return JSON.stringify(data, null, 2);
     },
-    [tool.id, ui.outputRenderer]
+    [tool.id, ui.outputRenderer, modes]
   );
 
   const { result, isExecuting, execute, reset } = useToolExecution(
     tool.id,
     executeDiffTool,
-    { getOutputText: jsonDiff ? reportText : undefined }
+    { getOutputText: jsonDiff || modes ? reportText : undefined }
   );
 
   const hasInput = Boolean(input1.trim() && input2.trim());
@@ -212,12 +235,33 @@ export function DiffToolLayout({
       : undefined;
   const comparison =
     jsonDiff && current?.success ? (current.data as JsonComparison) : undefined;
+  const details =
+    modes && current?.success
+      ? (current.data as DetailedComparison)
+      : undefined;
+  const sql =
+    detail === "migration" && typeof details?.data.migrationSql === "string"
+      ? details.data.migrationSql
+      : undefined;
   const patch = view === "JSON Patch" ? comparison?.patch : undefined;
   const merged =
     pkg && current?.success
       ? (current.data as { manifest: string; summary: string })
       : undefined;
   const displayed = useMemo(() => {
+    if (details && current) {
+      return {
+        ...current,
+        data: sql ?? details.report,
+        metadata:
+          sql !== undefined && current.metadata
+            ? {
+                ...current.metadata,
+                outputSize: new TextEncoder().encode(sql).length,
+              }
+            : current.metadata,
+      };
+    }
     if (merged && current) {
       const data = summary ? merged.summary : merged.manifest;
       return {
@@ -246,7 +290,7 @@ export function DiffToolLayout({
         outputSize: new TextEncoder().encode(patch).length,
       },
     };
-  }, [current, patch, report, merged, summary]);
+  }, [current, patch, report, merged, summary, sql, details]);
 
   // Store latest values in refs to avoid re-render loop
   const input1Ref = useRef(input1);
@@ -320,6 +364,8 @@ export function DiffToolLayout({
 
   const download = useMemo(() => {
     void result; // Recompute timestamp when a new result arrives.
+    if (sql !== undefined)
+      return { filename: "migration-draft.sql", mimeType: "application/sql" };
     if (pkg)
       return summary
         ? {
@@ -334,9 +380,41 @@ export function DiffToolLayout({
       };
     }
     return getToolDownload(tool.name, ui);
-  }, [tool.name, ui, result, patch, pkg, summary]);
+  }, [tool.name, ui, result, patch, pkg, summary, sql]);
 
-  const viewSwitcher = pkg ? (
+  const viewSwitcher = modes ? (
+    <>
+      <div
+        className="flex shrink-0 flex-wrap items-center border-b px-1 sm:px-3"
+        role="group"
+        aria-label={shell("outputView")}
+      >
+        {modes.map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={detail === mode}
+            className="text-muted-foreground hover:text-primary aria-pressed:border-primary aria-pressed:text-primary min-h-11 cursor-pointer border-b-2 border-transparent px-2 text-[13px] font-medium sm:px-3 md:min-h-9"
+            onClick={() => setDetail(mode)}
+          >
+            {mode === "report"
+              ? tool.id === "git/git-diff-viewer"
+                ? "Patch"
+                : shell("reportView")
+              : compare(mode)}
+            {mode === "changes" &&
+              Array.isArray(details?.data.differences) &&
+              " (" + details.data.differences.length + ")"}
+          </button>
+        ))}
+      </div>
+      {sql !== undefined && (
+        <p className="bg-muted/50 text-muted-foreground border-b px-3 py-2 text-xs leading-relaxed">
+          {compare("check")}
+        </p>
+      )}
+    </>
+  ) : pkg ? (
     <OutputView
       first="package.json"
       second={shell("reportView")}
@@ -407,7 +485,8 @@ export function DiffToolLayout({
         tabIndex={-1}
         className={cn(
           "focus-visible:ring-ring min-h-[200px] min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
-          pkg ||
+          modes ||
+            pkg ||
             jsonDiff ||
             ui.outputRenderer === "diff" ||
             ui.outputLanguage === "csv" ||
@@ -441,7 +520,17 @@ export function DiffToolLayout({
           result={displayed}
           viewSwitcher={viewSwitcher}
           interactiveView={
-            report ? (
+            details &&
+            detail &&
+            detail !== "report" &&
+            detail !== "migration" ? (
+              <ComparisonDetail
+                mode={detail}
+                data={details.data}
+                original={input1}
+                modified={input2}
+              />
+            ) : report ? (
               <SchemaReport
                 report={report}
                 onJump={(side, point) => navigate.current?.(side, point)}
@@ -451,11 +540,15 @@ export function DiffToolLayout({
               comparison && <JsonChanges changes={comparison.differences} />
             )
           }
-          rendererType={patch !== undefined ? "code" : ui.outputRenderer}
+          rendererType={
+            modes || patch !== undefined ? "code" : ui.outputRenderer
+          }
           language={
-            pkg && summary
-              ? "markdown"
-              : (ui.outputLanguage ?? ui.inputLanguage)
+            sql !== undefined
+              ? "sql"
+              : pkg && summary
+                ? "markdown"
+                : (ui.outputLanguage ?? ui.inputLanguage)
           }
           isLoading={isExecuting || isDebouncing}
           isAutoMode={tool.tier === ToolTier.CLIENT}

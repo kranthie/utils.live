@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "Comparateur",
+      "left": "Original",
+      "right": "Modifié",
+      "firstContent": "Contenu original",
+      "secondContent": "Contenu modifié",
+      "limit": "Trop de lignes pour le surlignage. Les deux entrées figurent ci-dessous.",
+      "split": "Divisé",
+      "unified": "Unifié",
+      "only": "Modifications seules",
+      "prev": "Modification précédente",
+      "next": "Modification suivante",
+      "same": "Aucune modification",
+      "words": "Mots",
+      "changes": "Modifications",
+      "lines": "Lignes",
+      "score": "Similarité",
+      "common": "Mots communs",
+      "migration": "Brouillon SQL",
+      "check": "Vérifiez le SQL avant utilisation. Il peut supprimer des données ou nécessiter des adaptations au dialecte.",
+      "noMore": "{count} sur {total} affichés. Le rapport contient toutes les modifications."
+    },
     "grid": {
       "table": "Tableau",
       "search": "Rechercher dans l’aperçu",

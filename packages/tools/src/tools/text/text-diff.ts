@@ -61,7 +61,16 @@ function execute(input: Input, options?: Options): Output {
     text2 = text2.replace(/\s+/g, " ").trim();
   }
 
-  const changes = diff.diffWords(text1, text2);
+  // Keep whitespace changes unless explicitly normalized above. The
+  // synchronous comparison runs locally, so stop before an expensive edit
+  // path blocks the editor. diff v5 supports these limits at runtime.
+  const limits = { ignoreWhitespace: false, maxEditLength: 1600, timeout: 800 };
+  const changes = diff.diffWordsWithSpace(text1, text2, limits);
+  if (!changes) {
+    throw new Error(
+      "Too many word changes. Compare smaller sections or use Git Diff Viewer for a line comparison."
+    );
+  }
 
   let additions = 0;
   let deletions = 0;
@@ -94,7 +103,7 @@ function execute(input: Input, options?: Options): Output {
   });
 
   return {
-    identical: additions === 0 && deletions === 0,
+    identical: text1 === text2,
     changes: formattedChanges,
     stats: {
       additions,

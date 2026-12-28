@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "差分表示",
+      "left": "変更前",
+      "right": "変更後",
+      "firstContent": "変更前の内容",
+      "secondContent": "変更後の内容",
+      "limit": "行数が多いため強調表示できません。両方の入力を下に表示します。",
+      "split": "左右",
+      "unified": "統合",
+      "only": "変更のみ",
+      "prev": "前の変更",
+      "next": "次の変更",
+      "same": "変更なし",
+      "words": "単語",
+      "changes": "変更点",
+      "lines": "行",
+      "score": "類似度",
+      "common": "共通の単語",
+      "migration": "SQL 案",
+      "check": "使用前に SQL を確認してください。データが削除されたり、方言ごとの調整が必要な場合があります。",
+      "noMore": "{total} 件のうち {count} 件を表示。レポートにはすべての変更を含みます。"
+    },
     "grid": {
       "table": "表",
       "search": "プレビューを検索",

@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "차이 보기",
+      "left": "원본",
+      "right": "수정본",
+      "firstContent": "원본 내용",
+      "secondContent": "수정된 내용",
+      "limit": "줄이 너무 많아 강조할 수 없습니다. 아래에 두 입력이 표시됩니다.",
+      "split": "분할",
+      "unified": "통합",
+      "only": "변경만",
+      "prev": "이전 변경",
+      "next": "다음 변경",
+      "same": "변경 없음",
+      "words": "단어",
+      "changes": "변경",
+      "lines": "줄",
+      "score": "유사도",
+      "common": "공통 단어",
+      "migration": "SQL 초안",
+      "check": "사용 전에 SQL을 검토하세요. 데이터가 삭제되거나 DB에 맞춰 수정이 필요할 수 있습니다.",
+      "noMore": "{total}개 중 {count}개 표시. 보고서에 모든 변경이 포함됩니다."
+    },
     "grid": {
       "table": "표",
       "search": "미리보기 검색",

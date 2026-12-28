@@ -456,7 +456,7 @@ export function OutputPanel({
     }
 
     // No data
-    if (result.data == null || result.data === "") {
+    if (!interactiveView && (result.data == null || result.data === "")) {
       return (
         <EmptyState
           icon={<FileCode className="text-muted-foreground size-7" />}
@@ -528,7 +528,6 @@ export function OutputPanel({
           <DiffViewer
             original={diffData.original || ""}
             modified={diffData.modified || ""}
-            mode="split"
             showLineNumbers
             className="h-full"
           />

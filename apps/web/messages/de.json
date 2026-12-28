@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "Unterschiede",
+      "left": "Original",
+      "right": "Geändert",
+      "firstContent": "Originalinhalt",
+      "secondContent": "Geänderter Inhalt",
+      "limit": "Zu viele Zeilen zum Markieren. Beide Eingaben stehen unten.",
+      "split": "Geteilt",
+      "unified": "Vereint",
+      "only": "Nur Änderungen",
+      "prev": "Vorige Änderung",
+      "next": "Nächste Änderung",
+      "same": "Keine Änderungen",
+      "words": "Wörter",
+      "changes": "Änderungen",
+      "lines": "Zeilen",
+      "score": "Ähnlichkeit",
+      "common": "Gemeinsame Wörter",
+      "migration": "SQL-Entwurf",
+      "check": "SQL vor Einsatz prüfen. Daten können gelöscht werden und der Dialekt kann Anpassungen erfordern.",
+      "noMore": "{count} von {total} angezeigt. Der Bericht enthält alle Änderungen."
+    },
     "grid": {
       "table": "Tabelle",
       "search": "Vorschau durchsuchen",

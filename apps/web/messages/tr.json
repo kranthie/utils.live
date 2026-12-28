@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "Fark görünümü",
+      "left": "Özgün",
+      "right": "Değiştirilmiş",
+      "firstContent": "Özgün içerik",
+      "secondContent": "Değiştirilmiş içerik",
+      "limit": "Vurgulanamayacak kadar çok satır var. İki giriş de aşağıda.",
+      "split": "Böl",
+      "unified": "Birleştir",
+      "only": "Yalnız farklar",
+      "prev": "Önceki değişiklik",
+      "next": "Sonraki değişiklik",
+      "same": "Değişiklik yok",
+      "words": "Kelimeler",
+      "changes": "Değişiklikler",
+      "lines": "Satırlar",
+      "score": "Benzerlik",
+      "common": "Ortak kelimeler",
+      "migration": "SQL taslağı",
+      "check": "Kullanmadan önce SQL kodunu gözden geçirin. Veriler silinebilir veya lehçeye göre değişiklik gerekebilir.",
+      "noMore": "{total} kayıttan {count} tanesi gösteriliyor. Rapor tüm değişiklikleri içerir."
+    },
     "grid": {
       "table": "Tablo",
       "search": "Önizlemede ara",

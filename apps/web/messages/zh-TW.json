@@ -143,6 +143,28 @@
     }
   },
   "tools": {
+    "compare": {
+      "viewer": "差異檢視器",
+      "left": "原始",
+      "right": "修改後",
+      "firstContent": "原始內容",
+      "secondContent": "修改後的內容",
+      "limit": "行數過多，無法醒目標示。下方顯示兩項輸入。",
+      "split": "並排",
+      "unified": "合併",
+      "only": "僅變更",
+      "prev": "上一個變更",
+      "next": "下一個變更",
+      "same": "無變更",
+      "words": "詞語",
+      "changes": "變更",
+      "lines": "行",
+      "score": "相似度",
+      "common": "共有詞語",
+      "migration": "SQL 草稿",
+      "check": "使用前請檢查 SQL。它可能刪除資料或需要依方言調整。",
+      "noMore": "顯示 {count} 項，共 {total} 項。報告包含所有變更。"
+    },
     "grid": {
       "table": "表格",
       "search": "搜尋預覽",

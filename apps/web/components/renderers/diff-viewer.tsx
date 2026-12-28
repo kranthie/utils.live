@@ -1,272 +1,258 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState, useRef } from "react";
+import { useTranslations } from "next-intl";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-media-query";
+import {
+  alignLines,
+  changedSpan,
+  type CodeLine,
+  type ComparisonRow,
+} from "@/lib/tools/line-diff";
 import { cn } from "@/lib/utils";
+import "@/styles/comparison.css";
 
-interface DiffChange {
-  type: "add" | "delete" | "normal";
-  content: string;
-  lineNumber?: number;
+function Line({
+  line,
+  other,
+  side,
+  numbered,
+  changed,
+  start,
+}: {
+  line?: CodeLine;
+  other?: CodeLine;
+  side: "left" | "right";
+  numbered: boolean;
+  changed: boolean;
+  start?: boolean;
+}): React.ReactElement {
+  const diff = !changed ? undefined : side === "left" ? "remove" : "add";
+  const flag = !changed ? "" : side === "left" ? "−" : "+";
+  const parts =
+    changed && line && other ? changedSpan(line.text, other.text) : null;
+  if (!line)
+    return (
+      <div
+        className="diff-gap"
+        data-start={start || undefined}
+        aria-hidden="true"
+      />
+    );
+  return (
+    <div className="diff-line" data-type={diff} data-start={start || undefined}>
+      {numbered && (
+        <span aria-hidden="true" className="diff-number">
+          {line.number}
+        </span>
+      )}
+      <span className="diff-indicator">{flag}</span>
+      <pre>
+        {parts ? (
+          <>
+            {parts[0]}
+            {parts[1] && <mark>{parts[1]}</mark>}
+            {parts[2]}
+          </>
+        ) : (
+          line.text
+        )}
+        {"\n"}
+      </pre>
+    </div>
+  );
 }
 
 interface DiffViewerProps {
-  /**
-   * Original text (left side)
-   */
   original: string;
-  /**
-   * Modified text (right side)
-   */
   modified: string;
-  /**
-   * View mode
-   * @default "split"
-   */
-  mode?: "split" | "unified";
-  /**
-   * Whether to show line numbers
-   * @default true
-   */
   showLineNumbers?: boolean;
-  /**
-   * Whether to highlight character-level changes
-   * @default true
-   */
-  highlightCharChanges?: boolean;
-  /**
-   * Additional CSS classes
-   */
   className?: string;
-}
-
-/**
- * Compute the Longest Common Subsequence (LCS) table for two arrays of lines.
- * Returns a 2D table where lcs[i][j] = length of LCS of a[0..i-1] and b[0..j-1].
- */
-function computeLCS(a: string[], b: string[]): number[][] {
-  const m = a.length;
-  const n = b.length;
-  const dp: number[][] = Array.from({ length: m + 1 }, () =>
-    new Array<number>(n + 1).fill(0)
-  );
-
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      if (a[i - 1] === b[j - 1]) {
-        dp[i]![j] = dp[i - 1]![j - 1]! + 1;
-      } else {
-        dp[i]![j] = Math.max(dp[i - 1]![j]!, dp[i]![j - 1]!);
-      }
-    }
-  }
-
-  return dp;
-}
-
-/**
- * Backtrack through the LCS table to produce a proper diff with
- * correct handling of insertions, deletions, and unchanged lines.
- */
-function computeDiff(original: string, modified: string): DiffChange[] | null {
-  const originalLines = original.split("\n");
-  const modifiedLines = modified.split("\n");
-  const changes: DiffChange[] = [];
-
-  // Bound the comparison table and the number of rendered rows.
-  if (
-    (originalLines.length + 1) * (modifiedLines.length + 1) > 1_000_000 ||
-    originalLines.length + modifiedLines.length > 10_000
-  )
-    return null;
-
-  const dp = computeLCS(originalLines, modifiedLines);
-
-  // Backtrack to find the diff
-  let i = originalLines.length;
-  let j = modifiedLines.length;
-  const result: DiffChange[] = [];
-
-  while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && originalLines[i - 1] === modifiedLines[j - 1]) {
-      result.push({
-        type: "normal",
-        content: originalLines[i - 1]!,
-        lineNumber: i,
-      });
-      i--;
-      j--;
-    } else if (j > 0 && (i === 0 || dp[i]![j - 1]! >= dp[i - 1]![j]!)) {
-      result.push({
-        type: "add",
-        content: modifiedLines[j - 1]!,
-        lineNumber: j,
-      });
-      j--;
-    } else if (i > 0) {
-      result.push({
-        type: "delete",
-        content: originalLines[i - 1]!,
-        lineNumber: i,
-      });
-      i--;
-    }
-  }
-
-  // Reverse since we built it backwards
-  result.reverse();
-
-  // Re-number lines for display: track original and modified line numbers
-  let origLine = 0;
-  let modLine = 0;
-  for (const change of result) {
-    if (change.type === "normal") {
-      origLine++;
-      modLine++;
-      change.lineNumber = origLine;
-    } else if (change.type === "delete") {
-      origLine++;
-      change.lineNumber = origLine;
-    } else {
-      modLine++;
-      change.lineNumber = modLine;
-    }
-    changes.push(change);
-  }
-
-  return changes;
 }
 
 export function DiffViewer({
   original,
   modified,
-  mode = "split",
   showLineNumbers = true,
   className,
 }: DiffViewerProps): React.ReactElement {
-  const changes = useMemo(
-    () => computeDiff(original, modified),
+  const t = useTranslations("tools.compare");
+  const mobile = useIsMobile();
+  const [split, setSplit] = useState<boolean>();
+  const showSplit = split ?? !mobile;
+  const [changesOnly, setChangesOnly] = useState(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  const aligned = useMemo(
+    () => alignLines(original, modified),
     [original, modified]
   );
+  const rows = useMemo(
+    () =>
+      aligned
+        ?.map((row, i) => ({
+          ...row,
+          start: row.changed && !aligned[i - 1]?.changed,
+        }))
+        .filter((row) => !changesOnly || row.changed),
+    [aligned, changesOnly]
+  );
 
-  if (!changes) {
+  function jump(forward: boolean): void {
+    const box = scroll.current;
+    if (!box) return;
+    const targets = Array.from(
+      box.querySelectorAll<HTMLElement>("[data-start]")
+    );
+    const top =
+      box.getBoundingClientRect().top +
+      (box.querySelector(".diff-heading")?.getBoundingClientRect().height ?? 0);
+    const target = forward
+      ? (targets.find((el) => el.getBoundingClientRect().top > top + 1) ??
+        targets[0])
+      : (targets
+          .reverse()
+          .find((el) => el.getBoundingClientRect().top < top - 1) ??
+        targets[0]);
+    if (target) box.scrollTop += target.getBoundingClientRect().top - top;
+  }
+
+  function line(
+    row: ComparisonRow,
+    side: "left" | "right",
+    start: boolean,
+    key: string
+  ): React.ReactElement {
     return (
-      <div
-        className={cn("overflow-auto", className)}
-        role="region"
-        aria-label="Diff viewer"
-      >
-        <p>These inputs are too large for line-by-line highlighting.</p>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <h3>Original</h3>
-            <pre className="overflow-auto">{original}</pre>
-          </div>
-          <div>
-            <h3>Modified</h3>
-            <pre className="overflow-auto">{modified}</pre>
-          </div>
-        </div>
-      </div>
+      <Line
+        key={key}
+        line={row[side]}
+        other={row[side === "left" ? "right" : "left"]}
+        side={side}
+        numbered={showLineNumbers}
+        changed={row.changed}
+        start={start}
+      />
     );
   }
 
-  if (mode === "unified") {
+  if (!rows || !aligned)
     return (
       <div
-        className={cn("overflow-auto font-mono text-sm", className)}
+        className={cn("overflow-auto p-4", className)}
         role="region"
-        aria-label="Diff viewer"
+        aria-label={t("viewer")}
       >
-        <div className="min-w-full">
-          {changes.map((change, index) => (
-            <div
-              key={`${change.type}-${change.lineNumber ?? index}-${change.content.slice(0, 20)}`}
-              className={cn(
-                "flex",
-                change.type === "add" && "bg-green-500/10",
-                change.type === "delete" && "bg-red-500/10"
-              )}
-            >
-              {showLineNumbers && (
-                <span className="text-muted-foreground border-border w-12 border-r px-2 py-0.5 text-right select-none">
-                  {change.lineNumber}
-                </span>
-              )}
-              <span className="w-6 py-0.5 text-center select-none">
-                {change.type === "add" && (
-                  <span className="text-green-800 dark:text-green-300">+</span>
-                )}
-                {change.type === "delete" && (
-                  <span className="text-red-800 dark:text-red-300">-</span>
-                )}
-              </span>
-              <pre className="flex-1 px-2 py-0.5 break-all whitespace-pre-wrap">
-                {change.content}
-              </pre>
-            </div>
-          ))}
-        </div>
+        <p className="text-muted-foreground text-sm">{t("limit")}</p>
+        {[original, modified].map((source, index) => (
+          <div key={index}>
+            <h3 className="mt-3 mb-2 text-sm font-medium">
+              {index ? t("right") : t("left")}
+            </h3>
+            <pre className="bg-muted max-h-56 overflow-auto rounded-lg p-3 text-xs">
+              {source}
+            </pre>
+          </div>
+        ))}
       </div>
     );
-  }
-
-  // Split mode
-  const originalChanges = changes.filter((c) => c.type !== "add");
-  const modifiedChanges = changes.filter((c) => c.type !== "delete");
+  const changes = rows.filter((row) => row.changed);
+  const added = changes.filter((row) => row.right).length;
+  const removed = changes.filter((row) => row.left).length;
 
   return (
     <div
-      className={cn("overflow-auto font-mono text-sm", className)}
+      className={cn("diff-view", className)}
       role="region"
-      aria-label="Diff viewer"
+      aria-label={t("viewer")}
     >
-      <div className="flex min-w-full">
-        {/* Original (left) */}
-        <div
-          className="border-border flex-1 border-r"
-          role="region"
-          aria-label="Original content"
-        >
-          <div className="bg-muted px-2 py-1 text-xs font-medium">Original</div>
-          {originalChanges.map((change, index) => (
-            <div
-              key={`orig-${change.type}-${change.lineNumber ?? index}-${change.content.slice(0, 20)}`}
-              className={cn(
-                "flex",
-                change.type === "delete" && "bg-red-500/10"
-              )}
-            >
-              {showLineNumbers && (
-                <span className="text-muted-foreground border-border w-12 border-r px-2 py-0.5 text-right select-none">
-                  {change.lineNumber}
-                </span>
-              )}
-              <pre className="flex-1 px-2 py-0.5 break-all whitespace-pre-wrap">
-                {change.content}
-              </pre>
-            </div>
-          ))}
+      <div className="diff-controls">
+        <div className="diff-pick">
+          <button
+            type="button"
+            aria-pressed={showSplit}
+            onClick={() => setSplit(true)}
+          >
+            {t("split")}
+          </button>
+          <button
+            type="button"
+            aria-pressed={!showSplit}
+            onClick={() => setSplit(false)}
+          >
+            {t("unified")}
+          </button>
         </div>
-
-        {/* Modified (right) */}
-        <div className="flex-1" role="region" aria-label="Modified content">
-          <div className="bg-muted px-2 py-1 text-xs font-medium">Modified</div>
-          {modifiedChanges.map((change, index) => (
-            <div
-              key={`mod-${change.type}-${change.lineNumber ?? index}-${change.content.slice(0, 20)}`}
-              className={cn("flex", change.type === "add" && "bg-green-500/10")}
+        {changes.length > 0 ? (
+          <>
+            <button
+              type="button"
+              className="diff-filter"
+              aria-pressed={changesOnly}
+              onClick={() => setChangesOnly(!changesOnly)}
             >
-              {showLineNumbers && (
-                <span className="text-muted-foreground border-border w-12 border-r px-2 py-0.5 text-right select-none">
-                  {change.lineNumber}
-                </span>
-              )}
-              <pre className="flex-1 px-2 py-0.5 break-all whitespace-pre-wrap">
-                {change.content}
-              </pre>
+              {t("only")}{" "}
+              <span className="diff-count" dir="ltr">
+                <b>+{added}</b> <b>−{removed}</b>
+              </span>
+            </button>
+            <div className="ml-auto flex">
+              <button
+                type="button"
+                title={t("prev")}
+                aria-label={t("prev")}
+                onClick={() => jump(false)}
+              >
+                <ChevronUp size={16} />
+              </button>
+              <button
+                type="button"
+                title={t("next")}
+                aria-label={t("next")}
+                onClick={() => jump(true)}
+              >
+                <ChevronDown size={16} />
+              </button>
             </div>
-          ))}
-        </div>
+          </>
+        ) : (
+          <span className="text-success">{t("same")}</span>
+        )}
+      </div>
+      <div className="diff-scroll" ref={scroll} tabIndex={0}>
+        {showSplit ? (
+          <div
+            className="diff-split"
+            style={{
+              gridTemplateRows: "repeat(" + (rows.length + 1) + ", auto)",
+            }}
+          >
+            {(["left", "right"] as const).map((side) => (
+              <div
+                key={side}
+                className="diff-side"
+                role="region"
+                aria-label={
+                  side === "left" ? t("firstContent") : t("secondContent")
+                }
+              >
+                <div className="diff-heading">{t(side)}</div>
+                {rows.map((row, i) =>
+                  line(row, side, side === "left" && row.start, String(i))
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          rows.map((row, i) => (
+            <div key={i}>
+              {row.left && line(row, "left", row.start, "left")}
+              {row.changed &&
+                row.right &&
+                line(row, "right", row.start && !row.left, "right")}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

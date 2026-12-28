@@ -72,6 +72,17 @@ const toml: Grammar = {
   },
 };
 
+const diff: Grammar = {
+  tokenizer: {
+    root: [
+      [/^(?:--- |\+\+\+ |diff --git |@@).*$/, "keyword"],
+      [/^\+.*$/, "string"],
+      [/^-.*$/, "invalid"],
+      [/^\\ No newline.*$/, "comment"],
+    ],
+  },
+};
+
 const mermaid: Grammar = {
   tokenizer: {
     root: [
@@ -99,6 +110,7 @@ export function registerFormats(monaco: typeof Monaco): void {
     jsonc: jsonWithComments,
     toml,
     mermaid,
+    diff,
   };
   for (const [id, rules] of Object.entries(grammars)) {
     if (builtIn.has(id)) continue;

@@ -15,6 +15,7 @@ const labels: Record<string, string> = {
   tsv: "TSV",
   jsonc: "JSONC",
   ndjson: "NDJSON",
+  diff: "Patch",
   ini: "INI",
   toml: "TOML",
   java: "Java",
