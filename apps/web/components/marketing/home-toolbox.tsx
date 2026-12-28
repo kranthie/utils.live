@@ -1,5 +1,6 @@
 "use client";
 
+import { toolForCard } from "@/lib/tools/unit-navigation";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -16,7 +17,6 @@ import { DEFAULT_PINNED_IDS, usePinnedTools } from "@/hooks/use-pinned-tools";
 import { useRecentTools } from "@/hooks/use-recent-tools";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useSearchIndex } from "@/hooks/use-search-index";
-import { searchTools } from "@/lib/tool-search";
 import { cn } from "@/lib/utils";
 import { HeroSection, CommonTasks } from "./hero-section";
 import { handleHomeToolKeyDown } from "./home-search";
@@ -83,10 +83,12 @@ export function HomeToolbox({
   const matches = useMemo(() => {
     if (!browsing || typeof index === "string") return [];
     if (term)
-      return searchTools(index.tools, term, {
-        category: category || undefined,
-        limit: index.tools.length,
-      }).map((hit) => hit.tool);
+      return index
+        .search(index.tools, term, {
+          category: category || undefined,
+          limit: index.tools.length,
+        })
+        .map(toolForCard);
     if (category)
       return index.tools.filter((tool) => tool.category === category);
     return index.tools.filter((tool) => !initial.has(tool.id));

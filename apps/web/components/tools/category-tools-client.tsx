@@ -1,5 +1,6 @@
 "use client";
 
+import { toolForCard } from "@/lib/tools/unit-navigation";
 import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
@@ -51,7 +52,7 @@ export function CategoryToolsClient({
     }
     if (search.trim()) {
       return searchTools(result, search, { limit: result.length }).map(
-        (match) => match.tool
+        toolForCard
       );
     }
     return result;

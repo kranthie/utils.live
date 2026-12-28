@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { searchShortcut } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 async function download(page: Page): Promise<string> {
@@ -127,10 +128,16 @@ test("a blocked catalog still supports task search on the homepage and in the pa
   });
   await page.goto("/en");
   const input = page.getByRole("searchbox", { name: "Search developer tools" });
-  await input.fill("extract a field from JSON");
+  await input.fill("ecmascript");
   const first = page.locator("#home-tool-results a[data-home-tool]").first();
+  // This term is a registry keyword, absent from the English name and slug.
+  await expect(first).toHaveAttribute(
+    "href",
+    "/en/tools/validation/javascript-validator"
+  );
+  await input.fill("extract a field from JSON");
   await expect(first).toHaveAttribute("href", "/en/tools/json/path-query");
-  await input.press("ControlOrMeta+k");
+  await input.press(await searchShortcut(page));
   const dialog = page.getByRole("dialog", { name: "Search tools" });
   await dialog.getByRole("combobox").fill("next cron run");
   await expect(dialog.getByRole("option").first()).toContainText(

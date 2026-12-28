@@ -1,3 +1,4 @@
+import en from "@/messages/en.json";
 import { englishSearchFallback } from "@/lib/search-fallback";
 import { describe, expect, it } from "vitest";
 import { getLocalizedSearchIndex, getSearchTools } from "@/lib/search-data";
@@ -20,11 +21,6 @@ describe("localized search index", () => {
   });
 });
 
-it("includes every registered tool and category in the fallback", () => {
-  const primary = getLocalizedSearchIndex({});
-  for (const key of ["tools", "categories"] as const) {
-    expect(englishSearchFallback[key].map((entry) => entry.id).sort()).toEqual(
-      primary[key].map((entry) => entry.id).sort()
-    );
-  }
+it("keeps every translation, keyword, icon and tie break in the bundled catalog", () => {
+  expect(englishSearchFallback).toEqual(getLocalizedSearchIndex(en));
 });

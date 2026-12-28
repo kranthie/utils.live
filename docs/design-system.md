@@ -148,6 +148,10 @@ Explain errors in one place, with a copyable message. When the parser returns a 
 
 ## Search and lookup
 
+Show the action that follows a selection. A [unit search](../apps/web/lib/tools/unit-query.ts) such as `512 MiB to GB` names both units and preserves the number as typed. Use the same suggestion in home search, the directory, categories and the command palette. Pass values in memory during same-tab navigation. Keep hrefs shareable, keep the quantity out of the URL and preferences, and ask before replacing a draft. Use ordinary tool search for incomplete or ambiguous requests and currency pairs.
+
+Load ranking alongside the catalog on first use. Keep the English fallback in sync with the public catalog, including keywords and ordering. Check both routes when changing search.
+
 Use [ReferenceSearch](../apps/web/components/tools/reference-search.tsx) and [ReferenceList](../apps/web/components/tools/reference-list.tsx) for a small built-in catalog. Start with results visible. Filter in the browser as the user types, keep exact matches first, and display how many items are in the current category. Keep the search out of saved preferences. Say when a search has no matches and provide a reset.
 
 Give each short field a copy action with its label and subject. Keep a symbol and its code points side by side. Preserve joiners, variation selectors and nonbreaking spaces on copy. Use the filtered records to generate both the text report and the JSON array. A page of cards limits what is rendered, while Copy and Download act on all matches.

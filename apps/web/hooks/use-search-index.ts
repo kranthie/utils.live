@@ -2,9 +2,13 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
+import type { searchTools } from "@/lib/tool-search";
 import type { SearchIndex } from "@/lib/search-data";
 
-type IndexState = SearchIndex | "loading" | "error";
+export type ReadySearchIndex = SearchIndex & {
+  search: typeof searchTools;
+};
+export type IndexState = ReadySearchIndex | "loading" | "error";
 
 // The homepage and command palette can request the same locale concurrently.
 // Keep only the public catalog in memory. Search terms stay with their inputs.
@@ -27,10 +31,15 @@ async function load(locale: string, retry = false): Promise<void> {
 
   publish(locale, "loading");
   try {
-    const response = await fetch(`/${locale}/search-index.json`);
+    // Keep the palette and its input available immediately. Load ranking
+    // and conversion suggestions in parallel with the catalog on first use.
+    const [response, { searchTools: search }] = await Promise.all([
+      fetch(`/${locale}/search-index.json`),
+      import("@/lib/tool-search"),
+    ]);
     if (locale === "en" && response.status === 403) {
       const { englishSearchFallback } = await import("@/lib/search-fallback");
-      publish(locale, englishSearchFallback);
+      publish(locale, { ...englishSearchFallback, search });
       return;
     }
     if (!response.ok) throw new Error("Search index unavailable");
@@ -38,7 +47,7 @@ async function load(locale: string, retry = false): Promise<void> {
     if (!Array.isArray(data?.tools) || !Array.isArray(data?.categories)) {
       throw new Error("Invalid search index");
     }
-    publish(locale, data);
+    publish(locale, { ...data, search });
   } catch {
     publish(locale, "error");
   }

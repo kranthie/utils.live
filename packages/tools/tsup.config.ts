@@ -9,4 +9,5 @@ export default defineConfig({
   splitting: true,
   minify: false,
   treeshake: true,
+  onSuccess: "node scripts/search-metadata.mjs",
 });

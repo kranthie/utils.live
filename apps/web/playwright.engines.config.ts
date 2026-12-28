@@ -8,6 +8,7 @@ export default defineConfig({
     "compact-options",
     "css-designer",
     "unit-workspace",
+    "unit-search",
     "tool-theme",
     "workspace",
     "guide-index",

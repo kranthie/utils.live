@@ -1,5 +1,6 @@
 "use client";
 
+import { toolForCard } from "@/lib/tools/unit-navigation";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useDeferredValue, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -78,7 +79,7 @@ function ToolsPageContent({
     () =>
       searchQuery
         ? searchTools(tools, searchQuery, { limit: tools.length }).map(
-            (match) => match.tool
+            toolForCard
           )
         : [],
     [tools, searchQuery]
