@@ -143,6 +143,12 @@
     }
   },
   "tools": {
+    "markdownPreview": {
+      "task": "Görev",
+      "image": "Resim yüklenmedi",
+      "code": "Kod bloğu",
+      "table": "Markdown tablosu"
+    },
     "batch": {
       "range": "{first}–{last} / {total}",
       "list": "Liste",
@@ -549,6 +555,7 @@
       "divisors": "{count} pozitif bölen"
     },
     "jsonExplorer": {
+      "inspectValue": "Tam değeri incele",
       "tree": "JSON yapısı",
       "root": "Kök",
       "search": "Anahtar veya değer ara",
@@ -724,6 +731,7 @@
       "statusProcessing": "İşleniyor...",
       "statusComplete": "Yürütme tamamlandı.",
       "statusProcessedIn": " {time} içinde işlendi.",
+      "copyError": "Hatayı kopyala",
       "statusFailed": "Yürütme başarısız oldu: {message}"
     }
   },

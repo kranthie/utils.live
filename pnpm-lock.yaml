@@ -240,9 +240,6 @@ importers:
       react-dropzone:
         specifier: 14.2.0
         version: 14.2.0(react@19.2.9)
-      react-json-view-lite:
-        specifier: 2.5.0
-        version: 2.5.0(react@19.2.9)
       react-markdown:
         specifier: 10.1.0
         version: 10.1.0(@types/react@19.2.0)(react@19.2.9)
@@ -8279,15 +8276,6 @@ packages:
         integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==,
       }
 
-  react-json-view-lite@2.5.0:
-    resolution:
-      {
-        integrity: sha512-tk7o7QG9oYyELWHL8xiMQ8x4WzjCzbWNyig3uexmkLb54r8jO0yH3WCWx8UZS0c49eSA4QUmG5caiRJ8fAn58g==,
-      }
-    engines: { node: ">=18" }
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-
   react-markdown@10.1.0:
     resolution:
       {
@@ -14604,10 +14592,6 @@ snapshots:
   react-is@16.13.1: {}
 
   react-is@17.0.2: {}
-
-  react-json-view-lite@2.5.0(react@19.2.9):
-    dependencies:
-      react: 19.2.9
 
   react-markdown@10.1.0(@types/react@19.2.0)(react@19.2.9):
     dependencies:

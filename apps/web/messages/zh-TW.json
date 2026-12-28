@@ -143,6 +143,12 @@
     }
   },
   "tools": {
+    "markdownPreview": {
+      "task": "工作",
+      "image": "圖片未載入",
+      "code": "程式碼區塊",
+      "table": "Markdown 表格"
+    },
     "batch": {
       "range": "第 {first}–{last} 項，共 {total} 項",
       "list": "清單",
@@ -549,6 +555,7 @@
       "divisors": "{count} 個正因數"
     },
     "jsonExplorer": {
+      "inspectValue": "查看完整值",
       "tree": "JSON 結構",
       "root": "根節點",
       "search": "尋找鍵或值",
@@ -724,6 +731,7 @@
       "statusProcessing": "處理中...",
       "statusComplete": "執行完成。",
       "statusProcessedIn": "已在 {time} 內完成處理。",
+      "copyError": "複製錯誤",
       "statusFailed": "執行失敗：{message}"
     }
   },

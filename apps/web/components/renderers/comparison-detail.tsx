@@ -73,7 +73,12 @@ function Score({ data }: { data: Scores | Overlap }): React.ReactElement {
   const t = useTranslations("tools.compare");
   const percentage = (n: number): string => Math.round(n * 100) / 100 + "%";
   return (
-    <div className="h-full overflow-auto p-4 text-sm">
+    <div
+      role="region"
+      aria-label={t("score")}
+      tabIndex={0}
+      className="focus-visible:ring-ring h-full overflow-auto p-4 text-sm focus-visible:ring-2 focus-visible:ring-inset"
+    >
       <div className="mb-4 flex items-baseline gap-3">
         <strong className="text-primary font-mono text-2xl tracking-tight">
           {percentage(
@@ -94,9 +99,9 @@ function Score({ data }: { data: Scores | Overlap }): React.ReactElement {
               ] as const
             ).map(([name, words]) => (
               <div className="min-w-0" key={name}>
-                <h3 className="mb-2 text-xs font-medium">
+                <h2 className="mb-2 text-xs font-medium">
                   {t(name)} · {words.length}
-                </h3>
+                </h2>
                 <div className="flex flex-wrap gap-1">
                   {words.slice(0, 100).map((word, i) => (
                     <code

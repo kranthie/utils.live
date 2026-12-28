@@ -143,6 +143,12 @@
     }
   },
   "tools": {
+    "markdownPreview": {
+      "task": "タスク",
+      "image": "画像は未読み込みです",
+      "code": "コードブロック",
+      "table": "Markdown 表"
+    },
     "batch": {
       "range": "{total} 件中 {first}–{last} 件",
       "list": "一覧",
@@ -549,6 +555,7 @@
       "divisors": "正の約数 {count} 個"
     },
     "jsonExplorer": {
+      "inspectValue": "値全体を確認",
       "tree": "JSON 構造",
       "root": "ルート",
       "search": "キーまたは値を検索",
@@ -724,6 +731,7 @@
       "statusProcessing": "処理中...",
       "statusComplete": "実行が完了しました。",
       "statusProcessedIn": " {time}で処理されました。",
+      "copyError": "エラーをコピー",
       "statusFailed": "実行に失敗しました: {message}"
     }
   },

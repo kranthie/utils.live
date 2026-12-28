@@ -5,7 +5,10 @@ export async function chooseTheme(
   theme: "Light" | "Dark"
 ): Promise<void> {
   await page.getByRole("button", { name: "Toggle theme" }).first().click();
-  await page.getByRole("menuitem", { name: theme, exact: true }).click();
+  const item = page.getByRole("menuitem", { name: theme, exact: true });
+  await item.click();
+  // The modal menu keeps the page aria-hidden until its exit animation ends.
+  await expect(item).toBeHidden();
   await expect(page.locator("html")).toHaveClass(
     new RegExp(theme.toLowerCase())
   );

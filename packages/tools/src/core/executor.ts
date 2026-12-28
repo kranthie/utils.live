@@ -201,7 +201,17 @@ export async function executeTool<T = unknown>(
     if (isToolError(err)) {
       return {
         success: false,
-        error: { code: err.code, message: err.message },
+        error: {
+          code: err.code,
+          message: err.message,
+          // Forward editor coordinates without serializing arbitrary parser data.
+          ...(typeof err.line === "number" &&
+            Number.isSafeInteger(err.line) &&
+            err.line > 0 && { line: err.line }),
+          ...(typeof err.column === "number" &&
+            Number.isSafeInteger(err.column) &&
+            err.column > 0 && { column: err.column }),
+        },
         meta: createExecutionMeta({
           startTime,
           endTime: performance.now(),

@@ -228,7 +228,7 @@ export function StandardToolLayout({
         const { runRegex } = await import("@/lib/tools/run-regex");
         data = await runRegex(inputText, opts, signal);
       } else {
-        const { loadToolById, executeTool } =
+        const { loadToolById, executeTool, ToolExecutionError } =
           await import("@utils-live/tools/runtime");
 
         const toolInstance = await loadToolById(tool.id);
@@ -253,7 +253,7 @@ export function StandardToolLayout({
         );
 
         if (!result.success) {
-          throw new Error(result.error?.message ?? "Tool execution failed");
+          throw new ToolExecutionError(result.error);
         }
 
         data = result.data as Record<string, unknown>;
@@ -491,6 +491,21 @@ export function StandardToolLayout({
     result.sourceOptions === options
       ? result
       : null;
+  const location = current?.error?.details;
+  const sourceDiagnostics =
+    current?.validation?.sourceDiagnostics ??
+    (tool.id === "json/formatter" &&
+    current?.error?.code === "JSON_PARSE_ERROR" &&
+    location?.line &&
+    location.column
+      ? [
+          {
+            message: current.error.message,
+            line: location.line,
+            column: location.column,
+          },
+        ]
+      : undefined);
   function openHandoff(transfer: ToolHandoff): void {
     const fragment = startToolHandoff(transfer);
     router.push(`/tools/${transfer.destination}${fragment}`);
@@ -602,6 +617,8 @@ export function StandardToolLayout({
           isImage={ui.outputRenderer === "image"}
           interactiveOutput={
             ui.outputRenderer === "diagram" ||
+            ui.outputRenderer === "json-tree" ||
+            ui.outputRenderer === "markdown" ||
             picture ||
             color ||
             tool.id === "csv/viewer" ||
@@ -697,7 +714,7 @@ export function StandardToolLayout({
               }
               modeSwitch={modeSwitch}
               inputSize={current?.metadata?.inputSize}
-              sourceDiagnostics={current?.validation?.sourceDiagnostics}
+              sourceDiagnostics={sourceDiagnostics}
               value={input}
               onChange={handleInputChange}
               language={

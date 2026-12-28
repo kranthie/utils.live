@@ -143,6 +143,12 @@
     }
   },
   "tools": {
+    "markdownPreview": {
+      "task": "任务",
+      "image": "图片未加载",
+      "code": "代码块",
+      "table": "Markdown 表格"
+    },
     "batch": {
       "range": "第 {first}–{last} 项，共 {total} 项",
       "list": "列表",
@@ -549,6 +555,7 @@
       "divisors": "{count} 个正因数"
     },
     "jsonExplorer": {
+      "inspectValue": "查看完整值",
       "tree": "JSON 结构",
       "root": "根节点",
       "search": "查找键或值",
@@ -724,6 +731,7 @@
       "statusProcessing": "处理中...",
       "statusComplete": "执行完成。",
       "statusProcessedIn": " 处理耗时 {time}。",
+      "copyError": "复制错误",
       "statusFailed": "执行失败：{message}"
     }
   },

@@ -1,5 +1,4 @@
 export { DiffViewer } from "./diff-viewer";
-export { JsonTree } from "./json-tree";
 export { MarkdownPreview } from "./markdown-preview";
 export { TableViewer } from "./table-viewer";
 export { HtmlPreview } from "./html-preview";

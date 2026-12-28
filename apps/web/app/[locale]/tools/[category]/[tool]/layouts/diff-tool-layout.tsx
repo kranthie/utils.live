@@ -135,7 +135,7 @@ export function DiffToolLayout({
 
   const executeDiffTool = useCallback(
     async (inputText: string, opts?: Record<string, unknown>) => {
-      const { loadToolById, executeTool } =
+      const { loadToolById, executeTool, ToolExecutionError } =
         await import("@utils-live/tools/runtime");
       const toolInstance = await loadToolById(tool.id);
 
@@ -163,7 +163,7 @@ export function DiffToolLayout({
       const result = await executeTool(toolInstance, dualInput, opts);
 
       if (!result.success) {
-        throw new Error(result.error?.message ?? "Tool execution failed");
+        throw new ToolExecutionError(result.error);
       }
 
       const data = result.data as Record<string, unknown>;

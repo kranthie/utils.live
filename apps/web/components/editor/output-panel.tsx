@@ -18,7 +18,6 @@ import { EditorMetrics } from "./editor-metrics";
 import { CopyButton } from "@/components/shared/copy-button";
 import { DownloadButton } from "@/components/shared/download-button";
 import { LoadingSpinner } from "@/components/display/loading-spinner";
-import { ErrorDisplay } from "@/components/display/error-display";
 import { EmptyState } from "@/components/display/empty-state";
 import { cn } from "@/lib/utils";
 import { formatDuration } from "@/lib/utils";
@@ -56,8 +55,9 @@ const DiffViewer = dynamic(
   }
 );
 
-const JsonTree = dynamic(
-  () => import("@/components/renderers/json-tree").then((mod) => mod.JsonTree),
+const JsonExplorer = dynamic(
+  () =>
+    import("@/components/tools/json-explorer").then((mod) => mod.JsonExplorer),
   {
     loading: () => <LoadingSpinner label="Loading JSON viewer..." />,
     ssr: false,
@@ -451,16 +451,33 @@ export function OutputPanel({
         </div>
       );
     if (!result.success && result.error) {
+      const { message, code, details } = result.error;
+      const location = details?.line
+        ? "L" + details.line + (details.column ? ":" + details.column : "")
+        : details?.path;
+      const diagnostic = [code, location].filter(Boolean).join(" · ");
       return (
         <div className="h-full overflow-auto p-4">
-          <ErrorDisplay
-            announce={false}
-            className="editor-error wrap-anywhere [&>svg]:text-current"
-            type="error"
-            title={result.error.code}
-            message={result.error.message}
-            details={result.error.details}
-          />
+          <div
+            role="group"
+            aria-label={t("error")}
+            className="border-destructive/40 bg-destructive/5 rounded-lg border p-3 wrap-anywhere"
+          >
+            <p className="editor-error text-sm leading-relaxed font-medium whitespace-pre-wrap">
+              {message}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+              <code className="text-muted-foreground min-w-0 flex-1 text-xs">
+                {diagnostic}
+              </code>
+              <CopyButton
+                value={diagnostic + "\n" + message}
+                ariaLabel={t("copyError")}
+                size="sm"
+                className="size-11 p-0 md:size-9"
+              />
+            </div>
+          </div>
         </div>
       );
     }
@@ -545,19 +562,16 @@ export function OutputPanel({
       }
 
       case "json-tree":
-        return (
-          <div className="h-full overflow-auto p-4">
-            <JsonTree
-              data={result.data}
-              defaultExpandDepth={3}
-              showCopyButton
-            />
-          </div>
-        );
+        return <JsonExplorer source={outputValue} />;
 
       case "markdown":
         return (
-          <div className="h-full overflow-auto p-6">
+          <div
+            role="region"
+            aria-label={"Markdown " + shell("previewLabel")}
+            tabIndex={0}
+            className="focus-visible:ring-ring h-full overflow-auto p-4 focus-visible:ring-2 focus-visible:ring-inset sm:p-6"
+          >
             <MarkdownPreview
               content={
                 typeof result.data === "string" ? result.data : outputValue

@@ -14,6 +14,7 @@ import {
   ArrowUp,
   Check,
   ChevronRight,
+  ChevronUp,
   Copy,
   FoldVertical,
   Search,
@@ -63,6 +64,46 @@ function CopyValue({
         {feedback}
       </span>
     </button>
+  );
+}
+
+function SelectedValue({ raw }: { raw: string }): React.ReactElement {
+  const t = useTranslations("tools.jsonExplorer");
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  const label = t("inspectValue");
+  return (
+    <>
+      <div className="flex items-center gap-1 border-t">
+        <button
+          type="button"
+          className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded px-1.5 text-start focus-visible:ring-2 focus-visible:ring-inset"
+          aria-expanded={expanded}
+          aria-controls={id}
+          aria-label={label}
+          title={label}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <code className="min-w-0 flex-1 truncate text-[13px] whitespace-pre">
+            {short(raw).replaceAll(/[\r\n\t]+/g, " ")}
+          </code>
+          <ChevronUp
+            aria-hidden="true"
+            className={cn("size-4 shrink-0", expanded && "rotate-180")}
+          />
+        </button>
+        <CopyValue value={raw} />
+      </div>
+      <pre
+        id={id}
+        hidden={!expanded}
+        tabIndex={0}
+        aria-label={label}
+        className="bg-canvas focus-visible:ring-ring max-h-32 overflow-auto rounded-md border p-2 font-mono text-[13px] wrap-anywhere whitespace-pre-wrap focus-visible:ring-2 focus-visible:ring-inset"
+      >
+        {expanded && raw}
+      </pre>
+    </>
   );
 }
 
@@ -294,7 +335,8 @@ function ExplorerTree({
             arrayItem
               ? "text-muted-foreground"
               : "font-medium text-indigo-800 dark:text-indigo-300",
-            value && "max-w-[45%] shrink-0"
+            value && "shrink-0",
+            value && (value.length <= 7 ? "max-w-[60%]" : "max-w-[45%]")
           )}
         >
           {label}
@@ -468,14 +510,7 @@ function ExplorerTree({
             <CopyValue value={pointer} path />
           )}
         </div>
-        {showValues && (
-          <div className="flex items-center gap-2 border-t pl-1.5">
-            <code className="text-muted-foreground min-w-0 flex-1 truncate text-[13px] whitespace-pre">
-              {short(raw).replaceAll(/[\r\n\t]+/g, " ")}
-            </code>
-            <CopyValue value={raw} />
-          </div>
-        )}
+        {showValues && <SelectedValue raw={raw} />}
       </div>
     </div>
   );

@@ -39,9 +39,11 @@ test("editor theme keeps SQL syntax and structured results readable across site 
   await page.goto("/en/tools/csv/stats");
   await lines.click();
   await page.keyboard.insertText("id,qty\n1,2\n3,4");
-  const data = page.getByRole("tree", { name: "JSON tree viewer" });
+  const data = page.getByRole("tree", { name: "JSON structure" });
   await expect(data).toContainText("rowCount");
-  const values = data.locator("span").filter({ hasText: /^("id"|2|\{)$/ });
+  const values = data
+    .locator("span")
+    .filter({ hasText: /^("rowCount":|2|\{4\})$/ });
   expect(await minimumContrast(values)).toBeGreaterThanOrEqual(4.5);
   await chooseTheme(page, "Dark");
   expect(await minimumContrast(values)).toBeGreaterThanOrEqual(4.5);
