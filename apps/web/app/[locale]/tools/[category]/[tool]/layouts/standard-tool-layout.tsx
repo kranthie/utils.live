@@ -27,6 +27,7 @@ import { useRouter } from "@/i18n/navigation";
 import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
+import { codeLanguage, resultFormat } from "@/lib/tools/result-format";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { startToolHandoff, type ToolHandoff } from "@/lib/tools/tool-handoff";
 import { ExamplePrompt } from "@/components/editor/example-prompt";
@@ -69,20 +70,6 @@ const JsonExplorer = dynamic(() =>
 const RegexMatches = dynamic(() =>
   import("@/components/tools/regex-workspace").then((m) => m.RegexMatches)
 );
-
-function curlLanguage(target: unknown): string {
-  switch (target) {
-    case "python-requests":
-      return "python";
-    case "php-curl":
-      return "php";
-    case "go":
-    case "rust":
-      return target;
-    default:
-      return "javascript";
-  }
-}
 
 interface StandardToolLayoutProps {
   sample?: { title: string; description?: string };
@@ -293,6 +280,7 @@ export function StandardToolLayout({
         !/^\[\s*\]$/.test(data.output);
       return {
         ...presentStandardResult(data, tool.id),
+        detectedFormat: data.detectedFormat,
         analysis: analysisFor(tool.id, data),
         grid:
           tool.id === "csv/viewer"
@@ -421,25 +409,20 @@ export function StandardToolLayout({
 
   const curl = tool.id === "api/curl-converter";
   const chosenLanguage =
-    ["code/comment-stripper", "code/syntax-highlighter"].includes(tool.id) &&
-    typeof options.language === "string" &&
-    [
-      "html",
-      "css",
-      "javascript",
-      "typescript",
-      "json",
-      "python",
-      "sql",
-    ].includes(options.language)
-      ? options.language
-      : undefined;
+    tool.id === "code/batch-minify"
+      ? codeLanguage(options.format)
+      : ["code/comment-stripper", "code/syntax-highlighter"].includes(tool.id)
+        ? codeLanguage(options.language)
+        : undefined;
+  const artifact = resultFormat(
+    tool.id,
+    options,
+    result?.data,
+    run?.data?.detectedFormat
+  );
   const outputLanguage =
-    tool.id === "code/comment-stripper" && chosenLanguage
-      ? chosenLanguage
-      : curl
-        ? curlLanguage(options.target)
-        : (ui.outputLanguage ?? ui.inputLanguage);
+    artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage;
+  const extension = artifact?.extension ?? ui.downloadFormat;
 
   // Compute the download filename once per result so the timestamp reflects
   // when the output was produced, not when the component last rendered.
@@ -447,8 +430,12 @@ export function StandardToolLayout({
   // is when we want a fresh timestamp. `result` isn't otherwise read here.
   const download = useMemo(() => {
     void result;
-    return getToolDownload(tool.name, ui, outputLanguage);
-  }, [tool.name, ui, outputLanguage, result]);
+    return getToolDownload(
+      tool.name,
+      { ...ui, downloadFormat: extension },
+      outputLanguage
+    );
+  }, [tool.name, ui, outputLanguage, result, extension]);
 
   const followUpLabels: Record<string, string> = {
     "math/prime-factorization": t("factorNumber"),

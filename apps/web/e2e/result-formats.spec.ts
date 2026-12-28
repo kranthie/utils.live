@@ -143,3 +143,80 @@ test("formatted Markdown has highlighted, copyable code in both themes", async (
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toMatch(/^const count = 42;\s*$/);
 });
+
+test("plain fragments and analyses use honest file extensions", async ({
+  page,
+}) => {
+  for (const [slug, suffix, part] of [
+    ["json/escape", ".txt", 'He said \\"hello\\"'],
+    ["code/package-json-validator", ".md", "# package.json Validation"],
+    ["css/css-to-scss", ".scss", "{"],
+    ["sql/dsn-parser", ".json", "{"],
+  ] as const) {
+    await page.goto("/en/tools/" + slug);
+    await page.getByRole("button", { name: "Load sample data" }).click();
+    await expect(page.locator(".output-status-success")).toBeVisible();
+    const data = await fileText(page, suffix);
+    expect(data).toContain(part);
+    if (suffix === ".json") expect(typeof JSON.parse(data)).toBe("object");
+  }
+});
+
+test("database config switches the syntax and actual download as a pair", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/sql/database-url-converter");
+  const source = inputEditor(page).locator(".view-lines");
+  await source.click();
+  await page.keyboard.insertText(
+    "postgresql://demo:test%22x@localhost:5432/001"
+  );
+  const output = page.locator("#panel-output");
+  const format = page.getByRole("combobox", { name: "Target Format" });
+  await expect(output.locator(".view-lines")).toContainText("DB_NAME=001");
+  expect(await fileText(page, ".env")).toContain("DB_HOST=localhost");
+  for (const [name, syntax, suffix] of [
+    ["typeorm", "json", ".json"],
+    ["yaml", "yaml", ".yaml"],
+    ["django", "python", ".py"],
+  ] as const) {
+    await format.click();
+    await page.getByRole("option", { name, exact: true }).click();
+    await expect(output.locator("[data-mode-id]").first()).toHaveAttribute(
+      "data-mode-id",
+      syntax
+    );
+    const data = await fileText(page, suffix);
+    if (syntax === "json")
+      expect(JSON.parse(data)).toMatchObject({
+        database: "001",
+        password: 'test"x',
+      });
+    else expect(data).toContain("001");
+  }
+});
+
+test("a generator choice also updates the downloadable configuration", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/code/prettier-config-generator");
+  await page.getByRole("button", { name: "Load sample data" }).click();
+  const format = page.getByRole("combobox", { name: "Format", exact: true });
+  await format.click();
+  await page.getByRole("option", { name: "yaml", exact: true }).click();
+  await page.getByRole("button", { name: /^Generate/ }).click();
+  const out = page.locator(".result-panel");
+  await expect(out.locator("[data-mode-id]").first()).toHaveAttribute(
+    "data-mode-id",
+    "yaml"
+  );
+  expect(await fileText(page, ".yaml")).toContain("printWidth:");
+  await format.click();
+  await page.getByRole("option", { name: "js", exact: true }).click();
+  await page.getByRole("button", { name: /^Generate/ }).click();
+  await expect(out.locator("[data-mode-id]").first()).toHaveAttribute(
+    "data-mode-id",
+    "javascript"
+  );
+  expect(await fileText(page, ".js")).toContain("module.exports");
+});

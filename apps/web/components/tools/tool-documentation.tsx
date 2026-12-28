@@ -14,6 +14,7 @@ import { formatBytes } from "@/lib/utils";
 
 export interface Example {
   title: string;
+  resultLanguage?: string;
   description?: string;
   input: string | Record<string, unknown>;
   output: string;
@@ -214,11 +215,14 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                     <CodeSnippet
                       label={t("output")}
                       value={example.output}
-                      language={exampleLanguage(
-                        example,
-                        ["to", "outputLanguage", "targetLanguage"],
-                        outputLanguage ?? inputLanguage
-                      )}
+                      language={
+                        example.resultLanguage ??
+                        exampleLanguage(
+                          example,
+                          ["to", "outputLanguage", "targetLanguage"],
+                          outputLanguage ?? inputLanguage
+                        )
+                      }
                     />
                   </div>
                   {example.options &&

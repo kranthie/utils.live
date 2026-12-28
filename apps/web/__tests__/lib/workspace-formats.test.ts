@@ -13,6 +13,21 @@ import { exampleResult } from "@/lib/tools/workspace-formats";
 
 describe("workspace source and result formats", () => {
   it.each([
+    ["json/escape", "plaintext", "plaintext", ".txt"],
+    ["json/unescape", "plaintext", "plaintext", ".txt"],
+    ["text/reading-time", "plaintext", "json", ".json"],
+    ["css/css-to-scss", "css", "scss", ".scss"],
+    ["css/less-to-css", "less", "css", ".css"],
+    ["css/scss-to-css", "scss", "css", ".css"],
+    ["html/validator", "html", "plaintext", ".txt"],
+    ["web/sitemap-validator", "xml", "plaintext", ".txt"],
+    ["sql/dsn-parser", "plaintext", "json", ".json"],
+    ["sql/csv-to-sql-insert", "csv", "sql", ".sql"],
+    ["code/package-json-validator", "json", "markdown", ".md"],
+    ["jwt/jwt-decoder", "plaintext", "json", ".json"],
+    ["jwt/jwt-encoder", "json", "plaintext", ".txt"],
+    ["jwt/saml-decoder", "plaintext", "xml", ".xml"],
+    ["network/har-analyzer", "json", "markdown", ".md"],
     ["yaml/diff", "yaml", "json", ".json"],
     ["xml/diff", "xml", "json", ".json"],
     ["api/openapi-merger", "json", "json", ".json"],

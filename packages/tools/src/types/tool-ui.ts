@@ -15,6 +15,8 @@ export type MonacoLanguage =
   | "xml"
   | "html"
   | "css"
+  | "less"
+  | "scss"
   | "javascript"
   | "typescript"
   | "markdown"
@@ -68,7 +70,16 @@ export interface ToolUIConfig {
   outputLanguage?: MonacoLanguage;
 
   /** File format produced by the tool when it differs from the editor language. */
-  downloadFormat?: "ics" | "vcf" | "svg" | "json" | "csv" | "yaml";
+  downloadFormat?:
+    | "ics"
+    | "vcf"
+    | "svg"
+    | "json"
+    | "csv"
+    | "yaml"
+    | "env"
+    | "prisma"
+    | "properties";
 
   /**
    * Enable file upload in input panel.

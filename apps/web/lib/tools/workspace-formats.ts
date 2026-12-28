@@ -4,6 +4,30 @@ import type { MonacoLanguage, ToolUIConfig } from "@utils-live/tools/constants";
 // formats. Inputs and outputs are independent: a validator's report can be
 // JSON even if its input is SQL, and an SVG preview still exports XML.
 const input: Record<string, MonacoLanguage> = {
+  "json/escape": "plaintext",
+  "json/unescape": "plaintext",
+  "xml/escape": "plaintext",
+  "css/scss-to-css": "scss",
+  "css/less-to-css": "less",
+  "jwt/jwt-decoder": "plaintext",
+  "jwt/jwt-debugger": "plaintext",
+  "jwt/jwt-expiry-checker": "plaintext",
+  "jwt/paseto-decoder": "plaintext",
+  "jwt/oauth-token-decoder": "plaintext",
+  "jwt/saml-decoder": "plaintext",
+  "web/csp-validator": "plaintext",
+  "web/security-headers-check": "plaintext",
+  "web/sri-hash-generator": "plaintext",
+  "sql/csv-to-sql-insert": "csv",
+  "sql/dsn-parser": "plaintext",
+  "sql/database-url-converter": "plaintext",
+  "sql/escape": "plaintext",
+  "sql/explain-visualizer": "plaintext",
+  "communication/telegram-formatter": "markdown",
+  "communication/teams-formatter": "html",
+  "markdown/rst-to-md": "plaintext",
+  "markdown/asciidoc-to-md": "plaintext",
+  "markdown/textile-to-md": "plaintext",
   "yaml/diff": "yaml",
   "xml/diff": "xml",
   "api/openapi-merger": "json",
@@ -48,6 +72,42 @@ const input: Record<string, MonacoLanguage> = {
 };
 
 const output: Record<string, MonacoLanguage> = {
+  "json/escape": "plaintext",
+  "json/unescape": "plaintext",
+  "xml/escape": "plaintext",
+  "text/reading-time": "json",
+  "code/dead-code-finder": "plaintext",
+  "code/code-complexity": "plaintext",
+  "code/env-validator": "markdown",
+  "code/package-json-validator": "markdown",
+  "git/git-branch-namer": "markdown",
+  "network/har-analyzer": "markdown",
+  "css/css-to-scss": "scss",
+  "css/validator": "plaintext",
+  "css/specificity": "plaintext",
+  "html/validator": "plaintext",
+  "html/to-text": "plaintext",
+  "web/sitemap-validator": "plaintext",
+  "web/csp-builder": "plaintext",
+  "web/csp-validator": "plaintext",
+  "web/cors-builder": "plaintext",
+  "web/sri-hash-generator": "plaintext",
+  "web/hsts-builder": "plaintext",
+  "web/permissions-policy-builder": "plaintext",
+  "web/security-headers-check": "plaintext",
+  "web/xss-filter-tester": "plaintext",
+  "jwt/jwt-encoder": "plaintext",
+  "jwt/jwt-debugger": "plaintext",
+  "jwt/jwt-expiry-checker": "plaintext",
+  "jwt/paseto-decoder": "plaintext",
+  "jwt/oauth-token-decoder": "plaintext",
+  "jwt/saml-decoder": "xml",
+  "sql/escape": "plaintext",
+  "sql/sql-explainer": "plaintext",
+  "sql/dsn-parser": "json",
+  "sql/explain-visualizer": "plaintext",
+  "sql/index-advisor": "plaintext",
+  "sql/database-url-converter": "ini",
   "api/openapi-diff": "json",
   "sql/diff": "json",
   "sql/schema-diff": "json",
@@ -105,6 +165,8 @@ const output: Record<string, MonacoLanguage> = {
 
 const suffixes: Partial<Record<MonacoLanguage, string[]>> = {
   csv: [".csv", ".tsv"],
+  scss: [".scss"],
+  less: [".less"],
   toml: [".toml"],
   ini: [".ini", ".env"],
   graphql: [".graphql", ".gql"],
@@ -184,6 +246,11 @@ export function workspaceFormats(
       "svg/svg-sprite-generator",
     ].includes(id);
   if (svg) ui.downloadFormat = "svg";
+  if (id === "code/env-generator") ui.downloadFormat = "env";
+  if (ui.outputRenderer === "code" && output[id]) {
+    ui.outputLanguage = output[id];
+    return ui;
+  }
 
   if (ui.outputRenderer === "diagram") ui.outputLanguage = "mermaid";
   else if (svg) ui.outputLanguage = "xml";
@@ -198,10 +265,43 @@ export function workspaceFormats(
   return ui;
 }
 
+// Only these extra registry entries are known to wrap the actual example
+// inside an "output" field. Never infer this from the contents of user JSON.
+const wrappedExamples = new Set([
+  "xml/minify",
+  "css/formatter",
+  "css/validator",
+  "css/css-to-scss",
+  "css/specificity",
+  "css/gradient-generator",
+  "css/box-shadow",
+  "css/border-radius",
+  "css/flexbox-generator",
+  "css/grid-generator",
+  "feeds/rss-parser",
+  "feeds/atom-parser",
+  "feeds/json-feed-parser",
+  "feeds/opml-parser",
+  "feeds/json-ld-editor",
+  "feeds/microdata-extractor",
+  "network/cidr-to-range",
+  "network/integer-to-ip",
+  "network/ip-info-parser",
+  "network/ip-to-integer",
+  "network/ipv6-compressor",
+  "network/ipv6-expander",
+  "network/range-to-cidr",
+  "network/har-analyzer",
+  "network/http-headers-reference",
+  "network/http-header-parser",
+  "network/mime-type-lookup",
+]);
+
 // Some registry examples include the engine's response envelope. Show the
 // actual artifact, while keeping validation reports and user JSON untouched.
 export function exampleResult(id: string, text: string): string {
   if (
+    !wrappedExamples.has(id) &&
     !id.startsWith("csv/") &&
     !id.startsWith("markdown/") &&
     id !== "code/package-json-merger" &&
