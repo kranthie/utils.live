@@ -3,6 +3,8 @@
 import { History } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { ResultLink } from "@/components/tools/result-link";
+import type { UnitQuery } from "@/lib/tools/unit-navigation";
 import { useKeyboard } from "@/components/providers/keyboard-provider";
 import { ToolIcon } from "@/components/shared/tool-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
@@ -14,6 +16,7 @@ export interface Shortcut {
   name: string;
   category: string;
   description?: string;
+  conversion?: UnitQuery;
 }
 export interface HomeCategory {
   id: string;
@@ -62,10 +65,13 @@ export function HomeTool({
         quick ? "home-pin" : "home-entry surface tool-link"
       )}
     >
-      <Link
+      <ResultLink
+        conversion={tool.conversion}
         href={`/tools/${tool.id}`}
         prefetch={false}
-        aria-label={tool.name}
+        aria-label={
+          tool.conversion ? tool.name + " " + tool.conversion.label : tool.name
+        }
         data-home-tool={quick ? undefined : ""}
         className={cn(
           "group hover:text-primary flex h-full min-w-0 rounded-lg",
@@ -93,11 +99,17 @@ export function HomeTool({
           </span>
           {!quick && (
             <span className="text-muted-foreground mt-1 line-clamp-2 text-sm leading-snug wrap-anywhere">
-              {summary}
+              {tool.conversion ? (
+                <span className="text-primary font-mono font-semibold">
+                  {tool.conversion.label}
+                </span>
+              ) : (
+                summary
+              )}
             </span>
           )}
         </span>
-      </Link>
+      </ResultLink>
       <PinTool
         id={tool.id}
         name={tool.name}

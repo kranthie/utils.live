@@ -1,6 +1,13 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 
 export { expect, type Locator, type Page } from "@playwright/test";
+
+// The emulated browser (notably WebKit on Linux) may use a different
+// shortcut from the Playwright host. Exercise the platform the user sees.
+export async function searchShortcut(page: Page): Promise<string> {
+  const apple = await page.evaluate(() => /mac/i.test(navigator.userAgent));
+  return apple ? "Meta+k" : "Control+k";
+}
 
 // These workflows can also be run against a deployed site. Keep synthetic
 // tool views, executions and copy events out of the app's usage counters.

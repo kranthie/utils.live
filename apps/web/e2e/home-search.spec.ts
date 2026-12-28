@@ -1,4 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, searchShortcut, test, type Page } from "./browser-test";
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/search-outcome/**", (route) =>
+    route.fulfill({ status: 204 })
+  );
+});
 
 async function delayCatalog(page: Page): Promise<() => void> {
   let release!: () => void;
@@ -75,8 +80,7 @@ test("inline homepage search preserves the query on retry and shares the index w
     page.locator("#home-tool-results a[data-home-tool]").first()
   ).toHaveAttribute("href", "/en/tools/datetime/cron-next-runs");
 
-  const apple = await page.evaluate(() => /mac/i.test(navigator.userAgent));
-  await input.press(apple ? "Meta+k" : "Control+k");
+  await input.press(await searchShortcut(page));
   const dialog = page.getByRole("dialog", { name: "Search tools" });
   const palette = dialog.getByRole("combobox");
   await expect(palette).toBeFocused();

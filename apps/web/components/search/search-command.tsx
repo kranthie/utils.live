@@ -18,7 +18,8 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useRecentTools } from "@/hooks/use-recent-tools";
 import { reportPaletteOutcome } from "@/lib/search-outcome";
 import { toolIntro } from "@/lib/tools/tool-intro";
-import { searchTools } from "@/lib/tool-search";
+import { openUnitQuery, type UnitQuery } from "@/lib/tools/unit-navigation";
+import type { IndexState, ReadySearchIndex } from "@/hooks/use-search-index";
 import type { SearchIndex } from "@/lib/search-data";
 
 type Tool = SearchIndex["tools"][number];
@@ -26,7 +27,7 @@ type Category = SearchIndex["categories"][number];
 const EMPTY_INDEX: SearchIndex = { tools: [], categories: [] };
 
 interface SearchCommandProps {
-  index: SearchIndex | "loading" | "error";
+  index: IndexState;
   onRetry: () => void;
   /**
    * Whether the dialog is open
@@ -94,16 +95,19 @@ export function SearchCommand({
   // One mounted palette is one search session. An early dismissal can precede
   // the debounced results, so classify the actual final input when it closes.
   const finalQuery = useRef("");
-  const loadedTools = useRef<Tool[] | null>(null);
+  const loadedTools = useRef<ReadySearchIndex | null>(null);
   useEffect(() => {
-    loadedTools.current = ready ? tools : null;
-  }, [ready, tools]);
+    loadedTools.current = ready ? index : null;
+  }, [ready, index]);
   useEffect(
     () => () => {
       if (finalQuery.current && loadedTools.current) {
         reportPaletteOutcome(
-          searchTools(loadedTools.current, finalQuery.current, { limit: 1 })
-            .length > 0
+          loadedTools.current.search(
+            loadedTools.current.tools,
+            finalQuery.current,
+            { limit: 1 }
+          ).length > 0
         );
       }
     },
@@ -111,9 +115,9 @@ export function SearchCommand({
   );
 
   const searchResults = useMemo(() => {
-    if (!hasCurrentResults) return [];
-    return searchTools(tools, debouncedQuery, { limit: 10 });
-  }, [tools, debouncedQuery, hasCurrentResults]);
+    if (!hasCurrentResults || typeof index === "string") return [];
+    return index.search(tools, debouncedQuery, { limit: 10 });
+  }, [index, tools, debouncedQuery, hasCurrentResults]);
 
   const { recent, pinned, popular } = useMemo(() => {
     // Resolve local IDs against the public catalog. A frequent tool can be
@@ -138,9 +142,10 @@ export function SearchCommand({
   }, [recentIds, pinnedIds, tools]);
 
   const handleToolSelect = useCallback(
-    (tool: Tool): void => {
+    (tool: Tool, conversion?: UnitQuery): void => {
       onSelect?.(tool);
-      router.push(`/tools/${tool.id}`);
+      if (conversion) openUnitQuery(conversion, (path) => router.push(path));
+      else router.push(`/tools/${tool.id}`);
       onOpenChange(false);
     },
     [router, onOpenChange, onSelect]
@@ -216,7 +221,9 @@ export function SearchCommand({
               <CommandItem
                 key={result.tool.id}
                 value={result.tool.id}
-                onSelect={(): void => handleToolSelect(result.tool)}
+                onSelect={(): void =>
+                  handleToolSelect(result.tool, result.conversion)
+                }
               >
                 <ToolIcon id={result.tool.id} className="mr-1 size-9" />
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -224,7 +231,13 @@ export function SearchCommand({
                     {result.tool.name}
                   </span>
                   <span className="text-muted-foreground truncate text-xs">
-                    {toolIntro(result.tool.description)}
+                    {result.conversion ? (
+                      <span className="text-primary font-mono font-semibold">
+                        {result.conversion.label}
+                      </span>
+                    ) : (
+                      toolIntro(result.tool.description)
+                    )}
                   </span>
                 </div>
                 <CornerDownLeft

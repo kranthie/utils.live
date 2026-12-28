@@ -42,6 +42,10 @@ import {
   type Example,
 } from "@/components/tools/tool-documentation";
 import { takeToolHandoff } from "@/lib/tools/tool-handoff";
+import {
+  receiveUnitQueries,
+  type UnitQuery,
+} from "@/lib/tools/unit-navigation";
 import { RelatedTools } from "@/components/tools/related-tools";
 import {
   Popover,
@@ -510,6 +514,28 @@ function ToolPageBody({
   const prime = tool.id === "math/prime-factorization";
   const converter =
     tool.category === "math" && tool.subgroup === "Unit Converters";
+  const [pendingConversion, setPendingConversion] = useState<UnitQuery>();
+  const applyConversion = useCallback((query: UnitQuery): void => {
+    // A search is a temporary selection. Keep the user's remembered defaults.
+    setOptions(query.options);
+    if (query.input)
+      setExampleInput((previous) => ({
+        value: query.input,
+        seq: previous.seq + 1,
+      }));
+    const workspace = document.getElementById("workspace");
+    workspace?.focus({ preventScroll: true });
+    workspace?.scrollIntoView({ block: "start" });
+  }, []);
+  useEffect(() => {
+    if (!converter) return;
+    return receiveUnitQueries(tool.id, (query) => {
+      if (query.input && protectInput.current && confirmReplace.current) {
+        setPendingConversion(query);
+        confirmReplace.current.showModal();
+      } else applyConversion(query);
+    });
+  }, [converter, tool.id, applyConversion]);
   const labels = useTranslations("tools");
   const [unitText, setUnitText] = useState(false);
   const regex = tool.id === "regex/regex-tester";
@@ -956,11 +982,17 @@ function ToolPageBody({
           className="bg-popover text-popover-foreground fixed inset-0 z-[110] m-auto w-[min(25rem,calc(100%_-_2rem))] rounded-xl border p-5 shadow-lg backdrop:bg-black/50"
           onClose={() => {
             pendingLoad.current = null;
+            setPendingConversion(undefined);
           }}
         >
           <h2 id="replace-title" className="mb-5 text-lg font-semibold">
             {reference("replace")}
           </h2>
+          {pendingConversion && (
+            <p className="mb-4 font-mono text-sm wrap-anywhere">
+              {pendingConversion.label}
+            </p>
+          )}
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
@@ -974,10 +1006,11 @@ function ToolPageBody({
               onClick={() => {
                 const pending = pendingLoad.current;
                 confirmReplace.current?.close();
-                if (pending) loadExample(pending.example, pending.jump);
+                if (pendingConversion) applyConversion(pendingConversion);
+                else if (pending) loadExample(pending.example, pending.jump);
               }}
             >
-              {docs("loadExample")}
+              {pendingConversion ? action("calculate") : docs("loadExample")}
             </Button>
           </div>
         </dialog>

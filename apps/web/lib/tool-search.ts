@@ -4,6 +4,8 @@
  * Provides fuzzy search functionality for tools with scoring.
  */
 
+import { parseUnitQuery, type UnitQuery } from "./tools/unit-query";
+
 interface Tool {
   id: string;
   name: string;
@@ -17,6 +19,7 @@ interface SearchResult<T extends Tool = Tool> {
   tool: T;
   matchType: "name" | "description" | "keyword";
   matchScore: number;
+  conversion?: UnitQuery;
 }
 
 interface SearchOptions {
@@ -199,6 +202,17 @@ export function searchTools<T extends Tool>(
     return candidates
       .slice(0, limit)
       .map((tool) => ({ tool, matchType: "name", matchScore: 1 }));
+  }
+
+  const measure = parseUnitQuery(query);
+  if (measure) {
+    const tool = candidates.find(
+      (candidate) => candidate.id === measure.destination
+    );
+    if (tool && limit > 0 && minScore <= 1)
+      return [
+        { tool, conversion: measure, matchType: "keyword", matchScore: 1 },
+      ];
   }
 
   // A converter's source and destination are ordered, even when its other

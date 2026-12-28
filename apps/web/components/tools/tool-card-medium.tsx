@@ -1,6 +1,7 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
+import { ResultLink } from "./result-link";
+import type { UnitQuery } from "@/lib/tools/unit-navigation";
 import { ToolIcon } from "@/components/shared/tool-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { cn } from "@/lib/utils";
@@ -12,6 +13,7 @@ interface ToolCardMediumProps {
     name: string;
     description: string;
     icon?: string;
+    conversion?: UnitQuery;
   };
   prefetch?: boolean;
   className?: string;
@@ -25,7 +27,8 @@ export function ToolCardMedium({
   const summary = toolIntro(tool.description).split(/(?<=\.) (?=[A-Z])/)[0];
   return (
     <div className={cn("surface tool-link relative h-full", className)}>
-      <Link
+      <ResultLink
+        conversion={tool.conversion}
         href={`/tools/${tool.id}`}
         prefetch={prefetch}
         className="hover:text-primary flex h-full min-w-0 items-start gap-3 rounded-xl py-3 pr-10 pl-3 sm:gap-3.5 sm:py-4 sm:pl-4"
@@ -36,10 +39,16 @@ export function ToolCardMedium({
             {tool.name}
           </span>
           <span className="text-muted-foreground mt-1 line-clamp-3 text-sm leading-snug">
-            {summary}
+            {tool.conversion ? (
+              <span className="text-primary font-mono font-semibold">
+                {tool.conversion.label}
+              </span>
+            ) : (
+              summary
+            )}
           </span>
         </span>
-      </Link>
+      </ResultLink>
       <PinTool
         id={tool.id}
         name={tool.name}

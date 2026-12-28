@@ -25,6 +25,8 @@
         "tsconfig.json",
         "tsconfig.build.json",
         "next.config.js",
+        "tsup.config.ts",
+        "i18n/**",
         "postcss.config.*",
         "prisma/**",
         "package.json"
