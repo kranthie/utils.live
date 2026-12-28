@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "값",
+      "now": "지금",
+      "today": "오늘",
+      "use": "값 사용",
+      "undo": "실행 취소",
+      "choose": "날짜 또는 시간 선택",
+      "zone": "표시 시간대",
+      "earlier": "이전",
+      "later": "이후",
+      "start": "시작일",
+      "end": "종료일",
+      "elapsed": "경과 시간",
+      "weekdays": "두 날짜를 모두 포함하며 토요일과 일요일은 주말입니다.",
+      "raw": "텍스트",
+      "date": "날짜",
+      "hours": "시간",
+      "measured": "원본 시간대",
+      "copy": "{name} 복사"
+    },
     "compare": {
       "viewer": "차이 보기",
       "left": "원본",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateDatePart } from "./calendar-date";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -28,6 +29,8 @@ type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input, options?: Options): Output {
+  validateDatePart(input.input1.trim());
+  validateDatePart(input.input2.trim());
   const date1 = new Date(input.input1.trim());
   const date2 = new Date(input.input2.trim());
 
@@ -37,22 +40,18 @@ function execute(input: Input, options?: Options): Output {
   const start = date1 < date2 ? date1 : date2;
   const end = date1 < date2 ? date2 : date1;
 
-  let businessDays = 0;
-  let weekends = 0;
+  // Count both endpoint dates in UTC. Whole weeks never need iteration,
+  // even when a pasted range covers many thousands of years.
+  const dayMs = 86_400_000;
   const totalDays =
-    Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
+    Math.floor(end.getTime() / dayMs) - Math.floor(start.getTime() / dayMs) + 1;
   const excludeWeekends = options?.excludeWeekends ?? true;
-
-  const current = new Date(start);
-  while (current <= end) {
-    const day = current.getUTCDay();
-    if (day === 0 || day === 6) {
-      weekends++;
-    } else {
-      businessDays++;
-    }
-    current.setUTCDate(current.getUTCDate() + 1);
+  let weekends = Math.floor(totalDays / 7) * 2;
+  for (let i = 0; i < totalDays % 7; i++) {
+    const day = (start.getUTCDay() + i) % 7;
+    if (day === 0 || day === 6) weekends++;
   }
+  const businessDays = totalDays - weekends;
 
   const result = excludeWeekends ? businessDays : totalDays;
 
@@ -90,7 +89,7 @@ export const workdaysCalculator = defineTool({
     examples: [
       {
         title: "Business Days in Q1",
-        description: "Calculate business days in the first quarter of 2024",
+        description: "Calculate business days in the first quarter of 2025",
         input: { input1: "2025-01-01", input2: "2025-03-31" },
         output:
           "From: 2025-01-01\nTo:   2025-03-31\n\nBusiness days: 64\nWeekend days:  26\nTotal days:    90\nResult:        64 business days",

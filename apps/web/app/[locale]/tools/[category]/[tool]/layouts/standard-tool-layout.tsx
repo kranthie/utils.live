@@ -12,6 +12,7 @@ import {
   FieldPanel,
   FormPanel,
 } from "@/components/tools/generator-options-panel";
+import { timeInputKind, timeResults } from "@/lib/tools/time-workspace";
 import { analysisFor } from "@/lib/tools/image-workspace";
 import { useCsvColumns } from "@/hooks/use-csv-columns";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -36,6 +37,12 @@ import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
 import { getToolDownload, getSampleData } from "./utils";
 
+const TimeControls = dynamic(() =>
+  import("@/components/tools/time-controls").then((m) => m.TimeControls)
+);
+const TimeValues = dynamic(() =>
+  import("@/components/tools/time-values").then((m) => m.TimeValues)
+);
 const PictureInputs = dynamic(() =>
   import("@/components/tools/picture-inputs").then((m) => m.PictureInputs)
 );
@@ -133,6 +140,10 @@ export function StandardToolLayout({
     () => (structuredInput ? parseFields(input) : null),
     [structuredInput, input]
   );
+  const clock = useTranslations("tools.clock");
+  const [zone, setZone] = useState("");
+  const timeKind = timeInputKind(tool.id);
+  const clockOutput = timeResults(tool.id);
   const color = tool.category === "color";
   const picture =
     tool.category === "image" && tool.id !== "image/base64-to-image";
@@ -200,8 +211,11 @@ export function StandardToolLayout({
   const [single, setSingle] = useState(false);
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
-  const hasViews = regex || viewer || tool.id === "json/formatter";
-  const [interactive, setInteractive] = useState(regex || viewer);
+  const hasViews =
+    clockOutput || regex || viewer || tool.id === "json/formatter";
+  const [interactive, setInteractive] = useState(
+    clockOutput || regex || viewer
+  );
   const hasInput = !missing && (regex ? input.length > 0 : input.trim() !== "");
 
   // Load example input when provided.
@@ -300,6 +314,7 @@ export function StandardToolLayout({
           typeof data.commandOneLine === "string"
             ? data.commandOneLine
             : undefined,
+        timeData: clockOutput ? data : undefined,
         matchData: regex ? data : undefined,
         csvPreview:
           tool.id === "csv/to-json" ? (data.preview as CsvPreview) : undefined,
@@ -308,7 +323,7 @@ export function StandardToolLayout({
         hasRows,
       };
     },
-    [tool.id, structuredInput, regex]
+    [tool.id, structuredInput, regex, clockOutput]
   );
 
   const {
@@ -493,15 +508,20 @@ export function StandardToolLayout({
     const fragment = startToolHandoff(transfer);
     router.push(`/tools/${transfer.destination}${fragment}`);
   }
-  const textView = regex
-    ? t("reportView")
-    : viewer
-      ? t("textView")
-      : t("formattedView");
-  const liveView = regex ? t("matchesView") : t("treeView");
+  const textView =
+    regex || clockOutput
+      ? t("reportView")
+      : viewer
+        ? t("textView")
+        : t("formattedView");
+  const liveView = clockOutput
+    ? clock("values")
+    : regex
+      ? t("matchesView")
+      : t("treeView");
   // View state belongs to the tool, not a particular execution. Keep the
   // switch mounted while the input changes, including during validation errors.
-  const liveFirst = regex || viewer;
+  const liveFirst = regex || viewer || clockOutput;
   const viewSwitcher =
     tool.id === "network/curl-builder" ? (
       <OutputView
@@ -524,7 +544,15 @@ export function StandardToolLayout({
     hasViews &&
     interactive &&
     current?.success &&
-    (regex && run?.data?.matchData ? (
+    (clockOutput && run?.data?.timeData ? (
+      <TimeValues
+        id={tool.id}
+        data={run.data.timeData}
+        options={options}
+        zone={zone}
+        chooseZone={setZone}
+      />
+    ) : regex && run?.data?.matchData ? (
       <RegexMatches source={input} data={run.data.matchData} />
     ) : !regex ? (
       <JsonExplorer
@@ -564,7 +592,11 @@ export function StandardToolLayout({
           onApply={handleInputChange}
         />
       )}
-      <div className="workspace-panels">
+      <div
+        className={
+          timeKind ? "workspace-panels time-panels" : "workspace-panels"
+        }
+      >
         <ToolLayout
           tool={{
             id: tool.id,
@@ -657,6 +689,20 @@ export function StandardToolLayout({
             />
           ) : (
             <InputPanel
+              extraControls={
+                timeKind
+                  ? (replace) => (
+                      <TimeControls
+                        key={exampleInputSeq}
+                        kind={timeKind}
+                        id={tool.id}
+                        options={options}
+                        input={input}
+                        onChange={replace}
+                      />
+                    )
+                  : undefined
+              }
               modeSwitch={modeSwitch}
               inputSize={current?.metadata?.inputSize}
               sourceDiagnostics={current?.validation?.sourceDiagnostics}

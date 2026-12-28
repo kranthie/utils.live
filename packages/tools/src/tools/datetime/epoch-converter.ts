@@ -1,7 +1,10 @@
 import { z } from "zod";
+import { excelSerialAt } from "./excel-serial";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import {
+  displayInstant,
+  instantFields,
   epochOptions,
   parseEpochInstant,
   type EpochOptions,
@@ -12,6 +15,7 @@ const inputSchema = z.object({
 });
 
 const outputSchema = z.object({
+  instant: instantFields.describe("Exact UTC and decimal timestamp values"),
   output: z.string().describe("Multiple epoch format conversions"),
   seconds: z.number().describe("Whole Unix seconds (floor)"),
   milliseconds: z.number().describe("Whole Unix milliseconds (floor)"),
@@ -29,10 +33,7 @@ function execute(input: Input, options?: EpochOptions): Output {
   const ms = instant.date.getTime();
   const seconds = Math.floor(ms / 1000);
 
-  // Excel's 1900 date system reserves serial 60 for the fictitious February 29.
-  const excelEpoch =
-    ms < Date.UTC(1900, 2, 1) ? Date.UTC(1899, 11, 31) : Date.UTC(1899, 11, 30);
-  const excelSerial = (ms - excelEpoch) / 86400000;
+  const excelSerial = excelSerialAt(ms);
 
   // Julian Day at the Unix epoch (midnight UTC on 1970-01-01).
   const julianDay = ms / 86400000 + 2440587.5;
@@ -49,6 +50,7 @@ function execute(input: Input, options?: EpochOptions): Output {
   lines.push(`Julian Day:   ${julianDay.toFixed(6)}`);
 
   return {
+    instant: displayInstant(instant),
     output: lines.join("\n"),
     seconds,
     milliseconds: ms,

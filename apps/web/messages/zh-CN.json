@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "值",
+      "now": "现在",
+      "today": "今天",
+      "use": "使用此值",
+      "undo": "撤销",
+      "choose": "选择日期或时间",
+      "zone": "显示时区",
+      "earlier": "较早",
+      "later": "较晚",
+      "start": "开始日期",
+      "end": "结束日期",
+      "elapsed": "经过时间",
+      "weekdays": "包含开始和结束日期。周末为星期六和星期日。",
+      "raw": "文本",
+      "date": "日期",
+      "hours": "时间",
+      "measured": "源时区",
+      "copy": "复制{name}"
+    },
     "compare": {
       "viewer": "差异查看器",
       "left": "原始",

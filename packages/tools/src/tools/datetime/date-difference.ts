@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateDatePart } from "./calendar-date";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -24,9 +25,10 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function parseDate(str: string): Date {
+  validateDatePart(str);
   const num = Number(str);
   if (!isNaN(num)) {
-    return num < 4102444800 ? new Date(num * 1000) : new Date(num);
+    return Math.abs(num) < 4102444800 ? new Date(num * 1000) : new Date(num);
   }
   return new Date(str);
 }

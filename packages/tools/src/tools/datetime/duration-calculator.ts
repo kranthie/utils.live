@@ -15,6 +15,7 @@ const outputSchema = z.object({
   output: z.string().describe("Result duration"),
   original: z.string().describe("First duration"),
   modified: z.string().describe("Second duration"),
+  exactSeconds: z.string().describe("Exact total seconds"),
   resultSeconds: z.number().describe("Result in total seconds"),
   resultFormatted: z.string().describe("Result as HH:MM:SS"),
 });
@@ -23,41 +24,54 @@ type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function parseDuration(str: string): number {
-  const trimmed = str.trim();
-  const num = Number(trimmed);
-  if (!isNaN(num) && !trimmed.includes(":")) return num;
+const scale = 1_000_000_000n;
 
-  const parts = trimmed.split(":");
-  if (parts.length === 3) {
-    return (
-      parseInt(parts[0]!, 10) * 3600 +
-      parseInt(parts[1]!, 10) * 60 +
-      parseFloat(parts[2]!)
+function parseDuration(str: string): bigint {
+  const trimmed = str.trim();
+  const fail = (): never => {
+    throw new Error(
+      "Use HH:MM:SS, MM:SS or seconds with up to nine decimal places."
     );
-  }
-  if (parts.length === 2) {
-    return parseInt(parts[0]!, 10) * 60 + parseFloat(parts[1]!);
-  }
-  throw new Error(`Unable to parse duration: "${str}"`);
+  };
+  if (!trimmed || trimmed.length > 48) return fail();
+  const parts = trimmed.replace(/^[+-]/, "").split(":");
+  const seconds = parts.pop()!;
+  if (
+    parts.length > 2 ||
+    parts.some((n) => !/^\d+$/.test(n)) ||
+    !/^(?:\d+(?:\.\d{0,9})?|\.\d{1,9})$/.test(seconds)
+  )
+    return fail();
+  const [whole, fraction = ""] = seconds.split(".");
+  const s = BigInt(whole || "0");
+  const m = BigInt(parts.at(-1) ?? "0");
+  const h = BigInt(parts.length === 2 ? parts[0]! : "0");
+  if ((parts.length && s >= 60n) || (parts.length === 2 && m >= 60n))
+    return fail();
+  const magnitude =
+    (h * 3600n + m * 60n + s) * scale + BigInt(fraction.padEnd(9, "0"));
+  return trimmed.startsWith("-") ? -magnitude : magnitude;
 }
 
-function formatDuration(totalSeconds: number): string {
-  const negative = totalSeconds < 0;
-  const abs = Math.abs(totalSeconds);
-  const h = Math.floor(abs / 3600);
-  const m = Math.floor((abs % 3600) / 60);
-  const s = Math.floor(abs % 60);
-  const prefix = negative ? "-" : "";
-  return `${prefix}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+function formatDuration(total: bigint, asSeconds = false): string {
+  const abs = total < 0n ? -total : total;
+  const prefix = total < 0n ? "-" : "";
+  const fraction = (abs % scale).toString().padStart(9, "0").replace(/0+$/, "");
+  const suffix = fraction ? "." + fraction : "";
+  const seconds = abs / scale;
+  if (asSeconds) return prefix + seconds.toString() + suffix;
+  const clock = [seconds / 3600n, (seconds / 60n) % 60n, seconds % 60n]
+    .map((n) => n.toString().padStart(2, "0"))
+    .join(":");
+  return prefix + clock + suffix;
 }
 
 function execute(input: Input, options?: Options): Output {
   const a = parseDuration(input.input1);
   const b = parseDuration(input.input2);
   const op = options?.operation ?? "add";
-
   const result = op === "add" ? a + b : a - b;
+  const seconds = formatDuration(result, true);
 
   const lines: string[] = [];
   lines.push(
@@ -65,13 +79,14 @@ function execute(input: Input, options?: Options): Output {
   );
   lines.push("");
   lines.push(`Result: ${formatDuration(result)}`);
-  lines.push(`Total seconds: ${Math.round(result)}`);
+  lines.push(`Total seconds: ${seconds}`);
 
   return {
     output: lines.join("\n"),
     original: formatDuration(a),
     modified: formatDuration(b),
-    resultSeconds: Math.round(result),
+    resultSeconds: Number(seconds),
+    exactSeconds: seconds,
     resultFormatted: formatDuration(result),
   };
 }

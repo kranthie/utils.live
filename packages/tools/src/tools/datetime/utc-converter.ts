@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseZonedTime } from "./zoned-time";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -10,7 +11,11 @@ const optionsSchema = z.object({
   direction: z
     .enum(["to-utc", "from-utc"])
     .default("to-utc")
-    .describe("Conversion direction"),
+    .describe("Interpret times without an offset in the local zone or in UTC"),
+  repeatedTime: z
+    .enum(["ask", "earlier", "later"])
+    .default("ask")
+    .describe("Occurrence when a local time repeats"),
   timezone: z
     .string()
     .default("America/New_York")
@@ -18,6 +23,7 @@ const optionsSchema = z.object({
 });
 
 const outputSchema = z.object({
+  iso: z.string().describe("ISO 8601 in UTC"),
   output: z.string().describe("Converted time"),
   utc: z.string().describe("UTC time"),
   local: z.string().describe("Local time"),
@@ -33,13 +39,11 @@ function execute(input: Input, options?: Options): Output {
 
   const tz = options?.timezone ?? "America/New_York";
 
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
+  const date = parseZonedTime(
+    str,
+    options?.direction === "from-utc" ? "UTC" : tz,
+    options?.repeatedTime ?? "ask"
+  );
 
   if (isNaN(date.getTime())) {
     throw new Error("Unable to parse input as a date");
@@ -68,7 +72,12 @@ function execute(input: Input, options?: Options): Output {
   lines.push(`Local (${tz}): ${localStr}`);
   lines.push(`ISO:                   ${date.toISOString()}`);
 
-  return { output: lines.join("\n"), utc: utcStr, local: localStr };
+  return {
+    iso: date.toISOString(),
+    output: lines.join("\n"),
+    utc: utcStr,
+    local: localStr,
+  };
 }
 
 export const utcConverter = defineTool({

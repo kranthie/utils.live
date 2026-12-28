@@ -1,0 +1,98 @@
+@reference "../app/globals.css";
+
+.time-values,
+.editor-wrapper:has(> .time-controls) {
+  container-type: inline-size;
+}
+@media (min-width: 48rem) {
+  .workspace-panels.time-panels {
+    height: clamp(24rem, calc(100svh - 25rem), 31rem);
+  }
+}
+.time-controls {
+  @apply bg-muted/25 max-h-[65%] shrink-0 overflow-auto border-t px-3 pt-1 pb-3 text-[13px] md:px-4 md:pb-4;
+}
+.time-controls:has(> [hidden]) {
+  @apply pt-0 pb-0;
+}
+.time-link {
+  @apply text-primary hover:bg-accent inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 font-medium md:min-h-9;
+}
+.time-picker {
+  @apply flex flex-wrap items-end gap-2;
+}
+.time-picker label {
+  @apply flex min-w-0 flex-[1_1_9.5rem] flex-col gap-1;
+}
+.time-picker label span {
+  @apply text-muted-foreground flex items-center gap-1.5 text-xs font-medium;
+}
+.time-picker input,
+.time-field,
+.time-zone {
+  @apply bg-background border-input text-foreground focus-visible:ring-ring min-h-11 max-w-full min-w-0 rounded-lg border px-2 py-1.5 text-base focus-visible:ring-2 md:min-h-10 md:text-sm;
+  color-scheme: light;
+}
+.dark :is(.time-picker input, .time-field, .time-zone) {
+  color-scheme: dark;
+}
+.time-picker input,
+.time-field {
+  @apply w-full;
+}
+.time-picker button[type="submit"] {
+  @apply text-primary bg-card border-input hover:bg-accent min-h-11 cursor-pointer rounded-lg border px-3 font-medium disabled:cursor-default disabled:opacity-50 md:min-h-10;
+}
+.time-row {
+  @apply grid items-center gap-x-2 border-b px-3 py-2;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.time-row dt {
+  @apply text-muted-foreground text-xs font-medium;
+}
+.time-row dd:not(.time-copy) {
+  @apply col-start-1 mt-0.5 min-w-0 font-mono text-[13px] leading-relaxed wrap-anywhere;
+}
+.time-row .time-copy {
+  @apply col-start-2 row-span-2 row-start-1;
+}
+@container (width >= 28rem) {
+  .time-row {
+    @apply px-4 py-1;
+    grid-template-columns: minmax(6rem, 26%) minmax(0, 1fr) auto;
+  }
+  .time-row dd:not(.time-copy) {
+    @apply col-start-2 mt-0;
+  }
+  .time-row .time-copy {
+    @apply col-start-3 row-span-1;
+  }
+}
+@container (width < 25rem) {
+  .time-values .time-zone {
+    flex-basis: 100%;
+  }
+  .time-controls {
+    @apply px-2;
+  }
+  .time-picker label {
+    @apply flex-[1_1_43%];
+  }
+  .time-picker button[type="submit"] {
+    @apply w-full;
+  }
+  .time-picker input {
+    @apply px-1 text-sm;
+  }
+}
+@container (width < 18.5rem) {
+  .time-picker label {
+    @apply flex-[1_1_100%];
+  }
+  .time-picker {
+    @apply gap-1;
+  }
+}
+.mobile-editor-input .editor-content:has(+ .time-controls) {
+  height: 6.25rem;
+}

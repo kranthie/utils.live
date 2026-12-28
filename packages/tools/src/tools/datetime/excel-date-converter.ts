@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { excelSerialAt, fromExcelSerial } from "./excel-serial";
+import { validateDatePart } from "./calendar-date";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -15,22 +17,15 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-// Excel epoch: December 30, 1899 UTC (accounting for Excel's leap year bug).
-// Must use Date.UTC to avoid a fractional-day offset in non-UTC timezones.
-const EXCEL_EPOCH = Date.UTC(1899, 11, 30);
-const MS_PER_DAY = 86400000;
-
 function execute(input: Input): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
 
   const num = Number(str);
 
-  // If it's a small positive number, treat as Excel serial date
-  if (!isNaN(num) && num > 0 && num < 2958466) {
-    // Max is ~9999-12-31
-    const ms = EXCEL_EPOCH + num * MS_PER_DAY;
-    const date = new Date(ms);
+  // Treat numbers in the supported workbook date range as Excel serials.
+  if (!isNaN(num) && num >= 0 && num < 2958466) {
+    const date = fromExcelSerial(num);
     return {
       output: `Excel serial ${num} = ${date.toISOString().split("T")[0]}`,
       excelSerial: num,
@@ -41,8 +36,9 @@ function execute(input: Input): Output {
   // Try parsing as date string
   let date: Date;
   if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
+    date = Math.abs(num) < 4102444800 ? new Date(num * 1000) : new Date(num);
   } else {
+    validateDatePart(str);
     date = new Date(str);
   }
 
@@ -50,10 +46,10 @@ function execute(input: Input): Output {
     throw new Error("Unable to parse input");
   }
 
-  const serial = (date.getTime() - EXCEL_EPOCH) / MS_PER_DAY;
+  const serial = excelSerialAt(date.getTime());
   return {
     output: `${date.toISOString().split("T")[0]} = Excel serial ${serial.toFixed(6)}`,
-    excelSerial: Math.round(serial * 1000000) / 1000000,
+    excelSerial: serial,
     iso: date.toISOString(),
   };
 }

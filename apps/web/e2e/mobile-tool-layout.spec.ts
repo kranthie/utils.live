@@ -180,7 +180,10 @@ test("mobile tool workspace keeps typing focus and exposes the last line of long
   expect(JSON.parse(await readFile(path, "utf8"))).toEqual(rows);
   await editor.locator(".view-lines").click();
   await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.insertText("[");
+  // A single "[" surrounds a selection in Monaco, producing another
+  // valid array. Replace the focused input and verify all 80 rows left it.
+  await page.keyboard.insertText("invalid");
+  await expect(editor.locator(".view-lines")).toHaveText("invalid");
   await expect(output.locator(".output-status-error")).toBeVisible();
   await expect(output.locator(".editor-header button")).toHaveCount(0);
 });

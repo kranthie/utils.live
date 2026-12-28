@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "Valeurs",
+      "now": "Maintenant",
+      "today": "Aujourd’hui",
+      "use": "Appliquer",
+      "undo": "Annuler",
+      "choose": "Choisir une date ou une heure",
+      "zone": "Fuseau d’affichage",
+      "earlier": "Plus tôt",
+      "later": "Plus tard",
+      "start": "Date de début",
+      "end": "Date de fin",
+      "elapsed": "Temps écoulé",
+      "weekdays": "Les deux dates sont incluses. Le week-end comprend le samedi et le dimanche.",
+      "raw": "Texte",
+      "date": "Date",
+      "hours": "Heure",
+      "measured": "Fuseau d’origine",
+      "copy": "Copier {name}"
+    },
     "compare": {
       "viewer": "Comparateur",
       "left": "Original",

@@ -68,6 +68,7 @@ import {
   GeneratorToolLayout,
   getToolVariant,
 } from "./layouts";
+import { SearchableSelect } from "@/components/forms/searchable-select";
 import type { FormattedSchema } from "./layouts";
 import {
   getSampleData,
@@ -465,7 +466,14 @@ function ToolPageBody({
       (!isMobile || needsEntry));
   const prime = tool.id === "math/prime-factorization";
   const regex = tool.id === "regex/regex-tester";
+  const unit =
+    (tool.id === "datetime/epoch-converter" ||
+      tool.id === "datetime/unix-timestamp") &&
+    optionsCount === 1
+      ? optionsSchemaFormatted.properties.inputUnit?.enum
+      : undefined;
   const showOptions =
+    !unit &&
     hasOptions &&
     variant !== "generator" &&
     tool.id !== "json/path-query" &&
@@ -584,6 +592,23 @@ function ToolPageBody({
                   />
                 </div>
               )}
+              {unit && (
+                <SearchableSelect
+                  name="inputUnit"
+                  label="Input Unit"
+                  options={unit.map((item) => ({
+                    label: item === "auto" ? "Auto-detect unit" : String(item),
+                    value: item,
+                  }))}
+                  searchable={false}
+                  value={options.inputUnit ?? "auto"}
+                  disabled={!ready}
+                  onChange={(inputUnit) =>
+                    handleOptionsChange({ ...options, inputUnit })
+                  }
+                  className="flex min-w-0 items-center gap-2 space-y-0 [&>button]:w-[10rem] [&>label]:text-[13px] [&>label]:max-[414px]:sr-only"
+                />
+              )}
               {formatSettings && (
                 <FormatControls
                   settings={formatSettings}
@@ -686,7 +711,11 @@ function ToolPageBody({
                   >
                     <span
                       className={
-                        formatSettings ? "max-[359px]:sr-only" : undefined
+                        unit
+                          ? "max-[410px]:sr-only"
+                          : formatSettings
+                            ? "max-[359px]:sr-only"
+                            : undefined
                       }
                     >
                       {variant === "generator"
@@ -709,7 +738,7 @@ function ToolPageBody({
                       size="sm"
                       className={cn(
                         "text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9",
-                        formatSettings && "max-[480px]:hidden"
+                        (formatSettings || unit) && "max-[480px]:hidden"
                       )}
                       aria-label={t("keyboardShortcutsAriaLabel")}
                       title={t("keyboardShortcuts")}
