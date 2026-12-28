@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "Values",
+      "now": "Now",
+      "today": "Today",
+      "use": "Use value",
+      "undo": "Undo",
+      "choose": "Pick a date or time",
+      "zone": "Display time zone",
+      "earlier": "Earlier",
+      "later": "Later",
+      "start": "Start date",
+      "end": "End date",
+      "elapsed": "Elapsed time",
+      "weekdays": "Both dates included. Weekends are Saturday and Sunday.",
+      "raw": "Text",
+      "date": "Date",
+      "hours": "Time",
+      "measured": "Source time zone",
+      "copy": "Copy {name}"
+    },
     "compare": {
       "viewer": "Diff viewer",
       "left": "Original",

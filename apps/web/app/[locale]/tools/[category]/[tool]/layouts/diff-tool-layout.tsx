@@ -31,6 +31,12 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { getToolDownload } from "./utils";
 
+const TimePair = dynamic(() =>
+  import("@/components/tools/time-pair").then((m) => m.TimePair)
+);
+const TimeValues = dynamic(() =>
+  import("@/components/tools/time-values").then((m) => m.TimeValues)
+);
 const ComparisonDetail = dynamic(() =>
   import("@/components/renderers/comparison-detail").then(
     (m) => m.ComparisonDetail
@@ -90,6 +96,8 @@ export function DiffToolLayout({
   const shell = useTranslations("tools.shell");
   const modes = useMemo(() => detailModes(tool.id), [tool.id]);
   const [detail, setDetail] = useState<DetailMode | undefined>(modes?.[0]);
+  const calendar = modes?.[0] === "values";
+  const clock = useTranslations("tools.clock");
   const compare = useTranslations("tools.compare");
   const jsonDiff = tool.id === "json/diff";
   const [view, setView] = useState<(typeof views)[number]>("Lines");
@@ -166,8 +174,9 @@ export function DiffToolLayout({
       if (modes)
         return {
           data,
-          report:
-            tool.id === "git/git-diff-viewer"
+          report: calendar
+            ? (data.output as string)
+            : tool.id === "git/git-diff-viewer"
               ? (data.patch as string)
               : JSON.stringify(data, null, 2),
         } satisfies DetailedComparison;
@@ -197,7 +206,7 @@ export function DiffToolLayout({
       if (typeof data.markdown === "string") return data.markdown;
       return JSON.stringify(data, null, 2);
     },
-    [tool.id, ui.outputRenderer, modes]
+    [tool.id, ui.outputRenderer, modes, calendar]
   );
 
   const { result, isExecuting, execute, reset } = useToolExecution(
@@ -401,7 +410,9 @@ export function DiffToolLayout({
               ? tool.id === "git/git-diff-viewer"
                 ? "Patch"
                 : shell("reportView")
-              : compare(mode)}
+              : mode === "values"
+                ? clock("values")
+                : compare(mode)}
             {mode === "changes" &&
               Array.isArray(details?.data.differences) &&
               " (" + details.data.differences.length + ")"}
@@ -455,29 +466,40 @@ export function DiffToolLayout({
 
   return (
     <div className="flex flex-col gap-4">
-      <div
-        className={cn(
-          "min-h-[250px]",
-          isMobile
-            ? "h-[35vh] max-h-[400px]"
-            : "h-[calc(50vh-200px)] max-h-[400px]"
-        )}
-      >
-        <DualInputLayout
-          navigationRef={navigate}
+      {calendar ? (
+        <TimePair
           revision={(exampleInputSeq ?? 0) + resetRevision}
-          originalLabel={labels[0] === "Original" ? undefined : labels[0]}
-          modifiedLabel={labels[1] === "Modified" ? undefined : labels[1]}
-          originalValue={input1}
-          modifiedValue={input2}
-          onOriginalChange={handleInput1Change}
-          onModifiedChange={handleInput2Change}
-          language={ui.inputLanguage}
-          allowFileUpload={ui.allowFileUpload}
-          acceptedFileTypes={ui.acceptedFileTypes}
-          maxFileSize={ui.maxFileSize}
+          duration={tool.id === "datetime/duration-calculator"}
+          values={[input1, input2]}
+          onFirstChange={handleInput1Change}
+          onSecondChange={handleInput2Change}
+          labels={labels}
         />
-      </div>
+      ) : (
+        <div
+          className={cn(
+            "min-h-[250px]",
+            isMobile
+              ? "h-[35vh] max-h-[400px]"
+              : "h-[calc(50vh-200px)] max-h-[400px]"
+          )}
+        >
+          <DualInputLayout
+            navigationRef={navigate}
+            revision={(exampleInputSeq ?? 0) + resetRevision}
+            originalLabel={labels[0] === "Original" ? undefined : labels[0]}
+            modifiedLabel={labels[1] === "Modified" ? undefined : labels[1]}
+            originalValue={input1}
+            modifiedValue={input2}
+            onOriginalChange={handleInput1Change}
+            onModifiedChange={handleInput2Change}
+            language={ui.inputLanguage}
+            allowFileUpload={ui.allowFileUpload}
+            acceptedFileTypes={ui.acceptedFileTypes}
+            maxFileSize={ui.maxFileSize}
+          />
+        </div>
+      )}
 
       <section
         id="panel-output"
@@ -520,10 +542,12 @@ export function DiffToolLayout({
           result={displayed}
           viewSwitcher={viewSwitcher}
           interactiveView={
-            details &&
-            detail &&
-            detail !== "report" &&
-            detail !== "migration" ? (
+            details && detail === "values" ? (
+              <TimeValues id={tool.id} data={details.data} options={options} />
+            ) : details &&
+              detail &&
+              detail !== "report" &&
+              detail !== "migration" ? (
               <ComparisonDetail
                 mode={detail}
                 data={details.data}

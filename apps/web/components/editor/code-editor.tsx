@@ -250,24 +250,8 @@ export function CodeEditor({
         },
       });
 
-      // Add keyboard shortcuts — use monaco instance to avoid importing KeyMod/KeyCode at module level
-      editorInstance.addCommand(
-        monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyA,
-        (): void => {
-          editorInstance.setSelection({
-            startLineNumber: 1,
-            startColumn: 1,
-            endLineNumber: editorInstance.getModel()?.getLineCount() ?? 1,
-            endColumn:
-              editorInstance
-                .getModel()
-                ?.getLineMaxColumn(
-                  editorInstance.getModel()?.getLineCount() ?? 1
-                ) ?? 1,
-          });
-        }
-      );
-
+      // Keep Monaco's focus-aware Select All binding. Registering Ctrl/Cmd+A
+      // per pane overrides the active editor with the last pane to mount.
       onMount?.(editorInstance, monaco);
     },
     [onMount]

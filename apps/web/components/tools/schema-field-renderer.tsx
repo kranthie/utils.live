@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { supportedZones } from "@/lib/tools/time-workspace";
 import { useTranslations } from "next-intl";
 import { Eye, EyeOff } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -143,6 +144,7 @@ export function SchemaFieldRenderer(
   const label = fieldName(fieldKey, field);
   const id = idPrefix + fieldKey;
   const [visible, setVisible] = useState(false);
+  const [zones, setZones] = useState<string[]>();
   const required = props.isRequired && field.default === undefined;
   const description =
     field.description?.toLowerCase() === label.toLowerCase()
@@ -308,6 +310,8 @@ export function SchemaFieldRenderer(
       event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
     ) => update(event.target.value),
   };
+  const offerZones =
+    !sensitive && ["fromTimezone", "toTimezone", "timezone"].includes(fieldKey);
   const masked = sensitive && !visible;
   return (
     <div className="min-w-0 space-y-1.5">
@@ -323,6 +327,13 @@ export function SchemaFieldRenderer(
             onChange={(e) => update(e.target.value)}
           />
         )}
+        {offerZones && (
+          <datalist id={id + "-zones"}>
+            {zones?.map((z) => (
+              <option key={z} value={z} />
+            ))}
+          </datalist>
+        )}
         {multiline && !masked ? (
           <Textarea
             {...stringProps}
@@ -332,6 +343,12 @@ export function SchemaFieldRenderer(
         ) : (
           <Input
             {...stringProps}
+            list={offerZones ? id + "-zones" : undefined}
+            onFocus={
+              offerZones && !zones
+                ? () => setZones(supportedZones())
+                : undefined
+            }
             type={masked ? "password" : "text"}
             autoComplete={sensitive ? "new-password" : "off"}
             className={cn(

@@ -36,6 +36,8 @@ function execute(input: Input): Output {
   );
   if (match12) {
     hours = parseInt(match12[1]!, 10);
+    if (hours < 1 || hours > 12)
+      throw new Error("Use hours 1 through 12 with AM or PM.");
     minutes = parseInt(match12[2]!, 10);
     seconds = match12[3] ? parseInt(match12[3], 10) : 0;
     const period = match12[4]!.toLowerCase().replace(/\./g, "");

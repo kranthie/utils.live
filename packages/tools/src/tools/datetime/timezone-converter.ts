@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { offsetAt } from "./timezone-offset";
+import { parseZonedTime } from "./zoned-time";
 
 const inputSchema = z.object({
   input: z
@@ -27,6 +27,7 @@ const optionsSchema = z.object({
 });
 
 const outputSchema = z.object({
+  iso: z.string().describe("ISO 8601 in UTC"),
   output: z.string().describe("Converted time"),
   from: z.string().describe("Time in source timezone"),
   to: z.string().describe("Time in target timezone"),
@@ -48,69 +49,6 @@ function formatInTimezone(date: Date, tz: string): string {
   }
 }
 
-function parseTime(
-  value: string,
-  zone: string,
-  occurrence: Options["repeatedTime"]
-): Date {
-  if (/^[+-]?\d+(?:\.\d+)?$/.test(value)) {
-    const timestamp = Number(value);
-    return new Date(
-      Math.abs(timestamp) < 4102444800 ? timestamp * 1000 : timestamp
-    );
-  }
-
-  // An explicit offset already identifies the instant. An offset-free time needs the source zone.
-  if (
-    /(?:Z|[+-]\d{2}:?\d{2}|\b(?:UTC|GMT|[ECMP][DS]T))(?:\s*\([^)]*\))?$/i.test(
-      value
-    )
-  ) {
-    return new Date(value);
-  }
-
-  const iso =
-    /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?$/i.exec(
-      value
-    );
-  const wall = Date.parse(
-    iso ? `${iso[1]}T${iso[2] ?? "00:00"}Z` : `${value} UTC`
-  );
-  if (
-    !Number.isFinite(wall) ||
-    (iso && new Date(wall).toISOString().slice(0, 10) !== iso[1])
-  ) {
-    throw new Error(
-      "Enter a valid date and time, for example 2026-01-15T09:00."
-    );
-  }
-  const format = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone,
-    timeZoneName: "longOffset",
-  });
-  // Probe both sides of nearby clock changes, then verify each candidate against the zone.
-  const day = 86_400_000;
-  const offsets = new Set([
-    offsetAt(format, wall - day),
-    offsetAt(format, wall),
-    offsetAt(format, wall + day),
-  ]);
-  const instants = [...offsets]
-    .map((offset) => wall - offset)
-    .filter((time) => time + offsetAt(format, time) === wall)
-    .sort((a, b) => a - b);
-  if (!instants.length)
-    throw new Error(
-      `This local time does not exist in ${zone} because the clock moved forward.`
-    );
-  if (instants.length > 1 && occurrence === "ask") {
-    throw new Error(
-      `This local time occurs twice in ${zone}. Select the earlier or later occurrence, or include a UTC offset.`
-    );
-  }
-  return new Date((occurrence === "later" ? instants.at(-1) : instants[0])!);
-}
-
 function execute(input: Input, options?: Options): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
@@ -118,7 +56,7 @@ function execute(input: Input, options?: Options): Output {
   const fromTz = options?.fromTimezone ?? "UTC";
   const toTz = options?.toTimezone ?? "America/New_York";
 
-  const date = parseTime(str, fromTz, options?.repeatedTime ?? "ask");
+  const date = parseZonedTime(str, fromTz, options?.repeatedTime ?? "ask");
 
   if (isNaN(date.getTime())) {
     throw new Error("Unable to parse input as a date");
@@ -131,7 +69,12 @@ function execute(input: Input, options?: Options): Output {
   lines.push(`From (${fromTz}): ${fromStr}`);
   lines.push(`To (${toTz}):     ${toStr}`);
 
-  return { output: lines.join("\n"), from: fromStr, to: toStr };
+  return {
+    iso: date.toISOString(),
+    output: lines.join("\n"),
+    from: fromStr,
+    to: toStr,
+  };
 }
 
 export const timezoneConverter = defineTool({

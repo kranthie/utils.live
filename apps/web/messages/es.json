@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "Valores",
+      "now": "Ahora",
+      "today": "Hoy",
+      "use": "Usar valor",
+      "undo": "Deshacer",
+      "choose": "Elige una fecha u hora",
+      "zone": "Zona horaria de visualización",
+      "earlier": "Anterior",
+      "later": "Posterior",
+      "start": "Fecha de inicio",
+      "end": "Fecha final",
+      "elapsed": "Tiempo transcurrido",
+      "weekdays": "Se incluyen ambas fechas. Sábado y domingo son fin de semana.",
+      "raw": "Texto",
+      "date": "Fecha",
+      "hours": "Hora",
+      "measured": "Zona horaria de origen",
+      "copy": "Copiar {name}"
+    },
     "compare": {
       "viewer": "Comparador",
       "left": "Original",

@@ -42,6 +42,7 @@ interface InputPanelProps {
   editorRef?: React.RefObject<editor.IStandaloneCodeEditor | null>;
   modeSwitch?: React.ReactNode;
   sampleRevision?: number;
+  extraControls?: (replace: (value: string) => void) => React.ReactNode;
   inputSize?: number | undefined;
   sourceDiagnostics?: SourceDiagnostic[] | undefined;
   /**
@@ -115,6 +116,7 @@ export function InputPanel({
   disabled = false,
   sampleData,
   sampleRevision = 0,
+  extraControls,
   onLoadSample,
   fileAsDataUrl = false,
   clearOnFileSelection = false,
@@ -517,6 +519,7 @@ export function InputPanel({
           readOnly={disabled}
         />
       </div>
+      {!fullscreen && extraControls?.(handleEditorChange)}
       {!fullscreen && !fileAsDataUrl && (
         <EditorMetrics value={value} bytes={inputSize} />
       )}

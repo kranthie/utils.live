@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "Değerler",
+      "now": "Şimdi",
+      "today": "Bugün",
+      "use": "Değeri kullan",
+      "undo": "Geri al",
+      "choose": "Tarih veya saat seç",
+      "zone": "Görüntüleme saat dilimi",
+      "earlier": "Daha erken",
+      "later": "Daha geç",
+      "start": "Başlangıç tarihi",
+      "end": "Bitiş tarihi",
+      "elapsed": "Geçen süre",
+      "weekdays": "Her iki tarih dahildir. Hafta sonu cumartesi ve pazardır.",
+      "raw": "Metin",
+      "date": "Tarih",
+      "hours": "Saat",
+      "measured": "Kaynak saat dilimi",
+      "copy": "{name} kopyala"
+    },
     "compare": {
       "viewer": "Fark görünümü",
       "left": "Özgün",

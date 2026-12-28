@@ -44,10 +44,15 @@ export type DetailMode =
   | "changes"
   | "words"
   | "score"
+  | "values"
   | "migration";
 
 export function detailModes(id: string): DetailMode[] | undefined {
   switch (id) {
+    case "datetime/date-difference":
+    case "datetime/workdays-calculator":
+    case "datetime/duration-calculator":
+      return ["values", "report"];
     case "git/git-diff-viewer":
       return ["lines", "report"];
     case "text/diff":

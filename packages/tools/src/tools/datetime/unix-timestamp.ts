@@ -2,6 +2,8 @@ import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import {
+  displayInstant,
+  instantFields,
   epochOptions,
   parseEpochInstant,
   type EpochOptions,
@@ -12,6 +14,7 @@ const inputSchema = z.object({
 });
 
 const outputSchema = z.object({
+  instant: instantFields.describe("Exact UTC and decimal timestamp values"),
   output: z.string().describe("Conversion result"),
   timestamp: z.number().describe("Whole Unix seconds (floor)"),
   timestampMs: z.number().describe("Whole Unix milliseconds (floor)"),
@@ -39,7 +42,15 @@ function execute(input: Input, options?: EpochOptions): Output {
   lines.push(`UTC:                 ${utc}`);
   lines.push(`Local:               ${local}`);
 
-  return { output: lines.join("\n"), timestamp, timestampMs, iso, utc, local };
+  return {
+    instant: displayInstant(instant),
+    output: lines.join("\n"),
+    timestamp,
+    timestampMs,
+    iso,
+    utc,
+    local,
+  };
 }
 
 export const unixTimestamp = defineTool({

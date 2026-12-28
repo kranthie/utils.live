@@ -95,3 +95,11 @@ Show separate, copyable examples for both inputs in their native syntax. When th
 Align shared lines across a single scrolling grid. Preserve line numbers, context and both source texts. On narrow screens start with a single column. Pair change colors with signs and labels, highlight changed spans, and offer keyboard controls to jump between groups. Limit alignment work for large inputs and fall back to the originals when the comparison is too large.
 
 Use the most useful result first. Text comparisons start with changed words, similarity with its individual metrics, and structured comparisons with copyable paths and values. Keep raw reports available. Label a generated migration as a draft and give it its own SQL download. A Git patch must preserve line endings, omit unrelated context and apply to the original file.
+
+## Dates, durations and clocks
+
+Keep timestamp units visible near the input. Offer a deliberate Now action, a calendar with a named source zone and Undo after inserting a value. On phones, collapse the picker so a short input and its live result fit together. Retain free text for ISO offsets, fractional seconds and pasting logs.
+
+Use [copyable values](../apps/web/components/tools/time-values.tsx) for instants and durations. Copy decimal strings at the input precision. Changing the display zone only changes that row. Label ambiguous clock times, estimated input units, approximate calendar units and inclusive day counts. Keep the plain-text report available.
+
+For an interval, show both endpoints together and preserve text mode for offset-bearing dates. Duration fields must accept hours beyond 24. Use the focused editor’s own Select All command when multiple editors share a page.

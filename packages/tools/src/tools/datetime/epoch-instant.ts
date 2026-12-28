@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateCivilDate } from "./calendar-date";
 
 const fractionalDigits = {
   seconds: 9,
@@ -23,14 +24,22 @@ interface ParsedInstant {
   interpretation: string;
 }
 
-interface EpochConversion {
-  date: Date;
-  iso: string;
-  interpretation: string;
-  seconds: string;
-  milliseconds: string;
-  microseconds: string;
-  nanoseconds: string;
+// Both UIs consume the exact decimal strings. Whole seconds and milliseconds
+// in the API are useful for Date, but lose precision for copy actions.
+export const instantFields = z.object({
+  iso: z.string(),
+  interpretation: z.string(),
+  seconds: z.string(),
+  milliseconds: z.string(),
+  microseconds: z.string(),
+  nanoseconds: z.string(),
+});
+type EpochConversion = z.infer<typeof instantFields> & { date: Date };
+
+export function displayInstant(
+  instant: EpochConversion
+): z.infer<typeof instantFields> {
+  return instantFields.parse(instant);
 }
 
 const maxNanoseconds = 8_640_000_000_000_000_000_000n;
@@ -75,15 +84,6 @@ function decimalInstant(
         ? `Input unit: ${unit} (estimated from digit count; choose the known unit to override).`
         : `Input unit: ${unit} (selected).`,
   };
-}
-
-function validateCivilDate(year: number, month: number, day: number): void {
-  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const lastDay =
-    month === 2 ? (leap ? 29 : 28) : [4, 6, 9, 11].includes(month) ? 30 : 31;
-  if (month < 1 || month > 12 || day < 1 || day > lastDay) {
-    throw new Error("Invalid calendar date. Check the year, month, and day.");
-  }
 }
 
 // Validate civil components before Date.parse can roll an invalid day into the

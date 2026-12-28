@@ -143,6 +143,26 @@
     }
   },
   "tools": {
+    "clock": {
+      "values": "Werte",
+      "now": "Jetzt",
+      "today": "Heute",
+      "use": "Übernehmen",
+      "undo": "Rückgängig",
+      "choose": "Datum oder Uhrzeit auswählen",
+      "zone": "Anzeigezeitzone",
+      "earlier": "Früher",
+      "later": "Später",
+      "start": "Startdatum",
+      "end": "Enddatum",
+      "elapsed": "Verstrichene Zeit",
+      "weekdays": "Beide Daten inklusive. Samstag und Sonntag sind Wochenendtage.",
+      "raw": "Text",
+      "date": "Datum",
+      "hours": "Uhrzeit",
+      "measured": "Ausgangszeitzone",
+      "copy": "{name} kopieren"
+    },
     "compare": {
       "viewer": "Unterschiede",
       "left": "Original",
