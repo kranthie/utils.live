@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Image from "next/image";
 import { CodeSnippet } from "@/components/shared/code-snippet";
 import { useHydrated } from "@/hooks/use-hydrated";
+import { inputPair, pairLabels } from "@/lib/tools/comparison";
 import { toolIntro } from "@/lib/tools/tool-intro";
 import { formatBytes } from "@/lib/utils";
 
@@ -20,6 +21,7 @@ export interface Example {
 }
 
 interface ToolDocumentationProps {
+  pairId?: string;
   name: string;
   category?: string;
   description: string;
@@ -46,6 +48,7 @@ function exampleLanguage(
 
 export const ToolDocumentation = memo(function ToolDocumentation({
   name,
+  pairId,
   category,
   description,
   examples = [],
@@ -99,6 +102,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
               ))}
             </TabsList>
             {examples.map((example, i) => {
+              const pair = pairId && inputPair(example.input);
               const structured = typeof example.input !== "string";
               const input =
                 typeof example.input === "string"
@@ -143,57 +147,70 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                     )}
                   </div>
                   <div className="grid min-w-0 gap-3 md:grid-cols-2">
-                    <CodeSnippet
-                      label={t("input")}
-                      value={input}
-                      language={
-                        structured
-                          ? "json"
-                          : exampleLanguage(
-                              example,
-                              [
-                                "from",
-                                "language",
-                                "inputLanguage",
-                                "sourceLanguage",
-                              ],
-                              inputLanguage
-                            )
-                      }
-                    >
-                      {images.length > 0 ? (
-                        <div className="px-3 py-2">
-                          <div className="flex gap-3">
-                            {images.map((src, index) => (
-                              <span
-                                className="bg-muted relative h-24 min-w-0 flex-1 rounded-md"
-                                key={index}
+                    {pair && pairId ? (
+                      <div className="grid min-w-0 content-start gap-3">
+                        {pair.map((value, index) => (
+                          <CodeSnippet
+                            key={index}
+                            label={pairLabels(pairId)[index]}
+                            value={value}
+                            language={inputLanguage}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <CodeSnippet
+                        label={t("input")}
+                        value={input}
+                        language={
+                          structured
+                            ? "json"
+                            : exampleLanguage(
+                                example,
+                                [
+                                  "from",
+                                  "language",
+                                  "inputLanguage",
+                                  "sourceLanguage",
+                                ],
+                                inputLanguage
+                              )
+                        }
+                      >
+                        {images.length > 0 ? (
+                          <div className="px-3 py-2">
+                            <div className="flex gap-3">
+                              {images.map((src, index) => (
+                                <span
+                                  className="bg-muted relative h-24 min-w-0 flex-1 rounded-md"
+                                  key={index}
+                                >
+                                  <Image
+                                    unoptimized
+                                    src={src}
+                                    alt={t("input") + " " + (index + 1)}
+                                    fill
+                                    style={{ objectFit: "contain" }}
+                                  />
+                                </span>
+                              ))}
+                            </div>
+                            <details className="mt-2">
+                              <summary className="text-muted-foreground cursor-pointer py-2 font-mono text-xs">
+                                Base64
+                              </summary>
+                              <pre
+                                tabIndex={0}
+                                aria-label={t("input")}
+                                className="max-h-52"
                               >
-                                <Image
-                                  unoptimized
-                                  src={src}
-                                  alt={t("input") + " " + (index + 1)}
-                                  fill
-                                  style={{ objectFit: "contain" }}
-                                />
-                              </span>
-                            ))}
+                                <code>{input}</code>
+                              </pre>
+                            </details>
                           </div>
-                          <details className="mt-2">
-                            <summary className="text-muted-foreground cursor-pointer py-2 font-mono text-xs">
-                              Base64
-                            </summary>
-                            <pre
-                              tabIndex={0}
-                              aria-label={t("input")}
-                              className="max-h-52"
-                            >
-                              <code>{input}</code>
-                            </pre>
-                          </details>
-                        </div>
-                      ) : undefined}
-                    </CodeSnippet>
+                        ) : undefined}
+                      </CodeSnippet>
+                    )}
                     <CodeSnippet
                       label={t("output")}
                       value={example.output}

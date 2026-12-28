@@ -122,6 +122,26 @@
   @apply text-muted-foreground hover:bg-card hover:text-foreground border-transparent bg-transparent;
 }
 
+/* Status text may wrap on narrow panes. Keep result actions together. */
+.result-panel .editor-header-actions {
+  flex-shrink: 0;
+}
+@container (width >= 8.25rem) {
+  .result-panel .editor-header-actions {
+    flex-wrap: nowrap;
+  }
+}
+@container (width < 19rem) {
+  .result-panel .editor-header > div:first-child {
+    gap: 0.25rem;
+  }
+}
+@media (max-width: 380px) {
+  .result-panel .editor-header {
+    padding-inline: 0.5rem;
+  }
+}
+
 /* Keep the copy icon and its accessible name on very narrow panes. */
 @container (width < 17rem) {
   .editor-copy-output {
@@ -133,6 +153,17 @@
   }
 }
 
+@container (width < 21rem) {
+  .editor-header-actions:has(.editor-fullscreen-trigger) .editor-copy-output {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+  .editor-header-actions:has(.editor-fullscreen-trigger)
+    .editor-copy-output
+    > span {
+    display: none;
+  }
+}
 @container (width < 24rem) {
   .output-duration {
     display: none;

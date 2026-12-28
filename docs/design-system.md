@@ -83,3 +83,9 @@ For color sampling use coordinates in the original image. Map the pointer throug
 Use the [table preview](../apps/web/components/renderers/csv-table.tsx) first for CSV Viewer. For conversions, lead with the source and put the table alongside it as an alternate view. Search and column sort apply to the preview only. Keep the original row numbers, paged columns, exact selected value and full download accessible. Always label a partial preview.
 
 Treat column names as positions for display. Preserve duplicate headings, empty cells, whitespace and long IDs. Use a distinct mark for a missing cell in a short row. A filter changes the actual result, so expose the active expression and row count. Quote literal equality to distinguish IDs with leading zeros. Keep the advanced expression field in Options.
+
+## Paired editors
+
+For comparisons, validation and merges, label the inputs by role. Use the [shared input panel](../apps/web/components/editor/input-panel.tsx) for both sides. Keep the result below them in the same reading order on mobile. Show which inputs have values and preserve each editor through rotation. Cancel stale reads after a swap, clear, sample or other edit. Let the user try a sample in one step and protect a draft in either panel.
+
+Show separate, copyable examples for both inputs in their native syntax. When the tool produces a usable file, make that the primary download. Give a summary or alternate format its own name, syntax and extension.

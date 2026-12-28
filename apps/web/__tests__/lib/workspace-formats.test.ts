@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest";
+import { getAllTools } from "@utils-live/tools";
+import { DIFF_TOOL_PATTERNS } from "@utils-live/tools/constants";
+import { inputPair } from "@/lib/tools/comparison";
 import { getTool } from "@/lib/tools/get-tool";
 import {
   getFileExtension,
+  getToolVariant,
   getToolDownload,
 } from "@/app/[locale]/tools/[category]/[tool]/layouts/utils";
 import { presentStandardResult } from "@/lib/tools/standard-result";
@@ -9,6 +13,13 @@ import { exampleResult } from "@/lib/tools/workspace-formats";
 
 describe("workspace source and result formats", () => {
   it.each([
+    ["yaml/diff", "yaml", "json", ".json"],
+    ["xml/diff", "xml", "json", ".json"],
+    ["api/openapi-merger", "json", "json", ".json"],
+    ["feeds/feed-merger", "json", "json", ".json"],
+    ["text/semantic-diff", "plaintext", "json", ".json"],
+    ["sql/schema-diff", "sql", "json", ".json"],
+    ["datetime/date-difference", "plaintext", "plaintext", ".txt"],
     ["csv/formatter", "csv", "csv", ".csv"],
     ["csv/to-tsv", "csv", "tsv", ".tsv"],
     ["csv/to-json", "csv", "json", ".json"],
@@ -37,6 +48,21 @@ describe("workspace source and result formats", () => {
       );
     }
   );
+  it("can fill both editors from every paired sample", () => {
+    for (const { meta } of getAllTools()) {
+      const [category, slug] = meta.id.split("/");
+      const info = getTool(category!, slug!)!;
+      if (
+        getToolVariant(info.meta, info.inputSchema, DIFF_TOOL_PATTERNS) !==
+        "diff"
+      )
+        continue;
+      expect(info.examples.length, meta.id).toBeGreaterThan(0);
+      for (const example of info.examples)
+        expect(inputPair(example.input), meta.id).toHaveLength(2);
+    }
+  });
+
   it("exports the actual artifact without stripping similarly named user keys", () => {
     const html = "<p>hello</p>";
     expect(presentStandardResult({ html }, "markdown/to-html").output).toBe(

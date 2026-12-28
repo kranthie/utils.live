@@ -37,6 +37,9 @@ const CodeEditor = dynamic(
 );
 
 interface InputPanelProps {
+  label?: string;
+  clearLabel?: string;
+  editorRef?: React.RefObject<editor.IStandaloneCodeEditor | null>;
   modeSwitch?: React.ReactNode;
   sampleRevision?: number;
   inputSize?: number | undefined;
@@ -96,6 +99,9 @@ interface InputPanelProps {
 }
 
 export function InputPanel({
+  label,
+  clearLabel,
+  editorRef,
   modeSwitch,
   inputSize,
   value,
@@ -123,9 +129,20 @@ export function InputPanel({
     useState<editor.IStandaloneCodeEditor | null>(null);
   const { panelProps, toggle, fullscreen } = useFullscreenEditor(
     inputEditor,
-    t("title")
+    label ?? t("title")
   );
   const readSequence = useRef(0);
+  useLayoutEffect(() => {
+    if (editorRef) editorRef.current = inputEditor;
+    return () => {
+      if (editorRef) editorRef.current = null;
+    };
+  }, [editorRef, inputEditor]);
+  useLayoutEffect(() => {
+    // Even an empty replacement or swapping two equal strings cancels
+    // an outstanding file/clipboard read in this panel.
+    readSequence.current++;
+  }, [sampleRevision]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFile, setUploadedFile] = useState<{
     name: string;
@@ -340,7 +357,9 @@ export function InputPanel({
           modeSwitch
         ) : (
           <>
-            <span className="editor-header-title">{t("title")}</span>
+            <span className="editor-header-title min-w-0 wrap-anywhere">
+              {label ?? t("title")}
+            </span>
             <EditorLanguage language={language} />
           </>
         )}
@@ -424,8 +443,8 @@ export function InputPanel({
                 onClick={handleClear}
                 disabled={disabled}
                 className="editor-clear-input text-muted-foreground hover:text-destructive w-11"
-                aria-label={t("clearAriaLabel")}
-                title={t("clearAriaLabel")}
+                aria-label={clearLabel ?? t("clearAriaLabel")}
+                title={clearLabel ?? t("clearAriaLabel")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
