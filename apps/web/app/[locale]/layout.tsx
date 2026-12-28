@@ -7,10 +7,9 @@ import { ToolPreferenceMigration } from "@/components/providers/tool-preference-
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { KeyboardProvider } from "@/components/providers/keyboard-provider";
-import {
-  StartupGuard,
-  StartupNotice,
-} from "@/components/layout/startup-notice";
+import { StartupGuard } from "@/components/layout/startup-guard";
+import { StartupNotice } from "@/components/layout/startup-notice";
+import { releaseId } from "@/lib/release-id";
 import { GlobalSearch } from "@/components/search/global-search";
 import { getToolCountLabel } from "@/lib/tools/get-tool";
 import { routing } from "@/i18n/routing";
@@ -163,6 +162,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      data-page-build={releaseId()}
       className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >

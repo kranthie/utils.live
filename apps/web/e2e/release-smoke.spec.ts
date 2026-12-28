@@ -44,6 +44,13 @@ test("the homepage hydrates and opens a tool from its search index", async ({
 }) => {
   const response = await page.goto("/en");
   expect(response?.status()).toBe(200);
+  if (expected) {
+    // A release marker can propagate before the actual HTML on a Pages edge.
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-page-build",
+      createHash("sha256").update(expected).digest("hex")
+    );
+  }
   const search = page.getByRole("searchbox", {
     name: "Search developer tools",
   });

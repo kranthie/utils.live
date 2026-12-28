@@ -20,6 +20,7 @@ HOME = ORIGIN + "/en"
 class Document(HTMLParser):
     def __init__(self, html):
         super().__init__()
+        self.builds = []
         self.canonical = []
         self.scripts = set()
         self.links = set()
@@ -43,6 +44,8 @@ class Document(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attributes = {key: value or "" for key, value in attrs}
+        if tag == "html":
+            self.builds.append(attributes.get("data-page-build"))
         if attributes.get("id"):
             self.ids[attributes["id"]] += 1
         if "code-snippet" in attributes.get("class", "").split():
@@ -71,6 +74,7 @@ def compressed_size(path):
 
 def audit(root):
     errors = []
+    release = json.loads((root / "release.json").read_text())["id"]
     entries = [node.text for node in ET.parse(root / "sitemap.xml").findall(".//{*}loc")]
     urls = set(entries)
     if len(entries) != len(urls) or HOME not in urls:
@@ -112,6 +116,8 @@ def audit(root):
             errors.append(f"Missing export for {url}")
             continue
         doc = Document(page.read_text())
+        if doc.builds != [release]:
+            errors.append(f"Wrong build identifier on {path}")
         if doc.canonical != [url] or doc.blocked or not doc.title.strip() or not doc.headings:
             errors.append(f"Check canonical, robots, title and H1 for {url}")
         titles[doc.title] += 1
