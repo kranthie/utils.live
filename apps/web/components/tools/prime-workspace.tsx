@@ -22,6 +22,7 @@ interface PrimeWorkspaceProps {
     isExecuting: boolean;
     isDebouncing: boolean;
     hasInput: boolean;
+    hasDraft?: boolean;
   }) => void;
 }
 
@@ -156,8 +157,18 @@ function Calculator({
       isExecuting,
       isDebouncing: hasInput && !isExecuting && !current,
       hasInput,
+      hasDraft: hasInput && input !== (exampleInput || "360"),
     });
-  }, [onExecuteReady, run, clear, isExecuting, hasInput, current]);
+  }, [
+    onExecuteReady,
+    run,
+    clear,
+    isExecuting,
+    hasInput,
+    current,
+    input,
+    exampleInput,
+  ]);
 
   function update(value: string): void {
     if (value === input) return;

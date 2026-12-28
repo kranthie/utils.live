@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "返回工具",
+      "options": "选项",
+      "upload": "支持的文件",
+      "max": "最大 {size}",
+      "show": "显示全部代码",
+      "hide": "收起",
+      "replace": "替换当前输入？",
+      "keep": "继续编辑"
+    },
     "csvColumns": {
       "title": "列类型",
       "reset": "重置列类型",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "本页内容",
+      "filter": "搜索指南",
+      "noResults": "没有匹配的指南。",
+      "backTop": "返回顶部",
+      "link": "章节链接"
+    },
     "metadata": {
       "title": "开发者工具博客 | utils.live",
       "description": "学习开发者工具概念 — Base64、JWT、正则表达式、UUID、哈希等。包含实时示例的实用指南。",

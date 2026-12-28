@@ -29,16 +29,16 @@ export default async function BlogPage({
   const t = await getTranslations("blog.page");
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
-      <div className="mx-auto mb-6 max-w-3xl text-center sm:mb-10">
-        <h1 className="mb-3 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-          {t("heading")}
-        </h1>
-        <p className="text-muted-foreground text-base text-balance sm:text-lg">
+    <div className="site-width py-7 md:py-12">
+      <div className="mb-6 max-w-[43rem]">
+        <h1 className="page-title mb-3">{t("heading")}</h1>
+        <p className="text-muted-foreground text-[15px] leading-relaxed md:text-base">
           {t("description")}
         </p>
       </div>
-      <BlogPostsGrid posts={allPosts} />
+      <BlogPostsGrid
+        posts={allPosts.map(({ content: _body, ...post }) => post)}
+      />
     </div>
   );
 }

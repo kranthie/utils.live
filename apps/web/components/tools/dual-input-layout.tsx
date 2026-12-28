@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFullscreenEditor } from "@/components/editor/use-fullscreen-editor";
+import { preloadEditor } from "@/components/editor/editor-assets";
 import { EditorFallback } from "@/components/editor/editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
 import { useIsMobile } from "@/hooks/use-media-query";
@@ -127,6 +128,7 @@ function DualInputPanel({
   disabled?: boolean;
   className?: string;
 }): React.ReactElement {
+  preloadEditor();
   const t = useTranslations("editor.input");
   const [inputEditor, setInputEditor] =
     useState<editor.IStandaloneCodeEditor | null>(null);

@@ -14,7 +14,7 @@ function serverRender(content: React.ReactElement): Document {
   return new DOMParser().parseFromString(html, "text/html");
 }
 
-it("renders the first example as escaped code while Monaco loads", () => {
+it("renders the first example as escaped code without JavaScript", () => {
   const input = { left: "a < b", right: "c & d" };
   const output = "</code></pre><script>alert(1)</script>";
   const options = { format: "html" };

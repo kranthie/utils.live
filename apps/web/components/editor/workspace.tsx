@@ -89,7 +89,7 @@ export function Workspace({
       if (
         e.key === "Escape" &&
         !element.querySelector(
-          '[aria-expanded="true"][data-state="open"],.find-widget.visible,.suggest-widget.visible'
+          'dialog[open],[aria-expanded="true"][data-state="open"],.find-widget.visible,.suggest-widget.visible'
         )
       ) {
         e.preventDefault();

@@ -34,6 +34,14 @@ Put actions that provide input in the input header. Only read the clipboard in r
 
 The shared preferences include only text size, line numbers and wrapping. They apply to live editors. The code editor uses the pinned Monaco package and matching workers, copied to versioned public assets by the web package’s predev and prebuild scripts. Run the package scripts for development and production builds. Keep the textarea usable during loading or if a request fails. Never replace it while it has focus.
 
+## Examples, documentation and guides
+
+Use [CodeSnippet](../apps/web/components/shared/code-snippet.tsx) for read-only examples and guide fences. Keep text readable in the static HTML. Guides receive token markup at build time. Tool snippets use an optional grammar chunk near the viewport. Large examples have a bounded preview, a way to expand it and a copy action for the original text. Do not initialize another editor for a label or a documentation example.
+
+Use the example’s declared input and options for a reproducible run. Keep saved preferences intact. Ask before replacing existing work, including a single side of an unfinished comparison. Link from the tool header to examples and documentation. Describe file limits and option semantics using the registry.
+
+Give guide sections meaningful level-two headings. The [outline](../apps/web/lib/blog/outline.ts) builds section links from those headings and skips fenced code. List matching tools in the guide’s metadata so their pages link back. Check code colors and the contents menu on a narrow screen.
+
 ## Reviewing a change
 
 Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.

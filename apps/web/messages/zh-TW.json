@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "返回工具",
+      "options": "選項",
+      "upload": "支援的檔案",
+      "max": "上限 {size}",
+      "show": "顯示全部程式碼",
+      "hide": "收起",
+      "replace": "取代目前輸入？",
+      "keep": "繼續編輯"
+    },
     "csvColumns": {
       "title": "欄位類型",
       "reset": "重設欄位類型",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "本頁內容",
+      "filter": "搜尋指南",
+      "noResults": "找不到符合的指南。",
+      "backTop": "回到頂端",
+      "link": "章節連結"
+    },
     "metadata": {
       "title": "開發者工具部落格 | utils.live",
       "description": "了解開發工具概念 — Base64、JWT、正規表達式、UUID、雜湊等。包含實用指南和即時範例。",

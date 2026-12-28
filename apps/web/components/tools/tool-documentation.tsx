@@ -1,40 +1,16 @@
 "use client";
 
-import { memo, useState } from "react";
-import dynamic from "next/dynamic";
-import {
-  ChevronDown,
-  ChevronUp,
-  Book,
-  Code,
-  Lightbulb,
-  Info,
-} from "lucide-react";
+import { memo } from "react";
+import { ArrowUp, BookOpen, Code2, Play, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-// Documentation sits below the fold. Lazy-load MarkdownPreview (which pulls
-// in rehype-highlight + highlight.js, ~90 KB gzipped) so it only loads when
-// the user expands the documentation section on a tool page.
-const MarkdownPreview = dynamic(
-  () =>
-    import("@/components/renderers/markdown-preview").then(
-      (mod) => mod.MarkdownPreview
-    ),
-  { ssr: false }
-);
-import { CodeEditor } from "@/components/editor/code-editor";
-import { CopyButton } from "@/components/shared/copy-button";
+import { CodeSnippet } from "@/components/shared/code-snippet";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { toolIntro } from "@/lib/tools/tool-intro";
-import { cn } from "@/lib/utils";
+import { formatBytes } from "@/lib/utils";
 
-interface Example {
+export interface Example {
   title: string;
   description?: string;
   input: string | Record<string, unknown>;
@@ -43,279 +19,224 @@ interface Example {
 }
 
 interface ToolDocumentationProps {
-  /**
-   * Tool name
-   */
   name: string;
-  /**
-   * Short description
-   */
+  category?: string;
   description: string;
-  /**
-   * Long description (markdown)
-   */
-  longDescription?: string;
-  /**
-   * Usage examples
-   */
   examples?: Example[];
-  /**
-   * Related tool IDs
-   */
-  relatedTools?: string[];
-  /**
-   * Tool category
-   */
-  category: string;
-  /**
-   * Whether the documentation is expanded by default
-   * @default true
-   */
-  defaultExpanded?: boolean;
-  /**
-   * Callback when an example is loaded
-   */
   onLoadExample?: (example: Example) => void;
-  /**
-   * Language for input syntax highlighting in examples
-   */
   inputLanguage?: string;
-  /**
-   * Language for output syntax highlighting in examples
-   */
   outputLanguage?: string;
-  /**
-   * Additional CSS classes
-   */
-  className?: string;
+  acceptedFileTypes?: string[];
+  maxFileSize?: number;
+  fields?: Record<string, { description?: string }>;
 }
 
-// Known option keys that represent input/output languages
-const INPUT_LANG_KEYS = ["from", "language", "inputLanguage", "sourceLanguage"];
-const OUTPUT_LANG_KEYS = ["to", "outputLanguage", "targetLanguage"];
-
-function getExampleLanguage(
+function exampleLanguage(
   example: Example,
   keys: string[],
-  fallback: string | undefined
-): string {
-  if (example.options) {
-    for (const key of keys) {
-      const val = example.options[key];
-      if (typeof val === "string" && val !== "auto") return val;
-    }
+  fallback?: string
+): string | undefined {
+  for (const key of keys) {
+    const lang = example.options?.[key];
+    if (typeof lang === "string" && lang !== "auto") return lang;
   }
-  return fallback ?? "plaintext";
-}
-
-// Keep large generated SVGs out of the initial HTML. Monaco and Copy always
-// receive the complete example.
-const previewLimit = 4096;
-
-function ExampleCode({
-  value,
-  language,
-}: {
-  value: string;
-  language: string;
-}): React.ReactElement {
-  const preview =
-    value.length > previewLimit
-      ? value.slice(0, previewLimit).replace(/[\uD800-\uDBFF]$/, "") + "…"
-      : value;
-  return (
-    <CodeEditor
-      value={value}
-      language={language}
-      readOnly
-      lineNumbers={false}
-      className="h-full"
-      minHeight="100%"
-      loading={
-        <pre className="bg-card text-foreground h-full w-full overflow-auto p-3 font-mono text-sm leading-[1.55] [overflow-wrap:anywhere] whitespace-pre-wrap">
-          <code>{preview}</code>
-        </pre>
-      }
-    />
-  );
+  return fallback;
 }
 
 export const ToolDocumentation = memo(function ToolDocumentation({
-  name: _name,
+  name,
   description,
-  longDescription,
   examples = [],
-  relatedTools: _relatedTools,
-  category,
-  defaultExpanded = true,
   onLoadExample,
   inputLanguage,
   outputLanguage,
-  className,
+  acceptedFileTypes,
+  maxFileSize,
+  fields,
 }: ToolDocumentationProps): React.ReactElement {
   const t = useTranslations("tools.documentation");
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
-
+  const ref = useTranslations("tools.reference");
+  const ready = useHydrated();
+  const options = Object.entries(fields ?? {}).filter(
+    ([, field]) => field.description
+  );
   return (
-    <div className={cn("rounded-lg border", className)}>
-      <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-        <CollapsibleTrigger asChild>
-          <button className="hover:bg-muted/50 flex w-full items-center justify-between p-4 transition-colors">
-            <div className="flex items-center gap-2">
-              <Book className="text-muted-foreground h-4 w-4" />
-              <span className="font-medium">{t("title")}</span>
-            </div>
-            {isExpanded ? (
-              <ChevronUp className="text-muted-foreground h-4 w-4" />
-            ) : (
-              <ChevronDown className="text-muted-foreground h-4 w-4" />
-            )}
-          </button>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <div className="space-y-6 border-t p-4">
-            {/* Overview */}
-            <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-              <h3 className="flex items-center gap-2 text-sm font-medium">
-                <Info className="h-4 w-4" />
-                {t("overview")}
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                {toolIntro(description)}
-              </p>
-              {longDescription && (
-                <div className="mt-4">
-                  <MarkdownPreview content={longDescription} />
-                </div>
-              )}
-            </div>
-
-            {/* Tool Info */}
-            <div className="flex flex-wrap gap-4 text-sm">
-              <div>
-                <span className="text-muted-foreground">{t("category")} </span>
-                <Badge variant="outline">{category}</Badge>
-              </div>
-            </div>
-
-            {/* Privacy info */}
-            <div className="bg-muted/50 rounded-md p-3 text-sm">
-              <div className="flex items-start gap-2">
-                <Lightbulb className="text-muted-foreground mt-0.5 h-4 w-4" />
-                <p className="text-muted-foreground">{t("privacyNote")}</p>
-              </div>
-            </div>
-
-            {/* Examples */}
-            {examples.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="flex items-center gap-2 text-sm font-medium">
-                  <Code className="h-4 w-4" />
-                  {t("examples")}
-                </h3>
-                <Tabs defaultValue="0">
-                  <TabsList className="h-auto max-w-full flex-wrap justify-start">
-                    {examples.map((example, i) => (
-                      <TabsTrigger
-                        className="min-h-10 min-w-0 [overflow-wrap:anywhere] whitespace-normal"
-                        key={i}
-                        value={i.toString()}
-                      >
-                        {example.title}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                  {examples.map((example, i) => (
-                    <TabsContent
-                      key={i}
-                      value={i.toString()}
-                      className="space-y-4"
-                    >
-                      {example.description && (
-                        <p className="text-muted-foreground text-sm">
-                          {example.description}
-                        </p>
-                      )}
-                      <div className="grid gap-4 md:grid-cols-2">
-                        {/* Input */}
-                        <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-                          <div className="flex items-center justify-between">
-                            <label className="text-muted-foreground text-xs font-medium">
-                              {t("input")}
-                            </label>
-                            <CopyButton
-                              value={
-                                typeof example.input === "string"
-                                  ? example.input
-                                  : JSON.stringify(example.input, null, 2)
-                              }
-                              size="sm"
-                            />
-                          </div>
-                          <div className="h-36 overflow-hidden rounded-md border">
-                            <ExampleCode
-                              value={
-                                typeof example.input === "string"
-                                  ? example.input
-                                  : JSON.stringify(example.input, null, 2)
-                              }
-                              language={getExampleLanguage(
-                                example,
-                                INPUT_LANG_KEYS,
-                                inputLanguage
-                              )}
-                            />
-                          </div>
-                        </div>
-                        {/* Output */}
-                        <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-                          <div className="flex items-center justify-between">
-                            <label className="text-muted-foreground text-xs font-medium">
-                              {t("output")}
-                            </label>
-                            <CopyButton value={example.output} size="sm" />
-                          </div>
-                          <div className="h-36 overflow-hidden rounded-md border">
-                            <ExampleCode
-                              value={example.output}
-                              language={getExampleLanguage(
-                                example,
-                                OUTPUT_LANG_KEYS,
-                                outputLanguage ?? inputLanguage
-                              )}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      {example.options &&
-                        Object.keys(example.options).length > 0 && (
-                          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere]">
-                            <label className="text-muted-foreground text-xs font-medium">
-                              {t("options")}
-                            </label>
-                            <div className="h-24 overflow-hidden rounded-md border">
-                              <ExampleCode
-                                value={JSON.stringify(example.options, null, 2)}
-                                language="json"
-                              />
-                            </div>
-                          </div>
-                        )}
+    <div className="mt-4 grid min-w-0 gap-8 md:mt-7 md:gap-10">
+      {examples.length > 0 && (
+        <section aria-labelledby="examples" className="min-w-0">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
+            <h2
+              className="section-title flex items-center gap-2"
+              id="examples"
+              tabIndex={-1}
+            >
+              <Code2 className="text-primary size-5" aria-hidden="true" />
+              {t("examples")}
+            </h2>
+            <a
+              href="#workspace"
+              className="text-primary flex min-h-11 items-center gap-1.5 text-[13px] font-medium hover:underline"
+            >
+              <ArrowUp className="size-4" aria-hidden="true" />
+              {ref("top")}
+            </a>
+          </div>
+          <Tabs defaultValue="0" className="surface overflow-hidden">
+            <TabsList
+              aria-label={t("examples")}
+              className="bg-muted/60 flex h-auto w-full flex-wrap justify-start gap-1 rounded-none border-b px-3 pt-2 pb-0 sm:px-5"
+            >
+              {examples.map((example, i) => (
+                <TabsTrigger
+                  value={String(i)}
+                  key={i}
+                  className="data-[state=active]:border-primary data-[state=active]:text-primary hover:text-primary min-h-11 min-w-0 rounded-none border-b-2 border-transparent px-2.5 py-2 text-left wrap-anywhere whitespace-normal data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                >
+                  {example.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {examples.map((example, i) => {
+              const structured = typeof example.input !== "string";
+              const input =
+                typeof example.input === "string"
+                  ? example.input
+                  : JSON.stringify(example.input, null, 2);
+              return (
+                <TabsContent
+                  key={i}
+                  value={String(i)}
+                  className="mt-0 grid min-w-0 gap-4 p-3.5 focus-visible:ring-inset sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                    <p className="text-muted-foreground min-w-0 flex-[1_1_20rem] text-sm leading-relaxed wrap-anywhere">
+                      {example.description}
+                    </p>
+                    {onLoadExample && (
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="sm"
-                        onClick={() => onLoadExample?.(example)}
+                        className="text-primary bg-accent hover:bg-primary/15 min-h-11 md:min-h-9"
+                        disabled={!ready}
+                        onClick={() => onLoadExample(example)}
                       >
+                        <Play aria-hidden="true" />
                         {t("loadExample")}
                       </Button>
-                    </TabsContent>
-                  ))}
-                </Tabs>
-              </div>
-            )}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
+                    )}
+                  </div>
+                  <div className="grid min-w-0 gap-3 md:grid-cols-2">
+                    <CodeSnippet
+                      label={t("input")}
+                      value={input}
+                      language={
+                        structured
+                          ? "json"
+                          : exampleLanguage(
+                              example,
+                              [
+                                "from",
+                                "language",
+                                "inputLanguage",
+                                "sourceLanguage",
+                              ],
+                              inputLanguage
+                            )
+                      }
+                    />
+                    <CodeSnippet
+                      label={t("output")}
+                      value={example.output}
+                      language={exampleLanguage(
+                        example,
+                        ["to", "outputLanguage", "targetLanguage"],
+                        outputLanguage ?? inputLanguage
+                      )}
+                    />
+                  </div>
+                  {example.options &&
+                    Object.keys(example.options).length > 0 && (
+                      <CodeSnippet
+                        label={t("options")}
+                        value={JSON.stringify(example.options, null, 2)}
+                        language="json"
+                      />
+                    )}
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        </section>
+      )}
+      <section
+        aria-labelledby="documentation"
+        className="grid min-w-0 gap-5 border-t pt-7 md:grid-cols-[minmax(0,1fr)_minmax(14rem,30%)] md:gap-10"
+      >
+        <div className="min-w-0">
+          <h2
+            id="documentation"
+            tabIndex={-1}
+            className="section-title flex items-center gap-2"
+          >
+            <BookOpen aria-hidden="true" className="text-primary size-5" />
+            {t("title")}
+          </h2>
+          <p className="text-muted-foreground mt-3 max-w-prose text-[15px] leading-7 wrap-anywhere">
+            {toolIntro(description)}
+          </p>
+          {options.length > 0 && (
+            <div className="mt-5">
+              <h3 className="mb-1 text-sm font-semibold">{ref("options")}</h3>
+              <dl className="divide-y">
+                {options.map(([key, field]) => (
+                  <div
+                    key={key}
+                    className="grid min-w-0 gap-1 py-3 text-sm sm:grid-cols-[minmax(8rem,25%)_1fr] sm:gap-4"
+                  >
+                    <dt className="font-mono text-[13px] wrap-anywhere">
+                      {key}
+                    </dt>
+                    <dd className="text-muted-foreground wrap-anywhere">
+                      {field.description}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </div>
+        <div className="text-muted-foreground min-w-0 space-y-4 self-start text-sm leading-relaxed md:border-l md:pl-6">
+          {acceptedFileTypes && acceptedFileTypes.length > 0 && (
+            <div>
+              <h3 className="text-foreground mb-1 font-semibold">
+                {ref("upload")}
+              </h3>
+              <p className="font-mono text-xs leading-5 wrap-anywhere">
+                {acceptedFileTypes.join(", ")}
+              </p>
+              {maxFileSize && (
+                <p className="mt-1 text-[13px]">
+                  {ref("max", { size: formatBytes(maxFileSize) })}
+                </p>
+              )}
+            </div>
+          )}
+          <p className="flex gap-2 text-[13px]">
+            <ShieldCheck
+              className="text-success mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
+            {t("privacyNote")}
+          </p>
+          <a
+            className="text-primary flex min-h-11 items-center gap-1.5 text-[13px] font-medium hover:underline"
+            href="#workspace"
+          >
+            <ArrowUp className="size-4" aria-hidden="true" />
+            {name}
+          </a>
+        </div>
+      </section>
     </div>
   );
 });

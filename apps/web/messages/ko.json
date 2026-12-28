@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "도구로 돌아가기",
+      "options": "옵션",
+      "upload": "지원 파일",
+      "max": "최대 {size}",
+      "show": "전체 코드 표시",
+      "hide": "접기",
+      "replace": "현재 입력을 바꿀까요?",
+      "keep": "계속 편집"
+    },
     "csvColumns": {
       "title": "열 유형",
       "reset": "열 유형 초기화",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "이 페이지의 내용",
+      "filter": "가이드 검색",
+      "noResults": "검색과 일치하는 가이드가 없습니다.",
+      "backTop": "맨 위로",
+      "link": "섹션 링크"
+    },
     "metadata": {
       "title": "개발자 도구 블로그 | utils.live",
       "description": "개발자 도구 개념 알아보기 — Base64, JWT, 정규식, UUID, 해싱 등. 실제 예제가 포함된 실용 가이드.",

@@ -39,6 +39,10 @@ for (const theme of ["dark", "light"] as const) {
     await expect(message).toBeVisible();
     expect(await minimumContrast(message)).toBeGreaterThanOrEqual(4.5);
     await page.getByRole("button", { name: "Load Example" }).first().click();
+    await page
+      .getByRole("dialog", { name: "Replace current input?" })
+      .getByRole("button", { name: "Load Example" })
+      .click();
     const toast = page.locator('[data-sonner-toast][data-type="success"]');
     await expect(toast).toBeVisible();
     expect(await minimumContrast(toast)).toBeGreaterThanOrEqual(4.5);

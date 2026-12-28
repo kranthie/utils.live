@@ -74,6 +74,7 @@ interface StandardToolLayoutProps {
     isExecuting: boolean;
     isDebouncing: boolean;
     hasInput: boolean;
+    hasDraft?: boolean;
   }) => void;
 }
 
@@ -245,6 +246,7 @@ export function StandardToolLayout({
     resetRef.current();
   }, []);
 
+  const hasDraft = input.length > 0;
   // Report execution state to parent
   useEffect(() => {
     onExecuteReady({
@@ -253,11 +255,13 @@ export function StandardToolLayout({
       isExecuting,
       isDebouncing,
       hasInput,
+      hasDraft,
     });
   }, [
     isExecuting,
     isDebouncing,
     hasInput,
+    hasDraft,
     onExecuteReady,
     stableExecute,
     stableReset,
@@ -431,6 +435,7 @@ export function StandardToolLayout({
               toolName: tool.name.toLowerCase(),
             })}
             onLoadSample={onLoadSample}
+            sampleRevision={exampleInputSeq}
             clearOnFileSelection={tool.id === "image/exif-remover"}
             fileAsDataUrl={tool.category === "image" && !structuredInput}
             allowFileUpload={
@@ -447,6 +452,7 @@ export function StandardToolLayout({
             empty={
               !hasInput && sample && sampleDataProp ? (
                 <ExamplePrompt
+                  language={structuredInput ? "json" : ui.inputLanguage}
                   title={sample.title}
                   description={sample.description}
                   input={sampleDataProp}

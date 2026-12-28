@@ -143,6 +143,16 @@
     }
   },
   "tools": {
+    "reference": {
+      "top": "Zurück zum Tool",
+      "options": "Optionen",
+      "upload": "Zulässige Dateien",
+      "max": "Bis {size}",
+      "show": "Vollständigen Code anzeigen",
+      "hide": "Weniger anzeigen",
+      "replace": "Aktuelle Eingabe ersetzen?",
+      "keep": "Weiter bearbeiten"
+    },
     "csvColumns": {
       "title": "Spaltentypen",
       "reset": "Spaltentypen zurücksetzen",
@@ -694,6 +704,13 @@
     }
   },
   "blog": {
+    "navigation": {
+      "contents": "Auf dieser Seite",
+      "filter": "Anleitungen durchsuchen",
+      "noResults": "Keine passenden Anleitungen gefunden.",
+      "backTop": "Nach oben",
+      "link": "Link zum Abschnitt"
+    },
     "metadata": {
       "title": "Developer Tools Blog | utils.live",
       "description": "Erfahren Sie mehr über Entwicklertools-Konzepte — Base64, JWTs, Regex, UUIDs, Hashing und mehr. Praktische Leitfäden mit Live-Beispielen.",

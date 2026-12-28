@@ -1,5 +1,6 @@
 "use client";
 
+import { SnippetText } from "@/components/shared/code-snippet";
 import { Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -10,10 +11,12 @@ export function ExamplePrompt({
   input,
   description,
   onTry,
+  language,
 }: {
   title: string;
   input: string;
   description?: string;
+  language?: string;
   onTry: () => void;
 }): React.ReactElement {
   const t = useTranslations("editor.start");
@@ -44,7 +47,7 @@ export function ExamplePrompt({
         )}
         {!binary && (
           <pre className="bg-muted/80 mt-3 max-h-28 overflow-auto rounded-lg border p-3 text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap">
-            <code>{snippet}</code>
+            <SnippetText value={snippet} language={language} />
           </pre>
         )}
         <Button

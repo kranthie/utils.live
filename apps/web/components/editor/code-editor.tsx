@@ -9,7 +9,7 @@ import Editor, {
 } from "@monaco-editor/react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { version } from "monaco-editor/package.json";
+import { editorPath } from "./editor-assets";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useEditorDisplay } from "./workspace";
@@ -20,10 +20,10 @@ type MonacoInstance = typeof Monaco;
 
 // Load the editor and workers from the static export. A network interruption
 // must leave an editable textarea, including while the library initializes.
-loader.config({ paths: { vs: `/monaco/${version}/vs` } });
+loader.config({ paths: { vs: editorPath } });
 
 // Monaco keeps one global theme registry. Define the palette once for all
-// input, output and documentation editors and switch via the existing prop.
+// input and output editors and switch via the existing prop.
 const themed = new WeakSet<MonacoInstance>();
 function defineThemes(monaco: MonacoInstance): void {
   if (themed.has(monaco)) return;
