@@ -114,6 +114,9 @@ test("interacting during the release check cancels automatic recovery", async ({
   await page.keyboard.press("Tab");
   await failed;
   resume();
+  // Cancelling the page request does not cancel Playwright's separate
+  // route.fetch(). Let the intercepted response settle before closing the tab.
+  await page.unrouteAll({ behavior: "wait" });
   await expect(page.locator("#startup-notice")).toBeVisible();
   expect(counts).toEqual({ documents: 1, checks: 1 });
 });
