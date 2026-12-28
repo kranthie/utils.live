@@ -143,6 +143,15 @@
     }
   },
   "tools": {
+    "batch": {
+      "range": "{total} 件中 {first}–{last} 件",
+      "list": "一覧",
+      "copy": "ID {index} をコピー",
+      "update": "結果を更新",
+      "ready": "現在の設定を使用します。",
+      "json": "JSON 配列",
+      "duplicates": "重複する値"
+    },
     "clock": {
       "values": "値",
       "now": "現在",

@@ -115,3 +115,9 @@ When typing over a full selection, replace the document even if the first charac
 Derive highlighting and downloads from the actual result. A valid input in one language can produce a diagnostic in plain text or a configuration in another language. Use [workspace formats](../apps/web/lib/tools/workspace-formats.ts) for static choices and [result formats](../apps/web/lib/tools/result-format.ts) for a choice that changes at runtime. Keep markup as source when a preview would obscure the literal value.
 
 Show the artifact that a user can paste into a project. Only unpack an example response when the tool is known to wrap it. Keep user keys such as `output` and `original` intact. Treat descriptions of random results as prose. Check a representative download in the browser as well as the serialized output from the tool.
+
+## Generators and repeated values
+
+When settings change, hide stale download actions and offer Update result inside the result panel. Keep the original sample action beside the form. Preserve a user's entered fields when hiding irrelevant options.
+
+For identifiers, render a short value directly, offer per-row copy and page large batches. Copy and download always include the full result in the selected format. The list, plain text and JSON array represent the same generation. Keep numeric IDs as strings and disclose duplicate counts. If a custom alphabet makes splitting ambiguous, leave the original text intact.

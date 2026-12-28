@@ -143,6 +143,15 @@
     }
   },
   "tools": {
+    "batch": {
+      "range": "{first}–{last} / {total}",
+      "list": "Liste",
+      "copy": "{index}. kimliği kopyala",
+      "update": "Sonucu güncelle",
+      "ready": "Geçerli ayarları kullanın.",
+      "json": "JSON dizisi",
+      "duplicates": "Yinelenen değerler"
+    },
     "clock": {
       "values": "Değerler",
       "now": "Şimdi",
