@@ -135,3 +135,9 @@ Use the same searchable [JSON explorer](../apps/web/components/tools/json-explor
 Keep Markdown tables, code blocks and the preview keyboard scrollable. Label read-only task boxes with the task text and show image descriptions locally. Pasting Markdown should never load a linked image. Preserve the complete document in Source.
 
 Explain errors in one place, with a copyable message. When the parser returns a valid position in the current input, use it to focus and reveal that line and column. Discard coordinates when the input changes. Preserve the user's text for the next edit.
+
+## Search and lookup
+
+Use [ReferenceSearch](../apps/web/components/tools/reference-search.tsx) and [ReferenceList](../apps/web/components/tools/reference-list.tsx) for a small built-in catalog. Start with results visible. Filter in the browser as the user types, keep exact matches first, and display how many items are in the current category. Keep the search out of saved preferences. Say when a search has no matches and provide a reset.
+
+Give each short field a copy action with its label and subject. Keep a symbol and its code points side by side. Preserve joiners, variation selectors and nonbreaking spaces on copy. Use the filtered records to generate both the text report and the JSON array. A page of cards limits what is rendered, while Copy and Download act on all matches.

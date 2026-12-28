@@ -4,6 +4,11 @@ import dynamic from "next/dynamic";
 import { Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { identifierValues } from "@/lib/tools/identifier-values";
+import {
+  hasReferenceList,
+  referenceList,
+  type ReferenceListData,
+} from "@/lib/tools/reference-list";
 import { OutputChoices } from "@/components/editor/output-view";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
@@ -17,6 +22,10 @@ import { resultFormat } from "@/lib/tools/result-format";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { getToolDownload } from "./utils";
 import type { FormattedSchema } from "./utils";
+
+const ReferenceList = dynamic(() =>
+  import("@/components/tools/reference-list").then((m) => m.ReferenceList)
+);
 
 const IdentifierList = dynamic(() =>
   import("@/components/tools/identifier-list").then((m) => m.IdentifierList)
@@ -51,6 +60,7 @@ interface GeneratorToolLayoutProps {
 interface GeneratedArtifact {
   output: string;
   values?: string[];
+  reference?: ReferenceListData;
   barcode?: { upce: string; upca: string; checkDigit: number };
 }
 
@@ -75,7 +85,9 @@ export function GeneratorToolLayout({
 }: GeneratorToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
   const batch = useTranslations("tools.batch");
-  const [idView, setIdView] = useState(0);
+  const ref = useTranslations("tools.lookup");
+  const [view, setView] = useState(0);
+  const lookup = hasReferenceList(tool.id);
   const identifiers = tool.category === "identifiers";
 
   const executeFormBasedTool = useCallback(
@@ -107,6 +119,8 @@ export function GeneratorToolLayout({
 
       const data = result.data as Record<string, unknown>;
       const { output } = presentStandardResult(data, tool.id);
+      if (hasReferenceList(tool.id))
+        return { output, reference: referenceList(data) };
       if (
         tool.id === "diagram/upc-e-generator" &&
         typeof data.upce === "string" &&
@@ -160,6 +174,14 @@ export function GeneratorToolLayout({
     const inputJson = JSON.stringify(structuredInput);
     void execute(inputJson, options);
   }, [buildStructuredInput, options, execute]);
+
+  // References are local lookups. Refresh while typing and when a sample
+  // or saved category is applied. Other generators always need an explicit run.
+  useEffect(() => {
+    if (!lookup) return;
+    const timer = setTimeout(handleFormBasedExecute, 0);
+    return () => clearTimeout(timer);
+  }, [lookup, handleFormBasedExecute]);
 
   // Store latest values in refs to avoid re-render loop
   const handleFormBasedExecuteRef = useRef(handleFormBasedExecute);
@@ -216,18 +238,20 @@ export function GeneratorToolLayout({
       : null;
   const barcode = currentResult?.data?.barcode;
   const ids = currentResult?.data?.values;
-  const json = ids && idView === 2;
+  const report = currentResult?.data?.reference;
+  const rows = report?.entries ?? ids;
+  const json = rows && view === 2;
   // Changing views reformats the same run. Never regenerate random values
   // or parse a numeric identifier as a JavaScript number.
   const jsonOutput = useMemo(
-    () => (json ? JSON.stringify(ids, null, 2) : undefined),
-    [ids, json]
+    () => (json ? JSON.stringify(rows, null, 2) : undefined),
+    [rows, json]
   );
   const artifact = resultFormat(tool.id, generatorInputValues);
   const outputLanguage = json
     ? "json"
     : (artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage);
-  const extension = artifact?.extension ?? ui.downloadFormat;
+  const extension = json ? "json" : (artifact?.extension ?? ui.downloadFormat);
   const download = useMemo(() => {
     void result;
     return getToolDownload(
@@ -241,6 +265,93 @@ export function GeneratorToolLayout({
     (result ||
       Object.keys(generatorInputValues).length > 0 ||
       Object.keys(options).length > 0);
+
+  const rendered = (
+    <OutputPanel
+      toolId={tool.id}
+      successLabel={
+        report &&
+        ref("count", { count: report.entries.length, total: report.total })
+      }
+      empty={
+        lookup ? undefined : readyToRun ? (
+          <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 overflow-auto p-3 text-center text-sm">
+            <p>{batch("ready")}</p>
+            <Button
+              type="button"
+              onClick={stableExecute}
+              disabled={isExecuting}
+            >
+              <Play aria-hidden />
+              {batch("update")}
+            </Button>
+          </div>
+        ) : sample && onLoadSample ? (
+          <ExamplePrompt
+            title={sample.title}
+            description={sample.description}
+            language="json"
+            input={JSON.stringify(sample.input, null, 2)}
+            onTry={onLoadSample}
+          />
+        ) : undefined
+      }
+      viewSwitcher={
+        rows && (
+          <OutputChoices
+            choices={[batch("list"), t("textView"), batch("json")]}
+            active={view}
+            onSelect={setView}
+          />
+        )
+      }
+      interactiveView={
+        view === 0 &&
+        (report ? (
+          <ReferenceList
+            key={currentResult?.sourceInput}
+            entries={report.entries}
+            onReset={onReset}
+            onCopy={onCopy}
+          />
+        ) : (
+          ids && <IdentifierList key={ids.length} values={ids} />
+        ))
+      }
+      result={
+        currentResult && {
+          ...currentResult,
+          data: jsonOutput ?? currentResult.data?.output,
+          metadata:
+            jsonOutput && currentResult.metadata
+              ? {
+                  ...currentResult.metadata,
+                  outputSize: new TextEncoder().encode(jsonOutput).length,
+                }
+              : currentResult.metadata,
+        }
+      }
+      rendererType={ui.outputRenderer}
+      language={outputLanguage}
+      isLoading={isExecuting || (lookup && !currentResult)}
+      isAutoMode={lookup}
+      htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
+      downloadFilename={download.filename}
+      downloadMimeType={download.mimeType}
+      onCopy={onCopy}
+    />
+  );
+  if (lookup)
+    return (
+      <section
+        id="panel-output"
+        aria-label={t("outputLabel")}
+        tabIndex={-1}
+        className="workspace-panels reference-output min-w-0 scroll-mt-20"
+      >
+        {rendered}
+      </section>
+    );
 
   return (
     <>
@@ -291,66 +402,7 @@ export function GeneratorToolLayout({
               )
             }
           />
-          <OutputPanel
-            toolId={tool.id}
-            empty={
-              readyToRun ? (
-                <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 overflow-auto p-3 text-center text-sm">
-                  <p>{batch("ready")}</p>
-                  <Button
-                    type="button"
-                    onClick={stableExecute}
-                    disabled={isExecuting}
-                  >
-                    <Play aria-hidden />
-                    {batch("update")}
-                  </Button>
-                </div>
-              ) : sample && onLoadSample ? (
-                <ExamplePrompt
-                  title={sample.title}
-                  description={sample.description}
-                  language="json"
-                  input={JSON.stringify(sample.input, null, 2)}
-                  onTry={onLoadSample}
-                />
-              ) : undefined
-            }
-            viewSwitcher={
-              ids && (
-                <OutputChoices
-                  choices={[batch("list"), t("textView"), batch("json")]}
-                  active={idView}
-                  onSelect={setIdView}
-                />
-              )
-            }
-            interactiveView={
-              ids &&
-              idView === 0 && <IdentifierList key={ids.length} values={ids} />
-            }
-            result={
-              currentResult && {
-                ...currentResult,
-                data: jsonOutput ?? currentResult.data?.output,
-                metadata:
-                  jsonOutput && currentResult.metadata
-                    ? {
-                        ...currentResult.metadata,
-                        outputSize: new TextEncoder().encode(jsonOutput).length,
-                      }
-                    : currentResult.metadata,
-              }
-            }
-            rendererType={ui.outputRenderer}
-            language={outputLanguage}
-            isLoading={isExecuting}
-            isAutoMode={false}
-            htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
-            downloadFilename={download.filename}
-            downloadMimeType={download.mimeType}
-            onCopy={onCopy}
-          />
+          {rendered}
         </ToolLayout>
       </div>
       {barcode && (

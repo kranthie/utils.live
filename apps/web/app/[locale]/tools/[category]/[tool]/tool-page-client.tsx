@@ -62,6 +62,7 @@ import { useAnalytics } from "@/hooks/use-analytics";
 import { useRecordRecentTool } from "@/hooks/use-recent-tools";
 import type { ToolCardData } from "@/lib/tools/get-tool";
 import { cn } from "@/lib/utils";
+import { hasReferenceList } from "@/lib/tools/reference-list";
 import {
   StandardToolLayout,
   DiffToolLayout,
@@ -78,6 +79,12 @@ import {
   requiresJsonInput,
   exampleEditorText,
 } from "./layouts/utils";
+
+const ReferenceSearch = dynamic(() =>
+  import("@/components/tools/reference-search").then(
+    (module) => module.ReferenceSearch
+  )
+);
 
 const SriFileModes = dynamic(() =>
   import("@/components/tools/sri-file-modes").then(
@@ -194,6 +201,7 @@ function ToolPageBody({
   );
 
   const reference = useTranslations("tools.reference");
+  const lookup = variant === "generator" && hasReferenceList(tool.id);
   const docs = useTranslations("tools.documentation");
   const confirmReplace = useRef<HTMLDialogElement>(null);
   const pendingLoad = useRef<{ example: Example; jump: boolean } | null>(null);
@@ -247,10 +255,10 @@ function ToolPageBody({
 
   const editGenerator = useCallback(
     (next: Record<string, unknown>) => {
-      generatorEdited.current = true;
+      generatorEdited.current = !lookup || Boolean(next.filter || next.search);
       handleGeneratorInputChange(next);
     },
-    [handleGeneratorInputChange]
+    [handleGeneratorInputChange, lookup]
   );
 
   // Pending generator example: when set, a useEffect applies values and triggers execution
@@ -288,7 +296,8 @@ function ToolPageBody({
           values = firstStringKey ? { [firstStringKey]: example.input } : {};
         }
         setGeneratorInputValues(values);
-        setPendingGeneratorExample((prev) => ({ values, seq: prev.seq + 1 }));
+        if (!lookup)
+          setPendingGeneratorExample((prev) => ({ values, seq: prev.seq + 1 }));
         toast.success(t("exampleLoaded"), { duration: 2000 });
         return;
       }
@@ -301,7 +310,7 @@ function ToolPageBody({
       setExampleInput((prev) => ({ value: inputStr, seq: prev.seq + 1 }));
       toast.success(t("exampleLoaded"), { duration: 2000 });
     },
-    [onRegexOptionsChange, variant, inputSchema, structuredInput, t]
+    [onRegexOptionsChange, variant, inputSchema, structuredInput, t, lookup]
   );
 
   const loadExample = useCallback(
@@ -431,7 +440,10 @@ function ToolPageBody({
   useKeyboardShortcut(
     ["alt", "shift", "Backspace"],
     () => {
-      resetFnRef.current();
+      if (lookup) {
+        editGenerator({});
+        document.querySelector<HTMLInputElement>("#panel-input input")?.focus();
+      } else resetFnRef.current();
     },
     { preventDefault: false, enabled: shortcutsEnabled }
   );
@@ -579,9 +591,19 @@ function ToolPageBody({
               className={cn(
                 "workspace-toolbar flex flex-wrap items-center gap-1.5 sm:gap-3",
                 formatSettings && "has-format-settings",
-                compact && "has-compact-option"
+                (compact || lookup) && "has-compact-option",
+                lookup && "reference-toolbar"
               )}
             >
+              {lookup && (
+                <ReferenceSearch
+                  toolId={tool.id}
+                  schema={inputSchema}
+                  values={generatorInputValues}
+                  onChange={editGenerator}
+                  disabled={!ready}
+                />
+              )}
               {regex && (
                 <div className="min-w-0 flex-[1_1_32rem]">
                   <RegexControls
@@ -612,18 +634,21 @@ function ToolPageBody({
                   onReset={handleResetOptions}
                 />
               )}
-              {variant === "diff" && examples[0] && (
+              {(variant === "diff" || lookup) && examples[0] && (
                 <Button
                   type="button"
                   variant="outline"
                   disabled={!ready}
-                  className="paired-sample h-11 gap-1.5 px-3 md:h-10"
+                  className={cn(
+                    lookup ? "lookup-sample" : "paired-sample",
+                    "h-11 gap-1.5 px-3 md:h-10"
+                  )}
                   aria-label={entry("loadSampleAriaLabel")}
                   title={examples[0].title}
                   onClick={() => requestExample(examples[0]!, false)}
                 >
                   <BookOpen aria-hidden="true" />
-                  {entry("sampleButton")}
+                  <span>{entry("sampleButton")}</span>
                 </Button>
               )}
               {panel && (
@@ -650,7 +675,7 @@ function ToolPageBody({
               {/* Action buttons */}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
                 {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
-                {variant !== "generator" && !isMobile && (
+                {(variant !== "generator" || lookup) && !isMobile && (
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -683,7 +708,7 @@ function ToolPageBody({
                     </Tooltip>
                   </TooltipProvider>
                 )}
-                {variant === "generator" && (
+                {variant === "generator" && !lookup && (
                   <Button
                     className="min-h-11"
                     onClick={handleExecute}
@@ -704,14 +729,14 @@ function ToolPageBody({
                   >
                     <span
                       className={
-                        compact
+                        compact || lookup
                           ? "max-[410px]:sr-only"
                           : formatSettings
                             ? "max-[359px]:sr-only"
                             : undefined
                       }
                     >
-                      {variant === "generator"
+                      {variant === "generator" && !lookup
                         ? t("viewResult")
                         : t("liveOutput")}
                     </span>
@@ -731,7 +756,8 @@ function ToolPageBody({
                       size="sm"
                       className={cn(
                         "text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9",
-                        (formatSettings || compact) && "max-[480px]:hidden"
+                        (formatSettings || compact || lookup) &&
+                          "max-[480px]:hidden"
                       )}
                       aria-label={t("keyboardShortcutsAriaLabel")}
                       title={t("keyboardShortcuts")}

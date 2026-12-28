@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { referenceFields, searchReference } from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -10,6 +11,7 @@ const inputSchema = z.object({
     .describe("Application context"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("Keyboard shortcuts reference"),
 });
 
@@ -23,18 +25,17 @@ const SHORTCUTS: Record<string, Array<[string, string, string]>> = {
     ["Ctrl+A", "Cmd+A", "Select all"],
     ["Ctrl+S", "Cmd+S", "Save"],
     ["Ctrl+F", "Cmd+F", "Find"],
-    ["Ctrl+H", "Cmd+H", "Find and replace"],
     ["Ctrl+N", "Cmd+N", "New"],
     ["Ctrl+O", "Cmd+O", "Open"],
     ["Ctrl+P", "Cmd+P", "Print"],
     ["Ctrl+W", "Cmd+W", "Close tab"],
     ["Alt+Tab", "Cmd+Tab", "Switch app"],
-    ["Ctrl+Tab", "Cmd+Tab", "Switch tab"],
   ],
+  // https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf
   vscode: [
     ["Ctrl+P", "Cmd+P", "Quick open file"],
     ["Ctrl+Shift+P", "Cmd+Shift+P", "Command palette"],
-    ["Ctrl+`", "Cmd+`", "Toggle terminal"],
+    ["Ctrl+`", "Ctrl+`", "Toggle terminal"],
     ["Ctrl+B", "Cmd+B", "Toggle sidebar"],
     ["Ctrl+/", "Cmd+/", "Toggle comment"],
     ["Alt+Up", "Option+Up", "Move line up"],
@@ -42,15 +43,18 @@ const SHORTCUTS: Record<string, Array<[string, string, string]>> = {
     ["Ctrl+D", "Cmd+D", "Select next occurrence"],
     ["Ctrl+Shift+K", "Cmd+Shift+K", "Delete line"],
     ["Ctrl+L", "Cmd+L", "Select line"],
-    ["Ctrl+G", "Cmd+G", "Go to line"],
+    ["Ctrl+G", "Ctrl+G", "Go to line"],
+    ["Ctrl+H", "Cmd+Option+F", "Find and replace"],
     ["Ctrl+Shift+F", "Cmd+Shift+F", "Search in files"],
     ["F2", "F2", "Rename symbol"],
     ["F12", "F12", "Go to definition"],
     ["Ctrl+Shift+E", "Cmd+Shift+E", "Explorer"],
     ["Ctrl+K Ctrl+S", "Cmd+K Cmd+S", "Keyboard shortcuts"],
   ],
+  // https://support.google.com/chrome/answer/157179
   chrome: [
     ["Ctrl+T", "Cmd+T", "New tab"],
+    ["Ctrl+Tab", "Cmd+Option+Right", "Next tab"],
     ["Ctrl+W", "Cmd+W", "Close tab"],
     ["Ctrl+Shift+T", "Cmd+Shift+T", "Reopen closed tab"],
     ["Ctrl+L", "Cmd+L", "Focus address bar"],
@@ -95,16 +99,8 @@ function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
   const app = input.app ?? "general";
-  let shortcuts = SHORTCUTS[app] ?? SHORTCUTS.general!;
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    shortcuts = shortcuts.filter(
-      ([win, mac, desc]) =>
-        win.toLowerCase().includes(q) ||
-        mac.toLowerCase().includes(q) ||
-        desc.toLowerCase().includes(q)
-    );
-  }
+  const catalog = SHORTCUTS[app] ?? SHORTCUTS.general!;
+  const shortcuts = searchReference(catalog, input.filter, (row) => row);
   const isGit = app === "git";
   const header = isGit
     ? `${"Command".padEnd(25)} Description`
@@ -113,6 +109,13 @@ function execute(
     isGit ? `${a.padEnd(25)} ${c}` : `${a.padEnd(20)} ${b.padEnd(20)} ${c}`
   );
   return {
+    total: catalog.length,
+    entries: shortcuts.map(
+      ([primary, macOS, action]): Record<string, string> =>
+        isGit
+          ? { action, command: primary, app }
+          : { action, windowsLinux: primary, macOS, app }
+    ),
     output: [
       `${app.toUpperCase()} Shortcuts`,
       header,
@@ -153,11 +156,10 @@ export const keyboardShortcutsReference = defineTool({
           "VSCODE Shortcuts\nWindows/Linux        macOS                Action\n------------------------------------------------------------\nCtrl+Shift+F         Cmd+Shift+F          Search in files",
       },
       {
-        title: "All Chrome DevTools shortcuts",
-        description: "Browse all Chrome browser keyboard shortcuts",
+        title: "Browse Chrome shortcuts",
+        description: "Compare shortcuts for tabs, navigation and DevTools",
         input: { app: "chrome" },
-        output:
-          "CHROME Shortcuts\nWindows/Linux        macOS                Action\n------------------------------------------------------------\nCtrl+T               Cmd+T                New tab\nCtrl+W               Cmd+W                Close tab\nCtrl+Shift+T         Cmd+Shift+T          Reopen closed tab\nCtrl+L               Cmd+L                Focus address bar\nCtrl+R               Cmd+R                Reload\nCtrl+Shift+R         Cmd+Shift+R          Hard reload\nF12                  Cmd+Option+I         DevTools\nCtrl+Shift+J         Cmd+Option+J         Console\nCtrl+U               Cmd+Option+U         View source\nCtrl+D               Cmd+D                Bookmark page\nCtrl+J               Cmd+Shift+J          Downloads\nCtrl+H               Cmd+Y                History",
+        output: execute({ app: "chrome" }).output,
       },
     ],
   },

@@ -1,9 +1,17 @@
 import { z } from "zod";
+import {
+  referenceFields,
+  searchReference,
+  unicodeSequence,
+} from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  filter: z.string().optional().describe("Search emoji by name or keyword"),
+  filter: z
+    .string()
+    .optional()
+    .describe("Search by name, emoji or Unicode code point"),
   category: z
     .enum([
       "all",
@@ -19,6 +27,7 @@ const inputSchema = z.object({
     .describe("Emoji category"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("Emoji reference list"),
 });
 
@@ -92,16 +101,26 @@ const EMOJIS: Array<[string, string, string]> = [
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  let filtered = EMOJIS;
+  let catalog = EMOJIS;
   if (input.category && input.category !== "all") {
-    filtered = filtered.filter(([, , cat]) => cat === input.category);
+    catalog = catalog.filter(([, , cat]) => cat === input.category);
   }
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    filtered = filtered.filter(([, name]) => name.toLowerCase().includes(q));
-  }
+  const filtered = searchReference(catalog, input.filter, ([emoji, name]) => [
+    emoji,
+    name,
+    unicodeSequence(emoji),
+  ]);
   const lines = filtered.map(([emoji, name]) => `${emoji}  ${name}`);
-  return { output: lines.join("\n") || "No matching emoji found." };
+  return {
+    total: catalog.length,
+    entries: filtered.map(([emoji, name, category]) => ({
+      emoji,
+      name,
+      category,
+      unicode: unicodeSequence(emoji),
+    })),
+    output: lines.join("\n") || "No matching emoji found.",
+  };
 }
 
 export const emojiReference = defineTool({

@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{total}개 중 {count}개",
+      "empty": "이 목록에 일치하는 항목이 없습니다",
+      "copy": "{name} 복사",
+      "dialCode": "국가 번호",
+      "code": "코드",
+      "symbol": "기호",
+      "command": "명령",
+      "example": "예시",
+      "header": "헤더",
+      "extension": "확장자",
+      "character": "문자",
+      "entity": "이름",
+      "decimal": "10진수"
+    },
     "markdownPreview": {
       "task": "작업",
       "image": "이미지를 불러오지 않음",

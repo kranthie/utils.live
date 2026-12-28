@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{count} von {total}",
+      "empty": "Keine Treffer in dieser Liste",
+      "copy": "{name} kopieren",
+      "dialCode": "Vorwahl",
+      "code": "Code",
+      "symbol": "Symbol",
+      "command": "Befehl",
+      "example": "Beispiel",
+      "header": "Header",
+      "extension": "Erweiterung",
+      "character": "Zeichen",
+      "entity": "Name",
+      "decimal": "Dezimal"
+    },
     "markdownPreview": {
       "task": "Aufgabe",
       "image": "Bild nicht geladen",

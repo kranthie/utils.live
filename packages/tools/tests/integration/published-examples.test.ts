@@ -5,6 +5,14 @@ import { getAllTools, executeTool } from "../../src";
 // exact values developers copy. Generators with randomized outputs are excluded.
 const exactReports = new Set([
   "json/diff",
+  "reference/country-code-reference",
+  "reference/currency-code-reference",
+  "reference/language-code-reference",
+  "reference/emoji-reference",
+  "reference/keyboard-shortcuts-reference",
+  "network/http-headers-reference",
+  "misc/mime-type-reference",
+  "misc/html-entity-reference",
   "api/curl-converter",
   "crypto/aes-decrypt",
   "crypto/chacha20-decrypt",

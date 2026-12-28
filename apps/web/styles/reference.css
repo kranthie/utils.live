@@ -1,0 +1,71 @@
+@reference "../app/globals.css";
+
+.reference-list {
+  @apply bg-background/50 focus-visible:ring-ring grid flex-1 content-start gap-3 overflow-auto p-3 focus-visible:ring-2 focus-visible:ring-inset sm:p-4;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+  scrollbar-gutter: stable;
+}
+.reference-item {
+  @apply bg-card flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-3;
+}
+.reference-value {
+  @apply bg-muted/50 text-foreground hover:bg-accent hover:border-brand/50 focus-visible:ring-ring flex min-h-14 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border border-transparent px-2 py-1.5 transition-colors focus-visible:ring-2;
+  flex: 1 1 auto;
+}
+.reference-value code,
+.reference-value kbd {
+  @apply block font-mono text-sm font-medium wrap-anywhere;
+}
+.reference-value > svg {
+  @apply text-muted-foreground size-3.5 shrink-0;
+}
+.reference-value:hover > svg {
+  @apply text-primary;
+}
+.reference-value[data-field="emoji"] code,
+.reference-value[data-field="character"] code,
+.reference-value[data-field="symbol"] code {
+  @apply text-xl leading-6;
+}
+.reference-value[data-field="example"],
+.reference-value[data-field="mimeType"],
+.reference-value[data-field="header"] {
+  flex-basis: 100%;
+}
+.reference-value[data-field="emoji"] + .reference-value {
+  flex-basis: 50%;
+}
+@media (width < 48rem) {
+  .workspace-panels.reference-output {
+    height: max(29rem, 62svh);
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  .reference-toolbar:has(.compact-option) #panel-input {
+    flex-basis: 100%;
+  }
+}
+@media (width < 27.5rem) {
+  .reference-toolbar:has(.compact-option) .lookup-sample {
+    width: 2.75rem;
+    padding: 0;
+  }
+  .reference-toolbar:has(.compact-option) .lookup-sample > span {
+    display: none;
+  }
+}
+@media (width < 23rem) {
+  .reference-toolbar .compact-option > button {
+    display: none;
+  }
+}
+.tool-workspace:not([aria-modal])
+  .reference-output:has(.reference-list[data-compact="true"]) {
+  height: auto;
+}
+.reference-output
+  .editor-wrapper:not([aria-modal])
+  .reference-list[data-compact="true"] {
+  max-height: max(19rem, 52svh);
+}

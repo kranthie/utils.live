@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "lookup": {
+      "count": "{total} 件中 {count} 件",
+      "empty": "このリストに一致する項目はありません",
+      "copy": "{name} をコピー",
+      "dialCode": "国番号",
+      "code": "コード",
+      "symbol": "記号",
+      "command": "コマンド",
+      "example": "例",
+      "header": "ヘッダー",
+      "extension": "拡張子",
+      "character": "文字",
+      "entity": "名前",
+      "decimal": "10進数"
+    },
     "markdownPreview": {
       "task": "タスク",
       "image": "画像は未読み込みです",

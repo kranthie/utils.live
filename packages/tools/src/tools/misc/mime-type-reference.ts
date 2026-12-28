@@ -1,15 +1,29 @@
 import { z } from "zod";
+import { referenceFields, searchReference } from "../../core/reference";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  filter: z.string().optional().describe("Filter by extension or MIME type"),
+  filter: z
+    .string()
+    .optional()
+    .describe("Search by extension, MIME type or description"),
   category: z
-    .enum(["all", "text", "image", "audio", "video", "application", "font"])
+    .enum([
+      "all",
+      "text",
+      "image",
+      "audio",
+      "video",
+      "application",
+      "font",
+      "message",
+    ])
     .default("all")
     .describe("Category filter"),
 });
 const outputSchema = z.object({
+  ...referenceFields,
   output: z.string().describe("MIME types reference"),
 });
 
@@ -81,25 +95,25 @@ const TYPES: Array<[string, string, string]> = [
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  let filtered = TYPES;
+  let catalog = TYPES;
   if (input.category && input.category !== "all") {
-    filtered = filtered.filter(([, mime]) => mime.startsWith(input.category));
-  }
-  if (input.filter) {
-    const q = input.filter.toLowerCase();
-    filtered = filtered.filter(
-      ([ext, mime, desc]) =>
-        ext.includes(q) || mime.includes(q) || desc.toLowerCase().includes(q)
+    catalog = catalog.filter(([, mime]) =>
+      mime.startsWith(input.category + "/")
     );
   }
+  const filtered = searchReference(catalog, input.filter, (row) => row);
   const lines = filtered.map(
     ([ext, mime, desc]) => `${ext.padEnd(8)} ${mime.padEnd(55)} ${desc}`
   );
   const header = `${"Ext".padEnd(8)} ${"MIME Type".padEnd(55)} Description`;
   return {
-    output:
-      [header, "-".repeat(90), ...lines].join("\n") ||
-      "No matching MIME types found.",
+    total: catalog.length,
+    entries: filtered.map(([extension, mimeType, description]) => ({
+      extension,
+      mimeType,
+      description,
+    })),
+    output: [header, "-".repeat(90), ...lines].join("\n"),
   };
 }
 
