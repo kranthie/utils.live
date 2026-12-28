@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { startToolHandoff, type ToolHandoff } from "@/lib/tools/tool-handoff";
+import { ExamplePrompt } from "@/components/editor/example-prompt";
 import { InputPanel } from "@/components/editor/input-panel";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
@@ -55,6 +56,7 @@ function curlLanguage(target: unknown): string {
 }
 
 interface StandardToolLayoutProps {
+  sample?: { title: string; description?: string };
   structuredInput: boolean;
   tool: ToolMeta;
   ui: ToolUIConfig;
@@ -88,6 +90,7 @@ export function StandardToolLayout({
   outputLabel,
   exampleInput,
   exampleInputSeq,
+  sample,
   sampleData: sampleDataProp,
   onLoadSample,
   onCopy,
@@ -404,7 +407,7 @@ export function StandardToolLayout({
           onApply={handleInputChange}
         />
       )}
-      <div className="md:h-[calc(100vh-380px)] md:max-h-[700px] md:min-h-[400px]">
+      <div className="workspace-panels">
         <ToolLayout
           tool={{
             id: tool.id,
@@ -441,6 +444,19 @@ export function StandardToolLayout({
             }
           />
           <OutputPanel
+            empty={
+              !hasInput && sample && sampleDataProp ? (
+                <ExamplePrompt
+                  title={sample.title}
+                  description={sample.description}
+                  input={sampleDataProp}
+                  onTry={() => {
+                    if (onLoadSample) onLoadSample();
+                    else handleInputChange(sampleDataProp);
+                  }}
+                />
+              ) : undefined
+            }
             viewSwitcher={viewSwitcher}
             interactiveView={interactiveView}
             result={current}

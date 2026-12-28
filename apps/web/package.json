@@ -4,8 +4,9 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "predev": "tsx scripts/prepare-editor.ts",
     "dev": "next dev -p 4000",
-    "prebuild": "tsx scripts/generate-og-images.ts",
+    "prebuild": "tsx scripts/prepare-editor.ts && tsx scripts/generate-og-images.ts",
     "build": "next build",
     "start": "next start -p 4000",
     "lint": "eslint .",

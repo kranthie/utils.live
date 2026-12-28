@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowUp, GripVertical, GripHorizontal } from "lucide-react";
 import type { ToolTierValue } from "@utils-live/tools/constants";
@@ -101,83 +101,19 @@ export function ToolLayout({
     }
   }, [splitRatio, splitStorageKey, resizable, isMobile]);
 
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if (!resizable) return;
-
-      e.preventDefault();
-      setIsResizing(true);
-
-      const container = (e.target as HTMLElement).parentElement;
-      if (!container) return;
-
-      const containerRect = container.getBoundingClientRect();
-      const containerSize =
-        orientation === "horizontal"
-          ? containerRect.width
-          : containerRect.height;
-
-      const handleMouseMove = (moveEvent: MouseEvent): void => {
-        const currentPos =
-          orientation === "horizontal" ? moveEvent.clientX : moveEvent.clientY;
-        const containerStart =
-          orientation === "horizontal" ? containerRect.left : containerRect.top;
-
-        const newRatio = (currentPos - containerStart) / containerSize;
-        const clampedRatio = Math.max(0.2, Math.min(0.8, newRatio));
-        setSplitRatio(clampedRatio);
-      };
-
-      const handleMouseUp = (): void => {
-        setIsResizing(false);
-        document.removeEventListener("mousemove", handleMouseMove);
-        document.removeEventListener("mouseup", handleMouseUp);
-      };
-
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-    },
-    [resizable, orientation]
-  );
-
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      if (!resizable) return;
-
-      setIsResizing(true);
-
-      const container = (e.target as HTMLElement).parentElement;
-      if (!container) return;
-
-      const containerRect = container.getBoundingClientRect();
-      const containerSize =
-        orientation === "horizontal"
-          ? containerRect.width
-          : containerRect.height;
-
-      const handleTouchMove = (moveEvent: TouchEvent): void => {
-        const touch = moveEvent.touches[0]!;
-        const currentPos =
-          orientation === "horizontal" ? touch.clientX : touch.clientY;
-        const containerStart =
-          orientation === "horizontal" ? containerRect.left : containerRect.top;
-
-        const newRatio = (currentPos - containerStart) / containerSize;
-        const clampedRatio = Math.max(0.2, Math.min(0.8, newRatio));
-        setSplitRatio(clampedRatio);
-      };
-
-      const handleTouchEnd = (): void => {
-        setIsResizing(false);
-        document.removeEventListener("touchmove", handleTouchMove);
-        document.removeEventListener("touchend", handleTouchEnd);
-      };
-
-      document.addEventListener("touchmove", handleTouchMove);
-      document.addEventListener("touchend", handleTouchEnd);
-    },
-    [resizable, orientation]
-  );
+  // Capture the pointer on the separator, including presses on its grip SVG.
+  // Pointer capture also handles touch, cancellation and release outside the panel.
+  function resize(event: React.PointerEvent<HTMLDivElement>): void {
+    const handle = event.currentTarget;
+    if (!handle.hasPointerCapture(event.pointerId)) return;
+    const bounds = handle.parentElement?.getBoundingClientRect();
+    if (!bounds) return;
+    const position =
+      orientation === "horizontal"
+        ? (event.clientX - bounds.left) / bounds.width
+        : (event.clientY - bounds.top) / bounds.height;
+    setSplitRatio(Math.max(0.2, Math.min(0.8, position)));
+  }
 
   // Convert children to array
   const childArray = Array.isArray(children) ? children : [children];
@@ -242,11 +178,13 @@ export function ToolLayout({
       {/* First Panel (Input) */}
       <section
         key="input"
+        id="panel-input"
+        tabIndex={-1}
         aria-label={inputLabel}
         className="min-h-0 min-w-0 overflow-hidden"
         style={{
           [orientation === "horizontal" ? "width" : "height"]:
-            `calc(${splitRatio * 100}% - 0.25rem)`,
+            `calc(${splitRatio * 100}% - ${resizable ? 0.75 : 0.25}rem)`,
         }}
       >
         {firstPanel}
@@ -263,10 +201,18 @@ export function ToolLayout({
             isResizing && "bg-primary/50"
           )}
           data-orientation={orientation}
-          onMouseDown={handleMouseDown}
-          onTouchStart={handleTouchStart}
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            setIsResizing(true);
+          }}
+          onPointerMove={resize}
+          onLostPointerCapture={() => setIsResizing(false)}
+          onDoubleClick={() => setSplitRatio(defaultSplitRatio)}
           role="separator"
-          aria-orientation={orientation}
+          aria-orientation={
+            orientation === "horizontal" ? "vertical" : "horizontal"
+          }
           aria-valuenow={Math.round(splitRatio * 100)}
           aria-valuemin={20}
           aria-valuemax={80}
@@ -274,6 +220,17 @@ export function ToolLayout({
           aria-label="Resize panels"
           onKeyDown={(e: React.KeyboardEvent) => {
             if (!resizable) return;
+            if (e.key === "Home" || e.key === "End" || e.key === "Enter") {
+              e.preventDefault();
+              setSplitRatio(
+                e.key === "Enter"
+                  ? defaultSplitRatio
+                  : e.key === "Home"
+                    ? 0.2
+                    : 0.8
+              );
+              return;
+            }
             const step = e.shiftKey ? 0.1 : 0.02;
             if (
               (orientation === "horizontal" &&

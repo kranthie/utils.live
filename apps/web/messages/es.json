@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "Probar ejemplo",
+      "sampleInput": "Entrada de ejemplo",
+      "exampleTitle": "Cómo funciona"
+    },
+    "view": {
+      "settings": "Ajustes del editor",
+      "size": "Tamaño del texto",
+      "wrap": "Ajustar líneas",
+      "numbers": "Números de línea",
+      "focus": "Ampliar área de trabajo",
+      "exit": "Salir de vista ampliada",
+      "find": "Buscar en el editor",
+      "paste": "Pegar",
+      "failed": "Portapapeles no disponible. Pega directamente en el editor."
+    },
     "keyboard": {
       "tabHint": "Pulsa {shortcut} para alternar entre sangrar con Tab y mover el foco.",
       "inputLabel": "Entrada del editor. {hint}"

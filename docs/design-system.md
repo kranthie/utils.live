@@ -26,6 +26,14 @@ The terminal mark and [home illustration](../apps/web/public/terminal.svg) share
 - On phones, keep the input and live result in a single reading order. Offer a full-screen editor for extended work. Keep horizontal scrolling inside code or wide data tables.
 - Provide a working example for each tool. Keep copy, download and preview actions close to the corresponding value. Provide text alternatives for visual results.
 
+## Tool workspace
+
+[Workspace](../apps/web/components/editor/workspace.tsx) keeps the options, editors and actions together. The expanded desktop view preserves both panes and their edit history. Keep the toolbar visible above the panes. The separator supports pointer capture, arrow keys, Home, End and reset with Enter or a double-click. Mobile editing keeps the original editor in place when switching to full screen.
+
+Put actions that provide input in the input header. Only read the clipboard in response to a Paste action. A late clipboard result must never replace a newer edit. Label examples as such and wait for an explicit action to load one. Reserve the filled Copy action for a real output. Show byte counts only for a matching execution. Use text and an icon for a validation verdict.
+
+The shared preferences include only text size, line numbers and wrapping. They apply to live editors. The code editor uses the pinned Monaco package and matching workers, copied to versioned public assets by the web package’s predev and prebuild scripts. Run the package scripts for development and production builds. Keep the textarea usable during loading or if a request fails. Never replace it while it has focus.
+
 ## Reviewing a change
 
 Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.

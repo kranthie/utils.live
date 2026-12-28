@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "Testar exemplo",
+      "sampleInput": "Entrada de exemplo",
+      "exampleTitle": "Como funciona"
+    },
+    "view": {
+      "settings": "Configurações do editor",
+      "size": "Tamanho do texto",
+      "wrap": "Quebrar linhas",
+      "numbers": "Números de linha",
+      "focus": "Expandir área de trabalho",
+      "exit": "Sair da área expandida",
+      "find": "Buscar no editor",
+      "paste": "Colar",
+      "failed": "Área de transferência indisponível. Cole diretamente no editor."
+    },
     "keyboard": {
       "tabHint": "Pressione {shortcut} para alternar a função de Tab entre recuar o texto e mover o foco.",
       "inputLabel": "Entrada do editor. {hint}"

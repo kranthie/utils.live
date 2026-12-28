@@ -1,25 +1,117 @@
 @reference "../app/globals.css";
 
-/* Editor Styles */
+/* The workspace owns vertical rhythm and the height of a split editor. */
+.tool-workspace {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
 
+@media (min-width: 48rem) {
+  .workspace-panels {
+    height: clamp(25rem, calc(100svh - 21rem), 52rem);
+    min-width: 0;
+  }
+  html:has(.tool-workspace[aria-modal]),
+  body:has(.tool-workspace[aria-modal]) {
+    overflow: hidden;
+  }
+  .tool-workspace[aria-modal] {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 1rem 1.25rem;
+    background: hsl(var(--background));
+  }
+  .tool-workspace[aria-modal] .workspace-panels {
+    flex: 1 0 25rem;
+    height: auto;
+    min-height: 25rem;
+  }
+  .workspace-toolbar {
+    padding-block: 0.125rem;
+  }
+}
+@media (width < 30rem) {
+  .has-format-settings > div .workspace-settings {
+    display: none;
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .editor-wrapper[aria-modal] .editor-fullscreen-actions {
+    margin-left: auto;
+  }
+  .example-prompt pre {
+    display: none;
+  }
+  .example-prompt > div {
+    padding-block: 0;
+  }
+  .example-prompt button {
+    margin-top: 0.75rem;
+  }
+}
+.example-prompt p + p {
+  margin-top: 0.25rem;
+}
 /* Monaco Editor Container - let Monaco handle its own background */
 .monaco-editor-container {
-  @apply h-full w-full min-h-[200px];
+  @apply h-full min-h-[200px] w-full;
 }
 
 /* Editor wrapper - uses card background to match Monaco */
 .editor-wrapper {
-  @apply relative flex flex-col h-full rounded-2xl border border-border bg-card overflow-hidden shadow-xs;
+  @apply border-border bg-canvas shadow-panel relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border;
 }
 
 /* Editor header - slightly lighter than editor content */
 .editor-header {
   container-type: inline-size;
-  @apply flex min-h-[54px] shrink-0 flex-wrap items-center justify-between gap-1 border-b border-border bg-muted px-2.5 py-1 md:min-h-14 md:px-4 md:py-2;
+  @apply border-border flex min-h-[54px] shrink-0 flex-wrap items-center gap-1 border-b px-2.5 py-1 md:min-h-[3.25rem] md:py-1.5 md:pr-2.5 md:pl-4;
+  background: color-mix(in srgb, hsl(var(--muted)) 60%, hsl(var(--card)));
 }
 
 .editor-header-title {
-  @apply text-[15px] font-semibold tracking-tight text-foreground md:text-base;
+  @apply text-foreground text-[15px] font-semibold tracking-tight;
+}
+
+.editor-language {
+  @apply text-muted-foreground bg-card ml-1.5 hidden max-w-24 truncate rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium;
+}
+
+@container (min-width: 32rem) {
+  .editor-language {
+    display: block;
+  }
+}
+@media (pointer: fine) {
+  .editor-header-actions > button {
+    font-size: 13px;
+    height: 2.125rem;
+  }
+  .editor-header-actions > button.w-11 {
+    width: 2.125rem;
+    padding-inline: 0;
+  }
+}
+
+@container (max-width: 26rem) {
+  .editor-paste {
+    width: 2.75rem;
+    padding-inline: 0;
+    & > span {
+      @apply sr-only;
+    }
+  }
+}
+@container (min-width: 30rem) {
+  .editor-header-actions:not(:has(.editor-fullscreen-trigger)) .editor-find {
+    display: inline-flex;
+  }
 }
 
 .editor-header-actions {
@@ -27,7 +119,7 @@
 }
 
 .editor-header-actions > button:not(.editor-copy-output) {
-  @apply text-muted-foreground border-transparent bg-transparent hover:bg-card hover:text-foreground;
+  @apply text-muted-foreground hover:bg-card hover:text-foreground border-transparent bg-transparent;
 }
 
 /* Keep the copy icon and its accessible name on very narrow panes. */
@@ -57,35 +149,49 @@
 
 /* Editor content area - transparent to let Monaco show through */
 .editor-content {
-  @apply flex-1 min-h-0 overflow-hidden;
+  @apply min-h-0 flex-1 overflow-hidden;
 }
 
 /* Panel resize handle */
 .panel-resize-handle {
-  @apply relative flex items-center justify-center;
-  @apply bg-transparent text-muted-foreground hover:bg-accent transition-colors rounded-full;
+  @apply relative flex touch-none items-center justify-center;
+  & > svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.4rem;
+  }
+  &[data-orientation="vertical"]::before {
+    inset: -0.4rem 0;
+  }
+  @apply text-muted-foreground hover:bg-accent rounded-full bg-transparent transition-colors;
 }
 
-.panel-resize-handle[data-orientation='horizontal'] {
+.panel-resize-handle[data-orientation="horizontal"] {
   @apply w-2 cursor-col-resize;
 }
 
-.panel-resize-handle[data-orientation='vertical'] {
+.panel-resize-handle[data-orientation="vertical"] {
   @apply h-2 cursor-row-resize;
 }
 
 .panel-resize-handle::after {
-  content: '';
-  @apply absolute bg-border rounded-full opacity-0;
+  content: "";
+  @apply bg-border absolute rounded-full opacity-0;
   transition: opacity 0.2s;
 }
 
-.panel-resize-handle[data-orientation='horizontal']::after {
-  @apply w-0.5 h-8;
+.panel-resize-handle[data-orientation="horizontal"]::after {
+  @apply h-8 w-0.5;
 }
 
-.panel-resize-handle[data-orientation='vertical']::after {
-  @apply w-8 h-0.5;
+.panel-resize-handle[data-orientation="vertical"]::after {
+  @apply h-0.5 w-8;
 }
 
 .panel-resize-handle:hover::after,
@@ -95,9 +201,9 @@
 
 /* Textarea fallback styling */
 .editor-textarea {
-  @apply w-full h-full min-h-[200px] p-4 font-mono text-sm;
-  @apply bg-background text-foreground border-0 resize-none;
-  @apply focus:outline-hidden focus:ring-0;
+  @apply h-full min-h-[200px] w-full p-4 font-mono text-sm;
+  @apply bg-background text-foreground resize-none border-0;
+  @apply focus:ring-0 focus:outline-hidden;
 }
 
 .editor-textarea::placeholder {
@@ -106,25 +212,16 @@
 
 /* Output panel status indicators */
 .output-status {
-  @apply flex items-center gap-1.5 text-xs text-muted-foreground;
+  @apply text-muted-foreground flex items-center gap-1.5 text-xs;
 }
 
 .output-status-success {
-  @apply text-green-800;
-}
-
-.dark .output-status-success {
-  @apply text-green-300;
+  @apply text-success;
 }
 
 .output-status-error,
 .editor-error {
-  @apply text-red-700;
-}
-
-.dark .output-status-error,
-.dark .editor-error {
-  @apply text-red-300;
+  @apply text-destructive;
 }
 
 .output-status-loading {
@@ -133,23 +230,27 @@
 
 /* Empty state in panels */
 .panel-empty-state {
-  @apply flex flex-col items-center justify-center h-full text-center p-8;
+  @apply flex h-full flex-col items-center justify-center p-8 text-center;
 }
 
 .panel-empty-state-icon {
-  @apply h-12 w-12 text-muted-foreground/30 mb-4;
+  @apply text-muted-foreground/30 mb-4 h-12 w-12;
 }
 
 .panel-empty-state-text {
-  @apply text-sm text-muted-foreground;
+  @apply text-muted-foreground text-sm;
 }
 
 .editor-wrapper:has(.editor-content :focus) {
   @apply border-brand/60;
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.085);
 }
 
 @media (pointer: fine) {
-  .editor-wrapper:has(.monaco-editor-container:focus-within .editor-keyboard-hint) .editor-metrics {
+  .editor-wrapper:has(
+      .monaco-editor-container:focus-within .editor-keyboard-hint
+    )
+    .editor-metrics {
     display: none;
   }
 }
@@ -183,17 +284,28 @@
   .editor-header-actions:has(.editor-fullscreen-trigger) .editor-upload-action {
     width: 2.75rem;
     padding-inline: 0;
-    .editor-action-icon { display: block; }
-    > span { @apply sr-only; }
+    .editor-action-icon {
+      display: block;
+    }
+    > span {
+      @apply sr-only;
+    }
   }
 }
 
 @container (width < 18rem) {
-  .editor-header-actions:has(.editor-fullscreen-trigger):has(.editor-clear-input) .editor-compact-action {
+  .editor-header-actions:has(.editor-fullscreen-trigger):has(
+      .editor-clear-input
+    )
+    .editor-compact-action {
     width: 2.75rem;
     padding-inline: 0;
-    .editor-action-icon { display: block; }
-    > span { @apply sr-only; }
+    .editor-action-icon {
+      display: block;
+    }
+    > span {
+      @apply sr-only;
+    }
   }
 }
 
@@ -213,7 +325,8 @@ body:has(.editor-wrapper[aria-modal="true"]) {
   z-index: 100;
   border: none;
   border-radius: 0;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .editor-wrapper[aria-modal="true"] .editor-content {
@@ -221,10 +334,20 @@ body:has(.editor-wrapper[aria-modal="true"]) {
   height: auto;
 }
 
-.editor-wrapper[aria-modal="true"] .editor-header-actions > :not(.editor-fullscreen-actions) {
+.editor-wrapper[aria-modal="true"]
+  .editor-header-actions
+  > :not(.editor-fullscreen-actions) {
   display: none;
 }
 
+.editor-wrapper[aria-modal="true"] .editor-language {
+  display: none;
+}
+@media (max-width: 23.5rem) {
+  .editor-wrapper[aria-modal="true"] .editor-header-title {
+    @apply sr-only;
+  }
+}
 .editor-wrapper[aria-modal="true"] .editor-header-title {
   @apply truncate;
 }

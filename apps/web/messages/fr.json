@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "Essayer l’exemple",
+      "sampleInput": "Exemple d’entrée",
+      "exampleTitle": "Fonctionnement"
+    },
+    "view": {
+      "settings": "Réglages de l’éditeur",
+      "size": "Taille du texte",
+      "wrap": "Retour à la ligne",
+      "numbers": "Numéros de ligne",
+      "focus": "Agrandir l’espace de travail",
+      "exit": "Quitter la vue agrandie",
+      "find": "Rechercher dans l’éditeur",
+      "paste": "Coller",
+      "failed": "Presse-papiers indisponible. Collez directement dans l’éditeur."
+    },
     "keyboard": {
       "tabHint": "Appuyez sur {shortcut} pour utiliser Tab pour indenter ou déplacer le focus.",
       "inputLabel": "Saisie dans l’éditeur. {hint}"

@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "试用示例",
+      "sampleInput": "输入示例",
+      "exampleTitle": "使用方法"
+    },
+    "view": {
+      "settings": "编辑器设置",
+      "size": "字号",
+      "wrap": "自动换行",
+      "numbers": "行号",
+      "focus": "展开工作区",
+      "exit": "退出展开视图",
+      "find": "在编辑器中查找",
+      "paste": "粘贴",
+      "failed": "无法访问剪贴板。请直接粘贴到编辑器中。"
+    },
     "keyboard": {
       "tabHint": "按 {shortcut} 可在缩进和移动焦点之间切换 Tab 键的功能。",
       "inputLabel": "编辑器输入。{hint}"

@@ -504,6 +504,22 @@
     }
   },
   "editor": {
+    "start": {
+      "tryExample": "Beispiel ausprobieren",
+      "sampleInput": "Beispieleingabe",
+      "exampleTitle": "So funktioniert es"
+    },
+    "view": {
+      "settings": "Editoreinstellungen",
+      "size": "Schriftgröße",
+      "wrap": "Zeilenumbruch",
+      "numbers": "Zeilennummern",
+      "focus": "Arbeitsbereich vergrößern",
+      "exit": "Vergrößerung beenden",
+      "find": "Im Editor suchen",
+      "paste": "Einfügen",
+      "failed": "Zwischenablage nicht verfügbar. Direkt im Editor einfügen."
+    },
     "keyboard": {
       "tabHint": "Mit {shortcut} wechseln Sie zwischen Einrücken und Fokuswechsel mit der Tabulatortaste.",
       "inputLabel": "Editoreingabe. {hint}"

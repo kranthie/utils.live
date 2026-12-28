@@ -175,7 +175,7 @@ export function GeneratorToolLayout({
 
   return (
     <>
-      <div className="md:h-[calc(100vh-380px)] md:max-h-[700px] md:min-h-[400px]">
+      <div className="workspace-panels">
         <ToolLayout
           tool={{
             id: tool.id,

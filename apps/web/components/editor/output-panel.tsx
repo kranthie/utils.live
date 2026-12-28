@@ -5,6 +5,7 @@ import { Suspense, useMemo, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { CheckCircle, XCircle, Clock, FileCode } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { EditorLanguage } from "./editor-language";
 import { EditorMetrics } from "./editor-metrics";
 import { EditorFallback } from "./editor-fallback";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -169,6 +170,7 @@ interface ImageOutput {
 }
 
 interface OutputPanelProps {
+  empty?: ReactNode;
   /** Switching presentation keeps the original report available for copy and download. */
   viewSwitcher?: ReactNode;
   interactiveView?: ReactNode;
@@ -221,6 +223,7 @@ interface OutputPanelProps {
 }
 
 export function OutputPanel({
+  empty,
   viewSwitcher,
   interactiveView,
   result,
@@ -238,7 +241,8 @@ export function OutputPanel({
   const t = useTranslations("editor.output");
   // Get string representation for copy/download
   const outputValue = useMemo(() => {
-    if (!result?.success || !result.data) return "";
+    if (!result?.success || result.data == null || result.data === "")
+      return "";
     if (typeof result.data === "string") return result.data;
     if (rendererType === "diff") {
       const report = (result.data as DiffOutput).report;
@@ -256,7 +260,8 @@ export function OutputPanel({
 
   // Check if output is copyable/downloadable based on renderer type
   const canCopyDownload = useMemo(() => {
-    if (!result?.success || !result.data) return false;
+    if (!result?.success || result.data == null || result.data === "")
+      return false;
     // Images have their own download mechanism
     if (hasImage) return false;
     return true;
@@ -352,6 +357,7 @@ export function OutputPanel({
 
     // No result yet
     if (!result) {
+      if (empty) return empty;
       return (
         <EmptyState
           icon={<FileCode className="text-muted-foreground size-7" />}
@@ -382,7 +388,7 @@ export function OutputPanel({
     }
 
     // No data
-    if (!result.data) {
+    if (result.data == null || result.data === "") {
       return (
         <EmptyState
           icon={<FileCode className="text-muted-foreground size-7" />}
@@ -549,6 +555,11 @@ export function OutputPanel({
       <div className="editor-header">
         <div className="flex flex-wrap items-center gap-2">
           <span className="editor-header-title">{t("title")}</span>
+          {!result && !isLoading && (
+            <EditorLanguage
+              language={rendererType === "code" ? language : rendererType}
+            />
+          )}
           {renderStatus()}
         </div>
         <div className="editor-header-actions">

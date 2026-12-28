@@ -63,7 +63,7 @@ export function FormatControls({
     count === 0 ? t("minify") : t("spaces", { count });
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1 min-[375px]:gap-2 sm:gap-4">
-      <div className="bg-card hover:border-brand/50 focus-within:ring-ring relative flex h-11 min-w-[5.625rem] items-center justify-between gap-1 rounded-xl border px-1.5 text-[13px] font-medium focus-within:ring-2 min-[375px]:px-2 md:h-10 md:px-3">
+      <div className="bg-card hover:border-brand/50 focus-within:ring-ring relative flex h-11 min-w-[5.625rem] items-center justify-between gap-1 rounded-lg border px-1.5 text-[13px] font-medium focus-within:ring-2 min-[375px]:px-2 md:h-10 md:px-3">
         <span aria-hidden="true">{label(selected)}</span>
         <select
           aria-label={t("indent")}
