@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback, useId } from "react";
+import { useState, useMemo, useCallback, useId, useRef } from "react";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -111,6 +111,7 @@ export function SearchableSelect<T = string>({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const generatedId = useId();
+  const list = useRef<HTMLDivElement>(null);
 
   const inputId = name ?? generatedId;
   const descriptionId = `${inputId}-description`;
@@ -167,13 +168,20 @@ export function SearchableSelect<T = string>({
           {required && <span className="text-destructive ml-1">*</span>}
         </label>
       )}
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setQuery("");
+        }}
+      >
         <PopoverTrigger asChild>
           <Button
             id={inputId}
             variant="outline"
             role="combobox"
             aria-expanded={open}
+            aria-required={required || undefined}
             aria-invalid={!!error}
             aria-describedby={describedBy}
             disabled={disabled}
@@ -199,11 +207,21 @@ export function SearchableSelect<T = string>({
         </PopoverTrigger>
         <PopoverContent
           className="w-[var(--radix-popover-trigger-width)] max-w-[var(--radix-popover-content-available-width)] p-0"
+          inert={!open}
+          aria-label={label ?? displayPlaceholder}
+          onOpenAutoFocus={(event) => {
+            // With no search field, cmdk has no tabbable child to receive arrow keys.
+            if (searchable || !list.current) return;
+            event.preventDefault();
+            list.current.focus({ preventScroll: true });
+          }}
           collisionPadding={8}
           align="start"
         >
           <Command
             shouldFilter={false}
+            defaultValue={selectedOption ? String(selectedOption.value) : ""}
+            label={t("searchPlaceholder") + " " + (label ?? displayPlaceholder)}
             className="max-h-[calc(var(--radix-popover-content-available-height)-2px)]"
           >
             {searchable && (
@@ -213,13 +231,18 @@ export function SearchableSelect<T = string>({
                 onValueChange={setQuery}
               />
             )}
-            <CommandList>
+            <CommandList
+              ref={list}
+              label={label ?? displayPlaceholder}
+              className="focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+            >
               <CommandEmpty>{t("noOptionsFound")}</CommandEmpty>
               <CommandGroup>
                 {filteredOptions.map((option) => (
                   <CommandItem
                     key={String(option.value)}
                     value={String(option.value)}
+                    className="pointer-fine:min-h-9"
                     disabled={option.disabled}
                     onSelect={() => handleSelect(option.value)}
                   >

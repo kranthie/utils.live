@@ -68,7 +68,10 @@ import {
   GeneratorToolLayout,
   getToolVariant,
 } from "./layouts";
-import { SearchableSelect } from "@/components/forms/searchable-select";
+import {
+  CompactOption,
+  compactOption,
+} from "@/components/tools/compact-option";
 import type { FormattedSchema } from "./layouts";
 import {
   getSampleData,
@@ -286,7 +289,7 @@ function ToolPageBody({
         }
         setGeneratorInputValues(values);
         setPendingGeneratorExample((prev) => ({ values, seq: prev.seq + 1 }));
-        toast.success(t("exampleLoaded"));
+        toast.success(t("exampleLoaded"), { duration: 2000 });
         return;
       }
 
@@ -296,7 +299,7 @@ function ToolPageBody({
         variant === "diff" || structuredInput
       );
       setExampleInput((prev) => ({ value: inputStr, seq: prev.seq + 1 }));
-      toast.success(t("exampleLoaded"));
+      toast.success(t("exampleLoaded"), { duration: 2000 });
     },
     [onRegexOptionsChange, variant, inputSchema, structuredInput, t]
   );
@@ -466,14 +469,7 @@ function ToolPageBody({
       (!isMobile || needsEntry));
   const prime = tool.id === "math/prime-factorization";
   const regex = tool.id === "regex/regex-tester";
-  const unit =
-    (tool.id === "datetime/epoch-converter" ||
-      tool.id === "datetime/unix-timestamp") &&
-    optionsCount === 1
-      ? optionsSchemaFormatted.properties.inputUnit?.enum
-      : undefined;
   const showOptions =
-    !unit &&
     hasOptions &&
     variant !== "generator" &&
     tool.id !== "json/path-query" &&
@@ -483,7 +479,10 @@ function ToolPageBody({
     ? getFormatSettings(optionsSchemaFormatted.properties)
     : null;
 
-  // Determine mobile tab labels
+  const compact = showOptions ? compactOption(fields) : undefined;
+  const panel = showOptions && !formatSettings && !compact;
+
+  // Determine mobile panel labels
   const { inputLabel, outputLabel } = useMemo(() => {
     if (variant === "generator") {
       return { inputLabel: t("configureLabel"), outputLabel: t("outputLabel") };
@@ -579,7 +578,8 @@ function ToolPageBody({
             <div
               className={cn(
                 "workspace-toolbar flex flex-wrap items-center gap-1.5 sm:gap-3",
-                formatSettings && "has-format-settings"
+                formatSettings && "has-format-settings",
+                compact && "has-compact-option"
               )}
             >
               {regex && (
@@ -592,21 +592,14 @@ function ToolPageBody({
                   />
                 </div>
               )}
-              {unit && (
-                <SearchableSelect
-                  name="inputUnit"
-                  label="Input Unit"
-                  options={unit.map((item) => ({
-                    label: item === "auto" ? "Auto-detect unit" : String(item),
-                    value: item,
-                  }))}
-                  searchable={false}
-                  value={options.inputUnit ?? "auto"}
+              {compact && (
+                <CompactOption
+                  option={compact}
+                  values={options}
                   disabled={!ready}
-                  onChange={(inputUnit) =>
-                    handleOptionsChange({ ...options, inputUnit })
-                  }
-                  className="flex min-w-0 items-center gap-2 space-y-0 [&>button]:w-[10rem] [&>label]:text-[13px] [&>label]:max-[414px]:sr-only"
+                  onChange={handleOptionsChange}
+                  modified={modified}
+                  onReset={handleResetOptions}
                 />
               )}
               {formatSettings && (
@@ -624,7 +617,7 @@ function ToolPageBody({
                   type="button"
                   variant="outline"
                   disabled={!ready}
-                  className="h-11 gap-1.5 px-3 md:h-10"
+                  className="paired-sample h-11 gap-1.5 px-3 md:h-10"
                   aria-label={entry("loadSampleAriaLabel")}
                   title={examples[0].title}
                   onClick={() => requestExample(examples[0]!, false)}
@@ -633,7 +626,7 @@ function ToolPageBody({
                   {entry("sampleButton")}
                 </Button>
               )}
-              {showOptions && !formatSettings && (
+              {panel && (
                 <CollapsibleTrigger asChild>
                   <button
                     type="button"
@@ -711,7 +704,7 @@ function ToolPageBody({
                   >
                     <span
                       className={
-                        unit
+                        compact
                           ? "max-[410px]:sr-only"
                           : formatSettings
                             ? "max-[359px]:sr-only"
@@ -738,7 +731,7 @@ function ToolPageBody({
                       size="sm"
                       className={cn(
                         "text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9",
-                        (formatSettings || unit) && "max-[480px]:hidden"
+                        (formatSettings || compact) && "max-[480px]:hidden"
                       )}
                       aria-label={t("keyboardShortcutsAriaLabel")}
                       title={t("keyboardShortcuts")}
@@ -772,7 +765,7 @@ function ToolPageBody({
                 </Popover>
               </div>
             </div>
-            {showOptions && !formatSettings && (
+            {panel && (
               <CollapsibleContent>
                 <div className="surface mt-2 p-4">
                   <ToolOptions

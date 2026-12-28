@@ -403,6 +403,7 @@
       "convertRows": "將篩選後的列轉換為 JSON",
       "options": "選項",
       "optionsCount": "({count})",
+      "detectUnit": "自動偵測單位",
       "optionsChanged": "已修改",
       "liveOutput": "即時輸出",
       "viewResult": "查看結果",

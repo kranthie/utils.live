@@ -403,6 +403,7 @@
       "convertRows": "필터링한 행을 JSON으로 변환",
       "options": "옵션",
       "optionsCount": "({count})",
+      "detectUnit": "단위 자동 감지",
       "optionsChanged": "변경됨",
       "liveOutput": "실시간 출력",
       "viewResult": "결과 보기",

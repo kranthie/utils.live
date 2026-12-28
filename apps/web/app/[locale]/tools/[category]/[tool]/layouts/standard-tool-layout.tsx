@@ -581,7 +581,11 @@ export function StandardToolLayout({
       )}
       <div
         className={
-          timeKind ? "workspace-panels time-panels" : "workspace-panels"
+          timeKind
+            ? "workspace-panels time-panels"
+            : regex
+              ? "workspace-panels regex-panels"
+              : "workspace-panels"
         }
       >
         <ToolLayout
@@ -597,6 +601,7 @@ export function StandardToolLayout({
           isGenerator={form}
           isImage={ui.outputRenderer === "image"}
           interactiveOutput={
+            ui.outputRenderer === "diagram" ||
             picture ||
             color ||
             tool.id === "csv/viewer" ||

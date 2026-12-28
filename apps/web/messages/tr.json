@@ -403,6 +403,7 @@
       "convertRows": "Filtrelenen satırları JSON’a dönüştür",
       "options": "Seçenekler",
       "optionsCount": "({count})",
+      "detectUnit": "Birimi algıla",
       "optionsChanged": "Değiştirildi",
       "liveOutput": "Canlı çıkış",
       "viewResult": "Sonucu görüntüle",

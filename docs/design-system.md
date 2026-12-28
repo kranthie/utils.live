@@ -40,13 +40,17 @@ Use [CodeSnippet](../apps/web/components/shared/code-snippet.tsx) for read-only 
 
 Use the example’s declared input and options for a reproducible run. Keep saved preferences intact. Ask before replacing existing work, including a single side of an unfinished comparison. Link from the tool header to examples and documentation. Describe file limits and option semantics using the registry.
 
+Keep match positions and capture groups next to the matching text. Give short examples enough space to show the captured values without scrolling. For long matches, let the text and the capture list scroll independently. Keep the original text report available.
+
 Give guide sections meaningful level-two headings. The [outline](../apps/web/lib/blog/outline.ts) builds section links from those headings and skips fenced code. List matching tools in the guide’s metadata so their pages link back. Check code colors and the contents menu on a narrow screen.
 
 ## Form controls and builders
 
 A single free-form document belongs in an editor. For multi-field inputs, use the [form panel](../apps/web/components/tools/generator-options-panel.tsx) and let people switch to JSON for the complete document, including upload. Both views share one draft. Keep invalid JSON in the editor and require an explicit edit to fix it. Never save a user's raw input or pasted credentials as preferences.
 
-Use the [field renderer](../apps/web/components/tools/schema-field-renderer.tsx) for all schema controls. Pair related fields when the pane has room, label numeric ranges and offer a precise value alongside the slider. An asterisk indicates a value that needs attention. Leave controls with usable defaults unmarked. Use the registry's actual enum values. Mask passwords and keys by default. The full JSON source and generated commands can contain sensitive values.
+Put a single switch or choice with a usable default in the [workspace toolbar](../apps/web/components/tools/compact-option.tsx). Keep the label and current choice visible, including on a phone. On open, focus the search field or the options list. Support arrow keys, Enter and Escape. Keep the description available to assistive technology and in the documentation. Offer reset and undo after a change.
+
+Use the [field renderer](../apps/web/components/tools/schema-field-renderer.tsx) for schema forms. Pair related fields when the pane has room, label numeric ranges and offer a precise value alongside the slider. An asterisk indicates a value that needs attention. Leave controls with usable defaults unmarked. Use the registry's actual enum values. Mask passwords and keys by default. The full JSON source and generated commands can contain sensitive values.
 
 Use editable rows for lists, with a separate JSON action for bulk changes and unusual shapes. Keep the previous value until the draft is accepted. Limit how many controls a single pasted structure can mount. Keep the output below configuration on phones and remove stale results as soon as someone edits a value.
 
@@ -54,13 +58,13 @@ Use editable rows for lists, with a separate JSON action for bulk changes and un
 
 Use the tool’s actual source language and the result’s own format. Define format-specific exceptions in [workspace formats](../apps/web/lib/tools/workspace-formats.ts) at export time. Use the same artifact for preview, Source, Copy and Download. A validation report can be JSON for an XML input. Show a generated file directly even when the engine returns it alongside counts and diagnostics.
 
-Offer [OutputView](../apps/web/components/editor/output-view.tsx) for preview and source or two useful representations. Keep the user’s choice through edits. Expanding a result should keep the editor mounted and support Escape and Back. Never mix user markup with the host document. Keep generated HTML in the sandbox, fit single SVGs in the preview and use the appropriate extension on export. Give source and rendered diagram exports distinct names.
+Offer [OutputView](../apps/web/components/editor/output-view.tsx) for preview and source or two useful representations. Keep the user’s choice through edits. Expanding a result should keep the editor mounted and support Escape and Back. Never mix user markup with the host document. Keep generated HTML in the sandbox, fit single SVGs in the preview and use the appropriate extension on export. Give source and rendered diagram exports distinct names. Fit the whole diagram to the pane on first render and resize. Use the [preview controls](../apps/web/components/renderers/preview-zoom.tsx) to zoom images and diagrams. Make scrollable previews keyboard focusable.
 
 The live editor registers [supplementary grammars](../apps/web/components/editor/format-tokens.ts) only when Monaco lacks them. Syntax coloring must never transform input, decide validity or change the bytes the user downloads.
 
 ## Reviewing a change
 
-Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.
+Check narrow phones at 320px, larger phones, tablets and a wide desktop. Check both themes, manual theme overrides, keyboard navigation, reduced motion and visible focus. Aim for at least 4.5:1 text contrast and 44px touch targets. Keep the notification close target inside the banner. Use synthetic inputs for screenshots. Check empty, waiting, valid, error and recovery states.
 
 Run the relevant tests in [e2e](../apps/web/e2e), then build the static export and run `python3 scripts/check-export.py` from `apps/web`. Keep the export size limits intact. Verify the deployed preview and production release against their respective commit IDs.
 
