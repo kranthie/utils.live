@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cssValue, gradientDirection, gradientStops } from "./design-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -30,35 +31,24 @@ type Output = z.infer<typeof outputSchema>;
 function execute(input: Input): Output {
   const { type, direction, colors, repeating } = input;
 
-  const colorStops = colors
-    .split(",")
-    .map((c) => c.trim())
-    .filter(Boolean);
-  if (colorStops.length < 2) {
-    throw new Error("At least 2 color stops are required");
-  }
-
+  if (colors.length > 4096)
+    throw new Error("Use up to 4096 characters for color stops.");
+  const stops = gradientStops(colors);
+  if (stops.length < 2) throw new Error("At least 2 color stops are required");
+  const fallback = cssValue(stops[0]!.color, "color");
   const prefix = repeating ? "repeating-" : "";
-  let gradient: string;
-
-  switch (type) {
-    case "linear":
-      gradient = `${prefix}linear-gradient(${direction}, ${colorStops.join(", ")})`;
-      break;
-    case "radial":
-      gradient = `${prefix}radial-gradient(${direction}, ${colorStops.join(", ")})`;
-      break;
-    case "conic":
-      gradient = `${prefix}conic-gradient(from ${direction}, ${colorStops.join(", ")})`;
-      break;
-  }
+  const start = gradientDirection(type, direction);
+  const gradient = cssValue(
+    `${prefix}${type}-gradient(${start}, ${colors.trim()})`,
+    "background-image"
+  );
 
   const lines = [
     `/* Gradient */`,
     `.gradient {`,
-    `  background: ${colorStops[0]};  /* Fallback */`,
+    `  background: ${fallback};  /* Fallback */`,
+    ...(type === "conic" ? [] : [`  background: -webkit-${gradient};`]),
     `  background: ${gradient};`,
-    `  background: -webkit-${gradient};`,
     `}`,
   ];
 
@@ -94,7 +84,7 @@ export const cssGradientGenerator = defineTool({
           repeating: false,
         },
         output:
-          '{"output":"/* Gradient */\\n.gradient {\\n  background: #ff6b6b;  /* Fallback */\\n  background: linear-gradient(to right, #ff6b6b, #feca57, #48dbfb);\\n  background: -webkit-linear-gradient(to right, #ff6b6b, #feca57, #48dbfb);\\n}"}',
+          '{"output":"/* Gradient */\\n.gradient {\\n  background: #ff6b6b;  /* Fallback */\\n  background: -webkit-linear-gradient(to right, #ff6b6b, #feca57, #48dbfb);\\n  background: linear-gradient(to right, #ff6b6b, #feca57, #48dbfb);\\n}"}',
       },
     ],
     ui: {

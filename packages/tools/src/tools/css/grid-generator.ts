@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cssValue } from "./design-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -37,6 +38,8 @@ const inputSchema = z.object({
 });
 
 const outputSchema = z.object({
+  css: z.string().describe("Standalone stylesheet"),
+  html: z.string().describe("Example markup"),
   output: z.string().describe("CSS and HTML for grid layout"),
 });
 
@@ -83,6 +86,8 @@ function execute(input: Input): Output {
       break;
   }
 
+  gridTemplateColumns = cssValue(gridTemplateColumns, "grid-template-columns");
+  gridTemplateRows = cssValue(gridTemplateRows, "grid-template-rows");
   const cssLines = [
     `/* Grid Container */`,
     `.grid-container {`,
@@ -98,7 +103,7 @@ function execute(input: Input): Output {
     `/* Grid Items */`,
     `.grid-item {`,
     `  padding: 16px;`,
-    `  background-color: #4a90d9;`,
+    `  background-color: #0f766e;`,
     `  color: white;`,
     `  border-radius: 4px;`,
     `  text-align: center;`,
@@ -113,7 +118,11 @@ function execute(input: Input): Output {
   }
   htmlLines.push(`</div>`);
 
-  return { output: [...cssLines, ...htmlLines].join("\n") };
+  return {
+    output: [...cssLines, ...htmlLines].join("\n"),
+    css: cssLines.join("\n"),
+    html: htmlLines.slice(2).join("\n"),
+  };
 }
 
 export const cssGridGenerator = defineTool({
@@ -152,7 +161,7 @@ export const cssGridGenerator = defineTool({
           justifyItems: "stretch",
         },
         output:
-          '{"output":"/* Grid Container */\\n.grid-container {\\n  display: grid;\\n  grid-template-columns: repeat(3, 1fr);\\n  grid-template-rows: repeat(2, auto);\\n  column-gap: 16px;\\n  row-gap: 16px;\\n  align-items: stretch;\\n  justify-items: stretch;\\n}\\n\\n/* Grid Items */\\n.grid-item {\\n  padding: 16px;\\n  background-color: #4a90d9;\\n  color: white;\\n  border-radius: 4px;\\n  text-align: center;\\n}\\n\\n<!-- HTML -->\\n<div class=\\"grid-container\\">\\n  <div class=\\"grid-item\\">Item 1</div>\\n  <div class=\\"grid-item\\">Item 2</div>\\n  <div class=\\"grid-item\\">Item 3</div>\\n  <div class=\\"grid-item\\">Item 4</div>\\n  <div class=\\"grid-item\\">Item 5</div>\\n  <div class=\\"grid-item\\">Item 6</div>\\n</div>"}',
+          '{"output":"/* Grid Container */\\n.grid-container {\\n  display: grid;\\n  grid-template-columns: repeat(3, 1fr);\\n  grid-template-rows: repeat(2, auto);\\n  column-gap: 16px;\\n  row-gap: 16px;\\n  align-items: stretch;\\n  justify-items: stretch;\\n}\\n\\n/* Grid Items */\\n.grid-item {\\n  padding: 16px;\\n  background-color: #0f766e;\\n  color: white;\\n  border-radius: 4px;\\n  text-align: center;\\n}"}',
       },
     ],
     ui: {

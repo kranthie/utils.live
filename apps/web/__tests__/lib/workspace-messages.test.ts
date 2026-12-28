@@ -14,6 +14,7 @@ const cases: [string, readonly string[]][] = [
   ["regex/regex-tester", ["regexSuite", "regexWorkspace"]],
   ["api/curl-converter", ["curl"]],
   ["math/prime-factorization", ["primeWorkspace"]],
+  ["css/gradient-generator", ["cssDemo"]],
   ["json/formatter", []],
 ];
 

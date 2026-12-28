@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "Genişlik",
+      "fit": "Sığdır",
+      "dark": "Koyu zemin",
+      "preview": "CSS önizleme",
+      "hint": "Yukarıdan CSS’yi kopyalayın veya tam sayfa için HTML’yi açın.",
+      "markup": "İşaretlemeyi kopyala",
+      "stop": "Durak {number}",
+      "add": "Durak ekle",
+      "remove": "{number}. durağı kaldır",
+      "link": "Köşeleri bağla",
+      "angle": "Açı",
+      "apply": "Geçişi uygula",
+      "color": "{number}. rengi seç"
+    },
     "lookup": {
       "count": "{total} içinde {count}",
       "empty": "Bu listede eşleşme yok",

@@ -143,6 +143,21 @@
     }
   },
   "tools": {
+    "cssDemo": {
+      "width": "너비",
+      "fit": "맞춤",
+      "dark": "어두운 배경",
+      "preview": "CSS 미리보기",
+      "hint": "위에서 CSS를 복사하거나 HTML 탭에서 전체 페이지를 여세요.",
+      "markup": "마크업 복사",
+      "stop": "색상점 {number}",
+      "add": "색상점 추가",
+      "remove": "색상점 {number} 삭제",
+      "link": "모서리 연결",
+      "angle": "각도",
+      "apply": "그라데이션 적용",
+      "color": "색상 {number} 선택"
+    },
     "lookup": {
       "count": "{total}개 중 {count}개",
       "empty": "이 목록에 일치하는 항목이 없습니다",

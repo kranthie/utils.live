@@ -151,3 +151,9 @@ Explain errors in one place, with a copyable message. When the parser returns a 
 Use [ReferenceSearch](../apps/web/components/tools/reference-search.tsx) and [ReferenceList](../apps/web/components/tools/reference-list.tsx) for a small built-in catalog. Start with results visible. Filter in the browser as the user types, keep exact matches first, and display how many items are in the current category. Keep the search out of saved preferences. Say when a search has no matches and provide a reset.
 
 Give each short field a copy action with its label and subject. Keep a symbol and its code points side by side. Preserve joiners, variation selectors and nonbreaking spaces on copy. Use the filtered records to generate both the text report and the JSON array. A page of cards limits what is rendered, while Copy and Download act on all matches.
+
+## CSS workspaces
+
+Grid, Flexbox, gradients, corners and shadows show the result as the controls change. Keep native numeric inputs next to sliders. A picker edits one color without discarding stop positions or the remaining gradient. A change to the type should always give a valid starting direction. Avoid saving CSS text in site preferences.
+
+Use the same generated document for the sandboxed frame and the HTML tab. Keep the CSS download free of markup. Offer the bare element markup as a separate copy action. Verify changes to the preview width and the canvas color leave the source alone. Render only fixed example markup, validate each CSS value and keep scripts and network requests disabled in the example.

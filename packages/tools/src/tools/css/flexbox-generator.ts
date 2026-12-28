@@ -37,6 +37,8 @@ const inputSchema = z.object({
 });
 
 const outputSchema = z.object({
+  css: z.string().describe("Standalone stylesheet"),
+  html: z.string().describe("Example markup"),
   output: z.string().describe("CSS and HTML for flexbox layout"),
 });
 
@@ -66,7 +68,7 @@ function execute(input: Input): Output {
   cssLines.push(`/* Flex Items */`);
   cssLines.push(`.flex-item {`);
   cssLines.push(`  padding: 16px 24px;`);
-  cssLines.push(`  background-color: #4a90d9;`);
+  cssLines.push(`  background-color: #0f766e;`);
   cssLines.push(`  color: white;`);
   cssLines.push(`  border-radius: 4px;`);
   cssLines.push(`  text-align: center;`);
@@ -79,7 +81,11 @@ function execute(input: Input): Output {
   }
   htmlLines.push(`</div>`);
 
-  return { output: [...cssLines, ...htmlLines].join("\n") };
+  return {
+    output: [...cssLines, ...htmlLines].join("\n"),
+    css: cssLines.join("\n"),
+    html: htmlLines.slice(2).join("\n"),
+  };
 }
 
 export const cssFlexboxGenerator = defineTool({
@@ -113,7 +119,7 @@ export const cssFlexboxGenerator = defineTool({
           itemCount: 3,
         },
         output:
-          '{"output":"/* Flexbox Container */\\n.flex-container {\\n  display: flex;\\n  flex-direction: row;\\n  justify-content: center;\\n  align-items: center;\\n  flex-wrap: wrap;\\n  gap: 16px;\\n}\\n\\n/* Flex Items */\\n.flex-item {\\n  padding: 16px 24px;\\n  background-color: #4a90d9;\\n  color: white;\\n  border-radius: 4px;\\n  text-align: center;\\n}\\n\\n<!-- HTML -->\\n<div class=\\"flex-container\\">\\n  <div class=\\"flex-item\\">Item 1</div>\\n  <div class=\\"flex-item\\">Item 2</div>\\n  <div class=\\"flex-item\\">Item 3</div>\\n</div>"}',
+          '{"output":"/* Flexbox Container */\\n.flex-container {\\n  display: flex;\\n  flex-direction: row;\\n  justify-content: center;\\n  align-items: center;\\n  flex-wrap: wrap;\\n  gap: 16px;\\n}\\n\\n/* Flex Items */\\n.flex-item {\\n  padding: 16px 24px;\\n  background-color: #0f766e;\\n  color: white;\\n  border-radius: 4px;\\n  text-align: center;\\n}"}',
       },
     ],
     ui: {
