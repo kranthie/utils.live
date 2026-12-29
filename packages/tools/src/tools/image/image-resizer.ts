@@ -86,6 +86,7 @@ export const imageResizer = defineTool({
         description: "Resize the 96 × 64 test card to 48 × 32.",
         input: samplePng,
         options: { width: 48, height: 32, maintainAspectRatio: true },
+        outputKind: "image",
         output: "A 48 × 32 PNG of the test card.",
       },
     ],

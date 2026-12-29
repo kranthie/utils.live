@@ -74,6 +74,7 @@ export const circleCrop = defineTool({
         title: "Profile Avatar",
         description: "Crop a photo into a circular shape for a profile avatar",
         input: samplePng,
+        outputKind: "image",
         output: "A PNG with a circular crop and transparent corners.",
       },
     ],

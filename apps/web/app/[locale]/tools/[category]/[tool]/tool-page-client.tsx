@@ -1025,6 +1025,7 @@ function ToolPageBody({
       </Workspace>
       {/* Documentation section */}
       <ToolDocumentation
+        toolId={tool.id}
         pairId={variant === "diff" ? tool.id : undefined}
         name={tool.name}
         description={tool.description}

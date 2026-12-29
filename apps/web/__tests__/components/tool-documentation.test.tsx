@@ -20,6 +20,7 @@ it("renders the first example as escaped code without JavaScript", () => {
   const options = { format: "html" };
   const doc = serverRender(
     <ToolDocumentation
+      toolId="text/example"
       name="Example"
       category="text"
       description="Example tool"
@@ -44,6 +45,7 @@ it("limits large generated previews at a whole character", () => {
   const beginning = "a".repeat(4095);
   const doc = serverRender(
     <ToolDocumentation
+      toolId="text/example"
       name="Example"
       category="text"
       description="Example tool"

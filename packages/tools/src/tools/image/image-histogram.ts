@@ -31,23 +31,44 @@ async function execute(
   const imageData = ctx.getImageData(0, 0, width, height);
   const data = imageData.data;
 
-  // Count pixel values per channel
+  const histogram = channels();
+  for (let i = 0; i < data.length; i += 4) {
+    histogram.add(data[i]!, data[i + 1]!, data[i + 2]!);
+  }
+  return report(width, height, histogram);
+}
+
+function channels(): {
+  red: Uint32Array;
+  green: Uint32Array;
+  blue: Uint32Array;
+  luminance: Uint32Array;
+  add: (r: number, g: number, b: number, count?: number) => void;
+} {
   const red = new Uint32Array(256);
   const green = new Uint32Array(256);
   const blue = new Uint32Array(256);
   const luminance = new Uint32Array(256);
+  return {
+    red,
+    green,
+    blue,
+    luminance,
+    add(r, g, b, count = 1) {
+      red[r] = red[r]! + count;
+      green[g] = green[g]! + count;
+      blue[b] = blue[b]! + count;
+      const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+      luminance[lum] = luminance[lum]! + count;
+    },
+  };
+}
 
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i]!;
-    const g = data[i + 1]!;
-    const b = data[i + 2]!;
-    red[r] = (red[r] ?? 0) + 1;
-    green[g] = (green[g] ?? 0) + 1;
-    blue[b] = (blue[b] ?? 0) + 1;
-    const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
-    luminance[lum] = (luminance[lum] ?? 0) + 1;
-  }
-
+function report(
+  width: number,
+  height: number,
+  { red, green, blue, luminance }: ReturnType<typeof channels>
+): { output: string; bins: [number, number, number][] } {
   // Calculate statistics
   const totalPixels = width * height;
   const stats = (channel: Uint32Array, name: string): string => {
@@ -130,6 +151,20 @@ async function execute(
   };
 }
 
+// The test card has two equal halves with a 24 × 32 gold rectangle
+// inside the left half. Produce a complete example without a server canvas.
+function exampleHistogram(): {
+  output: string;
+  rgbHistogram: [number, number, number][];
+} {
+  const counts = channels();
+  counts.add(33, 71, 97, 48 * 64 - 24 * 32);
+  counts.add(225, 174, 87, 24 * 32);
+  counts.add(131, 186, 174, 48 * 64);
+  const { output, bins } = report(96, 64, counts);
+  return { output, rgbHistogram: bins };
+}
+
 export const imageHistogram = defineTool({
   meta: {
     id: "image/image-histogram",
@@ -146,8 +181,7 @@ export const imageHistogram = defineTool({
         description:
           "Generate a color histogram showing RGB channel statistics",
         input: samplePng,
-        output:
-          "Image Histogram\n===============\n\nImage: 96x64px (6,144 pixels)\n\nChannel Statistics:\n  Red      : min=33, max=225, mean=106.0, mode=131\n  Green    : min=71, max=186, mean=141.4, mode=186\n  Blue     : min=87, max=174, mean=134.3, mode=174\n  Luminance: min=63, max=179, mean=130.0, mode=168",
+        ...exampleHistogram(),
       },
     ],
   },

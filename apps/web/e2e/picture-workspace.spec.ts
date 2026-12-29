@@ -224,7 +224,9 @@ test("histogram bins and color palette are visual with the plain report still av
 }) => {
   await page.goto("/en/tools/image/image-histogram");
   await page.getByRole("button", { name: "Load sample data" }).click();
-  await expect(page.locator(".picture-chart [role=img]")).toHaveCount(16);
+  await expect(
+    page.locator(".result-panel .picture-chart [role=img]")
+  ).toHaveCount(16);
   await page.getByRole("button", { name: "Report", exact: true }).click();
   await expect(page.locator(".result-panel .view-lines")).toContainText(
     "Distribution"

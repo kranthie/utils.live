@@ -115,6 +115,7 @@ export const imageBorderAdder = defineTool({
         title: "Black Photo Border",
         description: "Add a 10px black solid border around an image",
         input: samplePng,
+        outputKind: "image",
         output: "A 116 × 84 PNG with a 10 px black border.",
       },
     ],

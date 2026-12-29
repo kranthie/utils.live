@@ -617,6 +617,7 @@
       "title": "Verwandte Tools"
     },
     "documentation": {
+      "previewUnavailable": "Vorschau in diesem Browser nicht verfügbar. Probiere das Beispiel im Arbeitsbereich aus.",
       "title": "Dokumentation",
       "overview": "Übersicht",
       "category": "Kategorie:",

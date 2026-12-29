@@ -71,6 +71,7 @@ export const imageCropper = defineTool({
         description: "Crop the gold 24 × 32 rectangle from the test card.",
         input: samplePng,
         options: { x: 12, y: 16, width: 24, height: 32 },
+        outputKind: "image",
         output: "A solid gold 24 × 32 PNG.",
       },
     ],

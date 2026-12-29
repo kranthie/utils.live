@@ -5,7 +5,7 @@ import { Palette, ColorValue } from "./color-swatch";
 import type { ImageAnalysis } from "@/lib/tools/image-workspace";
 import "@/styles/pictures.css";
 
-function Histogram({
+export function Histogram({
   bins,
 }: {
   bins: NonNullable<ImageAnalysis["bins"]>;
@@ -14,7 +14,7 @@ function Histogram({
   const peak = Math.max(...bins.flat(), 1);
   const channels = ["red", "green", "blue"] as const;
   return (
-    <figure className="mb-3">
+    <figure className="rgb-histogram mb-3">
       <figcaption className="mb-2 flex flex-wrap gap-4 text-xs">
         {channels.map((channel, i) => (
           <span key={channel} className="flex items-center gap-1.5">

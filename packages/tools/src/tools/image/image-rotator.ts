@@ -41,18 +41,19 @@ async function execute(
 
   const { image, width, height } = await loadImage(dataUrl);
   const radians = (angle * Math.PI) / 180;
-  const cos = Math.abs(Math.cos(radians));
-  const sin = Math.abs(Math.sin(radians));
-
-  // Calculate the bounding box of the rotated image
-  const newW = Math.ceil(width * cos + height * sin);
-  const newH = Math.ceil(width * sin + height * cos);
+  // A tiny nonzero sine at a half-turn otherwise adds a transparent row
+  // and shifts the entire image by half a pixel.
+  const cardinal = angle % 90 === 0;
+  const x = cardinal ? Math.round(Math.cos(radians)) : Math.cos(radians);
+  const y = cardinal ? Math.round(Math.sin(radians)) : Math.sin(radians);
+  const newW = Math.ceil(width * Math.abs(x) + height * Math.abs(y));
+  const newH = Math.ceil(width * Math.abs(y) + height * Math.abs(x));
 
   const canvas = createCanvas(newW, newH);
   const ctx = getContext(canvas);
 
   ctx.translate(newW / 2, newH / 2);
-  ctx.rotate(radians);
+  ctx.transform(x, y, -y, x, 0, 0);
   ctx.drawImage(
     image as CanvasImageSource,
     -width / 2,
@@ -70,7 +71,7 @@ export const imageRotator = defineTool({
     id: "image/image-rotator",
     name: "Image Rotator",
     description:
-      "Free online image rotator — rotate images by any angle from 0 to 360 degrees instantly in your browser. No data is stored. Automatically adjusts canvas size to fit rotated content.",
+      "Free online image rotator — rotate images by any angle from −360 to 360 degrees instantly in your browser. No data is stored. Automatically adjusts canvas size to fit rotated content.",
     category: "image",
     subgroup: "Editing",
     tier: ToolTier.CLIENT,
@@ -80,7 +81,8 @@ export const imageRotator = defineTool({
         title: "Rotate Image 90 Degrees",
         description: "Rotate an image 90 degrees clockwise",
         input: { input: samplePng },
-        output: "Rotated image as data URL",
+        outputKind: "image",
+        output: "A 64 × 96 PNG. The gold rectangle moves to the upper half.",
       },
     ],
   },

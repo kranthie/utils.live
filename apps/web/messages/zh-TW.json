@@ -617,6 +617,7 @@
       "title": "相關工具"
     },
     "documentation": {
+      "previewUnavailable": "此瀏覽器無法顯示預覽。請在工作區中試用範例。",
       "title": "文件",
       "overview": "概述",
       "category": "分類：",

@@ -74,6 +74,7 @@ export const pngToJpg = defineTool({
         title: "Convert PNG to JPG",
         description: "Convert a PNG image to JPEG format with quality setting",
         input: { input: samplePng },
+        outputKind: "image",
         output: "A 96 × 64 JPEG of the test card.",
       },
     ],

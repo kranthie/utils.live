@@ -2,14 +2,8 @@ import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import {
-  isCanvasAvailable,
-  ensureDataUrl,
-  loadImage,
-  createCanvas,
-  getContext,
-  canvasToDataUrl,
-} from "./canvas-utils";
+import { isCanvasAvailable, ensureDataUrl } from "./canvas-utils";
+import { renderEffect } from "./canvas-effects";
 
 const inputSchema = z.object({
   input: z.string().describe("Image data as base64 or data URL"),
@@ -29,14 +23,7 @@ async function execute(
     return { output: dataUrl };
   }
 
-  const { image, width, height } = await loadImage(dataUrl);
-  const canvas = createCanvas(width, height);
-  const ctx = getContext(canvas);
-  (ctx as CanvasRenderingContext2D).filter = "grayscale(1)";
-  ctx.drawImage(image as CanvasImageSource, 0, 0);
-
-  const output = await canvasToDataUrl(canvas, "image/png");
-  return { output };
+  return { output: await renderEffect(dataUrl, "grayscale") };
 }
 
 export const grayscale = defineTool({
@@ -54,6 +41,7 @@ export const grayscale = defineTool({
         title: "Black and White Photo",
         description: "Convert a color photo to grayscale",
         input: samplePng,
+        outputKind: "image",
         output: "A grayscale PNG of the three-color card.",
       },
     ],

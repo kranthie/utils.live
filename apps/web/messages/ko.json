@@ -617,6 +617,7 @@
       "title": "관련 도구"
     },
     "documentation": {
+      "previewUnavailable": "이 브라우저에서는 미리 볼 수 없습니다. 작업 영역에서 예제를 실행해 보세요.",
       "title": "문서",
       "overview": "개요",
       "category": "카테고리:",

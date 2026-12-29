@@ -118,7 +118,9 @@ export const svgToPngConverter = defineTool({
         description: "Rasterize a simple SVG circle to PNG format",
         input:
           '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="#E74C3C"/></svg>',
-        output: "data:image/png;base64,iVBORw0KGgo...",
+        outputKind: "image",
+        output:
+          "A 100 × 100 PNG with transparent corners around the red circle.",
       },
     ],
   },

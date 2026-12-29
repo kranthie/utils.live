@@ -112,7 +112,9 @@ export const sharpenFilter = defineTool({
         title: "Sharpen Image",
         description: "Apply sharpening filter to enhance image details",
         input: { input: samplePng },
-        output: "Sharpened image as data URL",
+        outputKind: "image",
+        output:
+          "A PNG with increased contrast along the edges of the rectangle.",
       },
     ],
   },

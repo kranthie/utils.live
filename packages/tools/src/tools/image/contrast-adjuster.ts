@@ -2,14 +2,8 @@ import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import {
-  isCanvasAvailable,
-  ensureDataUrl,
-  loadImage,
-  createCanvas,
-  getContext,
-  canvasToDataUrl,
-} from "./canvas-utils";
+import { isCanvasAvailable, ensureDataUrl } from "./canvas-utils";
+import { renderEffect } from "./canvas-effects";
 
 const inputSchema = z.object({
   input: z.string().describe("Image data as base64 or data URL"),
@@ -42,14 +36,7 @@ async function execute(
   // Convert -100..100 to CSS contrast() factor: 0..2
   const factor = 1 + contrast / 100;
 
-  const { image, width, height } = await loadImage(dataUrl);
-  const canvas = createCanvas(width, height);
-  const ctx = getContext(canvas);
-  (ctx as CanvasRenderingContext2D).filter = `contrast(${factor})`;
-  ctx.drawImage(image as CanvasImageSource, 0, 0);
-
-  const output = await canvasToDataUrl(canvas, "image/png");
-  return { output };
+  return { output: await renderEffect(dataUrl, "contrast", factor) };
 }
 
 export const contrastAdjuster = defineTool({
@@ -68,6 +55,7 @@ export const contrastAdjuster = defineTool({
         description: "Boost image contrast by 50%",
         input: samplePng,
         options: { contrast: 50 },
+        outputKind: "image",
         output: "A PNG with increased contrast between color bands.",
       },
     ],

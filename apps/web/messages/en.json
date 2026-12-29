@@ -617,6 +617,7 @@
       "title": "Related Tools"
     },
     "documentation": {
+      "previewUnavailable": "Preview unavailable in this browser. Try the example in the workspace.",
       "title": "Documentation",
       "overview": "Overview",
       "category": "Category:",
@@ -3014,7 +3015,7 @@
       },
       "image-rotator": {
         "name": "Image Rotator",
-        "description": "Free online image rotator — rotate images by any angle from 0 to 360 degrees instantly in your browser. No data is stored. Automatically adjusts canvas size to fit rotated content."
+        "description": "Free online image rotator — rotate images by any angle from −360 to 360 degrees instantly in your browser. No data is stored. Automatically adjusts canvas size to fit rotated content."
       },
       "image-flipper": {
         "name": "Image Flipper",
@@ -3094,7 +3095,7 @@
       },
       "image-info": {
         "name": "Image Info",
-        "description": "Free online image info viewer — display dimensions, file size, format, color depth, and aspect ratio of images instantly in your browser. No data is stored. Analyzes PNG, JPEG, GIF, WebP, and SVG files."
+        "description": "Free online image info viewer — display dimensions, file size, format and aspect ratio of images instantly in your browser. No data is stored. Analyzes PNG, JPEG, GIF, WebP, and SVG files."
       },
       "exif-reader": {
         "name": "EXIF Reader",
