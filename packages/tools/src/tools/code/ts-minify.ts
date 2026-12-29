@@ -7,7 +7,7 @@ const inputSchema = z.object({
   input: z.string().describe("TypeScript code to minify"),
 });
 const outputSchema = z.object({
-  output: z.string(),
+  output: z.string().describe("Minified TypeScript"),
   originalSize: z.number(),
   minifiedSize: z.number(),
   reduction: z.number(),

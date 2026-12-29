@@ -10,7 +10,10 @@ export interface SchemaField {
   maximum?: number;
   minLength?: number;
   maxLength?: number;
+  minItems?: number;
   maxItems?: number;
+  pattern?: string;
+  additionalProperties?: boolean | SchemaField;
   items?: SchemaField;
   properties?: Record<string, SchemaField>;
   required?: string[];

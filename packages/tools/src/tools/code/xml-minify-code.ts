@@ -5,7 +5,7 @@ import { minifyXml, getByteSize, calcReduction } from "./_minify-utils";
 
 const inputSchema = z.object({ input: z.string().describe("XML to minify") });
 const outputSchema = z.object({
-  output: z.string(),
+  output: z.string().describe("Minified XML"),
   originalSize: z.number(),
   minifiedSize: z.number(),
   reduction: z.number(),
