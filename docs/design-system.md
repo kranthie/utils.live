@@ -122,6 +122,8 @@ For an interval, show both endpoints together and preserve text mode for offset-
 
 A tab can outlive the files that first loaded it. Keep the user's draft in its original tab. If a view fails to load, show its source with the normal copy and download actions. A missing editor module should leave a labelled textarea. Offer a fresh tab for recovery, using only the path with no referrer, query string, fragment or opener. Never auto-reload a working session or persist its contents for error recovery.
 
+If an initial stylesheet fails, retry just that same-origin file once, in its original position in the cascade. A failed link can still have a stylesheet object with no readable rules. Do not reload the document or expose the page URL. If the retry also fails, show the recovery link using inline styles.
+
 During a deployment, a new visitor may receive HTML that needs a retired script. Show the recovery link even when the stylesheet is available. For an untouched, visible page that has never hydrated, check the same route once. Retry the navigation only if another build of that page no longer references the missing file. Never retry a reload, a shared URL with a query or fragment, a hidden page, or a page that someone has begun to use. Verify the build ID on the actual HTML as well as the release marker.
 
 When typing over a full selection, replace the document even if the first character is a bracket or quote. Keep the usual wrapping behavior for a smaller selection.

@@ -27,6 +27,7 @@ export default defineConfig({
     "picture-workspace",
     "reference-list",
     "startup-retry",
+    "stylesheet-retry",
   ].map((name) => "**/" + name + ".spec.ts"),
   workers: 4,
   projects: [
