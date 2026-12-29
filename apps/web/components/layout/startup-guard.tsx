@@ -8,6 +8,7 @@ import type { ReactElement } from "react";
 // Stylesheets can fail before this script runs. Their link and sheet can
 // still exist with no readable rules. Inspect the initial same-origin Next
 // CSS after load and retry each missing file in its original cascade position.
+// Tool-specific CSS from next/dynamic uses a separate precedence label.
 // This path works independently of the document retry and never navigates.
 const watch = `(() => {
   const root = document.documentElement;
@@ -21,7 +22,7 @@ const watch = `(() => {
   }
   function restoreStyles() {
     const tried = new Set();
-    for (const link of document.head.querySelectorAll('link[rel="stylesheet"][data-precedence="next"]')) {
+    for (const link of document.head.querySelectorAll('link[rel="stylesheet"]:is([data-precedence="next"],[data-precedence="dynamic"])')) {
       if (link.disabled || !link.href.startsWith(location.origin + "/_next/static/") ||
         hasRules(link) || tried.has(link.href)) continue;
       const asset = new URL(link.href);
