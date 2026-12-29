@@ -20,14 +20,14 @@
 ## Features
 
 - **700+ tools** across 34 categories (JSON, text, encoding, crypto, regex, color, datetime, and more)
-- **Privacy-first** -- all tools run entirely in your browser, no data leaves your device
+- **Local processing** keeps tool inputs and results in the browser. Usage counters report public tool identifiers, event types and whether quick search found a match.
 - **Live results** update as you edit. Large text previews stay readable while the syntax editor loads, and Copy and Download use the full result.
 - **Open source** -- MIT licensed, fully transparent, community-driven
 - **Static site** -- deployed on Cloudflare Pages for fast global delivery
 - **Dark mode** -- full light/dark theme support
 - **Keyboard shortcuts** -- Cmd/Ctrl+K search, Cmd/Ctrl+Enter to execute
 
-See the [design system](docs/design-system.md) for interface conventions and review guidance.
+See the [design system](docs/design-system.md) for interface conventions and review guidance. The [developer roadmap](docs/developer-value-plan.md) covers current behavior and upcoming work.
 
 ## Quick Start
 

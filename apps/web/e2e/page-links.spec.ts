@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 // Inspect the HTML a browser receives before hydration, without running
 // analytics, prefetching routes or loading editors on the sampled pages.

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { inputEditor } from "./input-editor";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 test.use({ viewport: { width: 360, height: 844 } });
 

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./browser-test";
 
 test("a cold tool opens search immediately, preserves a query through retry and reuses the catalog", async ({
   page,

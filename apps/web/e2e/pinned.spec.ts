@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 test("pinned shortcuts persist by ID, remain keyboard accessible and support tools outside the initial list", async ({
   page,

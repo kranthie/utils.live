@@ -1,4 +1,9 @@
-import { expect, test } from "@playwright/test";
+import {
+  expect,
+  observeEvents as test,
+  searchShortcut,
+  primaryShortcut,
+} from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test("the mobile menu opens one focused search with results that fit", async ({
@@ -32,7 +37,7 @@ test("the mobile menu opens one focused search with results that fit", async ({
   );
   await search.press("Enter");
   await expect(page).toHaveURL(/\/en\/tools\/datetime\/cron-next-runs\/?$/);
-  await page.keyboard.press("Control+k");
+  await page.keyboard.press(await searchShortcut(page));
   await expect(
     dialog.getByRole("group", { name: "Recent" }).getByRole("option")
   ).toHaveText(["Cron Next Runs", "JSON Formatter"]);
@@ -116,7 +121,8 @@ test("search and mobile menus keep tool shortcuts out of the editor", async ({
   const query = palette.getByRole("combobox");
   await query.fill("zz-no-such-tool");
   await expect(palette.getByText("No tools found.")).toBeVisible();
-  await query.press("Control+Enter");
+  const execute = await primaryShortcut(page, "Enter");
+  await query.press(execute);
   await query.press("Alt+Shift+Backspace");
   await query.press("Escape");
   await expect(editor).toContainText("12345");
@@ -131,7 +137,7 @@ test("search and mobile menus keep tool shortcuts out of the editor", async ({
   expect(executions).toBe(0);
 
   // Both shortcuts still work once focus returns to the tool.
-  await output.press("Control+Enter");
+  await output.press(execute);
   await expect.poll(() => executions).toBe(1);
   await output.press("Alt+Shift+Backspace");
   await expect(page.getByRole("button", { name: "Clear input" })).toHaveCount(

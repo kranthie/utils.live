@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test("JSON Path exports the selected rows to a lossless CSV download", async ({

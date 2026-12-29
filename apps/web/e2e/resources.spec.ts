@@ -1,12 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 import { chooseTheme, minimumContrast } from "./theme-helpers";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    navigator.sendBeacon = () => true;
-  });
-});
 
 test("guide search, section links and code copy work on a small screen", async ({
   page,

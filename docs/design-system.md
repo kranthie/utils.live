@@ -223,3 +223,9 @@ Keep a calendar value independent of the browser time zone. In Date to Words, sh
 ## Single numbers and explanations
 
 Use a numeric keyboard for the common case. Keep pasted lines separate so that two rows can never change into one valid integer. Offer steps between safe integers and keep text editing and file uploads one switch away. Preserve signed input when changing views. Display a written explanation of the result before an optional illustration. In Prime Checker, show the existing factor pair for a composite value and let visitors group 4 to 144 items with an exact count of leftovers. Changing the grouping does not change the result, the export or the value sent to Prime Factorization.
+
+## Release checks and usage data
+
+Explain what happens to inputs, preferences, linked drafts and usage counters within the documentation. Keep this disclosure keyboard accessible before hydration. The tool counter sends an event name, public tool ID and category. The command palette sends a match or empty outcome. Omit credentials and the referrer on both kinds of requests. This scope covers those counters. Ordinary page requests, the contact form and externally opened links have their own behavior.
+
+Use the shared Playwright fixture in `apps/web/e2e/browser-test.ts` for all browser checks. It intercepts synthetic tool usage and command palette reports in the browser. Ordinary fetches, static assets and release checks still reach the selected site. Use `observeEvents` to inspect event bodies with local route handlers. Retain separate assertions for navigation and result contents. Infrastructure requests and Cloudflare traffic counters can still include automated checks, so compare complete periods outside a release window.

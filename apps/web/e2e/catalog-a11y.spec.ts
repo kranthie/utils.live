@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./browser-test";
 import axe from "axe-core";
 
 // Cover each shared surface on PRs. The full pass uses the same checks on
@@ -89,9 +89,6 @@ for (const [theme, width] of [
             errors.push(message.text());
         });
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.addInitScript(() => {
-          navigator.sendBeacon = () => true;
-        });
         const response = await page.goto(path, {
           waitUntil: "domcontentloaded",
         });

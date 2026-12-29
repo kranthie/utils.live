@@ -647,13 +647,16 @@
       "title": "Related Tools"
     },
     "documentation": {
+      "preferences": "This browser can remember settings, pins and up to 10 recent tools. Clear or turn off recent tools in search.",
+      "workflowDraft": "When you follow a linked JSON or CSV step, this tab can restore a draft for up to five minutes. Reloading clears it.",
+      "counters": "Usage counters record views, manual runs, result copies and whether quick search found a match. They omit tool inputs and search text.",
       "resultDescription": "Result description",
       "outputExcerpt": "Output excerpt",
       "previewUnavailable": "Preview unavailable in this browser. Try the example in the workspace.",
       "title": "Documentation",
       "overview": "Overview",
       "category": "Category:",
-      "privacyNote": "Runs entirely in your browser. No data is sent to our servers.",
+      "privacyNote": "Your input is processed in this browser.",
       "examples": "Examples",
       "input": "Input",
       "output": "Output",
@@ -923,7 +926,7 @@
         },
         "privacyByDesign": {
           "title": "Privacy by Design",
-          "description": "Tool inputs stay on your device. This browser remembers the last 10 tools you open by ID only. Open search to clear or turn off recent tools."
+          "description": "Tools process your input locally. We count views, runs and copies by tool and whether a palette search finds a match. Your browser remembers up to 10 recent tools by ID. Clear or disable this list in search."
         },
         "developerExperience": {
           "title": "Developer Experience",
@@ -1032,7 +1035,7 @@
     },
     "cta": {
       "heading": "Try it on utils.live",
-      "description": "Free, browser-based tools — no sign-up required, your data never leaves your device."
+      "description": "Try these tools in your browser without an account."
     }
   },
   "errors": {

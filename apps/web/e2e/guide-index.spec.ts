@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 test("the guide index links every article directly and opens its tool on a phone", async ({
   page,

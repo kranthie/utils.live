@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test("OpenAPI validation locates an unresolved response and accepts the repaired contract", async ({

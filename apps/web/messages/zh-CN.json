@@ -647,13 +647,16 @@
       "title": "相关工具"
     },
     "documentation": {
+      "preferences": "浏览器可记住设置、固定的工具和最多 10 个最近使用的工具。在搜索面板中可清除或关闭最近使用的工具列表。",
+      "workflowDraft": "通过链接进入下一个 JSON 或 CSV 步骤时，此标签页可在五分钟内恢复草稿。刷新页面后草稿将被清除。",
+      "counters": "我们统计浏览、手动运行、复制结果的次数及快捷搜索是否找到匹配项。计数器不包含工具输入内容和搜索词。",
       "resultDescription": "结果说明",
       "outputExcerpt": "输出节选",
       "previewUnavailable": "此浏览器无法显示预览。请在工作区中试用示例。",
       "title": "文档",
       "overview": "概览",
       "category": "分类：",
-      "privacyNote": "完全在您的浏览器中运行。不向我们的服务器发送任何数据。",
+      "privacyNote": "输入内容在此浏览器中处理。",
       "examples": "示例",
       "input": "输入",
       "output": "输出",
@@ -923,7 +926,7 @@
         },
         "privacyByDesign": {
           "title": "隐私优先设计",
-          "description": "输入的数据保留在您的设备上。浏览器只记录最近打开的 10 个工具的 ID。打开搜索窗口即可清空或停用最近使用的工具列表。"
+          "description": "工具在本地处理输入内容。我们统计各工具的浏览、运行和复制次数，以及快捷搜索是否找到匹配项。浏览器通过 ID 记住最近使用的最多 10 个工具。你可以在搜索面板中清除或关闭此列表。"
         },
         "developerExperience": {
           "title": "开发者体验",
@@ -1032,7 +1035,7 @@
     },
     "cta": {
       "heading": "在 utils.live 上试试",
-      "description": "免费的浏览器工具 — 无需注册，您的数据不会离开您的设备。"
+      "description": "无需注册即可在浏览器中试用这些工具。"
     }
   },
   "errors": {

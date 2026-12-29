@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 test("homepage examples open the selected tool with the keyboard", async ({
   page,

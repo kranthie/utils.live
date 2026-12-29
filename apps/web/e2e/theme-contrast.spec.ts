@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { minimumContrast } from "./theme-helpers";
 
 for (const theme of ["dark", "light"] as const) {

@@ -5,7 +5,14 @@ import type { SchemaField } from "@/lib/tools/form-schema";
 import { ExampleGraphic } from "./example-graphic";
 import type { ToolExample } from "@utils-live/tools";
 import { memo } from "react";
-import { ArrowUp, BookOpen, Code2, Play, ShieldCheck } from "lucide-react";
+import {
+  ArrowUp,
+  BookOpen,
+  Code2,
+  Play,
+  ShieldCheck,
+  ChevronDown,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -313,13 +320,24 @@ export const ToolDocumentation = memo(function ToolDocumentation({
               )}
             </div>
           )}
-          <p className="flex gap-2 text-[13px]">
-            <ShieldCheck
-              className="text-success mt-0.5 size-4 shrink-0"
-              aria-hidden="true"
-            />
-            {t("privacyNote")}
-          </p>
+          <details className="group mt-2 text-[13px]">
+            <summary className="hover:text-foreground focus-visible:outline-ring flex min-h-11 cursor-pointer list-none items-start gap-2 rounded-md py-2 [&::-webkit-details-marker]:hidden">
+              <ShieldCheck
+                className="text-success mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="flex-1">{t("privacyNote")}</span>
+              <ChevronDown
+                className="mt-0.5 size-4 shrink-0 group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="mt-1 grid gap-2.5 border-l pl-3 wrap-anywhere">
+              <p>{t("preferences")}</p>
+              <p>{t("workflowDraft")}</p>
+              <p>{t("counters")}</p>
+            </div>
+          </details>
           <a
             className="text-primary flex min-h-11 items-center gap-1.5 text-[13px] font-medium hover:underline"
             href="#workspace"

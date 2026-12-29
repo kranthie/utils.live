@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
 

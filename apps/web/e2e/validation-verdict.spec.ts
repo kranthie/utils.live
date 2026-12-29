@@ -1,5 +1,5 @@
 import { inputEditor } from "./input-editor";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./browser-test";
 import { readFile } from "node:fs/promises";
 
 async function enter(page: Page, value: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { observeEvents as test, searchShortcut, expect } from "./browser-test";
 
 test("task search opens the intended tool and reports only completed palette outcomes", async ({
   page,
@@ -38,7 +38,7 @@ test("task search opens the intended tool and reports only completed palette out
       { path: "/api/search-outcome/empty", method: "POST", body: null },
     ]);
 
-  await page.keyboard.press("Control+k");
+  await page.keyboard.press(await searchShortcut(page));
   await query.fill("next cron run");
   await expect(palette.getByRole("option").first()).toContainText(
     "Cron Next Runs"
