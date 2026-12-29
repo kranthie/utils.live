@@ -1,12 +1,6 @@
 import type { BitMatrix } from "qrcode";
 
-export function escapeAttribute(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
+import { escapeAttribute } from "../../core/svg-attribute";
 
 export function modulesToSvg(
   modules: BitMatrix,
@@ -30,19 +24,37 @@ export function modulesToSvg(
   if (width > 0) {
     svg += `<rect x="${start}" y="${start}" width="${width}" height="${width}" fill="${paper}" stroke="${ink}" stroke-width="1"/><text x="${total / 2}" y="${total / 2}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="${width / 4}" fill="${ink}">LOGO</text>`;
   }
+  // A filled horizontal run has exactly the same edges as the adjacent
+  // square modules. Keep separate ink and paper layers over the logo.
+  let foreground = "";
+  let background = "";
   for (let row = 0; row < count; row++) {
-    for (let col = 0; col < count; col++) {
+    const y = margin + row * step;
+    let from = 0;
+    let active = 0;
+    for (let col = 0; col <= count; col++) {
       const x = margin + col * step;
-      const y = margin + row * step;
       const overlapsLogo =
         width > 0 && x < end && x + step > start && y < end && y + step > start;
-      // Preserve functional patterns, including light alignment modules inside the logo.
-      if (overlapsLogo && !modules.isReserved(row, col)) continue;
-      const dark = modules.data[row * count + col];
-      if (dark || overlapsLogo) {
-        svg += `<rect x="${x}" y="${y}" width="${step}" height="${step}" fill="${dark ? ink : paper}"/>`;
+      // 0 leaves the existing background visible. Reserved light modules
+      // must also be painted when they overlap the center placeholder.
+      let color = 0;
+      if (col < count && (!overlapsLogo || modules.isReserved(row, col))) {
+        if (modules.data[row * count + col]) color = 1;
+        else if (overlapsLogo) color = 2;
       }
+      if (color === active) continue;
+      if (active) {
+        const length = x - from;
+        const run = `M${from} ${y}h${length}v${step}h-${length}z`;
+        if (active === 1) foreground += run;
+        else background += run;
+      }
+      from = x;
+      active = color;
     }
   }
+  if (background) svg += `<path fill="${paper}" d="${background}"/>`;
+  if (foreground) svg += `<path fill="${ink}" d="${foreground}"/>`;
   return svg + "</svg>";
 }

@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -100,7 +101,7 @@ function execute(input: Input): Output {
     }
     path += " Z";
 
-    svg += `<path d="${path}" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2"/>`;
+    svg += `<path d="${path}" fill="${escapeAttribute(color)}" fill-opacity="0.2" stroke="${escapeAttribute(color)}" stroke-width="2"/>`;
 
     // Points
     for (let i = 0; i < numAxes; i++) {
@@ -108,7 +109,7 @@ function execute(input: Input): Output {
       const r = (radius * series.values[i]!) / 100;
       const x = cx + r * Math.cos(angle);
       const y = cy + r * Math.sin(angle);
-      svg += `<circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`;
+      svg += `<circle cx="${x}" cy="${y}" r="3" fill="${escapeAttribute(color)}"/>`;
     }
   }
 
@@ -121,7 +122,7 @@ function execute(input: Input): Output {
       legendSeries.color ??
       DEFAULT_COLORS[s % DEFAULT_COLORS.length] ??
       "#4e79a7";
-    svg += `<rect x="${legendX}" y="${legendY - 8}" width="10" height="10" fill="${legendColor}"/>`;
+    svg += `<rect x="${legendX}" y="${legendY - 8}" width="10" height="10" fill="${escapeAttribute(legendColor)}"/>`;
     svg += `<text x="${legendX + 14}" y="${legendY}" font-size="10">${escapeXml(legendSeries.name)}</text>`;
     legendX += 14 + legendSeries.name.length * 6 + 10;
   }

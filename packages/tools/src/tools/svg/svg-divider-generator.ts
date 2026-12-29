@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -66,7 +67,7 @@ function execute(input: Input): Output {
     : "";
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" preserveAspectRatio="none">
-  <path d="${path}" fill="${color}" ${transform}/>
+  <path d="${path}" fill="${escapeAttribute(color)}" ${transform}/>
 </svg>`;
 
   return { output: svg };
@@ -104,7 +105,7 @@ export const svgDividerGenerator = defineTool({
           flip: false,
         },
         output:
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 80" width="1200" height="80">...</svg>',
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 80" width="1200" height="80" preserveAspectRatio="none">\n  <path d="M 0 80 Q 300 16, 600 40 T 1200 24 L 1200 80 Z" fill="#3498DB" />\n</svg>',
       },
       {
         title: "Triangle section divider",
@@ -117,7 +118,7 @@ export const svgDividerGenerator = defineTool({
           flip: false,
         },
         output:
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 80" width="1200" height="80">...</svg>',
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 80" width="1200" height="80" preserveAspectRatio="none">\n  <path d="M 0 80 L 600 0 L 1200 80 Z" fill="#E74C3C" />\n</svg>',
       },
     ],
     ui: {

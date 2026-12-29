@@ -5,6 +5,7 @@ import base from "./playwright.config";
 export default defineConfig({
   ...base,
   testMatch: [
+    "artwork",
     "compact-options",
     "css-designer",
     "feed-workspace",

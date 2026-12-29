@@ -16,6 +16,8 @@ const cases: [string, readonly string[]][] = [
   ["math/prime-factorization", ["primeWorkspace"]],
   ["css/gradient-generator", ["cssDemo"]],
   ["math/data-size-converter", ["units"]],
+  ["diagram/qr-code-generator", ["artwork"]],
+  ["svg/svg-wave-generator", ["artwork"]],
   ["feeds/rss-generator", ["feed"]],
   ["feeds/rss-validator", ["feed"]],
   ["json/formatter", []],

@@ -1,5 +1,7 @@
 "use client";
 
+import { artworkTools, liveArtwork } from "@/lib/tools/artwork";
+
 import { isFeedGenerator } from "@/lib/tools/feed";
 import dynamic from "next/dynamic";
 import { Play } from "lucide-react";
@@ -108,7 +110,10 @@ export function GeneratorToolLayout({
   const lookup = hasReferenceList(tool.id);
   const designId = isCssDesigner(tool.id) ? tool.id : undefined;
   const feed = isFeedGenerator(tool.id);
-  const live = lookup || !!designId || feed;
+  const art = liveArtwork(tool.id);
+  const needsText =
+    tool.id === "diagram/qr-code-generator" && !generatorInputValues.text;
+  const live = lookup || !!designId || feed || art;
   const [canvas, setCanvas] = useState<CanvasSettings>({});
   const identifiers = tool.category === "identifiers";
 
@@ -201,13 +206,13 @@ export function GeneratorToolLayout({
     void execute(inputJson, options);
   }, [buildStructuredInput, options, execute]);
 
-  // Keep lookups, CSS and feed previews in sync while editing.
+  // Sync deterministic previews as the form changes.
   // Keep explicit execution for generators with random or expensive results.
   useEffect(() => {
-    if (!live) return;
-    const timer = setTimeout(handleFormBasedExecute, feed ? 130 : 0);
+    if (!live || needsText) return;
+    const timer = setTimeout(handleFormBasedExecute, feed || art ? 130 : 0);
     return () => clearTimeout(timer);
-  }, [live, feed, handleFormBasedExecute]);
+  }, [live, needsText, feed, art, handleFormBasedExecute]);
 
   // Store latest values in refs to avoid re-render loop
   const handleFormBasedExecuteRef = useRef(handleFormBasedExecute);
@@ -257,6 +262,7 @@ export function GeneratorToolLayout({
     : inputSchemaFormatted;
 
   const currentResult =
+    !needsText &&
     !isExecuting &&
     result?.sourceInput === JSON.stringify(buildStructuredInput()) &&
     result.sourceOptions === options
@@ -309,7 +315,7 @@ export function GeneratorToolLayout({
         ref("count", { count: report.entries.length, total: report.total })
       }
       empty={
-        live ? undefined : readyToRun ? (
+        live && !needsText ? undefined : !live && readyToRun ? (
           <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-3 overflow-auto p-3 text-center text-sm">
             <p>{batch("ready")}</p>
             <Button
@@ -377,9 +383,9 @@ export function GeneratorToolLayout({
               : currentResult.metadata,
         }
       }
-      rendererType={ui.outputRenderer}
+      rendererType={extension === "txt" ? "code" : ui.outputRenderer}
       language={outputLanguage}
-      isLoading={isExecuting || (live && !currentResult)}
+      isLoading={!needsText && (isExecuting || (live && !currentResult))}
       isAutoMode={live}
       htmlPreviewAllowScripts={ui.htmlPreviewAllowScripts}
       downloadFilename={download.filename}
@@ -425,6 +431,7 @@ export function GeneratorToolLayout({
           interactiveOutput={
             !!designId ||
             feed ||
+            artworkTools.includes(tool.id) ||
             tool.category === "color" ||
             ui.outputRenderer === "markdown" ||
             ui.outputRenderer === "diagram" ||
@@ -453,7 +460,7 @@ export function GeneratorToolLayout({
               optionValues={options}
               onInputChange={onGeneratorInputChange}
               onOptionChange={onOptionsChange}
-              isExecuting={!feed && isExecuting}
+              isExecuting={!feed && !art && isExecuting}
               onReset={onReset}
               onLoadSample={onLoadSample}
               hasChanges={

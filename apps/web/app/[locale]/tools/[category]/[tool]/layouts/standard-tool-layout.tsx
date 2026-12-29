@@ -1,5 +1,7 @@
 "use client";
 
+import { artworkTools } from "@/lib/tools/artwork";
+
 import { hasFeedPreview } from "@/lib/tools/feed";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
@@ -638,6 +640,7 @@ export function StandardToolLayout({
             ui.outputRenderer === "markdown" ||
             picture ||
             hasFeedPreview(tool.id) ||
+            artworkTools.includes(tool.id) ||
             color ||
             tool.id === "csv/viewer" ||
             outputLanguage === "csv" ||

@@ -71,6 +71,7 @@ export interface ToolUIConfig {
 
   /** File format produced by the tool when it differs from the editor language. */
   downloadFormat?:
+    | "txt"
     | "ics"
     | "vcf"
     | "svg"

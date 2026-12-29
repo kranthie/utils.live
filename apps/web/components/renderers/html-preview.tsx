@@ -1,5 +1,6 @@
 "use client";
 
+import type { ArtworkBackdrop } from "@/lib/tools/artwork";
 import { useMemo, useState } from "react";
 import { RefreshCw, Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { cn } from "@/lib/utils";
 
 interface HtmlPreviewProps {
   fitSvg?: boolean;
+  backdrop?: ArtworkBackdrop;
   /**
    * HTML content to render
    */
@@ -39,6 +41,7 @@ export function HtmlPreview({
   content,
   sandboxed = true,
   fitSvg = false,
+  backdrop,
   allowScripts = false,
   showToolbar = true,
   className,
@@ -138,14 +141,23 @@ export function HtmlPreview({
       )}
 
       {/* Preview iframe */}
-      <div className="min-h-0 flex-1 bg-white">
+      <div
+        className={cn(
+          "min-h-0 flex-1",
+          backdrop === "grid"
+            ? "picture-checker"
+            : backdrop === "dark"
+              ? "bg-[#101414]"
+              : "bg-white"
+        )}
+      >
         <iframe
           key={key}
           title="HTML Preview"
           sandbox={sandboxValue}
           srcDoc={srcdocContent}
           className="block h-full w-full border-0"
-          style={{ colorScheme: "light" }}
+          style={{ colorScheme: backdrop ? "normal" : "light" }}
         />
       </div>
     </div>

@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "Önizleme arka planı",
+      "grid": "Saydamlığı göster",
+      "light": "Beyaz arka plan",
+      "dark": "Koyu arka plan",
+      "scan": "Taramayı dene",
+      "dimensions": "PNG boyutları",
+      "download": "PNG indir",
+      "readable": "Bu boyutta yerel olarak okundu. Basılı kodu cihazınızda deneyin.",
+      "unreadable": "Okunamadı. Boyutu veya kontrastı artırın.",
+      "unavailable": "Tarama testi kullanılamıyor.",
+      "error": "PNG kaydedilemedi. SVG kullanılabilir.",
+      "sizeLimit": "PNG için çok büyük. SVG dosyasını indirin."
+    },
     "feed": {
       "filter": "Girdileri filtrele",
       "count": "{total} girdiden {count} tanesi",

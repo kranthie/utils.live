@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -50,8 +51,8 @@ function execute(input: Input): Output {
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`;
   svg += `<defs>`;
   svg += `<linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">`;
-  svg += `<stop offset="0%" stop-color="${color1}"/>`;
-  svg += `<stop offset="100%" stop-color="${color2}"/>`;
+  svg += `<stop offset="0%" stop-color="${escapeAttribute(color1)}"/>`;
+  svg += `<stop offset="100%" stop-color="${escapeAttribute(color2)}"/>`;
   svg += `</linearGradient>`;
   svg += `</defs>`;
   svg += `<rect width="${width}" height="${height}" fill="url(#bg-grad)"/>`;
@@ -150,7 +151,7 @@ export const svgBackgroundGenerator = defineTool({
           opacity: 0.5,
         },
         output:
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">...</svg>',
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600"><defs><linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#667eea"/><stop offset="100%" stop-color="#764ba2"/></linearGradient></defs><rect width="800" height="600" fill="url(#bg-grad)"/><circle cx="466" cy="312" r="83" fill="rgba(255,255,255,0.39)" /><circle cx="602" cy="414" r="52" fill="rgba(255,255,255,0.20)" /><circle cx="39" cy="136" r="33" fill="rgba(255,255,255,0.50)" /><circle cx="568" cy="403" r="39" fill="rgba(255,255,255,0.24)" /><circle cx="84" cy="540" r="78" fill="rgba(255,255,255,0.44)" /><circle cx="361" cy="169" r="77" fill="rgba(255,255,255,0.17)" /><circle cx="613" cy="578" r="74" fill="rgba(255,255,255,0.19)" /><circle cx="270" cy="390" r="14" fill="rgba(255,255,255,0.24)" /><circle cx="404" cy="461" r="32" fill="rgba(255,255,255,0.33)" /><circle cx="2" cy="346" r="54" fill="rgba(255,255,255,0.38)" /><circle cx="562" cy="512" r="75" fill="rgba(255,255,255,0.23)" /><circle cx="669" cy="257" r="83" fill="rgba(255,255,255,0.20)" /><circle cx="677" cy="174" r="11" fill="rgba(255,255,255,0.32)" /><circle cx="21" cy="92" r="85" fill="rgba(255,255,255,0.23)" /><circle cx="260" cy="369" r="69" fill="rgba(255,255,255,0.35)" /><circle cx="646" cy="365" r="60" fill="rgba(255,255,255,0.18)" /><circle cx="216" cy="48" r="82" fill="rgba(255,255,255,0.49)" /><circle cx="191" cy="488" r="28" fill="rgba(255,255,255,0.30)" /><circle cx="57" cy="16" r="22" fill="rgba(255,255,255,0.27)" /><circle cx="434" cy="597" r="44" fill="rgba(255,255,255,0.28)" /><circle cx="284" cy="378" r="43" fill="rgba(255,255,255,0.16)" /><circle cx="606" cy="259" r="76" fill="rgba(255,255,255,0.21)" /><circle cx="546" cy="318" r="71" fill="rgba(255,255,255,0.37)" /><circle cx="389" cy="251" r="29" fill="rgba(255,255,255,0.15)" /><circle cx="263" cy="324" r="33" fill="rgba(255,255,255,0.50)" /><circle cx="659" cy="357" r="18" fill="rgba(255,255,255,0.48)" /><circle cx="468" cy="357" r="20" fill="rgba(255,255,255,0.18)" /><circle cx="665" cy="402" r="47" fill="rgba(255,255,255,0.42)" /><circle cx="515" cy="520" r="37" fill="rgba(255,255,255,0.19)" /><circle cx="366" cy="41" r="82" fill="rgba(255,255,255,0.27)" /></svg>',
       },
     ],
     ui: {

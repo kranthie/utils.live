@@ -1,6 +1,6 @@
 import { z } from "zod";
 import QRCode from "qrcode";
-import { escapeAttribute } from "./qr-svg";
+import { escapeAttribute } from "../../core/svg-attribute";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 

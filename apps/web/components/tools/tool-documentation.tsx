@@ -1,5 +1,6 @@
 "use client";
 
+import { ExampleGraphic } from "./example-graphic";
 import type { ToolExample } from "@utils-live/tools";
 import { memo } from "react";
 import { ArrowUp, BookOpen, Code2, Play, ShieldCheck } from "lucide-react";
@@ -223,7 +224,15 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                           outputLanguage ?? inputLanguage
                         )
                       }
-                    />
+                    >
+                      {example.output.trimStart().startsWith("<svg") &&
+                      !example.output.includes("<symbol") ? (
+                        <ExampleGraphic
+                          svg={example.output}
+                          title={example.title}
+                        />
+                      ) : undefined}
+                    </CodeSnippet>
                   </div>
                   {example.options &&
                     Object.keys(example.options).length > 0 && (

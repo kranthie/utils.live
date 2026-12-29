@@ -1,4 +1,5 @@
 import type { AbstractIntlMessages } from "next-intl";
+import { artworkTools } from "@/lib/tools/artwork";
 import { feedPreviews } from "@/lib/tools/feed";
 import { designs } from "@/lib/tools/css-example";
 import { unitGroups } from "@/lib/tools/units";
@@ -12,6 +13,7 @@ const base64 = [
   "encoding/base64url-decode",
 ];
 const routesByGroup: Record<string, readonly string[]> = {
+  artwork: artworkTools,
   feed: [...feedPreviews, "feeds/rss-validator"],
   cssDemo: Object.keys(designs),
   units: Object.keys(unitGroups),

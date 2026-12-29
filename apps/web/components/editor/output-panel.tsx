@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  artworkTools,
+  showBackdrop,
+  type ArtworkBackdrop,
+} from "@/lib/tools/artwork";
+
 import type { DataGrid } from "@utils-live/tools/csv-preview";
 import { hasFeedPreview } from "@/lib/tools/feed";
 import { imageReports, type ImageAnalysis } from "@/lib/tools/image-workspace";
@@ -98,6 +104,13 @@ const TableViewer = dynamic(
   { loading: () => <LoadingSpinner label="Loading table..." />, ssr: false }
 );
 
+const ArtworkActions = dynamic(
+  () =>
+    import("@/components/renderers/artwork-actions").then(
+      (m) => m.ArtworkActions
+    ),
+  { ssr: false }
+);
 const HtmlPreview = dynamic(
   () =>
     import("@/components/renderers/html-preview").then(
@@ -299,6 +312,8 @@ export function OutputPanel({
     t("title"),
     true
   );
+  const [rasterScale, setRasterScale] = useState(1);
+  const [backdrop, setBackdrop] = useState<ArtworkBackdrop>("grid");
   const feedId = hasFeedPreview(toolId) ? toolId : undefined;
   const pictureReport = !!toolId && imageReports.includes(toolId);
   const tiles = toolId === "image/image-splitter";
@@ -611,11 +626,12 @@ export function OutputPanel({
         );
       }
 
-      case "html":
-        return (
+      case "html": {
+        const preview = (
           <HtmlPreview
             key={refresh}
             fitSvg={downloadFilename.endsWith(".svg")}
+            backdrop={showBackdrop(toolId) ? backdrop : undefined}
             content={typeof result.data === "string" ? result.data : ""}
             sandboxed
             allowScripts={htmlPreviewAllowScripts}
@@ -623,6 +639,30 @@ export function OutputPanel({
             className="h-full"
           />
         );
+
+        if (
+          !toolId ||
+          !artworkTools.includes(toolId) ||
+          !downloadFilename.endsWith(".svg")
+        )
+          return preview;
+        return (
+          <div className="flex h-full min-h-0 flex-col">
+            <div className="min-h-0 flex-1">{preview}</div>
+            <ArtworkActions
+              key={outputValue}
+              scale={rasterScale}
+              onScaleChange={setRasterScale}
+              backdrop={showBackdrop(toolId) ? backdrop : undefined}
+              onBackdropChange={setBackdrop}
+              source={outputValue}
+              filename={downloadFilename}
+              toolId={toolId}
+              onDownload={onDownload}
+            />
+          </div>
+        );
+      }
 
       case "diagram":
         return (

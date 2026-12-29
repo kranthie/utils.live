@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "プレビューの背景",
+      "grid": "透明部分を表示",
+      "light": "白い背景",
+      "dark": "暗い背景",
+      "scan": "読み取りテスト",
+      "dimensions": "PNG の寸法",
+      "download": "PNG をダウンロード",
+      "readable": "このサイズでローカルで読み取れました。印刷後は実機でも確認してください。",
+      "unreadable": "読み取れませんでした。サイズまたはコントラストを上げてください。",
+      "unavailable": "テストを利用できません。",
+      "error": "PNG を保存できませんでした。SVG は利用できます。",
+      "sizeLimit": "PNG には大きすぎます。SVG をダウンロードしてください。"
+    },
     "feed": {
       "filter": "項目を絞り込む",
       "count": "{total} 件中 {count} 件",

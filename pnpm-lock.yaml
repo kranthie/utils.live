@@ -204,6 +204,9 @@ importers:
       jsbarcode:
         specifier: 3.12.3
         version: 3.12.3
+      jsqr:
+        specifier: 1.4.0
+        version: 1.4.0
       lucide-react:
         specifier: 1.0.0
         version: 1.0.0(react@19.2.9)
@@ -307,9 +310,6 @@ importers:
       jsdom:
         specifier: 27.4.0
         version: 27.4.0
-      jsqr:
-        specifier: 1.4.0
-        version: 1.4.0
       monaco-editor:
         specifier: 0.55.1
         version: 0.55.1

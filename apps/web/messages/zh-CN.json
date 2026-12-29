@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "预览背景",
+      "grid": "显示透明区域",
+      "light": "白色背景",
+      "dark": "深色背景",
+      "scan": "测试扫描",
+      "dimensions": "PNG 尺寸",
+      "download": "下载 PNG",
+      "readable": "已在本地成功识别此尺寸的二维码。打印后请用设备再试一次。",
+      "unreadable": "无法识别。请增大尺寸或提高对比度。",
+      "unavailable": "扫描测试不可用。",
+      "error": "无法保存 PNG。仍可下载 SVG。",
+      "sizeLimit": "尺寸过大，无法生成 PNG。请下载 SVG。"
+    },
     "feed": {
       "filter": "筛选条目",
       "count": "共 {total} 项，显示 {count} 项",

@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -58,8 +59,8 @@ function execute(input: Input): Output {
   }
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${input.width}" height="${input.height}" viewBox="0 0 ${input.width} ${input.height}">
-  <rect width="${input.width}" height="${input.height}" fill="${input.backgroundColor}"/>
-  <text x="${input.width / 2}" y="${input.height / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="${fontSize}" fill="${input.textColor}">${escapeXml(text)}</text>
+  <rect width="${input.width}" height="${input.height}" fill="${escapeAttribute(input.backgroundColor)}"/>
+  <text x="${input.width / 2}" y="${input.height / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="${fontSize}" fill="${escapeAttribute(input.textColor)}">${escapeXml(text)}</text>
 </svg>`;
 
   return { output: svg };

@@ -143,6 +143,20 @@
     }
   },
   "tools": {
+    "artwork": {
+      "background": "미리 보기 배경",
+      "grid": "투명도 표시",
+      "light": "흰색 배경",
+      "dark": "어두운 배경",
+      "scan": "스캔 테스트",
+      "dimensions": "PNG 크기",
+      "download": "PNG 다운로드",
+      "readable": "이 크기에서 기기로 읽을 수 있습니다. 인쇄 후에도 확인해 주세요.",
+      "unreadable": "읽을 수 없습니다. 크기나 대비를 높여 보세요.",
+      "unavailable": "스캔 테스트를 사용할 수 없습니다.",
+      "error": "PNG를 저장할 수 없습니다. SVG는 사용할 수 있습니다.",
+      "sizeLimit": "PNG로 저장하기에 너무 큽니다. SVG를 다운로드하세요."
+    },
     "feed": {
       "filter": "항목 필터링",
       "count": "전체 {total}개 중 {count}개",

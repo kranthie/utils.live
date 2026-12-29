@@ -1,3 +1,4 @@
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -89,7 +90,7 @@ function execute(input: Input): Output {
       }
     }
 
-    svg += `<path d="${path}" fill="${color}" stroke="white" stroke-width="2"/>`;
+    svg += `<path d="${path}" fill="${escapeAttribute(color)}" stroke="white" stroke-width="2"/>`;
 
     // Label
     const labelAngle = startAngle + angle / 2;
@@ -111,7 +112,7 @@ function execute(input: Input): Output {
     const seg = input.segments[i]!;
     const legendColor =
       seg.color ?? DEFAULT_COLORS[i % DEFAULT_COLORS.length] ?? "#4e79a7";
-    svg += `<rect x="${legendX}" y="${legendY - 8}" width="10" height="10" fill="${legendColor}"/>`;
+    svg += `<rect x="${legendX}" y="${legendY - 8}" width="10" height="10" fill="${escapeAttribute(legendColor)}"/>`;
     svg += `<text x="${legendX + 14}" y="${legendY}" font-size="10">${escapeXml(seg.label)}</text>`;
     legendX += 14 + seg.label.length * 6 + 10;
   }

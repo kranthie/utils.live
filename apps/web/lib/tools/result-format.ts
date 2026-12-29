@@ -49,6 +49,10 @@ export function resultFormat(
 ): Artifact | undefined {
   const { format } = fields;
   switch (id) {
+    case "image/placeholder-image":
+      return format === "url"
+        ? { language: "plaintext", extension: "txt" }
+        : undefined;
     case "api/request-builder":
       return {
         language: !format || format === "fetch" ? "javascript" : "shell",
