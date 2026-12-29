@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "5 分钟内使用浏览器的“返回”按钮即可恢复此输入。",
       "browser": "在浏览器中运行",
       "primeIntro": "将整数分解为质因数。",
       "regexIntro": "测试 JavaScript 正则表达式，查看捕获组并保存可重复使用的测试用例。",

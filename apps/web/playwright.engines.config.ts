@@ -14,6 +14,8 @@ export default defineConfig({
     "unit-search",
     "tool-theme",
     "workspace",
+    "workflow-return",
+    "workflow-transfers",
     "guide-index",
     "home-search",
     "paired-editors",

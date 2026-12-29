@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "Revenez avec le bouton Précédent du navigateur dans les 5 minutes pour retrouver votre saisie.",
       "browser": "Exécution dans votre navigateur",
       "primeIntro": "Décomposez un nombre entier en facteurs premiers.",
       "regexIntro": "Testez une expression JavaScript, examinez les captures et enregistrez des cas de test réutilisables.",

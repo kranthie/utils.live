@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import type { JsonChange } from "@/components/tools/json-changes";
+import { useWorkflowReturn } from "@/lib/tools/workflow-return";
 import { useTranslations } from "next-intl";
 import type { ToolMeta, ToolUIConfig } from "@utils-live/tools/constants";
 import { ToolTier } from "@utils-live/tools/constants";
@@ -57,6 +58,7 @@ const reportText = (data: unknown): string => (data as JsonComparison).report;
 const views = ["Lines", "Changes", "JSON Patch"] as const;
 
 interface DiffToolLayoutProps {
+  stepId?: string;
   tool: ToolMeta;
   ui: ToolUIConfig;
   options: Record<string, unknown>;
@@ -76,6 +78,7 @@ interface DiffToolLayoutProps {
 }
 
 export function DiffToolLayout({
+  stepId,
   tool,
   ui,
   options,
@@ -103,6 +106,12 @@ export function DiffToolLayout({
   const navigate = useRef<GoToInput>(null);
   const [input1, setInput1] = useState("");
   const [input2, setInput2] = useState("");
+
+  useWorkflowReturn(stepId, () => ({
+    destination: tool.id,
+    input: input1 || input2 ? JSON.stringify({ input1, input2 }) : "",
+    options,
+  }));
 
   const debouncedInput1 = useDebounce(input1, 300);
   const debouncedInput2 = useDebounce(input2, 300);

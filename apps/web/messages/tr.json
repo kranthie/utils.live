@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "Bu girdiyi geri yüklemek için 5 dakika içinde tarayıcının Geri düğmesini kullanın.",
       "browser": "Tarayıcınızda çalışır",
       "primeIntro": "Bir tam sayının asal çarpanlarını bulun.",
       "regexIntro": "JavaScript desenini test edin, yakalama gruplarını inceleyin ve test örneklerini kaydedin.",

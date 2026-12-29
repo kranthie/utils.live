@@ -2,7 +2,29 @@
 
 The [tool-by-tool review](developer-value-catalog.md) covers 724 registered tools in 34 categories at commit `9fabd4a`. Each row identifies a developer task, a UX change and a functional improvement. Three reviewers divided the registry by category. The review combines registry and interface inspection, selected implementation checks, example execution and Chromium spot checks. Browser coverage varies by tool.
 
-## What to ship first
+## Where the site is now
+
+The original review and its priority numbers below are a baseline. Use the [design system](design-system.md) for current behavior and release checks.
+
+- **Find a tool.** Search, pinned tools, recent tools, direct conversions, guides and the 34 categories share a common navigation system.
+- **Do the work.** Live results stack under the input on phones. Both panels stay visible when expanding on desktop. The split is adjustable per tool. Structured forms, file inspectors, interactive previews and specialized controls use the same keyboard and feedback patterns.
+- **Trust the result.** Examples run through the real tools. A tool page describes its fields and output. Large results remain readable while the editor loads, and Copy and Download use the complete value. The catalog checks cover 724 tool pages in the static export.
+- **Follow a result.** Explicit JSON and CSV workflow actions let developers return to the previous document and move forward again in the same tab. Drafts have a short lifetime in memory.
+
+## Next developer tasks
+
+1. **Inspect a file and remove only its leading signature.** Show the original bytes and the exact bytes the download will keep. Test UTF-8, both byte orders of UTF-16 and UTF-32, ambiguous prefixes, an empty file and a file with no signature. Verify the downloaded bytes independently.
+2. **Review high-use tasks with fresh data.** Start with Prime Checker, Date to Words and Charset Detector, which drew search visits in the December 2026 export. Watch a phone and keyboard user complete one real task in each. Prioritize incorrect results, lost edits and blocked exports before expanding controls.
+3. **Make the next step useful.** Evaluate reusable combinations such as a filtered CSV opened in a JSON explorer or a validator error opened at the right source location. Keep only actions that lead to a working result, respect user edits and have a clear return path. Avoid automatic transfers of credentials and signed requests.
+4. **Measure each release.** Compare complete, equal-length periods after indexing settles. Segment Search Console by page and device. Compare aggregate successful actions and failures with the traffic mix and deployment errors. Keep query text, documents, paths inside documents and filenames out of event data.
+
+## Release maintenance
+
+Review development dependencies separately. Prioritize the critical advisories reported by the full workspace audit, beginning with the linting and test toolchains. Recheck the lockfile, compare the production bundle, and run the full browser suite after updates. Keep the production-only audit as a release requirement.
+
+Continue running the export limits, executable examples, Chromium workflows and both catalog themes locally. Include Firefox and WebKit checks for editor and file changes. Verify the exact Cloudflare preview, wait for GitHub checks, then verify the production release and its critical paths.
+
+## Initial release plan
 
 | Release                                  | Developer task                                                                                                                                                      | Acceptance check                                                                                                                                                                                                                                                |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

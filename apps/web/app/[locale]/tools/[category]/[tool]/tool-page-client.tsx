@@ -44,6 +44,7 @@ import {
   ToolDocumentation,
   type Example,
 } from "@/components/tools/tool-documentation";
+import type { WorkflowStep } from "@/lib/tools/workflow-return";
 import { takeToolHandoff } from "@/lib/tools/tool-handoff";
 import {
   receiveUnitQueries,
@@ -404,6 +405,7 @@ function ToolPageBody({
     });
   }, [pendingGeneratorExample]);
 
+  const [workflowStep, setWorkflowStep] = useState<WorkflowStep>();
   const hydratedTool = useRef<string | null>(null);
   useEffect(() => {
     if (hydratedTool.current === tool.id) return;
@@ -414,12 +416,20 @@ function ToolPageBody({
       transfer?.options ?? readPreferences(tool.id, "options", optionsSchema)
     );
     if (transfer) {
+      if (transfer.entryId)
+        setWorkflowStep({ ...transfer, entryId: transfer.entryId });
       setExampleInput((prev) => ({ value: transfer.input, seq: prev.seq + 1 }));
-      window.history.replaceState(
-        window.history.state,
-        "",
-        window.location.pathname + window.location.search
-      );
+      if (window.location.hash.startsWith("#transfer-")) {
+        try {
+          window.history.replaceState(
+            window.history.state,
+            "",
+            window.location.pathname + window.location.search
+          );
+        } catch {
+          // Restricted browsers can leave the spent, opaque fragment in place.
+        }
+      }
     }
     setGeneratorInputValues(
       variant === "generator"
@@ -925,6 +935,7 @@ function ToolPageBody({
         {/* Main tool layout - variant-specific */}
         {variant === "diff" && (
           <DiffToolLayout
+            stepId={workflowStep?.entryId}
             sample={examples[0]}
             onLoadSample={
               examples[0]
@@ -963,6 +974,8 @@ function ToolPageBody({
         )}
         {variant === "standard" && !prime && (
           <StandardToolLayout
+            key={workflowStep?.entryId}
+            step={workflowStep}
             {...(converter && {
               unitSchema: optionsSchema,
               unitText,

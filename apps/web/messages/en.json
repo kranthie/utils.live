@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "Use your browser’s Back button within 5 minutes to restore this input.",
       "browser": "Runs in your browser",
       "primeIntro": "Find the prime factors of a whole number.",
       "regexIntro": "Test a JavaScript pattern, inspect captures, and save reusable test cases.",

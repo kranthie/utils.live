@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "Usa el botón Atrás del navegador en los próximos 5 minutos para recuperar esta entrada.",
       "browser": "Se ejecuta en tu navegador",
       "primeIntro": "Encuentra los factores primos de un número entero.",
       "regexIntro": "Prueba un patrón de JavaScript, examina las capturas y guarda casos de prueba reutilizables.",
