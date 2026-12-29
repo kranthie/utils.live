@@ -1,13 +1,13 @@
 "use client";
 
 import { History } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ResultLink } from "@/components/tools/result-link";
 import type { UnitQuery } from "@/lib/tools/unit-navigation";
 import { useKeyboard } from "@/components/providers/keyboard-provider";
 import { ToolIcon } from "@/components/shared/tool-icon";
-import { toolIntro } from "@/lib/tools/tool-intro";
+import { toolSummary } from "@/lib/tools/tool-summary";
 import { PinTool } from "@/components/tools/pin-tool";
 import { cn } from "@/lib/utils";
 
@@ -51,12 +51,13 @@ export function HomeTool({
   category: HomeCategory | undefined;
   quick?: boolean;
 }): React.ReactElement {
+  const locale = useLocale();
   const t = useTranslations("home.hero");
   const label = summaries[tool.id];
   const summary = label
     ? t(`summaries.${label}`)
     : tool.description
-      ? toolIntro(tool.description)
+      ? toolSummary(tool.id, tool.description, locale)
       : category?.name;
   return (
     <div
@@ -98,7 +99,7 @@ export function HomeTool({
             {tool.name}
           </span>
           {!quick && (
-            <span className="text-muted-foreground mt-1 line-clamp-2 text-sm leading-snug wrap-anywhere">
+            <span className="text-muted-foreground mt-1 block text-sm leading-snug wrap-anywhere">
               {tool.conversion ? (
                 <span className="text-primary font-mono font-semibold">
                   {tool.conversion.label}

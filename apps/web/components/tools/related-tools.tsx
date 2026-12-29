@@ -3,9 +3,9 @@
 import { memo } from "react";
 import { Link } from "@/i18n/navigation";
 import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ToolIcon } from "@/components/shared/tool-icon";
-import { toolIntro } from "@/lib/tools/tool-intro";
+import { toolSummary } from "@/lib/tools/tool-summary";
 
 import { cn } from "@/lib/utils";
 
@@ -42,6 +42,7 @@ export const RelatedTools = memo(function RelatedTools({
   maxTools = 4,
   className,
 }: RelatedToolsProps): React.ReactElement | null {
+  const locale = useLocale();
   const t = useTranslations("tools.relatedTools");
   const filteredTools = tools
     .filter((tool) => tool.id !== currentToolId)
@@ -67,8 +68,8 @@ export const RelatedTools = memo(function RelatedTools({
               <span className="group-hover:text-primary block text-[15px] font-semibold">
                 {tool.name}
               </span>
-              <span className="text-muted-foreground mt-1 line-clamp-2 text-sm leading-snug">
-                {toolIntro(tool.description)}
+              <span className="text-muted-foreground mt-1 block text-sm leading-snug">
+                {toolSummary(tool.id, tool.description, locale)}
               </span>
             </div>
             <ArrowRight

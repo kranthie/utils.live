@@ -17,6 +17,7 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Keep usage comparisons meaningful.** The shared browser test setup suppresses synthetic tool and palette events. Exclude the December 28–29 rollout period from before-and-after comparisons. Some earlier manual release checks could have contributed events to site counters.
 - **Find tools during a partial outage.** Use the bundled English catalog if the JSON index is missing, broken or slow. Preserve the query for Retry when both sources are unavailable.
 - **Keep editing during a network interruption.** If an editor download fails, try once more. Preserve focus and the latest draft. Keep a plain text field, copy and download available on sustained failure.
+- **Choose a tool from a link.** Tool cards describe a task in a full sentence, including on small screens. Each tool, category and guide has its own sharing image. It reflects public page content only.
 
 ## Next developer tasks
 

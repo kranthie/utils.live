@@ -3,6 +3,7 @@
 from collections import Counter
 from functools import lru_cache
 import gzip
+import hashlib
 import json
 from html.parser import HTMLParser
 from pathlib import Path
@@ -22,6 +23,8 @@ class Document(HTMLParser):
         super().__init__()
         self.builds = []
         self.canonical = []
+        self.preview = []
+        self.twitter = []
         self.scripts = set()
         self.links = set()
         self.ids = Counter()
@@ -58,6 +61,10 @@ class Document(HTMLParser):
             self.headings += 1
         if tag == "link" and attributes.get("rel") == "canonical":
             self.canonical.append(attributes.get("href"))
+        if tag == "meta" and attributes.get("property") == "og:image":
+            self.preview.append(attributes.get("content"))
+        if tag == "meta" and attributes.get("name") == "twitter:image":
+            self.twitter.append(attributes.get("content"))
         if tag == "meta" and attributes.get("name", "").lower() in ("robots", "googlebot"):
             directives = attributes.get("content", "").lower().replace(",", " ").split()
             self.blocked |= bool({"noindex", "none"} & set(directives))
@@ -70,6 +77,19 @@ class Document(HTMLParser):
 @lru_cache(maxsize=None)
 def compressed_size(path):
     return len(gzip.compress(path.read_bytes(), compresslevel=6))
+
+
+def share_file(path):
+    if path == "/en":
+        return "default.png"
+    if path == "/en/blog":
+        return "guides/index.png"
+    if path.startswith("/en/blog/"):
+        return "guides/" + path.removeprefix("/en/blog/") + ".png"
+    if path.startswith("/en/tools/"):
+        name = path.removeprefix("/en/tools/")
+        return name + (".png" if "/" in name else "/index.png")
+    return path.removeprefix("/en/") + ".png"
 
 
 def audit(root):
@@ -97,6 +117,7 @@ def audit(root):
         errors.append("Missing sitemap in robots.txt")
 
     titles = Counter()
+    previews = {}
     graph = {}
     html_sizes, navigation_sizes, scripts = [], [], []
     for url in sorted(urls):
@@ -120,6 +141,25 @@ def audit(root):
             errors.append(f"Wrong build identifier on {path}")
         if doc.canonical != [url] or doc.blocked or not doc.title.strip() or not doc.headings:
             errors.append(f"Check canonical, robots, title and H1 for {url}")
+        image = share_file(path)
+        public = [f"{ORIGIN}/og/{image}"]
+        if doc.preview != public or doc.twitter != public:
+            errors.append(f"Wrong sharing image on {path}, expected {public[0]}")
+        file = root / "og" / image
+        if not file.is_file():
+            errors.append(f"Missing sharing image for {path}")
+        else:
+            png = file.read_bytes()
+            if (png[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+                    or int.from_bytes(png[16:20], "big") != 1200
+                    or int.from_bytes(png[20:24], "big") != 630
+                    or png[-8:] != b"IEND\xaeB\x60\x82"):
+                errors.append(f"Expected a complete 1200 by 630 PNG for {path}")
+            digest = hashlib.sha256(png).digest()
+            if digest in previews:
+                errors.append(f"Same sharing image for {path} and {previews[digest]}")
+            previews[digest] = path
+
         titles[doc.title] += 1
         graph[url] = set()
         for src in doc.editor_assets:
@@ -172,6 +212,7 @@ def audit(root):
             print(f"{label} bytes, p95 {p95}, max {max(values)}")
             if p95 > budget or max(values) > ceiling:
                 errors.append(f"{label} exceeded p95 {budget} or max {ceiling} bytes")
+    print(f"Checked {len(previews)} distinct sharing images")
     return errors
 
 

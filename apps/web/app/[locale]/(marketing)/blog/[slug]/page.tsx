@@ -43,6 +43,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: `/blog/${post.slug}`,
+    image: `/og/guides/${post.slug}.png`,
     title: post.title,
     description: post.description,
     publishedAt: post.publishedAt,

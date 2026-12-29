@@ -178,7 +178,7 @@ export function BrowseCategories({
                   </p>
                 </div>
               </div>
-              <p className="text-muted-foreground mt-3 line-clamp-2 flex-1 text-sm">
+              <p className="text-muted-foreground mt-3 flex-1 text-sm wrap-anywhere">
                 {category.description}
               </p>
             </Link>

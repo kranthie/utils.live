@@ -16,6 +16,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/about",
+    image: "/og/about.png",
     title: "About",
     description:
       "Learn about utils.live and our mission to make developer tools accessible, fast, and privacy-focused.",

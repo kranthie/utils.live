@@ -32,6 +32,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/tools",
+    image: "/og/tools.png",
     title: "Explore Tools",
     description: `Browse ${toolCountLabel} free developer tools. JSON formatters, encoders, converters, hash generators, and more.`,
   });

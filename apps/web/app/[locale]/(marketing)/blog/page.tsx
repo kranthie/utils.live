@@ -15,6 +15,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/blog",
+    image: "/og/guides/index.png",
     title: "Developer Tool Guides",
     description:
       "Practical guides to JSON, regular expressions, timestamps, hashing, and other developer tasks, with tools you can try in your browser.",

@@ -56,6 +56,12 @@ const tools: Record<string, string> = {
   "json/tree-viewer": "ListTree",
 };
 
+export function toolSymbol(id: string): { name: string; tone: string } {
+  const category = id.split("/")[0] ?? "";
+  const [icon, tone] = categories[category] ?? ["Box", "teal"];
+  return { name: tools[id] ?? icon, tone };
+}
+
 export function ToolIcon({
   id,
   className,
@@ -63,15 +69,14 @@ export function ToolIcon({
   id: string;
   className?: string;
 }): React.ReactElement {
-  const category = id.split("/")[0] ?? "";
-  const [icon, tone] = categories[category] ?? ["Box", "teal"];
+  const { name, tone } = toolSymbol(id);
   return (
     <span
       className={cn("tool-icon size-10 [&>svg]:size-5", className)}
       aria-hidden="true"
       data-tone={tone}
     >
-      <LucideIcon name={tools[id] ?? icon} strokeWidth={1.8} />
+      <LucideIcon name={name} strokeWidth={1.8} />
     </span>
   );
 }

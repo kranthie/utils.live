@@ -72,10 +72,10 @@ describe("public page URLs", () => {
           buildAlternates(locale, path).languages
         );
         const post = allPosts.find((p) => path === `/blog/${p.slug}`);
-        const updatedToolContent =
-          path === "/tools" || /^\/tools\/[^/]+\/[^/]+$/.test(path);
+        const updatedContent =
+          path === "/tools" || path.startsWith("/tools/") || path === "/about";
         expect(entry?.lastModified).toBe(
-          updatedToolContent ? "2026-12-27" : post?.publishedAt
+          updatedContent ? "2026-12-29" : post?.publishedAt
         );
       }
     }

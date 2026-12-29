@@ -68,11 +68,21 @@ async function loadSample(page: Page, path: string): Promise<void> {
 }
 
 const pages = routes();
-for (const [theme, width] of [
+const screens = [
   ["light", 1366],
   ["dark", 320],
-] as const) {
-  test.describe("Accessibility · " + theme, () => {
+] as const;
+const extraScreens = [
+  ["light", 320],
+  ["dark", 1366],
+  ["dark", 768],
+] as const;
+const layouts =
+  process.env.CATALOG_EXTENDED === "1"
+    ? [...screens, ...extraScreens]
+    : screens;
+for (const [theme, width] of layouts) {
+  test.describe("Accessibility · " + theme + " · " + width, () => {
     test.use({ viewport: { width, height: 840 }, colorScheme: theme });
     for (const path of pages) {
       test(path, async ({ page, baseURL }) => {
@@ -120,7 +130,20 @@ for (const [theme, width] of [
               ],
             },
           });
+          const clippedCards = Array.from(
+            document.querySelectorAll<HTMLElement>(
+              "main .tool-link :is(p, span).text-muted-foreground"
+            )
+          )
+            .filter(
+              (element) =>
+                element.clientWidth > 0 &&
+                (element.scrollWidth > element.clientWidth + 1 ||
+                  element.scrollHeight > element.clientHeight + 1)
+            )
+            .map((element) => element.textContent?.slice(0, 90));
           return {
+            clippedCards,
             overflow: document.documentElement.scrollWidth - window.innerWidth,
             violations: report.violations.map(({ id, nodes }) => ({
               id,
@@ -132,6 +155,7 @@ for (const [theme, width] of [
           };
         });
         expect(result.overflow).toBeLessThanOrEqual(0);
+        expect(result.clippedCards).toEqual([]);
         expect(result.violations).toEqual([]);
         expect(errors).toEqual([]);
       });
