@@ -116,6 +116,17 @@ def audit(root):
     if f"{ORIGIN}/sitemap.xml" not in (robots.site_maps() or []):
         errors.append("Missing sitemap in robots.txt")
 
+    # Missing documents bypass locale layouts. Verify the actual Pages fallback
+    # independently of the successful sitemap routes.
+    missing = Document((root / "404.html").read_text())
+    if (missing.builds != [release] or not missing.blocked or missing.headings != 1
+            or missing.ids["main-content"] != 1 or missing.canonical):
+        errors.append("The exported 404 needs its own noindex, heading and release marker")
+    destinations = {urljoin(HOME, href) for href in missing.links}
+    if (not {HOME, HOME + "/tools", HOME + "/blog"} <= destinations
+            or len(destinations & tool_urls) < 4 or not destinations <= urls):
+        errors.append("Check static navigation and tool links on the exported 404")
+
     titles = Counter()
     previews = {}
     graph = {}

@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "Etwas ist schief gelaufen",
-      "description": "Ein unerwarteter Fehler ist aufgetreten. Wir wurden benachrichtigt und kümmern uns darum.",
+      "description": "Versuche es erneut oder öffne das Werkzeugverzeichnis, um eine neue Aufgabe zu beginnen.",
       "errorId": "Fehler-ID: {id}",
       "tryAgain": "Erneut versuchen",
       "goHome": "Zur Startseite",

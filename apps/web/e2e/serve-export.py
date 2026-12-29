@@ -23,6 +23,23 @@ class ExportHandler(SimpleHTTPRequestHandler):
             # A closed tab can cancel a pending prefetch or font request.
             pass
 
+    def send_error(self, code, message=None, explain=None):
+        # Serve the real exported 404 body on missing navigations. Keep HTTP
+        # errors for failed module and asset requests untouched.
+        if code == 404 and "text/html" in self.headers.get("Accept", ""):
+            page = Path(self.directory) / "404.html"
+            if page.is_file():
+                content = page.read_bytes()
+                self.send_response(404)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(content)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(content)
+                return
+        super().send_error(code, message, explain)
+
     def translate_path(self, path):
         local_path = super().translate_path(path)
         html_path = local_path.rstrip("/") + ".html"

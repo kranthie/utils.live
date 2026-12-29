@@ -1045,11 +1045,11 @@
   "errors": {
     "generic": {
       "heading": "Something went wrong",
-      "description": "An unexpected error occurred. We've been notified and are looking into it.",
+      "description": "Try again, or open the tool directory to start a new task.",
       "errorId": "Error ID: {id}",
-      "tryAgain": "Try Again",
-      "goHome": "Go Home",
-      "contactSupport": "Contact Support",
+      "tryAgain": "Try again",
+      "goHome": "Go home",
+      "contactSupport": "Contact support",
       "whatCanYouDo": "What can you do?",
       "suggestions": {
         "refresh": "Try refreshing the page",
@@ -1060,12 +1060,12 @@
       "contactLink": "Contact us"
     },
     "notFound": {
-      "heading": "Page Not Found",
-      "description": "Sorry, we couldn't find the page you're looking for. It might have been moved or doesn't exist.",
-      "goHome": "Go Home",
-      "browseTools": "Browse Tools",
+      "heading": "Page not found",
+      "description": "Check the address or find a tool below.",
+      "goHome": "Go home",
+      "browseTools": "Browse tools",
       "goBack": "Go Back",
-      "popularTools": "Popular Tools"
+      "popularTools": "Popular tools"
     },
     "critical": {
       "heading": "Critical Error",

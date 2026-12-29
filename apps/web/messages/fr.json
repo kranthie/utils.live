@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "Une erreur s'est produite",
-      "description": "Une erreur inattendue s'est produite. Nous avons été notifiés et enquêtons.",
+      "description": "Réessayez ou ouvrez le répertoire des outils pour commencer une autre tâche.",
       "errorId": "ID d'erreur : {id}",
       "tryAgain": "Réessayer",
       "goHome": "Accueil",

@@ -23,6 +23,7 @@ const nextConfig = {
     root: path.resolve(__dirname, "../.."),
   },
   experimental: {
+    globalNotFound: true,
     optimizePackageImports: [
       "lucide-react",
       "date-fns",

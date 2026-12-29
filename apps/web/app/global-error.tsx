@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 interface GlobalErrorProps {
   error: Error & { digest?: string };
@@ -17,7 +17,9 @@ export default function GlobalError({
   error,
   reset,
 }: GlobalErrorProps): React.ReactElement {
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
+    title.current?.focus();
     // This boundary replaces the root layout, including NextThemesProvider.
     try {
       const theme = localStorage.getItem("utils.live:theme");
@@ -27,7 +29,8 @@ export default function GlobalError({
     } catch {
       // Native system colors still work when storage is unavailable.
     }
-    console.error("Global error:", error);
+    if (process.env.NODE_ENV === "development")
+      console.error("Global error:", error);
   }, [error]);
 
   return (
@@ -45,7 +48,7 @@ export default function GlobalError({
           justifyContent: "center",
         }}
       >
-        <div
+        <main
           style={{
             display: "flex",
             flexDirection: "column",
@@ -90,14 +93,15 @@ export default function GlobalError({
 
           {/* Error Message */}
           <h1
+            ref={title}
+            tabIndex={-1}
             style={{
               fontSize: "24px",
               fontWeight: 700,
-              marginBottom: "16px",
               margin: "0 0 16px 0",
             }}
           >
-            Critical Error
+            Something went wrong
           </h1>
           <p
             style={{
@@ -107,8 +111,7 @@ export default function GlobalError({
               lineHeight: 1.5,
             }}
           >
-            A critical error has occurred. This page couldn&apos;t load
-            properly.
+            Try loading the page again or return to the tools directory.
           </p>
 
           {/* Error Details (in development) */}
@@ -158,8 +161,10 @@ export default function GlobalError({
                 display: "inline-flex",
                 alignItems: "center",
                 borderRadius: "8px",
-                backgroundColor: "#354ce6",
+                backgroundColor: "#00695c",
                 padding: "10px 20px",
+                minHeight: "44px",
+                boxSizing: "border-box",
                 color: "#ffffff",
                 border: "none",
                 fontSize: "14px",
@@ -167,26 +172,28 @@ export default function GlobalError({
                 cursor: "pointer",
               }}
             >
-              Try Again
+              Try again
             </button>
             <a
-              href="/"
+              href="/en/tools"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 borderRadius: "8px",
                 border: "1px solid currentColor",
                 padding: "10px 20px",
+                minHeight: "44px",
+                boxSizing: "border-box",
                 color: "CanvasText",
                 textDecoration: "none",
                 fontSize: "14px",
                 fontWeight: 500,
               }}
             >
-              Go Home
+              Browse tools
             </a>
           </div>
-        </div>
+        </main>
       </body>
     </html>
   );

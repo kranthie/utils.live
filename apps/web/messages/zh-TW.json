@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "發生錯誤",
-      "description": "發生了意外錯誤。我們已收到通知並正在調查。",
+      "description": "請再試一次，或開啟工具目錄開始新工作。",
       "errorId": "錯誤 ID：{id}",
       "tryAgain": "重試",
       "goHome": "返回首頁",

@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "出错了",
-      "description": "发生了意外错误。我们已收到通知，正在调查中。",
+      "description": "请重试，或打开工具目录开始新任务。",
       "errorId": "错误 ID：{id}",
       "tryAgain": "重试",
       "goHome": "返回首页",

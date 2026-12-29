@@ -19,16 +19,20 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Keep editing during a network interruption.** If an editor download fails, try once more. Preserve focus and the latest draft. Keep a plain text field, copy and download available on sustained failure.
 - **Choose a tool from a link.** Tool cards describe a task in a full sentence, including on small screens. Each tool, category and guide has its own sharing image. It reflects public page content only.
 - **Share a worked example.** Copy a link to any published example. It selects the corresponding tab without including query parameters, filenames, settings or editor contents. Recipients choose when to load the example.
+- **Recover from a broken link.** The exported 404 offers keyboard search, guide and directory links and four direct destinations. Client errors leave a retry action even if the normal navigation fails.
 
 ## Next developer tasks
 
 1. **Review high-use tasks with fresh data.** Start with Prime Checker, Date to Words and Charset Detector, which drew search visits in the December 2026 export. Watch a phone and keyboard user complete one real task in each. Prioritize incorrect results, lost edits and blocked exports before expanding controls.
 2. **Make the next step useful.** Evaluate reusable combinations such as a filtered CSV opened in a JSON explorer or a validator error opened at the right source location. Keep only actions that lead to a working result, respect user edits and have a clear return path. Avoid automatic transfers of credentials and signed requests.
-3. **Measure each release.** Compare complete, equal-length periods after indexing settles. Segment Search Console by page and device. Compare aggregate successful actions and failures with the traffic mix and deployment errors. Keep query text, documents, paths inside documents and filenames out of event data.
+3. **Check real devices.** Revisit the keyboard, file picker, clipboard, split editors and long copies on iOS Safari and Android Chrome. Repeat under an interrupted connection. Confirm that the original data is intact after recovery. The automated phone coverage uses emulation.
+4. **Measure each release.** Compare complete, equal-length weeks after indexing settles. Exclude the rollout period above from both samples. Segment Search Console by page and device. Compare aggregate successful actions and failures with the traffic mix and deployment errors. Keep query text, documents, paths inside documents and filenames out of event data.
 
 ## Release maintenance
 
 Review development dependencies separately. Prioritize the critical advisories reported by the full workspace audit, beginning with the linting and test toolchains. Recheck the lockfile, compare the production bundle, and run the full browser suite after updates. Keep the production-only audit as a release requirement.
+
+Fix the stricter test-only TypeScript diagnostics in small groups so tests can eventually share the build’s type gate. When the hosted runner receives a 403 for the search index, confirm the public JSON response, counts and bundled fallback independently. Check that mistyped URLs return 404 and the recovery links remain usable with JavaScript disabled.
 
 Continue running the export limits, executable examples, Chromium workflows and both catalog themes locally. Include Firefox and WebKit checks for editor and file changes. Verify the exact Cloudflare preview, wait for GitHub checks, then verify the production release and its critical paths.
 
