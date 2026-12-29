@@ -91,6 +91,7 @@ export const imageCompressor = defineTool({
         description:
           "Compress an image to 70% JPEG quality for faster web loading",
         input: samplePng,
+        outputKind: "image",
         output: "A JPEG version of the test card.",
       },
     ],

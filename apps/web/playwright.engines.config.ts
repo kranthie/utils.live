@@ -26,6 +26,7 @@ export default defineConfig({
     "calendar-list",
     "identifier-results",
     "picture-workspace",
+    "image-examples",
     "reference-list",
     "startup-retry",
     "stylesheet-retry",

@@ -70,6 +70,7 @@ export const exifRemover = defineTool({
         description:
           "Remove EXIF, XMP, Photoshop metadata, a between-scan comment and trailing data from a progressive JPEG.",
         input: sampleMetadataJpeg,
+        outputKind: "image",
         output: "A cleaned JPEG with the original 17 × 9 pixels.",
       },
     ],

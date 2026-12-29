@@ -135,6 +135,7 @@ export const imageDiff = defineTool({
           input1: samplePng,
           input2: sampleChangedPng,
         },
+        outputKind: "image",
         output: "A PNG comparison highlighting the changed rectangle in red.",
       },
     ],

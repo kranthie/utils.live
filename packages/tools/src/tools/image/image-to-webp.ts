@@ -54,6 +54,7 @@ export const imageToWebp = defineTool({
         title: "Convert Image to WebP",
         description: "Convert an image to WebP format for smaller file sizes",
         input: { input: samplePng },
+        outputKind: "image",
         output: "A 96 × 64 WebP of the test card.",
       },
     ],

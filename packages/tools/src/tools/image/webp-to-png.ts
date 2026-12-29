@@ -48,6 +48,7 @@ export const webpToPng = defineTool({
         description:
           "Convert a WebP image to PNG format for broader compatibility",
         input: { input: sampleWebp },
+        outputKind: "image",
         output: "A 96 × 64 PNG decoded from the WebP test card.",
       },
     ],

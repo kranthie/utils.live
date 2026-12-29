@@ -108,13 +108,13 @@
 .picture-chart span {
   @apply flex-1 rounded-t-sm;
 }
-.color-preview [data-channel="red"] {
+.rgb-histogram [data-channel="red"] {
   @apply bg-rose-600 dark:bg-rose-400;
 }
-.color-preview [data-channel="green"] {
+.rgb-histogram [data-channel="green"] {
   @apply bg-green-700 dark:bg-green-400;
 }
-.color-preview [data-channel="blue"] {
+.rgb-histogram [data-channel="blue"] {
   @apply bg-blue-600 dark:bg-blue-400;
 }
 @container (width<21rem) {

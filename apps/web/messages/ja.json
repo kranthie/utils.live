@@ -617,6 +617,7 @@
       "title": "関連ツール"
     },
     "documentation": {
+      "previewUnavailable": "このブラウザーではプレビューを表示できません。ワークスペースで例をお試しください。",
       "title": "ドキュメント",
       "overview": "概要",
       "category": "カテゴリ:",

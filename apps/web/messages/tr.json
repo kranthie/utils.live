@@ -617,6 +617,7 @@
       "title": "İlgili Araçlar"
     },
     "documentation": {
+      "previewUnavailable": "Bu tarayıcıda önizleme kullanılamıyor. Örneği çalışma alanında deneyin.",
       "title": "Dokümantasyon",
       "overview": "Genel Bakış",
       "category": "Kategori:",

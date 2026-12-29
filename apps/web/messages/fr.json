@@ -617,6 +617,7 @@
       "title": "Outils connexes"
     },
     "documentation": {
+      "previewUnavailable": "Aperçu indisponible dans ce navigateur. Essayez l’exemple dans l’espace de travail.",
       "title": "Documentation",
       "overview": "Aperçu",
       "category": "Catégorie :",

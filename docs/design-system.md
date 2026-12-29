@@ -92,6 +92,10 @@ Show the output’s pixel dimensions, format and actual byte size next to the do
 
 For color sampling use coordinates in the original image. Map the pointer through the onscreen image bounds, offer arrow keys for precise movement and keep the selected coordinates visible. Pair visualizations with copyable measurements and the complete report.
 
+For photo examples, put the source and result side by side on wide screens. Show pixel dimensions and format under each image. Keep transparency confined to the image bounds. A raster caption in the static page becomes a real result when the example enters view. Render only the small published fixture in [ExampleImageResult](../apps/web/components/tools/example-raster.tsx). Never run a visitor’s draft in the documentation. The copy action must use the complete data URL or collection of tile URLs.
+
+Check the actual output in each engine. Include alpha when testing a blur and verify the size and corner pixels after quarter turns. Canvas implementations without native filters use [the pixel fallback](../packages/tools/src/tools/image/canvas-effects.ts).
+
 ## Delimited data
 
 Use the [table preview](../apps/web/components/renderers/csv-table.tsx) first for CSV Viewer. For conversions, lead with the source and put the table alongside it as an alternate view. Search and column sort apply to the preview only. Keep the original row numbers, paged columns, exact selected value and full download accessible. Always label a partial preview.

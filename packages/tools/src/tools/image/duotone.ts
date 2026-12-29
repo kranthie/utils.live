@@ -73,6 +73,7 @@ export const duotone = defineTool({
         description:
           "Apply a duotone effect with navy shadows and orange highlights",
         input: samplePng,
+        outputKind: "image",
         output: "A two-tone PNG with navy shadows and orange highlights.",
       },
     ],

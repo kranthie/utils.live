@@ -116,7 +116,8 @@ export const svgToJpg = defineTool({
         description: "Rasterize an SVG rectangle to JPEG format",
         input:
           '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#2ECC71"/></svg>',
-        output: "data:image/jpeg;base64,/9j/4AAQSkZ...",
+        outputKind: "image",
+        output: "A 200 × 100 JPEG with a solid green fill.",
       },
     ],
   },

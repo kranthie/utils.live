@@ -2,14 +2,8 @@ import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import {
-  isCanvasAvailable,
-  ensureDataUrl,
-  loadImage,
-  createCanvas,
-  getContext,
-  canvasToDataUrl,
-} from "./canvas-utils";
+import { isCanvasAvailable, ensureDataUrl } from "./canvas-utils";
+import { renderEffect } from "./canvas-effects";
 
 const inputSchema = z.object({
   input: z.string().describe("Image data as base64 or data URL"),
@@ -39,14 +33,7 @@ async function execute(
     return { output: dataUrl };
   }
 
-  const { image, width, height } = await loadImage(dataUrl);
-  const canvas = createCanvas(width, height);
-  const ctx = getContext(canvas);
-  (ctx as CanvasRenderingContext2D).filter = `blur(${radius}px)`;
-  ctx.drawImage(image as CanvasImageSource, 0, 0);
-
-  const output = await canvasToDataUrl(canvas, "image/png");
-  return { output };
+  return { output: await renderEffect(dataUrl, "blur", radius) };
 }
 
 export const blurFilter = defineTool({
@@ -64,6 +51,7 @@ export const blurFilter = defineTool({
         title: "Gaussian Blur",
         description: "Apply a 5px blur to a photo",
         input: samplePng,
+        outputKind: "image",
         output: "A PNG with softened edges between color bands.",
       },
     ],

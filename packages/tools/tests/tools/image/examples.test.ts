@@ -10,6 +10,25 @@ import {
 } from "../../../src/tools/image/sample-images";
 
 describe("image tool examples", () => {
+  it.each([samplePng, sampleJpeg, sampleWebp])(
+    "counts decoded bytes and recognizes raw image data %#",
+    async (src) => {
+      const [type, value] = src.split(",");
+      const bytes = Buffer.from(value!, "base64");
+      for (const input of [
+        src,
+        value!,
+        value!.replace(/=+$/, ""),
+        value!.slice(0, 16) + "\n" + value!.slice(16),
+      ]) {
+        const result = await executeTool(imageTools.imageInfo, { input });
+        if (!result.success) throw new Error(result.error.message);
+        const report = (result.data as { output: string }).output;
+        expect(report).toContain("MIME type: " + type!.slice(5).split(";")[0]);
+        expect(report).toContain("File size: " + bytes.length + " B");
+      }
+    }
+  );
   it.each(
     Object.values(imageTools).map((tool) => [tool.meta.id, tool] as const)
   )("%s accepts its documented example and options", async (_, tool) => {

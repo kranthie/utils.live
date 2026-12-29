@@ -77,12 +77,14 @@ export function CodeSnippet({
   label,
   language,
   children,
+  copyable = true,
   className,
 }: {
   value: string;
   label?: string;
   language?: string;
   children?: ReactNode;
+  copyable?: boolean;
   className?: string;
 }): React.ReactElement {
   const [full, setFull] = useState(false);
@@ -110,13 +112,15 @@ export function CodeSnippet({
             {syntax}
           </span>
         )}
-        <div className="ml-auto flex">
-          <CopyButton
-            value={value}
-            size="sm"
-            className="text-muted-foreground hover:text-foreground size-9 border-transparent bg-transparent p-0"
-          />
-        </div>
+        {copyable && (
+          <div className="ml-auto flex">
+            <CopyButton
+              value={value}
+              size="sm"
+              className="text-muted-foreground hover:text-foreground size-9 border-transparent bg-transparent p-0"
+            />
+          </div>
+        )}
       </div>
       {children ?? (
         <pre

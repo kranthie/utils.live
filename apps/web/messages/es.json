@@ -617,6 +617,7 @@
       "title": "Herramientas relacionadas"
     },
     "documentation": {
+      "previewUnavailable": "Este navegador no admite la vista previa. Prueba el ejemplo en el área de trabajo.",
       "title": "Documentación",
       "overview": "Descripción general",
       "category": "Categoría:",

@@ -48,6 +48,7 @@ export const jpgToPng = defineTool({
         title: "Convert JPG to PNG",
         description: "Convert a JPEG image to lossless PNG format",
         input: { input: sampleJpeg },
+        outputKind: "image",
         output: "A 96 × 64 PNG decoded from the JPEG test card.",
       },
     ],

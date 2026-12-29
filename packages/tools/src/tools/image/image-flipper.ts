@@ -67,6 +67,7 @@ export const imageFlipper = defineTool({
         title: "Mirror Image",
         description: "Flip an image horizontally to create a mirror effect",
         input: samplePng,
+        outputKind: "image",
         output: "A PNG with the gold rectangle mirrored to the right.",
       },
     ],

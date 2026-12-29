@@ -7,7 +7,12 @@ import { ArrowUp, BookOpen, Code2, Play, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Image from "next/image";
+import {
+  exampleImage,
+  ExampleRaster,
+  ExampleImageResult,
+  ExampleHistogram,
+} from "./example-raster";
 import { CodeSnippet } from "@/components/shared/code-snippet";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { inputPair, pairLabels } from "@/lib/tools/comparison";
@@ -19,6 +24,7 @@ export interface Example extends ToolExample {
 }
 
 interface ToolDocumentationProps {
+  toolId: string;
   pairId?: string;
   name: string;
   category?: string;
@@ -46,6 +52,7 @@ function exampleLanguage(
 
 export const ToolDocumentation = memo(function ToolDocumentation({
   name,
+  toolId,
   pairId,
   category,
   description,
@@ -100,27 +107,34 @@ export const ToolDocumentation = memo(function ToolDocumentation({
               ))}
             </TabsList>
             {examples.map((example, i) => {
-              const pair = pairId && inputPair(example.input);
-              const structured = typeof example.input !== "string";
+              const pair =
+                category !== "image" && pairId && inputPair(example.input);
+              const source =
+                category === "image" &&
+                typeof example.input !== "string" &&
+                typeof example.input.input === "string" &&
+                Object.keys(example.input).length === 1
+                  ? example.input.input
+                  : example.input;
+              const structured = typeof source !== "string";
               const input =
-                typeof example.input === "string"
-                  ? example.input
-                  : JSON.stringify(example.input, null, 2);
-              // Only small raster fixtures from the catalog are rendered here.
+                typeof source === "string"
+                  ? source
+                  : JSON.stringify(source, null, 2);
               const images =
                 category === "image"
-                  ? (typeof example.input === "string"
-                      ? [example.input]
-                      : [example.input.input1, example.input.input2]
-                    ).filter(
-                      (v): v is string =>
-                        typeof v === "string" &&
-                        v.length < 12000 &&
-                        /^data:image\/(?:jpeg|png|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(
-                          v
-                        )
-                    )
+                  ? (typeof source === "string"
+                      ? [source]
+                      : [source.input1, source.input2]
+                    ).filter(exampleImage)
                   : [];
+              if (
+                (toolId === "image/base64-to-image" ||
+                  toolId === "image/image-to-data-url") &&
+                exampleImage(example.output)
+              )
+                images.push(example.output);
+              const raster = example.outputKind === "image";
               return (
                 <TabsContent
                   key={i}
@@ -161,78 +175,73 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                         label={t("input")}
                         value={input}
                         language={
-                          structured
-                            ? "json"
-                            : exampleLanguage(
-                                example,
-                                [
-                                  "from",
-                                  "language",
-                                  "inputLanguage",
-                                  "sourceLanguage",
-                                ],
-                                inputLanguage
-                              )
+                          images.length
+                            ? "plaintext"
+                            : structured
+                              ? "json"
+                              : exampleLanguage(
+                                  example,
+                                  [
+                                    "from",
+                                    "language",
+                                    "inputLanguage",
+                                    "sourceLanguage",
+                                  ],
+                                  inputLanguage
+                                )
                         }
                       >
                         {images.length > 0 ? (
-                          <div className="px-3 py-2">
-                            <div className="flex gap-3">
-                              {images.map((src, index) => (
-                                <span
-                                  className="bg-muted relative h-24 min-w-0 flex-1 rounded-md"
-                                  key={index}
-                                >
-                                  <Image
-                                    unoptimized
-                                    src={src}
-                                    alt={t("input") + " " + (index + 1)}
-                                    fill
-                                    style={{ objectFit: "contain" }}
-                                  />
-                                </span>
-                              ))}
-                            </div>
-                            <details className="mt-2">
-                              <summary className="text-muted-foreground cursor-pointer py-2 font-mono text-xs">
-                                Base64
-                              </summary>
-                              <pre
-                                tabIndex={0}
-                                aria-label={t("input")}
-                                className="max-h-52"
-                              >
-                                <code>{input}</code>
-                              </pre>
-                            </details>
-                          </div>
+                          <ExampleRaster
+                            value={input}
+                            images={images}
+                            alt={t("input") + " · " + example.title}
+                          />
+                        ) : raster && category === "svg" ? (
+                          <ExampleGraphic svg={input} title={example.title} />
                         ) : undefined}
                       </CodeSnippet>
                     )}
-                    <CodeSnippet
-                      label={
-                        example.outputKind === "variable"
-                          ? t("variableOutput")
-                          : t("output")
-                      }
-                      value={example.output}
-                      language={
-                        example.resultLanguage ??
-                        exampleLanguage(
-                          example,
-                          ["to", "outputLanguage", "targetLanguage"],
-                          outputLanguage ?? inputLanguage
-                        )
-                      }
-                    >
-                      {example.output.trimStart().startsWith("<svg") &&
-                      !example.output.includes("<symbol") ? (
-                        <ExampleGraphic
-                          svg={example.output}
-                          title={example.title}
-                        />
-                      ) : undefined}
-                    </CodeSnippet>
+                    {raster ? (
+                      <ExampleImageResult id={toolId} example={example} />
+                    ) : (
+                      <CodeSnippet
+                        label={
+                          example.outputKind === "variable"
+                            ? t("variableOutput")
+                            : t("output")
+                        }
+                        value={example.output}
+                        language={
+                          example.resultLanguage ??
+                          exampleLanguage(
+                            example,
+                            ["to", "outputLanguage", "targetLanguage"],
+                            outputLanguage ?? inputLanguage
+                          )
+                        }
+                      >
+                        {example.rgbHistogram ? (
+                          <ExampleHistogram
+                            bins={example.rgbHistogram}
+                            report={example.output}
+                          />
+                        ) : category === "image" &&
+                          exampleImage(example.output) ? (
+                          <ExampleRaster
+                            value={example.output}
+                            images={[example.output]}
+                            alt={t("output") + " · " + example.title}
+                          />
+                        ) : example.output.trimStart().startsWith("<svg") &&
+                          !example.output.includes("<symbol") ? (
+                          <ExampleGraphic
+                            svg={example.output}
+                            title={example.title}
+                          />
+                        ) : undefined}
+                      </CodeSnippet>
+                    )}
                   </div>
                   {example.options &&
                     Object.keys(example.options).length > 0 && (

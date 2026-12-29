@@ -617,6 +617,7 @@
       "title": "Ferramentas Relacionadas"
     },
     "documentation": {
+      "previewUnavailable": "A prévia não está disponível neste navegador. Teste o exemplo na área de trabalho.",
       "title": "Documentação",
       "overview": "Visão Geral",
       "category": "Categoria:",
