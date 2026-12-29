@@ -10,6 +10,7 @@ test("prime factorization explores branches and highlights repeated primes by ke
     exact: true,
   });
   await expect(twos).toHaveCount(3);
+  await expect(twos.first()).toBeEnabled();
   await twos.first().press("Enter");
   await expect(chart.locator('[aria-pressed="true"]')).toHaveCount(3);
   await expect(page.getByText("2 occurs 3 times in 360.")).toBeVisible();
@@ -59,17 +60,20 @@ test("prime factorization bounds a deep tree on a phone and discards stale runs"
   const chart = page.getByRole("group", { name: "Factor tree" });
   const steps = page.getByRole("button", { name: "Division steps" });
   await expect(steps).toHaveAttribute("aria-expanded", "false");
+  await expect(field).toBeEditable();
   await field.selectText();
   await field.evaluate((element) => {
     const clipboardData = new DataTransfer();
     clipboardData.setData("text/plain", "12\r\n34");
-    element.dispatchEvent(
-      new ClipboardEvent("paste", {
-        clipboardData,
-        bubbles: true,
-        cancelable: true,
-      })
-    );
+    const paste = new ClipboardEvent("paste", {
+      bubbles: true,
+      cancelable: true,
+      clipboardData,
+    });
+    // Firefox creates a separate, empty DataTransfer for synthetic paste events.
+    if (paste.clipboardData !== clipboardData)
+      Object.defineProperty(paste, "clipboardData", { value: clipboardData });
+    element.dispatchEvent(paste);
   });
   await expect(field).toHaveValue("12 34");
   await expect(

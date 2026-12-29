@@ -1,5 +1,6 @@
 import {
   getToolById,
+  executeTool,
   getToolsByCategory,
   getAllTools,
   ToolTier,
@@ -118,6 +119,23 @@ export const getTool = cache(
     };
   }
 );
+
+export interface PrimeSample {
+  input: string;
+  data: { output: string; factors: number[] };
+}
+
+// Only the published example runs during export. Its chart is already in the
+// markup on first paint, even before the browser has a chance to run scripts.
+export const getPrimeSample = cache(async (): Promise<PrimeSample> => {
+  const tool = getToolById("math/prime-factorization");
+  const input = tool?.meta.examples?.[0]?.input;
+  if (!tool || typeof input !== "string")
+    throw new Error("The prime factorization example is missing.");
+  const result = await executeTool<PrimeSample["data"]>(tool, { input });
+  if (!result.success) throw new Error(result.error.message);
+  return { input, data: result.data };
+});
 
 /**
  * Get all tools in a category.

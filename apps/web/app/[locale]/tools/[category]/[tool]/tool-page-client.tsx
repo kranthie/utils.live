@@ -67,7 +67,7 @@ import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
 import { readPreferences, savePreferences } from "@/lib/tools/tool-preferences";
 import { useAnalytics } from "@/hooks/use-analytics";
 import { useRecordRecentTool } from "@/hooks/use-recent-tools";
-import type { ToolCardData } from "@/lib/tools/get-tool";
+import type { PrimeSample, ToolCardData } from "@/lib/tools/get-tool";
 import { cn } from "@/lib/utils";
 import { isCssDesigner } from "@/lib/tools/css-example";
 import { hasReferenceList } from "@/lib/tools/reference-list";
@@ -121,6 +121,7 @@ const RegexTesterModes = dynamic(() =>
 );
 
 interface ToolPageClientProps {
+  primeSample?: PrimeSample;
   tool: ToolMeta;
   ui: ToolUIConfig;
   inputSchema: Record<string, unknown>;
@@ -193,6 +194,7 @@ function ToolPageBody({
   outputSchema,
   relatedTools,
   examples,
+  primeSample,
   onRegexOptionsChange,
   shortcutsEnabled = true,
 }: ToolPageClientProps & {
@@ -514,11 +516,13 @@ function ToolPageBody({
       options[key] !== undefined && options[key] !== field.default
   );
   const [expanded, setExpanded] = useState<boolean>();
+  // Include the expanded desktop controls in the static export. A media
+  // query keeps the optional settings collapsed on phones until hydration.
   const optionsOpen =
     expanded ??
     (tool.id !== "csv/filter" &&
       optionsCount <= 3 &&
-      (!isMobile || needsEntry));
+      (!ready || !isMobile || needsEntry));
   const prime = tool.id === "math/prime-factorization";
   const converter =
     tool.category === "math" && tool.subgroup === "Unit Converters";
@@ -647,6 +651,7 @@ function ToolPageBody({
         )}
         {prime ? (
           <PrimeWorkspace
+            sample={primeSample}
             exampleInput={exampleInput.value}
             exampleInputSeq={exampleInput.seq}
             onCopy={trackCopy}
@@ -743,7 +748,7 @@ function ToolPageBody({
                 </Button>
               )}
               {panel && (
-                <CollapsibleTrigger asChild>
+                <CollapsibleTrigger asChild disabled={!ready}>
                   <button
                     type="button"
                     className="bg-card hover:border-brand/50 focus-visible:ring-ring flex h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:ring-2 md:h-10"
@@ -765,14 +770,14 @@ function ToolPageBody({
               )}
               {/* Action buttons */}
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
-                {/* Auto-execute indicator for non-generator tools (UTI-68: tooltip for mobile) */}
-                {(variant !== "generator" || liveGenerator) && !isMobile && (
+                {/* Use the same toolbar in exported HTML and after hydration. */}
+                {(variant !== "generator" || liveGenerator) && (
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Badge
                           variant="secondary"
-                          className="text-success mr-2 flex cursor-default items-center gap-1.5 border-0 bg-transparent px-0 text-xs font-medium"
+                          className="text-success mr-2 hidden cursor-default items-center gap-1.5 border-0 bg-transparent px-0 text-xs font-medium md:flex"
                         >
                           <span
                             className={cn(
@@ -812,28 +817,26 @@ function ToolPageBody({
                     </span>
                   </Button>
                 )}
-                {isMobile && (
-                  <button
-                    type="button"
-                    onClick={() => jumpToPanel("output")}
-                    className="text-primary inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg text-[13px] font-medium hover:underline"
+                <button
+                  type="button"
+                  onClick={() => jumpToPanel("output")}
+                  className="text-primary inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg text-[13px] font-medium hover:underline md:hidden"
+                >
+                  <span
+                    className={
+                      compact || lookup
+                        ? "max-[410px]:sr-only"
+                        : formatSettings
+                          ? "max-[359px]:sr-only"
+                          : undefined
+                    }
                   >
-                    <span
-                      className={
-                        compact || lookup
-                          ? "max-[410px]:sr-only"
-                          : formatSettings
-                            ? "max-[359px]:sr-only"
-                            : undefined
-                      }
-                    >
-                      {variant === "generator" && !liveGenerator
-                        ? t("viewResult")
-                        : t("liveOutput")}
-                    </span>
-                    <ArrowDown className="size-4" />
-                  </button>
-                )}
+                    {variant === "generator" && !liveGenerator
+                      ? t("viewResult")
+                      : t("liveOutput")}
+                  </span>
+                  <ArrowDown className="size-4" />
+                </button>
                 <WorkspaceControls
                   showDisplay={
                     converter
@@ -885,7 +888,9 @@ function ToolPageBody({
               </div>
             </div>
             {panel && (
-              <CollapsibleContent>
+              <CollapsibleContent
+                className={!ready && !needsEntry ? "max-md:hidden" : undefined}
+              >
                 <div className="surface mt-2 p-4">
                   <ToolOptions
                     schema={optionsSchemaFormatted}

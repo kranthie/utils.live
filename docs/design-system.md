@@ -30,6 +30,8 @@ The terminal mark and [home illustration](../apps/web/public/terminal.svg) share
 
 [Workspace](../apps/web/components/editor/workspace.tsx) keeps the options, editors and actions together. The expanded desktop view preserves both panes and their edit history. Keep the toolbar visible above the panes. The separator supports pointer capture, arrow keys, Home, End and reset with Enter or a double-click. Mobile editing keeps the original editor in place when switching to full screen.
 
+Let CSS choose the layout before scripts arrive. Render one set of editor panels so rotating a phone preserves the text, selection and undo stack. Save the split only after the user changes it. Keep published samples in the exported page and disable actions until their event handlers are ready.
+
 Put actions that provide input in the input header. Only read the clipboard in response to a Paste action. A late clipboard result must never replace a newer edit. Label examples as such and wait for an explicit action to load one. Reserve the filled Copy action for a real output. Show byte counts only for a matching execution. Use text and an icon for a validation verdict.
 
 The shared preferences include only text size, line numbers and wrapping. They apply to live editors. The code editor uses the pinned Monaco package and matching workers, copied to versioned public assets by the web package’s predev and prebuild scripts. Run the package scripts for development and production builds. Keep the textarea usable during loading or if a request fails. Never replace it while it has focus.

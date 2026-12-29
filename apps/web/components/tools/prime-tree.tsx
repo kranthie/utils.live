@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CornerUpLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 import styles from "./prime-tree.module.css";
 
@@ -53,6 +54,7 @@ function TreeBranch({
   select: (node: Branch) => void;
 }): React.ReactElement {
   const t = useTranslations("tools.primeWorkspace");
+  const ready = useHydrated();
   const prime = !node.children;
   const selected = prime && highlight === node.value;
   const chip = (
@@ -77,6 +79,7 @@ function TreeBranch({
           className="group inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl px-1"
           aria-label={t(prime ? "highlight" : "explore", { value: node.value })}
           aria-pressed={prime ? selected : undefined}
+          disabled={!ready}
           onClick={() => select(node)}
         >
           {chip}

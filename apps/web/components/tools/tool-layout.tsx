@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowUp, GripVertical, GripHorizontal } from "lucide-react";
 import type { ToolTierValue } from "@utils-live/tools/constants";
-import { useIsMobile } from "@/hooks/use-media-query";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { cn } from "@/lib/utils";
 
 interface Tool {
@@ -57,7 +57,7 @@ export function jumpToPanel(target: "input" | "output"): void {
 export function ToolLayout({
   tool,
   children,
-  orientation: orientationProp,
+  orientation = "horizontal",
   defaultSplitRatio = 0.5,
   resizable = true,
   inputLabel = "Input",
@@ -67,18 +67,13 @@ export function ToolLayout({
   interactiveOutput = false,
 }: ToolLayoutProps): React.ReactElement {
   const t = useTranslations("tools.shell");
-  const isMobile = useIsMobile();
-  const orientation = orientationProp ?? (isMobile ? "vertical" : "horizontal");
+  const ready = useHydrated();
 
+  // Only desktop has a draggable split. Never read a "vertical" preference
+  // just because the server doesn't know the width of the viewport.
   const splitStorageKey = `utils.live:panel-split:${tool.id}:${orientation}`;
-
-  // Read localStorage lazily in the initializer, but guard against SSR where
-  // `window` is undefined. On the server the default is used; on the client
-  // the persisted value is read synchronously before first paint, avoiding
-  // both a hydration mismatch (because the tool page is client-rendered for
-  // hydration anyway) and a cascading-setState-in-effect warning.
-  const [splitRatio, setSplitRatio] = useState(() => {
-    if (typeof window === "undefined") return defaultSplitRatio;
+  const [storedRatio] = useState(() => {
+    if (typeof window === "undefined" || !resizable) return defaultSplitRatio;
     try {
       const saved = window.localStorage.getItem(splitStorageKey);
       if (saved) {
@@ -91,15 +86,17 @@ export function ToolLayout({
     return defaultSplitRatio;
   });
   const [isResizing, setIsResizing] = useState(false);
-  // Persist split ratio to localStorage when it changes
+  const [requestedRatio, setSplitRatio] = useState<number>();
+  const splitRatio =
+    requestedRatio ?? (ready ? storedRatio : defaultSplitRatio);
   useEffect(() => {
-    if (!resizable || isMobile) return;
+    if (requestedRatio === undefined || !resizable) return;
     try {
-      localStorage.setItem(splitStorageKey, String(splitRatio));
+      window.localStorage.setItem(splitStorageKey, String(requestedRatio));
     } catch {
-      // localStorage unavailable
+      // The split stays usable when storage is unavailable.
     }
-  }, [splitRatio, splitStorageKey, resizable, isMobile]);
+  }, [requestedRatio, splitStorageKey, resizable]);
 
   // Capture the pointer on the separator, including presses on its grip SVG.
   // Pointer capture also handles touch, cancellation and release outside the panel.
@@ -122,74 +119,37 @@ export function ToolLayout({
     React.ReactNode,
   ];
 
-  // Keep the same keyed sections around each editor across orientation changes.
-  // Otherwise React remounts Monaco and discards focus, selection and undo history.
-  if (isMobile) {
-    return (
-      <div className="flex min-w-0 flex-col gap-3">
-        <section
-          key="input"
-          id="panel-input"
-          aria-label={inputLabel}
-          tabIndex={-1}
-          className={cn(
-            "focus-visible:ring-ring min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
-            isGenerator ? "max-h-[60svh] overflow-auto" : "mobile-editor-input"
-          )}
-        >
-          {firstPanel}
-        </section>
-        <section
-          key="output"
-          id="panel-output"
-          aria-label={outputLabel}
-          tabIndex={-1}
-          className={cn(
-            "focus-visible:ring-ring min-w-0 scroll-mt-20 rounded-lg focus-visible:ring-2",
-            interactiveOutput
-              ? "h-[max(29rem,58svh)]"
-              : isImage
-                ? "h-[max(28rem,55svh)]"
-                : "h-[clamp(18rem,39svh,26rem)]"
-          )}
-        >
-          {secondPanel}
-        </section>
-        <button
-          type="button"
-          className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm font-medium"
-          onClick={() => jumpToPanel("input")}
-        >
-          <ArrowUp className="size-4" />
-          {t("backToInput")}
-        </button>
-      </div>
-    );
-  }
-
+  // One set of editors for the static export, hydration and rotation. CSS owns
+  // the breakpoint so focus, selection and undo survive a change in layout.
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 gap-2",
-        orientation === "horizontal" ? "flex-row" : "flex-col",
+        "flex min-h-0 min-w-0 flex-col gap-3 md:h-full md:gap-2",
+        orientation === "horizontal" && "md:flex-row",
         isResizing && "select-none"
       )}
+      style={
+        {
+          "--panel-size": `calc(${splitRatio * 100}% - ${resizable ? 0.75 : 0.25}rem)`,
+        } as CSSProperties
+      }
     >
-      {/* First Panel (Input) */}
       <section
-        key="input"
         id="panel-input"
         tabIndex={-1}
         aria-label={inputLabel}
-        className="min-h-0 min-w-0 overflow-hidden"
-        style={{
-          [orientation === "horizontal" ? "width" : "height"]:
-            `calc(${splitRatio * 100}% - ${resizable ? 0.75 : 0.25}rem)`,
-        }}
+        className={cn(
+          "max-md:focus-visible:ring-ring min-w-0 scroll-mt-20 max-md:rounded-lg max-md:focus-visible:ring-2 md:min-h-0 md:overflow-hidden",
+          isGenerator
+            ? "max-md:max-h-[60svh] max-md:overflow-auto"
+            : "mobile-editor-input",
+          orientation === "horizontal"
+            ? "md:w-(--panel-size)"
+            : "md:h-(--panel-size)"
+        )}
       >
         {firstPanel}
       </section>
-
       {/* Resize Handle */}
       {resizable && (
         <div
@@ -242,7 +202,7 @@ export function ToolLayout({
               const delta =
                 e.key === "ArrowRight" || e.key === "ArrowDown" ? step : -step;
               setSplitRatio((prev) =>
-                Math.max(0.2, Math.min(0.8, prev + delta))
+                Math.max(0.2, Math.min(0.8, (prev ?? splitRatio) + delta))
               );
             }
           }}
@@ -255,20 +215,29 @@ export function ToolLayout({
         </div>
       )}
 
-      {/* Second Panel (Output) */}
       <section
-        key="output"
         id="panel-output"
         tabIndex={-1}
         aria-label={outputLabel}
-        className="min-h-0 min-w-0 flex-1 scroll-mt-20 overflow-hidden"
-        style={{
-          [orientation === "horizontal" ? "width" : "height"]:
-            `calc(${(1 - splitRatio) * 100}% - 0.25rem)`,
-        }}
+        className={cn(
+          "max-md:focus-visible:ring-ring min-w-0 scroll-mt-20 max-md:rounded-lg max-md:focus-visible:ring-2 md:min-h-0 md:flex-1 md:overflow-hidden",
+          interactiveOutput
+            ? "max-md:h-[max(29rem,58svh)]"
+            : isImage
+              ? "max-md:h-[max(28rem,55svh)]"
+              : "max-md:h-[clamp(18rem,39svh,26rem)]"
+        )}
       >
         {secondPanel}
       </section>
+      <button
+        type="button"
+        className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-2 text-sm font-medium md:hidden"
+        onClick={() => jumpToPanel("input")}
+      >
+        <ArrowUp className="size-4" />
+        {t("backToInput")}
+      </button>
     </div>
   );
 }

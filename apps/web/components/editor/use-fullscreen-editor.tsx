@@ -180,7 +180,7 @@ export function useFullscreenEditor(
       type="button"
       size="icon"
       variant="ghost"
-      className="editor-fullscreen-trigger text-primary hover:bg-accent size-11"
+      className="editor-fullscreen-trigger text-primary hover:bg-accent size-11 md:hidden"
       disabled={!input}
       onClick={open}
       aria-haspopup="dialog"

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
  * Hook for detecting media query matches.
  * Useful for responsive behavior in components.
  *
- * @param query - The media query string (e.g., "(min-width: 768px)")
+ * @param query - The media query string (e.g., "(min-width: 48rem)")
  * @returns Boolean indicating whether the query matches
  */
 export function useMediaQuery(query: string): boolean {
@@ -27,17 +27,17 @@ export function useMediaQuery(query: string): boolean {
  * Pre-defined breakpoint hooks for common use cases
  */
 export function useIsMobile(): boolean {
-  return !useMediaQuery("(min-width: 768px)");
+  return !useMediaQuery("(min-width: 48rem)");
 }
 
 export function useIsTablet(): boolean {
-  const isMinTablet = useMediaQuery("(min-width: 768px)");
-  const isMinDesktop = useMediaQuery("(min-width: 1024px)");
+  const isMinTablet = useMediaQuery("(min-width: 48rem)");
+  const isMinDesktop = useMediaQuery("(min-width: 64rem)");
   return isMinTablet && !isMinDesktop;
 }
 
 export function useIsDesktop(): boolean {
-  return useMediaQuery("(min-width: 1024px)");
+  return useMediaQuery("(min-width: 64rem)");
 }
 
 export function usePrefersReducedMotion(): boolean {

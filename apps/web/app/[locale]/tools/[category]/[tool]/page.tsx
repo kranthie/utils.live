@@ -9,6 +9,7 @@ import {
 import type { AbstractIntlMessages } from "next-intl";
 import {
   getTool,
+  getPrimeSample,
   getRelatedTools,
   getCategoryInfo,
   getAllToolCards,
@@ -189,6 +190,11 @@ export default async function ToolPage({
       outputSchema={outputSchema}
       relatedTools={relatedTools}
       examples={examples}
+      primeSample={
+        meta.id === "math/prime-factorization"
+          ? await getPrimeSample()
+          : undefined
+      }
     />
   );
 

@@ -93,6 +93,8 @@
     @apply gap-1;
   }
 }
-.mobile-editor-input .editor-content:has(+ .time-controls) {
-  height: 6.25rem;
+@media (width < 48rem) {
+  .mobile-editor-input .editor-content:has(+ .time-controls) {
+    height: 6.25rem;
+  }
 }

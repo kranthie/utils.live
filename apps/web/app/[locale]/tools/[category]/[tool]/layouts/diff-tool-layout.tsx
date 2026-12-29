@@ -27,7 +27,6 @@ import { OutputView } from "@/components/editor/output-view";
 import { OutputPanel } from "@/components/editor/output-panel";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { getToolDownload } from "./utils";
 
@@ -87,7 +86,6 @@ export function DiffToolLayout({
   onCopy,
   onExecuteReady,
 }: DiffToolLayoutProps): React.ReactElement {
-  const isMobile = useIsMobile();
   const outputText = useTranslations("editor.output");
   const labels = pairLabels(tool.id);
   const [resetRevision, setResetRevision] = useState(0);
@@ -476,14 +474,7 @@ export function DiffToolLayout({
           labels={labels}
         />
       ) : (
-        <div
-          className={cn(
-            "min-h-[250px]",
-            isMobile
-              ? "h-[35vh] max-h-[400px]"
-              : "h-[calc(50vh-200px)] max-h-[400px]"
-          )}
-        >
+        <div className="h-[35vh] max-h-[400px] min-h-[250px] md:h-[calc(50vh-200px)]">
           <DualInputLayout
             navigationRef={navigate}
             revision={(exampleInputSeq ?? 0) + resetRevision}
@@ -516,9 +507,7 @@ export function DiffToolLayout({
             tool.id === "feeds/feed-merger" ||
             !hasDraft
             ? "h-[clamp(338px,44vh,500px)]"
-            : isMobile
-              ? "h-[30vh] max-h-[350px]"
-              : "h-[calc(50vh-200px)] max-h-[400px]"
+            : "h-[30vh] max-h-[350px] md:h-[calc(50vh-200px)] md:max-h-[400px]"
         )}
       >
         <OutputPanel

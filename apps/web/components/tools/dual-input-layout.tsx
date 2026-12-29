@@ -157,7 +157,7 @@ export function DualInputLayout({
         onFocusCapture={() => setMobileActiveTab(side)}
         className={cn(
           "min-h-0 min-w-0 flex-1",
-          isMobile && mobileActiveTab !== side && "hidden"
+          mobileActiveTab !== side && "max-md:hidden"
         )}
       >
         <InputPanel
@@ -181,19 +181,10 @@ export function DualInputLayout({
 
   return (
     <div
-      className={cn(
-        "flex h-full min-h-0 min-w-0",
-        isMobile && "flex-col",
-        className
-      )}
+      className={cn("flex h-full min-h-0 min-w-0 max-md:flex-col", className)}
     >
       {/* Keep the controls mounted too, so they stay inert behind the expanded editor. */}
-      <div
-        className={cn(
-          "bg-muted/30 shrink-0 items-center border-b",
-          isMobile ? "flex" : "hidden"
-        )}
-      >
+      <div className="bg-muted/30 flex shrink-0 items-center border-b md:hidden">
         <div
           role="tablist"
           aria-label="Input panels"
@@ -261,12 +252,7 @@ export function DualInputLayout({
         </Button>
       </div>
       {renderPanel("original")}
-      <div
-        className={cn(
-          "shrink-0 items-center justify-center px-1",
-          isMobile ? "hidden" : "flex"
-        )}
-      >
+      <div className="hidden shrink-0 items-center justify-center px-1 md:flex">
         <Button
           variant="outline"
           size="icon"
