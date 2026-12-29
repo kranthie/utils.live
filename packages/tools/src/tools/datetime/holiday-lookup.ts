@@ -5,6 +5,7 @@ import { ToolTier } from "../../types";
 const inputSchema = z.object({
   year: z
     .number()
+    .int()
     .min(1900)
     .max(2100)
     .default(new Date().getFullYear())
@@ -50,17 +51,17 @@ function getLastWeekday(year: number, month: number, weekday: number): Date {
 
 function getUSHolidays(year: number): Array<{ name: string; date: string }> {
   const holidays: Array<{ name: string; date: Date }> = [
-    { name: "New Year's Day", date: new Date(year, 0, 1) },
+    { name: "New Year's Day", date: new Date(Date.UTC(year, 0, 1)) },
     { name: "Martin Luther King Jr. Day", date: getNthWeekday(year, 0, 1, 3) },
     { name: "Presidents' Day", date: getNthWeekday(year, 1, 1, 3) },
     { name: "Memorial Day", date: getLastWeekday(year, 4, 1) },
-    { name: "Juneteenth", date: new Date(year, 5, 19) },
-    { name: "Independence Day", date: new Date(year, 6, 4) },
+    { name: "Juneteenth", date: new Date(Date.UTC(year, 5, 19)) },
+    { name: "Independence Day", date: new Date(Date.UTC(year, 6, 4)) },
     { name: "Labor Day", date: getNthWeekday(year, 8, 1, 1) },
     { name: "Columbus Day", date: getNthWeekday(year, 9, 1, 2) },
-    { name: "Veterans Day", date: new Date(year, 10, 11) },
+    { name: "Veterans Day", date: new Date(Date.UTC(year, 10, 11)) },
     { name: "Thanksgiving", date: getNthWeekday(year, 10, 4, 4) },
-    { name: "Christmas Day", date: new Date(year, 11, 25) },
+    { name: "Christmas Day", date: new Date(Date.UTC(year, 11, 25)) },
   ];
 
   return holidays
@@ -72,16 +73,22 @@ function getInternationalHolidays(
   year: number
 ): Array<{ name: string; date: string }> {
   const holidays: Array<{ name: string; date: Date }> = [
-    { name: "New Year's Day", date: new Date(year, 0, 1) },
-    { name: "International Women's Day", date: new Date(year, 2, 8) },
-    { name: "Earth Day", date: new Date(year, 3, 22) },
-    { name: "International Workers' Day", date: new Date(year, 4, 1) },
-    { name: "World Environment Day", date: new Date(year, 5, 5) },
-    { name: "International Day of Peace", date: new Date(year, 8, 21) },
-    { name: "United Nations Day", date: new Date(year, 9, 24) },
-    { name: "Human Rights Day", date: new Date(year, 11, 10) },
-    { name: "Christmas Day", date: new Date(year, 11, 25) },
-    { name: "New Year's Eve", date: new Date(year, 11, 31) },
+    { name: "New Year's Day", date: new Date(Date.UTC(year, 0, 1)) },
+    { name: "International Women's Day", date: new Date(Date.UTC(year, 2, 8)) },
+    { name: "Earth Day", date: new Date(Date.UTC(year, 3, 22)) },
+    {
+      name: "International Workers' Day",
+      date: new Date(Date.UTC(year, 4, 1)),
+    },
+    { name: "World Environment Day", date: new Date(Date.UTC(year, 5, 5)) },
+    {
+      name: "International Day of Peace",
+      date: new Date(Date.UTC(year, 8, 21)),
+    },
+    { name: "United Nations Day", date: new Date(Date.UTC(year, 9, 24)) },
+    { name: "Human Rights Day", date: new Date(Date.UTC(year, 11, 10)) },
+    { name: "Christmas Day", date: new Date(Date.UTC(year, 11, 25)) },
+    { name: "New Year's Eve", date: new Date(Date.UTC(year, 11, 31)) },
   ];
 
   return holidays
@@ -103,7 +110,7 @@ function execute(input: Input): Output {
   for (const h of holidays) {
     const date = new Date(h.date);
     const dayName = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
-      date.getDay()
+      date.getUTCDay()
     ];
     lines.push(`${h.date} (${dayName})  ${h.name}`);
   }
@@ -124,10 +131,11 @@ export const holidayLookup = defineTool({
     examples: [
       {
         title: "US Holidays 2025",
-        description: "Look up all US federal holidays for 2025",
+        description:
+          "List calendar dates and weekdays for 2025. Observed days off may differ.",
         input: { year: 2025, country: "us" },
         output:
-          "US Holidays 2025\n========================================\n2025-01-01 (Tue)  New Year's Day\n2025-01-20 (Sun)  Martin Luther King Jr. Day\n2025-02-17 (Sun)  Presidents' Day\n2025-05-26 (Sun)  Memorial Day\n2025-06-19 (Wed)  Juneteenth\n2025-07-04 (Thu)  Independence Day\n2025-09-01 (Sun)  Labor Day\n2025-10-13 (Sun)  Columbus Day\n2025-11-11 (Mon)  Veterans Day\n2025-11-27 (Wed)  Thanksgiving\n2025-12-25 (Wed)  Christmas Day",
+          "US Holidays 2025\n========================================\n2025-01-01 (Wed)  New Year's Day\n2025-01-20 (Mon)  Martin Luther King Jr. Day\n2025-02-17 (Mon)  Presidents' Day\n2025-05-26 (Mon)  Memorial Day\n2025-06-19 (Thu)  Juneteenth\n2025-07-04 (Fri)  Independence Day\n2025-09-01 (Mon)  Labor Day\n2025-10-13 (Mon)  Columbus Day\n2025-11-11 (Tue)  Veterans Day\n2025-11-27 (Thu)  Thanksgiving\n2025-12-25 (Thu)  Christmas Day",
       },
     ],
   },

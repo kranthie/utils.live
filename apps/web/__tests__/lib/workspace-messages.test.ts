@@ -20,6 +20,8 @@ const cases: [string, readonly string[]][] = [
   ["svg/svg-wave-generator", ["artwork"]],
   ["feeds/rss-generator", ["feed"]],
   ["feeds/rss-validator", ["feed"]],
+  ["datetime/holiday-lookup", ["calendar"]],
+  ["text/date-extractor", ["calendar"]],
   ["json/formatter", []],
 ];
 

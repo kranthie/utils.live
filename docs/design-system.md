@@ -118,6 +118,10 @@ Use [copyable values](../apps/web/components/tools/time-values.tsx) for instants
 
 For an interval, show both endpoints together and preserve text mode for offset-bearing dates. Duration fields must accept hours beyond 24. Use the focused editor’s own Select All command when multiple editors share a page.
 
+Treat calendar dates as dates, without converting a local midnight to another time zone. Preserve the user's local calendar day for relative words. Show written dates in source order and keep impossible dates visible for correction. For ambiguous dates, show both choices and make the preferred order explicit. Include only resolved values in the ISO clipboard list. Retain the complete output when the preview is filtered.
+
+Use the [holiday controls](../apps/web/components/tools/holiday-fields.tsx) for year steps, calendar selection and the month overview. The day numbers open the matching entries in the [calendar list](../apps/web/components/tools/calendar-list.tsx). Keep these controls disabled until they can accept edits. Check both the list and the downloaded files on opposite sides of UTC.
+
 ## Deployment and connectivity
 
 A tab can outlive the files that first loaded it. Keep the user's draft in its original tab. If a view fails to load, show its source with the normal copy and download actions. A missing editor module should leave a labelled textarea. Offer a fresh tab for recovery, using only the path with no referrer, query string, fragment or opener. Never auto-reload a working session or persist its contents for error recovery.
