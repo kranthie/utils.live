@@ -54,6 +54,8 @@ pnpm turbo build           # Static export to apps/web/out/
 npx serve apps/web/out     # Preview locally
 ```
 
+The web build creates the sharing images in `apps/web/public/og/` using the installed Geist font. Run `pnpm --filter @utils-live/web build:previews` to refresh them independently after building the tools package. Keep the generator and page metadata in Git. The PNG files are build output.
+
 ## Architecture
 
 Monorepo managed by [Turborepo](https://turbo.build/) + [pnpm](https://pnpm.io/) workspaces:

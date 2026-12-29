@@ -6,10 +6,11 @@ import { getAllToolCards, getCategorySummaries } from "@/lib/tools/get-tool";
 
 export const dynamic = "force-static";
 
-// The directory gained static category links and every tool gained readable
-// examples on this date. Keep this stable across builds. Date individual
-// content edits separately from catalog-wide updates.
-const toolsContentUpdated = "2026-12-27";
+// UTC publication dates for substantial content changes. Keep them fixed
+// across rebuilds. Individual edits can set their own dates in the future.
+const catalogCopyUpdated = "2026-12-29"; // Directory and category summaries
+const toolContentUpdated = "2026-12-29"; // Field reference, examples and local processing details
+const aboutUpdated = "2026-12-29"; // What the local settings and counters retain
 
 const highTrafficTools = new Set([
   "encoding/base64-decode",
@@ -35,11 +36,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/", changeFrequency: "weekly", priority: 1 },
     {
       path: "/tools",
-      lastModified: toolsContentUpdated,
+      lastModified: catalogCopyUpdated,
       changeFrequency: "daily",
       priority: 0.9,
     },
-    { path: "/about", changeFrequency: "monthly", priority: 0.6 },
+    {
+      path: "/about",
+      lastModified: aboutUpdated,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
     { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
     ...allPosts.map(
@@ -53,6 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getCategorySummaries().map(
       (category): Page => ({
         path: category.href,
+        lastModified: catalogCopyUpdated,
         changeFrequency: "weekly",
         priority: 0.8,
       })
@@ -60,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getAllToolCards().map(
       (tool): Page => ({
         path: tool.href,
-        lastModified: toolsContentUpdated,
+        lastModified: toolContentUpdated,
         changeFrequency: "weekly",
         priority: highTrafficTools.has(tool.id) ? 0.9 : 0.75,
       })

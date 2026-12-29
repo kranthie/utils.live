@@ -48,7 +48,7 @@ import {
   type LucideProps,
 } from "lucide-react";
 
-const iconMap: Record<string, React.ComponentType<LucideProps>> = {
+export const iconMap: Record<string, React.ComponentType<LucideProps>> = {
   ArrowLeftRight,
   Binary,
   BookOpen,

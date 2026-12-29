@@ -31,13 +31,13 @@ test("sitemap and sharing links use the direct public URL for each type of page"
 
   for (const [path, image] of [
     ["/en", "default"],
-    ["/en/tools", "default"],
+    ["/en/tools", "tools"],
     ["/en/tools/json", "json/index"],
     ["/en/tools/json/formatter", "json/formatter"],
-    ["/en/blog", "default"],
-    ["/en/blog/regex-tester-guide", "default"],
-    ["/en/contact", "default"],
-    ["/en/about", "default"],
+    ["/en/blog", "guides/index"],
+    ["/en/blog/regex-tester-guide", "guides/regex-tester-guide"],
+    ["/en/contact", "contact"],
+    ["/en/about", "about"],
   ] as const) {
     const url = "https://utils.live" + path;
     expect(urls).toContain(url);
@@ -62,6 +62,21 @@ test("sitemap and sharing links use the direct public URL for each type of page"
       await route.text()
     );
     const png = "https://utils.live/og/" + image + ".png";
+    // The metadata points to production. Inspect the file on the exact
+    // deployment under test, including when testing a preview.
+    if (
+      process.env.PLAYWRIGHT_STATIC_EXPORT ||
+      process.env.PLAYWRIGHT_BASE_URL
+    ) {
+      const preview = await page.request.get(new URL(png).pathname);
+      expect(preview.status(), png).toBe(200);
+      expect(preview.headers()["content-type"]).toMatch(/^image\/png\b/);
+      const bytes = await preview.body();
+      expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+      expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([
+        1200, 630,
+      ]);
+    }
     expect(tags, path).toEqual({
       canonical: url,
       openGraph: url,

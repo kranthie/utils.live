@@ -3,7 +3,8 @@
 import { ResultLink } from "./result-link";
 import type { UnitQuery } from "@/lib/tools/unit-navigation";
 import { ToolIcon } from "@/components/shared/tool-icon";
-import { toolIntro } from "@/lib/tools/tool-intro";
+import { useLocale } from "next-intl";
+import { toolSummary } from "@/lib/tools/tool-summary";
 import { cn } from "@/lib/utils";
 import { PinTool } from "./pin-tool";
 
@@ -24,7 +25,7 @@ export function ToolCardMedium({
   prefetch = false,
   className,
 }: ToolCardMediumProps): React.ReactElement {
-  const summary = toolIntro(tool.description).split(/(?<=\.) (?=[A-Z])/)[0];
+  const summary = toolSummary(tool.id, tool.description, useLocale());
   return (
     <div className={cn("surface tool-link relative h-full", className)}>
       <ResultLink
@@ -38,7 +39,7 @@ export function ToolCardMedium({
           <span className="block text-[15px] font-[610] tracking-[-0.02em]">
             {tool.name}
           </span>
-          <span className="text-muted-foreground mt-1 line-clamp-3 text-sm leading-snug">
+          <span className="text-muted-foreground mt-1 block text-sm leading-snug">
             {tool.conversion ? (
               <span className="text-primary font-mono font-semibold">
                 {tool.conversion.label}

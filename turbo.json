@@ -20,6 +20,10 @@
         "styles/**",
         "messages/**",
         "public/**",
+        "!public/og/**",
+        "!public/monaco/**",
+        "!.next/**",
+        "!out/**",
         "scripts/**",
         "**/*.css",
         "tsconfig.json",
@@ -31,7 +35,7 @@
         "prisma/**",
         "package.json"
       ],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**", "out/**"]
     },
     "dev": {
       "cache": false,

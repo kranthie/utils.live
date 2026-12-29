@@ -4147,139 +4147,139 @@
   "categoryMeta": {
     "json": {
       "name": "JSON Tools",
-      "description": "Free online JSON tools to format, validate, compare, and transform JSON data. Pretty print, minify, convert to YAML/CSV/XML, and more — all in your browser."
+      "description": "Format and validate JSON, compare documents, query nested fields or convert data to CSV, YAML and XML."
     },
     "encoding": {
       "name": "Encoding & Decoding",
-      "description": "Free online encoding and decoding tools for Base64, URL encoding, Unicode, HTML entities, and more. Convert between formats instantly in your browser."
+      "description": "Encode text and files with Base64, decode URL components or inspect a file’s encoding and byte-order mark."
     },
     "text": {
       "name": "Text Tools",
-      "description": "Free online text tools to transform, analyze, and manipulate text strings. Count words, change case, find and replace, sort lines, and more."
+      "description": "Compare text, sort and deduplicate lines, change case or count words and characters."
     },
     "crypto": {
       "name": "Cryptography",
-      "description": "Free online cryptography tools for hash generation, encryption, decryption, and security analysis. MD5, SHA-256, AES, HMAC, and more — all client-side."
+      "description": "Calculate checksums and message hashes, generate an HMAC or inspect a certificate."
     },
     "jwt": {
       "name": "JWT & Tokens",
-      "description": "Free online JWT tools to decode, verify, and debug JSON Web Tokens. Inspect headers, payloads, and signatures without sending data to any server."
+      "description": "Inspect a JSON Web Token’s header and claims, check expiry times or build a sample payload."
     },
     "regex": {
       "name": "Regular Expressions",
-      "description": "Free online regular expression tools to build, test, and debug regex patterns. Live matching, syntax highlighting, and cheat sheets for all major flavors."
+      "description": "Test patterns against one input or a suite of cases, inspect capture groups and preview replacements."
     },
     "color": {
       "name": "Color Tools",
-      "description": "Free online color tools to convert, pick, and generate color palettes. HEX, RGB, HSL, OKLCH conversions, contrast checkers, and palette generators."
+      "description": "Pick colors, convert between CSS formats, build palettes and check contrast."
     },
     "datetime": {
       "name": "Date & Time",
-      "description": "Free online date and time tools to convert, format, and calculate dates. Unix timestamps, time zones, duration calculators, and date formatters."
+      "description": "Convert Unix timestamps, compare dates and time zones or check when a cron job will run."
     },
     "identifiers": {
       "name": "Identifiers & IDs",
-      "description": "Free online ID generators for UUIDs, CUIDs, NanoIDs, ULIDs, and more. Generate unique identifiers instantly — no server needed, all in your browser."
+      "description": "Generate UUIDs, ULIDs and other identifiers. Copy one value or download a batch."
     },
     "diagram": {
       "name": "Diagrams & Visual",
-      "description": "Free online diagram tools to generate and render flowcharts, sequence diagrams, and charts. Mermaid, PlantUML, and more — visualize directly in your browser."
+      "description": "Preview Mermaid diagrams, sketch a flowchart or export QR codes and barcodes."
     },
     "html": {
       "name": "HTML Tools",
-      "description": "Free online HTML tools to parse, format, minify, and convert HTML. Pretty print, strip tags, encode entities, and convert to Markdown or JSX."
+      "description": "Format and validate HTML, preview a snippet or generate markup for a table or list."
     },
     "css": {
       "name": "CSS Tools",
-      "description": "Free online CSS tools to format, minify, and optimize stylesheets. Beautify CSS, convert units, generate gradients, and clean up your styles."
+      "description": "Check a stylesheet, compare selector specificity or design gradients, shadows and layouts with live previews."
     },
     "code": {
       "name": "Code Formatting",
-      "description": "Free online code formatting tools to beautify and format code in JavaScript, TypeScript, Python, SQL, and more. Consistent formatting in your browser."
+      "description": "Format and minify code, inspect complexity or highlight a snippet for sharing."
     },
     "yaml": {
       "name": "YAML Tools",
-      "description": "Free online YAML tools to format, validate, and convert YAML files. Pretty print, convert to JSON/TOML, and check syntax — all client-side."
+      "description": "Compare, merge and lint YAML documents, query a path or convert a configuration to JSON."
     },
     "xml": {
       "name": "XML Tools",
-      "description": "Free online XML tools to parse, format, and transform XML documents. Pretty print, minify, validate, and convert to JSON — all in your browser."
+      "description": "Format and validate XML, compare two documents or convert data to JSON and YAML."
     },
     "csv": {
       "name": "CSV & TSV Tools",
-      "description": "Free online CSV and TSV tools to parse, convert, and manipulate tabular data. Convert to JSON/XML, sort columns, and filter rows in your browser."
+      "description": "Inspect and filter rows, choose column types or export a table as JSON, Markdown or SQL."
     },
     "markdown": {
       "name": "Markdown Tools",
-      "description": "Free online Markdown tools to preview, convert, and enhance Markdown documents. Live preview, convert to HTML, generate tables, and format text."
+      "description": "Preview Markdown, build a table of contents, extract links or convert between Markdown and HTML."
     },
     "math": {
       "name": "Numbers & Math",
-      "description": "Free online math and number tools for calculations, conversions, and number formatting. Base conversion, percentage calculator, unit converter, and more."
+      "description": "Explore prime factors, check whole numbers and convert measurements between units."
     },
     "image": {
       "name": "Image Tools",
-      "description": "Free online image tools to convert, resize, and optimize images. Change formats, compress files, crop, and adjust — all processed locally in your browser."
+      "description": "Crop, resize and compress images, compare the result with the original or remove metadata."
     },
     "svg": {
       "name": "SVG Tools",
-      "description": "Free online SVG tools to optimize, convert, and manipulate SVG files. Minify, prettify, convert to PNG/JSX, and clean up SVG code in your browser."
+      "description": "Preview and optimize SVG markup, inspect the result or export a PNG or JPEG."
     },
     "web": {
       "name": "Web & SEO",
-      "description": "Free online web and SEO tools for URL parsing, meta tag generation, Open Graph previews, and web utilities. Analyze and optimize your web presence."
+      "description": "Preview social links, build metadata and structured data or generate a robots.txt file."
     },
     "api": {
       "name": "API & OpenAPI",
-      "description": "Free online API and OpenAPI tools for schema validation, mock data generation, and API testing utilities. Work with REST APIs directly in your browser."
+      "description": "Convert cURL commands to code, inspect OpenAPI definitions or build a sample API response."
     },
     "sql": {
       "name": "SQL & Database",
-      "description": "Free online SQL and database tools to format, validate, and convert SQL queries. Pretty print, minify, and convert between SQL dialects."
+      "description": "Format and validate SQL, compare schemas or turn JSON rows into INSERT statements."
     },
     "network": {
       "name": "Network Tools",
-      "description": "Free online network tools for DNS lookup, IP address utilities, and connectivity diagnostics. Analyze network data and convert formats client-side."
+      "description": "Look up HTTP status codes, calculate subnet ranges and work with IP addresses."
     },
     "validation": {
       "name": "Validation Tools",
-      "description": "Free online validation tools to check formats, data structures, and syntax. Validate JSON, YAML, XML, emails, URLs, and more — instantly in your browser."
+      "description": "Check whether email addresses, URLs, IP addresses and identifiers match the expected format."
     },
     "data": {
       "name": "Data Formats",
-      "description": "Free online data format tools to convert and view INI, NDJSON, HJSON, Avro, Protobuf, MessagePack, and other data serialization formats."
+      "description": "Inspect configuration files, read newline-delimited JSON or convert data between INI, JSON and TOML."
     },
     "toml": {
       "name": "TOML Tools",
-      "description": "Free online TOML tools to format, validate, and convert TOML configuration files. Pretty print, convert to JSON/YAML, and check syntax instantly."
+      "description": "Format and validate a TOML configuration or convert it to JSON or YAML."
     },
     "git": {
       "name": "Git & Version Control",
-      "description": "Free online Git and version control tools for branch naming, commit message formatting, .gitignore generation, and Git command reference."
+      "description": "Review a diff, write a conventional commit message or test rules in a .gitignore file."
     },
     "devops": {
       "name": "DevOps & Infrastructure",
-      "description": "Free online DevOps tools for Docker, Kubernetes, Helm, and container configuration. Generate Dockerfiles, validate K8s manifests, and more."
+      "description": "Write and check Dockerfiles, Docker Compose configurations and Kubernetes manifests."
     },
     "feeds": {
       "name": "Feeds & Structured Data",
-      "description": "Free online feed and structured data tools for RSS, Atom, JSON Feed, and Schema.org. Generate, validate, and convert web feeds in your browser."
+      "description": "Inspect and validate RSS or Atom feeds, read JSON Feed entries or work with structured data."
     },
     "communication": {
       "name": "Communication",
-      "description": "Free online communication tools for email formatting, messaging templates, and communication format conversion. Generate and validate email content."
+      "description": "Read email headers, extract addresses and build email templates and signatures."
     },
     "misc": {
       "name": "Miscellaneous",
-      "description": "Free online miscellaneous developer tools for QR codes, UUIDs, Lorem Ipsum text, and other handy utilities. Quick tools that run in your browser."
+      "description": "Count and repeat characters, convert emoji or experiment with text effects."
     },
     "legal": {
       "name": "Legal & Compliance",
-      "description": "Free online legal document generators for privacy policies, terms of service, GDPR statements, and compliance documents. Generate legal text instantly."
+      "description": "Draft a privacy policy, cookie policy or terms of service to review for your project."
     },
     "reference": {
       "name": "Reference & Lookup",
-      "description": "Free online reference and lookup tools for country codes, currency codes, language codes, MIME types, and other developer reference tables."
+      "description": "Look up country, currency and language codes, find emoji or check keyboard shortcuts."
     }
   },
   "categoryGroups": {

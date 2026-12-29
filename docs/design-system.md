@@ -81,7 +81,7 @@ Run the relevant tests in [e2e](../apps/web/e2e), then build the static export a
 After building the site, run these commands from the repository root. Install Playwright's Chromium, Firefox and WebKit binaries for the engines you use. Keep the generated export unchanged for the duration of a run.
 
 - `PLAYWRIGHT_STATIC_EXPORT=1 pnpm --filter @utils-live/web test:e2e` runs the Chromium workflow suite, including ten representative routes in desktop light and narrow-screen dark mode. Pull requests run this suite on the export.
-- `pnpm --filter @utils-live/web test:e2e:catalog` reads every route from the local sitemap. It checks the HTTP response, hydration, first example or intended validation feedback, uncaught errors, missing messages, page width and axe findings in both layouts. Use `-g 'tools/css/'` to narrow a run. This audit accepts a loopback server only.
+- `pnpm --filter @utils-live/web test:e2e:catalog` reads every route from the local sitemap. It checks the HTTP response, hydration, first example or intended validation feedback, uncaught errors, missing messages, page width, clipped tool descriptions and axe findings in both layouts. Prefix the command with `CATALOG_EXTENDED=1` for all five combinations, including a 768px tablet and both themes on phone and desktop. Use `-g 'tools/css/'` to narrow a run. This audit accepts a loopback server only.
 - `pnpm --filter @utils-live/web test:e2e:engines` exercises selected interactions, file imports, downloads, failure recovery, keyboard input and theme changes in Firefox and WebKit. Chromium checks the native clipboard. A local text clipboard records copy payloads in the other two engines.
 
 Keep manual checks for keyboard order, touch input, focus return, visual hierarchy, useful alt text, screen reader announcements and physical devices. Automated scans can only check the states they reach.
@@ -237,3 +237,9 @@ Validate the catalog before publishing it to search. It must have populated cate
 ## Recovering the code editor
 
 Give the editor loader and main script one retry each on a failed request. Use a fixed URL on the same origin for each attempt. Share the result across input and output panels. Keep the plain text field focused while someone is typing, even if the syntax editor finishes loading. Replace it on blur. When recovery fails, keep the plain text editor, show the fallback notice and offer the same tool in a fresh tab. Leave the original tab and its draft intact.
+
+## Sharing images
+
+Use a short task description on directory, category, related and sharing cards. Prefer one complete sentence. Keep more detail in the workspace. Cards grow to fit text, including translated summaries. The catalog checks measure clipping after the fonts load. A unit check compares the English summaries to the text used for sharing.
+
+Give each public page a 1200 × 630 PNG. Use the terminal mark, graphite background, tool icon and category color from the site. Keep titles intact, use a complete sentence and include the reading time for a guide. Render from the public catalog, the guide metadata and the local Geist font. The export check verifies that each page publishes the right image for both Open Graph and Twitter and that each file is complete and unique. Exercise images on the deployed origin, including on previews. Keep sitemap modification dates tied to significant content and link edits. Use the UTC publication date, keeping it stable across rebuilds.

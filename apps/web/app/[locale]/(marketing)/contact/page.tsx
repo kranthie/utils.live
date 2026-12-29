@@ -16,6 +16,7 @@ export async function generateMetadata({
   return pageMetadata({
     locale,
     path: "/contact",
+    image: "/og/contact.png",
     title: "Contact",
     description:
       "Get in touch with the utils.live team about features, bugs, or partnerships.",
