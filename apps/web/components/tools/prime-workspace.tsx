@@ -11,8 +11,12 @@ import { useHydrated } from "@/hooks/use-hydrated";
 import { useToolExecution } from "@/hooks/use-tool-execution";
 import { PrimeTree } from "./prime-tree";
 
-type PrimeResult = { output: string; factors: number[] };
+import type { PrimeSample } from "@/lib/tools/get-tool";
+import { cn } from "@/lib/utils";
+
+type PrimeResult = PrimeSample["data"];
 interface PrimeWorkspaceProps {
+  sample?: PrimeSample;
   exampleInput?: string;
   exampleInputSeq?: number;
   onCopy?: () => void;
@@ -113,6 +117,7 @@ function PrimeResultView({
 }
 
 function Calculator({
+  sample,
   exampleInput,
   onCopy,
   onExecuteReady,
@@ -124,7 +129,9 @@ function Calculator({
   const mobile = useIsMobile();
   const [showSteps, setShowSteps] = useState<boolean>();
   const expanded = showSteps ?? !mobile;
-  const [input, setInput] = useState(exampleInput || "360");
+  const initial = exampleInput || sample?.input || "";
+  const [input, setInput] = useState(initial);
+  const published = sample?.input === input ? sample.data : undefined;
   const field = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { execute, reset, result, isExecuting } = useToolExecution(
@@ -132,7 +139,7 @@ function Calculator({
     calculate
   );
   const current = result?.sourceInput === input ? result : null;
-  const data = current?.data;
+  const data = current ? current.data : published;
   const error = current?.error?.message;
   const hasInput = !!input.trim();
   const run = useCallback(() => {
@@ -146,18 +153,18 @@ function Calculator({
     field.current?.focus();
   }, [reset]);
   useEffect(() => {
-    if (!hasInput) return;
+    if (!hasInput || published) return;
     timer.current = setTimeout(run, 160);
     return () => clearTimeout(timer.current);
-  }, [run, hasInput]);
+  }, [run, hasInput, published]);
   useEffect(() => {
     onExecuteReady({
       execute: run,
       reset: clear,
       isExecuting,
-      isDebouncing: hasInput && !isExecuting && !current,
+      isDebouncing: hasInput && !isExecuting && !current && !published,
       hasInput,
-      hasDraft: hasInput && input !== (exampleInput || "360"),
+      hasDraft: hasInput && input !== initial,
     });
   }, [
     onExecuteReady,
@@ -167,7 +174,8 @@ function Calculator({
     hasInput,
     current,
     input,
-    exampleInput,
+    initial,
+    published,
   ]);
 
   function update(value: string): void {
@@ -264,7 +272,8 @@ function Calculator({
           <div className="border-t pt-1">
             <button
               type="button"
-              aria-expanded={expanded}
+              disabled={!ready}
+              aria-expanded={ready ? expanded : undefined}
               aria-controls="prime-steps"
               onClick={() => setShowSteps(!expanded)}
               className="group text-muted-foreground hover:text-foreground flex min-h-11 w-full cursor-pointer items-center gap-1.5 rounded-lg text-sm font-medium"
@@ -277,8 +286,12 @@ function Calculator({
             </button>
             <ol
               id="prime-steps"
-              hidden={!expanded}
-              className="bg-muted mb-2 max-h-80 space-y-1 overflow-auto rounded-xl p-3 font-mono text-sm wrap-anywhere"
+              className={cn(
+                "bg-muted mb-2 max-h-80 space-y-1 overflow-auto rounded-xl p-3 font-mono text-sm wrap-anywhere",
+                showSteps === undefined
+                  ? "max-md:hidden"
+                  : !expanded && "hidden"
+              )}
             >
               {data.output
                 .split("\n")
@@ -297,7 +310,11 @@ function Calculator({
         <div className="bg-muted flex min-h-14 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 sm:px-4">
           <h2 className="text-sm font-semibold sm:text-base">{t("result")}</h2>
           {data && (
-            <div key={data.output} className="flex items-center gap-1">
+            <fieldset
+              disabled={!ready}
+              key={data.output}
+              className="flex items-center gap-1"
+            >
               <DownloadButton
                 content={data.output}
                 filename="prime-factorization.txt"
@@ -311,7 +328,7 @@ function Calculator({
                 onCopy={onCopy}
                 className="min-h-11 gap-1.5 rounded-xl text-[13px] font-semibold"
               />
-            </div>
+            </fieldset>
           )}
         </div>
         {data ? (
