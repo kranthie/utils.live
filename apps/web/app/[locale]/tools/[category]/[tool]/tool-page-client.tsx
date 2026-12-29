@@ -5,6 +5,10 @@ import { liveArtwork } from "@/lib/tools/artwork";
 import { isFeedGenerator } from "@/lib/tools/feed";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
+  WorkspaceModes,
+  usesOriginalFile,
+} from "@/components/tools/workspace-modes";
+import {
   Play,
   BookOpen,
   SlidersHorizontal,
@@ -94,36 +98,12 @@ const ReferenceSearch = dynamic(() =>
   )
 );
 
-const CharsetDetectorModes = dynamic(() =>
-  import("@/components/tools/charset-detector-modes").then(
-    (module) => module.CharsetDetectorModes
-  )
-);
-
-const SriFileModes = dynamic(() =>
-  import("@/components/tools/sri-file-modes").then(
-    (module) => module.SriFileModes
-  )
-);
-
-const Base64FileModes = dynamic(() =>
-  import("@/components/tools/base64-file-modes").then(
-    (module) => module.Base64FileModes
-  )
-);
-
 const PrimeWorkspace = dynamic(() =>
   import("@/components/tools/prime-workspace").then((m) => m.PrimeWorkspace)
 );
 
 const RegexControls = dynamic(() =>
   import("@/components/tools/regex-workspace").then((m) => m.RegexControls)
-);
-
-const RegexTesterModes = dynamic(() =>
-  import("@/components/tools/regex-tester-modes").then(
-    (module) => module.RegexTesterModes
-  )
 );
 
 interface ToolPageClientProps {
@@ -139,80 +119,29 @@ interface ToolPageClientProps {
 
 export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
   useRecordRecentTool(props.tool.id);
-  if (props.tool.id === "web/sri-hash-generator") {
-    return (
-      <SriFileModes maxFileSize={props.ui.maxFileSize}>
-        {(active) => (
-          <ToolPageBody
-            {...props}
-            shortcutsEnabled={active}
-            ui={{ ...props.ui, allowFileUpload: false }}
-          />
-        )}
-      </SriFileModes>
-    );
-  }
-  if (/^encoding\/base64(?:url)?-(?:encode|decode)$/.test(props.tool.id)) {
-    return (
-      <Base64FileModes
-        key={props.tool.id}
-        toolId={props.tool.id}
-        maxFileSize={props.ui.maxFileSize}
-      >
-        {(active) => <ToolPageBody {...props} shortcutsEnabled={active} />}
-      </Base64FileModes>
-    );
-  }
-  if (
-    props.tool.id === "encoding/charset-detector" ||
-    props.tool.id === "encoding/bom-remover"
-  ) {
-    return (
-      <CharsetDetectorModes
-        removeOnly={props.tool.id === "encoding/bom-remover"}
-        maxFileSize={props.ui.maxFileSize}
-      >
-        {(active) => (
-          <ToolPageBody
-            {...props}
-            shortcutsEnabled={active}
-            ui={{ ...props.ui, allowFileUpload: false }}
-          />
-        )}
-      </CharsetDetectorModes>
-    );
-  }
-  if (props.tool.id === "regex/regex-tester") {
-    return (
-      <RegexTesterModes>
-        {(rememberOptions, active) => (
-          <ToolPageBody
-            {...props}
-            shortcutsEnabled={active}
-            onRegexOptionsChange={rememberOptions}
-          />
-        )}
-      </RegexTesterModes>
-    );
-  }
-  return <ToolPageBody {...props} />;
+  return <ToolPageBody key={props.tool.id} {...props} />;
 }
 
 function ToolPageBody({
   tool,
-  ui,
+  ui: defaults,
   inputSchema,
   optionsSchema,
   outputSchema,
   relatedTools,
   examples,
   primeSample,
-  onRegexOptionsChange,
-  shortcutsEnabled = true,
-}: ToolPageClientProps & {
-  onRegexOptionsChange?: (options: Record<string, unknown>) => void;
-  shortcutsEnabled?: boolean;
-}): React.ReactElement {
+}: ToolPageClientProps): React.ReactElement {
+  const ui = useMemo(
+    () =>
+      usesOriginalFile(tool.id)
+        ? { ...defaults, allowFileUpload: false }
+        : defaults,
+    [defaults, tool.id]
+  );
+  const primary = tool.id === "regex/regex-tester" ? "single" : "text";
+  const [mode, setMode] = useState(primary);
+  const shortcutsEnabled = mode === primary;
   const t = useTranslations("tools.shell");
   const entry = useTranslations("editor.input");
   const ready = useHydrated();
@@ -266,11 +195,10 @@ function ToolPageBody({
               | undefined
           )?.[key]?.enum
       );
-      onRegexOptionsChange?.(newOptions);
       setOptions(newOptions);
       savePreferences(tool.id, "options", newOptions, optionsSchema);
     },
-    [tool.id, optionsSchema, onRegexOptionsChange]
+    [tool.id, optionsSchema]
   );
 
   const handleGeneratorInputChange = useCallback(
@@ -305,7 +233,6 @@ function ToolPageBody({
       // Only changes the user makes directly should be persisted.
       const previewOptions = example.options ?? {};
       setOptions(previewOptions);
-      onRegexOptionsChange?.(previewOptions);
 
       // Generator tools: load values into form fields via state
       if (variant === "generator") {
@@ -338,18 +265,13 @@ function ToolPageBody({
       setExampleInput((prev) => ({ value: inputStr, seq: prev.seq + 1 }));
       toast.success(t("exampleLoaded"), { duration: 2000 });
     },
-    [
-      onRegexOptionsChange,
-      variant,
-      inputSchema,
-      structuredInput,
-      t,
-      liveGenerator,
-    ]
+    [variant, inputSchema, structuredInput, t, liveGenerator]
   );
 
   const loadExample = useCallback(
     (example: Example, jump: boolean): void => {
+      // Change modes only after any replacement has been confirmed.
+      setMode(primary);
       handleLoadExample(example);
       generatorEdited.current = false;
       optionsEdited.current = false;
@@ -359,7 +281,7 @@ function ToolPageBody({
         section?.scrollIntoView({ block: "start" });
       }
     },
-    [handleLoadExample]
+    [handleLoadExample, primary]
   );
   const requestExample = useCallback(
     (example: Example, jump = true): void => {
@@ -647,411 +569,422 @@ function ToolPageBody({
 
   return (
     <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
-      <Workspace>
-        {/* Options panel — collapsible, above the editor (non-generator only) */}
-        {tool.id === "json/path-query" && (
-          <div className="grid gap-2">
-            <label htmlFor="json-path-query" className="text-sm font-medium">
-              {t("jsonPathLabel")}
-            </label>
-            <Input
-              id="json-path-query"
-              value={typeof options.query === "string" ? options.query : "$"}
-              autoComplete="off"
-              spellCheck={false}
-              className="font-mono"
-              aria-describedby="json-path-help"
-              onChange={(event) =>
-                handleOptionsChange({ ...options, query: event.target.value })
-              }
+      <WorkspaceModes
+        toolId={tool.id}
+        options={options}
+        maxFileSize={ui.maxFileSize}
+        mode={mode}
+        setMode={setMode}
+      >
+        <Workspace>
+          {/* Options panel — collapsible, above the editor (non-generator only) */}
+          {tool.id === "json/path-query" && (
+            <div className="grid gap-2">
+              <label htmlFor="json-path-query" className="text-sm font-medium">
+                {t("jsonPathLabel")}
+              </label>
+              <Input
+                id="json-path-query"
+                value={typeof options.query === "string" ? options.query : "$"}
+                autoComplete="off"
+                spellCheck={false}
+                className="font-mono"
+                aria-describedby="json-path-help"
+                onChange={(event) =>
+                  handleOptionsChange({ ...options, query: event.target.value })
+                }
+              />
+              <p id="json-path-help" className="text-muted-foreground text-sm">
+                {t("jsonPathHelp")}
+              </p>
+            </div>
+          )}
+          {prime ? (
+            <PrimeWorkspace
+              sample={primeSample}
+              exampleInput={exampleInput.value}
+              exampleInputSeq={exampleInput.seq}
+              onCopy={trackCopy}
+              onExecuteReady={handleExecuteReady}
             />
-            <p id="json-path-help" className="text-muted-foreground text-sm">
-              {t("jsonPathHelp")}
-            </p>
-          </div>
-        )}
-        {prime ? (
-          <PrimeWorkspace
-            sample={primeSample}
-            exampleInput={exampleInput.value}
-            exampleInputSeq={exampleInput.seq}
-            onCopy={trackCopy}
-            onExecuteReady={handleExecuteReady}
-          />
-        ) : (
-          <Collapsible open={optionsOpen} onOpenChange={setExpanded}>
-            <div
-              className={cn(
-                "workspace-toolbar flex flex-wrap items-center gap-1.5 sm:gap-3",
-                formatSettings && "has-format-settings",
-                (compact || lookup) && "has-compact-option",
-                lookup && "reference-toolbar"
-              )}
-            >
-              {converter && (
-                <div
-                  className="form-toggle"
-                  role="group"
-                  aria-label={inputLabel}
-                >
-                  <button
-                    type="button"
-                    aria-pressed={!unitText}
-                    disabled={!ready}
-                    onClick={() => setUnitText(false)}
+          ) : (
+            <Collapsible open={optionsOpen} onOpenChange={setExpanded}>
+              <div
+                className={cn(
+                  "workspace-toolbar flex flex-wrap items-center gap-1.5 sm:gap-3",
+                  formatSettings && "has-format-settings",
+                  (compact || lookup) && "has-compact-option",
+                  lookup && "reference-toolbar"
+                )}
+              >
+                {converter && (
+                  <div
+                    className="form-toggle"
+                    role="group"
+                    aria-label={inputLabel}
                   >
-                    {labels("units.unitView")}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={unitText}
+                    <button
+                      type="button"
+                      aria-pressed={!unitText}
+                      disabled={!ready}
+                      onClick={() => setUnitText(false)}
+                    >
+                      {labels("units.unitView")}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={unitText}
+                      disabled={!ready}
+                      onClick={() => setUnitText(true)}
+                    >
+                      {t("textView")}
+                    </button>
+                  </div>
+                )}
+                {lookup && (
+                  <ReferenceSearch
+                    toolId={tool.id}
+                    schema={inputSchema}
+                    values={generatorInputValues}
+                    onChange={editGenerator}
                     disabled={!ready}
-                    onClick={() => setUnitText(true)}
-                  >
-                    {t("textView")}
-                  </button>
-                </div>
-              )}
-              {lookup && (
-                <ReferenceSearch
-                  toolId={tool.id}
-                  schema={inputSchema}
-                  values={generatorInputValues}
-                  onChange={editGenerator}
-                  disabled={!ready}
-                />
-              )}
-              {regex && (
-                <div className="min-w-0 flex-[1_1_32rem]">
-                  <RegexControls
+                  />
+                )}
+                {regex && (
+                  <div className="min-w-0 flex-[1_1_32rem]">
+                    <RegexControls
+                      options={options}
+                      onChange={handleOptionsChange}
+                      modified={modified}
+                      onReset={handleResetOptions}
+                    />
+                  </div>
+                )}
+                {compact && (
+                  <CompactOption
+                    option={compact}
+                    values={options}
+                    disabled={!ready}
+                    onChange={handleOptionsChange}
+                    modified={modified}
+                    onReset={handleResetOptions}
+                  />
+                )}
+                {formatSettings && (
+                  <FormatControls
+                    settings={formatSettings}
+                    jsonOnlySort={tool.id === "api/response-formatter"}
                     options={options}
                     onChange={handleOptionsChange}
                     modified={modified}
                     onReset={handleResetOptions}
                   />
-                </div>
-              )}
-              {compact && (
-                <CompactOption
-                  option={compact}
-                  values={options}
-                  disabled={!ready}
-                  onChange={handleOptionsChange}
-                  modified={modified}
-                  onReset={handleResetOptions}
-                />
-              )}
-              {formatSettings && (
-                <FormatControls
-                  settings={formatSettings}
-                  jsonOnlySort={tool.id === "api/response-formatter"}
-                  options={options}
-                  onChange={handleOptionsChange}
-                  modified={modified}
-                  onReset={handleResetOptions}
-                />
-              )}
-              {(variant === "diff" || lookup) && examples[0] && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!ready}
-                  className={cn(
-                    lookup ? "lookup-sample" : "paired-sample",
-                    "h-11 gap-1.5 px-3 md:h-10"
-                  )}
-                  aria-label={entry("loadSampleAriaLabel")}
-                  title={examples[0].title}
-                  onClick={() => requestExample(examples[0]!, false)}
-                >
-                  <BookOpen aria-hidden="true" />
-                  <span>{entry("sampleButton")}</span>
-                </Button>
-              )}
-              {panel && (
-                <CollapsibleTrigger asChild disabled={!ready}>
-                  <button
-                    type="button"
-                    className="bg-card hover:border-brand/50 focus-visible:ring-ring flex h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:ring-2 md:h-10"
-                  >
-                    <SlidersHorizontal className="text-muted-foreground size-4" />
-                    {t("options")}
-                    <span className="text-muted-foreground text-xs">
-                      {modified
-                        ? t("optionsChanged")
-                        : t("optionsCount", { count: optionsCount })}
-                    </span>
-                    {optionsOpen ? (
-                      <ChevronUp className="size-4" />
-                    ) : (
-                      <ChevronDown className="size-4" />
-                    )}
-                  </button>
-                </CollapsibleTrigger>
-              )}
-              {/* Action buttons */}
-              <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
-                {/* Use the same toolbar in exported HTML and after hydration. */}
-                {(variant !== "generator" || liveGenerator) && (
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Badge
-                          variant="secondary"
-                          className="text-success mr-2 hidden cursor-default items-center gap-1.5 border-0 bg-transparent px-0 text-xs font-medium md:flex"
-                        >
-                          <span
-                            className={cn(
-                              "inline-block h-1.5 w-1.5 rounded-full",
-                              isDebouncing
-                                ? "animate-pulse bg-yellow-500"
-                                : isExecuting
-                                  ? "animate-pulse bg-blue-500"
-                                  : "bg-success"
-                            )}
-                            aria-hidden="true"
-                          />
-                          {t("auto")}
-                          <span className="sr-only">
-                            {isDebouncing
-                              ? t("autoWaiting")
-                              : isExecuting
-                                ? t("autoExecuting")
-                                : t("autoReady")}
-                          </span>
-                        </Badge>
-                      </TooltipTrigger>
-                      <TooltipContent>{t("autoTooltip")}</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
                 )}
-                {variant === "generator" && !liveGenerator && (
+                {(variant === "diff" || lookup) && examples[0] && (
                   <Button
-                    className="min-h-11"
-                    onClick={handleExecute}
-                    disabled={isExecuting || !hasInput}
+                    type="button"
+                    variant="outline"
+                    disabled={!ready}
+                    className={cn(
+                      lookup ? "lookup-sample" : "paired-sample",
+                      "h-11 gap-1.5 px-3 md:h-10"
+                    )}
+                    aria-label={entry("loadSampleAriaLabel")}
+                    title={examples[0].title}
+                    onClick={() => requestExample(examples[0]!, false)}
                   >
-                    <Play className="mr-2 h-4 w-4" />
-                    {isExecuting ? t("generating") : command}
-                    <span className="ml-1 hidden text-xs md:inline">
-                      {modKey}+Enter
-                    </span>
+                    <BookOpen aria-hidden="true" />
+                    <span>{entry("sampleButton")}</span>
                   </Button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => jumpToPanel("output")}
-                  className="text-primary inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg text-[13px] font-medium hover:underline md:hidden"
-                >
-                  <span
-                    className={
-                      compact || lookup
-                        ? "max-[410px]:sr-only"
-                        : formatSettings
-                          ? "max-[359px]:sr-only"
-                          : undefined
-                    }
-                  >
-                    {variant === "generator" && !liveGenerator
-                      ? t("viewResult")
-                      : t("liveOutput")}
-                  </span>
-                  <ArrowDown className="size-4" />
-                </button>
-                <WorkspaceControls
-                  showDisplay={
-                    converter
-                      ? unitText
-                      : variant !== "generator" || ui.outputRenderer === "code"
-                  }
-                />
-                {/* Keyboard shortcuts popover (UTI-64) */}
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={cn(
-                        "text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9",
-                        (formatSettings || compact || lookup) &&
-                          "max-[480px]:hidden"
-                      )}
-                      aria-label={t("keyboardShortcutsAriaLabel")}
-                      title={t("keyboardShortcuts")}
+                {panel && (
+                  <CollapsibleTrigger asChild disabled={!ready}>
+                    <button
+                      type="button"
+                      className="bg-card hover:border-brand/50 focus-visible:ring-ring flex h-11 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:ring-2 md:h-10"
                     >
-                      <Keyboard className="h-4 w-4" />
+                      <SlidersHorizontal className="text-muted-foreground size-4" />
+                      {t("options")}
+                      <span className="text-muted-foreground text-xs">
+                        {modified
+                          ? t("optionsChanged")
+                          : t("optionsCount", { count: optionsCount })}
+                      </span>
+                      {optionsOpen ? (
+                        <ChevronUp className="size-4" />
+                      ) : (
+                        <ChevronDown className="size-4" />
+                      )}
+                    </button>
+                  </CollapsibleTrigger>
+                )}
+                {/* Action buttons */}
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+                  {/* Use the same toolbar in exported HTML and after hydration. */}
+                  {(variant !== "generator" || liveGenerator) && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Badge
+                            variant="secondary"
+                            className="text-success mr-2 hidden cursor-default items-center gap-1.5 border-0 bg-transparent px-0 text-xs font-medium md:flex"
+                          >
+                            <span
+                              className={cn(
+                                "inline-block h-1.5 w-1.5 rounded-full",
+                                isDebouncing
+                                  ? "animate-pulse bg-yellow-500"
+                                  : isExecuting
+                                    ? "animate-pulse bg-blue-500"
+                                    : "bg-success"
+                              )}
+                              aria-hidden="true"
+                            />
+                            {t("auto")}
+                            <span className="sr-only">
+                              {isDebouncing
+                                ? t("autoWaiting")
+                                : isExecuting
+                                  ? t("autoExecuting")
+                                  : t("autoReady")}
+                            </span>
+                          </Badge>
+                        </TooltipTrigger>
+                        <TooltipContent>{t("autoTooltip")}</TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                  {variant === "generator" && !liveGenerator && (
+                    <Button
+                      className="min-h-11"
+                      onClick={handleExecute}
+                      disabled={isExecuting || !hasInput}
+                    >
+                      <Play className="mr-2 h-4 w-4" />
+                      {isExecuting ? t("generating") : command}
+                      <span className="ml-1 hidden text-xs md:inline">
+                        {modKey}+Enter
+                      </span>
                     </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-56" align="end">
-                    <p className="mb-2 text-sm font-medium">
-                      {t("keyboardShortcuts")}
-                    </p>
-                    <ul className="space-y-1.5 text-sm">
-                      <li className="flex items-center justify-between">
-                        <span className="text-muted-foreground">
-                          {t("shortcutExecute")}
-                        </span>
-                        <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-                          {modKey}+Enter
-                        </kbd>
-                      </li>
-                      <li className="flex items-center justify-between">
-                        <span className="text-muted-foreground">
-                          {t("shortcutClear")}
-                        </span>
-                        <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
-                          Alt+Shift+Backspace
-                        </kbd>
-                      </li>
-                    </ul>
-                  </PopoverContent>
-                </Popover>
-              </div>
-            </div>
-            {panel && (
-              <CollapsibleContent
-                className={!ready && !needsEntry ? "max-md:hidden" : undefined}
-              >
-                <div className="surface mt-2 p-4">
-                  <ToolOptions
-                    schema={optionsSchemaFormatted}
-                    values={options}
-                    onChange={handleOptionsChange}
-                    disabled={isExecuting}
-                    showHeader={false}
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => jumpToPanel("output")}
+                    className="text-primary inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg text-[13px] font-medium hover:underline md:hidden"
+                  >
+                    <span
+                      className={
+                        compact || lookup
+                          ? "max-[410px]:sr-only"
+                          : formatSettings
+                            ? "max-[359px]:sr-only"
+                            : undefined
+                      }
+                    >
+                      {variant === "generator" && !liveGenerator
+                        ? t("viewResult")
+                        : t("liveOutput")}
+                    </span>
+                    <ArrowDown className="size-4" />
+                  </button>
+                  <WorkspaceControls
+                    showDisplay={
+                      converter
+                        ? unitText
+                        : variant !== "generator" ||
+                          ui.outputRenderer === "code"
+                    }
                   />
-                  {modified && (
-                    <div className="mt-2 flex justify-end">
+                  {/* Keyboard shortcuts popover (UTI-64) */}
+                  <Popover>
+                    <PopoverTrigger asChild>
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={handleResetOptions}
-                        disabled={
-                          isExecuting || Object.keys(options).length === 0
-                        }
-                        className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs"
-                        aria-label={t("resetAriaLabel")}
+                        className={cn(
+                          "text-muted-foreground size-11 p-0 max-[380px]:hidden md:size-9",
+                          (formatSettings || compact || lookup) &&
+                            "max-[480px]:hidden"
+                        )}
+                        aria-label={t("keyboardShortcutsAriaLabel")}
+                        title={t("keyboardShortcuts")}
                       >
-                        <RotateCcw className="h-3 w-3" />
-                        {t("resetToDefaults")}
+                        <Keyboard className="h-4 w-4" />
                       </Button>
-                    </div>
-                  )}
+                    </PopoverTrigger>
+                    <PopoverContent className="w-56" align="end">
+                      <p className="mb-2 text-sm font-medium">
+                        {t("keyboardShortcuts")}
+                      </p>
+                      <ul className="space-y-1.5 text-sm">
+                        <li className="flex items-center justify-between">
+                          <span className="text-muted-foreground">
+                            {t("shortcutExecute")}
+                          </span>
+                          <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
+                            {modKey}+Enter
+                          </kbd>
+                        </li>
+                        <li className="flex items-center justify-between">
+                          <span className="text-muted-foreground">
+                            {t("shortcutClear")}
+                          </span>
+                          <kbd className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
+                            Alt+Shift+Backspace
+                          </kbd>
+                        </li>
+                      </ul>
+                    </PopoverContent>
+                  </Popover>
                 </div>
-              </CollapsibleContent>
-            )}
-          </Collapsible>
-        )}
-
-        {/* Main tool layout - variant-specific */}
-        {variant === "diff" && (
-          <DiffToolLayout
-            stepId={workflowStep?.entryId}
-            sample={examples[0]}
-            onLoadSample={
-              examples[0]
-                ? () => requestExample(examples[0]!, false)
-                : undefined
-            }
-            tool={tool}
-            ui={ui}
-            options={options}
-            exampleInput={exampleInput.value}
-            exampleInputSeq={exampleInput.seq}
-            onCopy={trackCopy}
-            onExecuteReady={handleExecuteReady}
-          />
-        )}
-        {variant === "generator" && (
-          <GeneratorToolLayout
-            tool={tool}
-            ui={ui}
-            inputSchema={inputSchema}
-            optionsSchema={optionsSchema}
-            options={options}
-            onOptionsChange={handleOptionsChange}
-            generatorInputValues={generatorInputValues}
-            onGeneratorInputChange={editGenerator}
-            sample={examples[0]}
-            onLoadSample={
-              examples[0]
-                ? () => requestExample(examples[0]!, false)
-                : undefined
-            }
-            onReset={resetGenerator}
-            onCopy={trackCopy}
-            onExecuteReady={handleExecuteReady}
-          />
-        )}
-        {variant === "standard" && !prime && (
-          <StandardToolLayout
-            key={workflowStep?.entryId}
-            step={workflowStep}
-            {...(converter && {
-              unitSchema: optionsSchema,
-              unitText,
-              onResetUnits: handleResetOptions,
-            })}
-            onOptionsChange={handleOptionsChange}
-            structuredInput={structuredInput}
-            inputSchema={inputSchema}
-            tool={tool}
-            ui={ui}
-            options={options}
-            inputLabel={inputLabel}
-            outputLabel={outputLabel}
-            exampleInput={exampleInput.value}
-            exampleInputSeq={exampleInput.seq}
-            sampleData={sampleInput}
-            sample={examples[0]}
-            onLoadSample={
-              examples[0]
-                ? () => requestExample(examples[0]!, false)
-                : undefined
-            }
-            onCopy={trackCopy}
-            onExecuteReady={handleExecuteReady}
-          />
-        )}
-        <dialog
-          ref={confirmReplace}
-          aria-labelledby="replace-title"
-          className="bg-popover text-popover-foreground fixed inset-0 z-[110] m-auto w-[min(25rem,calc(100%_-_2rem))] rounded-xl border p-5 shadow-lg backdrop:bg-black/50"
-          onClose={() => {
-            pendingLoad.current = null;
-            setPendingConversion(undefined);
-          }}
-        >
-          <h2 id="replace-title" className="mb-5 text-lg font-semibold">
-            {reference("replace")}
-          </h2>
-          {pendingConversion && (
-            <p className="mb-4 font-mono text-sm wrap-anywhere">
-              {pendingConversion.label}
-            </p>
+              </div>
+              {panel && (
+                <CollapsibleContent
+                  className={
+                    !ready && !needsEntry ? "max-md:hidden" : undefined
+                  }
+                >
+                  <div className="surface mt-2 p-4">
+                    <ToolOptions
+                      schema={optionsSchemaFormatted}
+                      values={options}
+                      onChange={handleOptionsChange}
+                      disabled={isExecuting}
+                      showHeader={false}
+                    />
+                    {modified && (
+                      <div className="mt-2 flex justify-end">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={handleResetOptions}
+                          disabled={
+                            isExecuting || Object.keys(options).length === 0
+                          }
+                          className="text-muted-foreground hover:text-foreground h-7 gap-1 px-2 text-xs"
+                          aria-label={t("resetAriaLabel")}
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          {t("resetToDefaults")}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </CollapsibleContent>
+              )}
+            </Collapsible>
           )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => confirmReplace.current?.close()}
-            >
-              {reference("keep")}
-            </Button>
-            <Button
-              type="button"
-              onClick={() => {
-                const pending = pendingLoad.current;
-                confirmReplace.current?.close();
-                if (pendingConversion) applyConversion(pendingConversion);
-                else if (pending) loadExample(pending.example, pending.jump);
-              }}
-            >
-              {pendingConversion ? action("calculate") : docs("loadExample")}
-            </Button>
-          </div>
-        </dialog>
-      </Workspace>
+
+          {/* Main tool layout - variant-specific */}
+          {variant === "diff" && (
+            <DiffToolLayout
+              stepId={workflowStep?.entryId}
+              sample={examples[0]}
+              onLoadSample={
+                examples[0]
+                  ? () => requestExample(examples[0]!, false)
+                  : undefined
+              }
+              tool={tool}
+              ui={ui}
+              options={options}
+              exampleInput={exampleInput.value}
+              exampleInputSeq={exampleInput.seq}
+              onCopy={trackCopy}
+              onExecuteReady={handleExecuteReady}
+            />
+          )}
+          {variant === "generator" && (
+            <GeneratorToolLayout
+              tool={tool}
+              ui={ui}
+              inputSchema={inputSchema}
+              optionsSchema={optionsSchema}
+              options={options}
+              onOptionsChange={handleOptionsChange}
+              generatorInputValues={generatorInputValues}
+              onGeneratorInputChange={editGenerator}
+              sample={examples[0]}
+              onLoadSample={
+                examples[0]
+                  ? () => requestExample(examples[0]!, false)
+                  : undefined
+              }
+              onReset={resetGenerator}
+              onCopy={trackCopy}
+              onExecuteReady={handleExecuteReady}
+            />
+          )}
+          {variant === "standard" && !prime && (
+            <StandardToolLayout
+              key={workflowStep?.entryId}
+              step={workflowStep}
+              {...(converter && {
+                unitSchema: optionsSchema,
+                unitText,
+                onResetUnits: handleResetOptions,
+              })}
+              onOptionsChange={handleOptionsChange}
+              structuredInput={structuredInput}
+              inputSchema={inputSchema}
+              tool={tool}
+              ui={ui}
+              options={options}
+              inputLabel={inputLabel}
+              outputLabel={outputLabel}
+              exampleInput={exampleInput.value}
+              exampleInputSeq={exampleInput.seq}
+              sampleData={sampleInput}
+              sample={examples[0]}
+              onLoadSample={
+                examples[0]
+                  ? () => requestExample(examples[0]!, false)
+                  : undefined
+              }
+              onCopy={trackCopy}
+              onExecuteReady={handleExecuteReady}
+            />
+          )}
+        </Workspace>
+      </WorkspaceModes>
+      <dialog
+        ref={confirmReplace}
+        aria-labelledby="replace-title"
+        className="bg-popover text-popover-foreground fixed inset-0 z-[110] m-auto w-[min(25rem,calc(100%_-_2rem))] rounded-xl border p-5 shadow-lg backdrop:bg-black/50"
+        onClose={() => {
+          pendingLoad.current = null;
+          setPendingConversion(undefined);
+        }}
+      >
+        <h2 id="replace-title" className="mb-5 text-lg font-semibold">
+          {reference("replace")}
+        </h2>
+        {pendingConversion && (
+          <p className="mb-4 font-mono text-sm wrap-anywhere">
+            {pendingConversion.label}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => confirmReplace.current?.close()}
+          >
+            {reference("keep")}
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              const pending = pendingLoad.current;
+              confirmReplace.current?.close();
+              if (pendingConversion) applyConversion(pendingConversion);
+              else if (pending) loadExample(pending.example, pending.jump);
+            }}
+          >
+            {pendingConversion ? action("calculate") : docs("loadExample")}
+          </Button>
+        </div>
+      </dialog>
       {/* Documentation section */}
       <ToolDocumentation
         toolId={tool.id}

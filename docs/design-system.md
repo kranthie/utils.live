@@ -211,3 +211,7 @@ For explicit JSON and CSV workflows, show the browser Back hint next to the acti
 ## Original text files
 
 Keep byte operations separate from decoded text. Inspect the signature before interpreting the file, highlight the exact prefix and offer a copy with only the chosen prefix stripped. Require a choice when the first four bytes fit both UTF-32LE and UTF-16LE followed by NUL. Preserve all following bytes, including line breaks, embedded marks and malformed sequences. Offer UTF-8 conversion as a separate action for decodable files. Keep the pasted-text mode explicit about removing every matching character and report the count. Test actual downloads after changing files and clearing a pending read.
+
+## Alternate input modes
+
+Keep the workspace inside the mode tabs. Examples, field documentation and related tools remain visible outside the tab panels. Following a section link leaves the current mode and its inputs untouched. Loading an example returns to the primary editor after any replacement confirmation. Cancel keeps the active panel, text draft and original file. When returning to the other mode, retain its file or suite and scope keyboard shortcuts to the visible workspace.

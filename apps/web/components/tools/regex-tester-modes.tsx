@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ModeProps } from "./workspace-modes";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -396,20 +397,16 @@ function SuiteEditor({
 }
 
 export function RegexTesterModes({
+  mode,
+  setMode,
   children,
-}: {
-  children: (
-    rememberOptions: (values: Record<string, unknown>) => void,
-    active: boolean
-  ) => ReactNode;
-}): React.ReactElement {
+  options,
+}: ModeProps & { options: Record<string, unknown> }): React.ReactElement {
   const t = useTranslations("tools.regexSuite");
-  const [options, rememberOptions] = useState<Record<string, unknown>>({});
   const single = {
     pattern: typeof options.pattern === "string" ? options.pattern : "\\w+",
     flags: typeof options.flags === "string" ? options.flags : "g",
   };
-  const [mode, setMode] = useState("single");
   const [initial, setInitial] = useState<DraftSuite | null>(null);
   return (
     <Tabs
@@ -429,7 +426,7 @@ export function RegexTesterModes({
         <TabsTrigger value="suite">{t("suite")}</TabsTrigger>
       </TabsList>
       <TabsContent value="single" forceMount hidden={mode !== "single"}>
-        {children(rememberOptions, mode === "single")}
+        {children}
       </TabsContent>
       <TabsContent value="suite" forceMount hidden={mode !== "suite"}>
         {initial && <SuiteEditor initial={initial} single={single} />}

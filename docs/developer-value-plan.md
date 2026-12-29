@@ -11,6 +11,7 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Trust the result.** Examples run through the real tools. A tool page describes its fields and output. Large results remain readable while the editor loads, and Copy and Download use the complete value. The catalog checks cover 724 tool pages in the static export.
 - **Follow a result.** Explicit JSON and CSV workflow actions let developers return to the previous document and move forward again in the same tab. Drafts have a short lifetime in memory.
 - **Keep the original bytes.** Charset Detector and BOM Remover show the source signature, distinguish ambiguous prefixes and save a copy that preserves every byte after it. Pasted text reports the number of characters removed.
+- **Read while working.** Reference material stays available in file modes and in Regex Test Suite. Loading a runnable example switches to the editor and leaves the file or suite intact.
 
 ## Next developer tasks
 

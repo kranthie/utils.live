@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { FileModeProps } from "./workspace-modes";
 import { useTranslations } from "next-intl";
 import {
   computeSriDigests,
@@ -16,15 +17,13 @@ type FileResult = { name: string; bytes: number; digests: SriDigests };
 type ReadStatus = "reading" | "tooLarge" | "readError" | null;
 
 export function SriFileModes({
+  mode,
+  setMode,
   children,
   maxFileSize,
-}: {
-  children: (active: boolean) => ReactNode;
-  maxFileSize: number;
-}): React.ReactElement {
+}: FileModeProps): React.ReactElement {
   const t = useTranslations("tools.sriFile");
   const tf = useTranslations("tools.charsetFile");
-  const [mode, setMode] = useState("text");
   const [result, setResult] = useState<FileResult | null>(null);
   const [status, setStatus] = useState<ReadStatus>(null);
   const [expected, setExpected] = useState("");
@@ -63,7 +62,7 @@ export function SriFileModes({
       </TabsList>
       <TabsContent value="text" forceMount hidden={mode !== "text"}>
         <p className="text-muted-foreground mb-3 text-sm">{t("textHint")}</p>
-        {children(mode === "text")}
+        {children}
       </TabsContent>
       <TabsContent
         value="file"

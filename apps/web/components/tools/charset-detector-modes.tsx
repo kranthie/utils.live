@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { FileModeProps } from "./workspace-modes";
 import { Download, FileText, FileUp, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -318,17 +319,14 @@ function DecodedText({
 }
 
 export function CharsetDetectorModes({
+  mode,
+  setMode,
   children,
   maxFileSize,
   removeOnly,
-}: {
-  children: (active: boolean) => ReactNode;
-  maxFileSize: number;
-  removeOnly: boolean;
-}): React.ReactElement {
+}: FileModeProps & { removeOnly: boolean }): React.ReactElement {
   const bom = useTranslations("tools.bomFile");
   const t = useTranslations("tools.charsetFile");
-  const [mode, setMode] = useState("text");
   return (
     <Tabs value={mode} onValueChange={setMode}>
       <TabsList className="h-auto max-w-full" aria-label={t("modeLabel")}>
@@ -343,7 +341,7 @@ export function CharsetDetectorModes({
         <p className="text-muted-foreground mb-3 text-sm">
           {removeOnly ? bom("textHint") : t("textHint")}
         </p>
-        {children(mode === "text")}
+        {children}
       </TabsContent>
       <TabsContent
         className="mt-3 min-w-0"
