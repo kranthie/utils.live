@@ -822,6 +822,9 @@
       "failedToRead": "Ошибка при чтении файла"
     },
     "output": {
+      "part": "Часть {page} из {count}",
+      "prevPart": "Предыдущая часть",
+      "nextPart": "Следующая часть",
       "copy": "Копировать",
       "lines": "{count, plural, one {# строка} few {# строки} many {# строк} other {# строки}}",
       "title": "Выходные данные",

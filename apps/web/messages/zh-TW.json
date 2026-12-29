@@ -822,6 +822,9 @@
       "failedToRead": "無法讀取檔案"
     },
     "output": {
+      "part": "第 {page} 部分，共 {count} 部分",
+      "prevPart": "上一部分",
+      "nextPart": "下一部分",
       "copy": "複製",
       "lines": "{count} 行",
       "title": "輸出",

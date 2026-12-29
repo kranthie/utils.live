@@ -822,6 +822,9 @@
       "failedToRead": "Fehler beim Lesen der Datei"
     },
     "output": {
+      "part": "Teil {page} von {count}",
+      "prevPart": "Vorheriger Teil",
+      "nextPart": "Nächster Teil",
       "copy": "Kopieren",
       "lines": "{count, plural, one {# Zeile} other {# Zeilen}}",
       "title": "Ausgabe",
