@@ -151,7 +151,7 @@ export const syntaxHighlighter = defineTool({
         description: "Convert JavaScript code to syntax-highlighted HTML",
         input: "const name = 'World';\nconsole.log(`Hello ${name}`);",
         output:
-          '<pre style="background:#1e1e1e;..."><code><span class="kw">const</span> name = <span class="str">\'World\'</span>;...</code></pre>',
+          '<pre style="background:#1e1e1e;color:#d4d4d4;padding:16px;border-radius:8px;overflow-x:auto;font-family:\'Fira Code\',monospace;font-size:14px;line-height:1.5;"><style>.kw{color:#569cd6}.str{color:#ce9178}.num{color:#b5cea8}.cmt{color:#6a9955;font-style:italic}.tag{color:#569cd6}.attr{color:#9cdcfe}.sel{color:#569cd6}.prop{color:#9cdcfe}.val{color:#ce9178}</style><code><span class="kw">const</span> name = <span class="str">\'World\'</span>;\nconsole.log(<span class="str">`Hello ${name}`</span>);</code></pre>',
       },
     ],
     ui: { outputRenderer: "html" },

@@ -90,7 +90,9 @@ export const vcardGenerator = defineTool({
           website: "https://janesmith.dev",
           note: "",
         },
-        output: "(vCard output — REV field varies based on current time)",
+        outputKind: "variable",
+        output:
+          "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Smith;Jane;;;\r\nFN:Jane Smith\r\nORG:Acme Corp\r\nTITLE:Software Engineer\r\nEMAIL;TYPE=INTERNET:jane.smith@example.com\r\nTEL;TYPE=CELL:+1-555-0123\r\nADR;TYPE=HOME:;;;San Francisco;CA;94105;US\r\nURL:https://janesmith.dev\r\nREV:2026-01-15T12:00:00.000Z\r\nEND:VCARD",
       },
     ],
   },

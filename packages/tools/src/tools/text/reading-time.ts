@@ -96,7 +96,7 @@ export const readingTime = defineTool({
         input:
           "This is a sample blog post with enough words to demonstrate the reading time calculator. It provides an estimate based on an average reading speed of two hundred words per minute.",
         output:
-          '{"minutes":0.15,"seconds":9,"formatted":"9 sec read","wordCount":31,"wordsPerMinute":200}',
+          '{\n  "minutes": 0.15,\n  "seconds": 9,\n  "formatted": "9 sec read",\n  "wordCount": 31,\n  "wordsPerMinute": 200\n}',
       },
     ],
   },

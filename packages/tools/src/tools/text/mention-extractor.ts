@@ -78,7 +78,7 @@ export const mentionExtractor = defineTool({
         input:
           "Great work @alice and @bob! Thanks @alice for leading the project.",
         output:
-          '{"mentions":["@alice","@bob"],"usernames":["alice","bob"],"count":2,"unique":["@alice","@bob"]}',
+          '{\n  "mentions": [\n    "@alice",\n    "@bob"\n  ],\n  "usernames": [\n    "alice",\n    "bob"\n  ],\n  "count": 2,\n  "unique": [\n    "@alice",\n    "@bob"\n  ]\n}',
       },
     ],
   },

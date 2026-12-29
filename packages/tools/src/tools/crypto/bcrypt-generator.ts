@@ -37,8 +37,8 @@ export const bcryptGenerator = defineTool({
         description:
           "Generate a bcrypt hash for secure password storage (output varies due to random salt)",
         input: "my-secret-password",
-        output:
-          "(Bcrypt hash string, e.g., $2a$10$... — output varies due to random salt)",
+        outputKind: "description",
+        output: "The result is a bcrypt hash. Each run uses a new salt.",
       },
     ],
   },

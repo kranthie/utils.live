@@ -617,6 +617,8 @@
       "title": "Ferramentas Relacionadas"
     },
     "documentation": {
+      "resultDescription": "Descrição do resultado",
+      "outputExcerpt": "Trecho da saída",
       "previewUnavailable": "A prévia não está disponível neste navegador. Teste o exemplo na área de trabalho.",
       "title": "Documentação",
       "overview": "Visão Geral",

@@ -208,14 +208,15 @@ export const yamlLint = defineTool({
         title: "Valid YAML with no issues",
         description: "Lint a well-formed YAML document — no warnings or errors",
         input: "name: Alice\nage: 30\nroles:\n  - admin\n  - user",
-        output: '{"valid":true,"issues":[],"documentCount":1}',
+        output: '{\n  "valid": true,\n  "issues": [],\n  "documentCount": 1\n}',
       },
       {
         title: "Detect trailing whitespace and long lines",
         description:
           "Find style issues like trailing spaces and lines over 120 characters",
         input: `name: Alice\nage: 30\ncity: Portland  \ndescription: ${"A".repeat(110)}`,
-        output: `{"valid":true,"issues":[{"line":3,"severity":"warning","message":"Trailing whitespace","rule":"no-trailing-spaces"},{"line":4,"severity":"warning","message":"Line too long (123 > 120 characters)","rule":"line-length"}],"documentCount":1}`,
+        output:
+          '{\n  "valid": true,\n  "issues": [\n    {\n      "line": 3,\n      "severity": "warning",\n      "message": "Trailing whitespace",\n      "rule": "no-trailing-spaces"\n    },\n    {\n      "line": 4,\n      "severity": "warning",\n      "message": "Line too long (123 > 120 characters)",\n      "rule": "line-length"\n    }\n  ],\n  "documentCount": 1\n}',
       },
     ],
   },

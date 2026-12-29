@@ -39,8 +39,8 @@ export const rsaKeyGenerator = defineTool({
         description:
           "Generate an RSA key pair in JWK format for encryption or signing",
         input: { modulusLength: "2048", format: "jwk" },
-        output:
-          "(RSA-2048 key pair in JWK format — output varies due to random key generation)",
+        outputKind: "description",
+        output: "Each run creates an RSA key pair in JSON Web Key format.",
       },
     ],
   },

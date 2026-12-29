@@ -203,7 +203,7 @@ export const readabilityScore = defineTool({
         input:
           "The cat sat on the mat. It was a warm day. The sun was shining brightly in the clear blue sky.",
         output:
-          '{"fleschReadingEase":{"score":100,"level":"Very Easy (5th grade)"},"fleschKincaidGrade":0.1,"gunningFog":2.8,"colemanLiau":0,"automatedReadability":0,"smog":3.1,"averageGradeLevel":1.2,"summary":"Text is suitable for elementary school readers","stats":{"words":21,"sentences":3,"syllables":23,"complexWords":0}}',
+          '{\n  "fleschReadingEase": {\n    "score": 100,\n    "level": "Very Easy (5th grade)"\n  },\n  "fleschKincaidGrade": 0.1,\n  "gunningFog": 2.8,\n  "colemanLiau": 0,\n  "automatedReadability": 0,\n  "smog": 3.1,\n  "averageGradeLevel": 1.2,\n  "summary": "Text is suitable for elementary school readers",\n  "stats": {\n    "words": 21,\n    "sentences": 3,\n    "syllables": 23,\n    "complexWords": 0\n  }\n}',
       },
     ],
   },

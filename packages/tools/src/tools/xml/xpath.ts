@@ -214,7 +214,7 @@ export const xmlXpath = defineTool({
           '<root>\n  <users>\n    <user id="1" role="admin"><name>Alice</name></user>\n    <user id="2" role="user"><name>Bob</name></user>\n    <user id="3" role="admin"><name>Carol</name></user>\n  </users>\n</root>',
         options: { query: "/root/users/user[@role='admin']" },
         output:
-          '{"results":["<name>Alice</name>","<name>Carol</name>"],"count":2}',
+          '{\n  "results": [\n    "<name>Alice</name>",\n    "<name>Carol</name>"\n  ],\n  "count": 2\n}',
       },
     ],
   },

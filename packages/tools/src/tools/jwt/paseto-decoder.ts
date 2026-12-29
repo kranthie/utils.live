@@ -115,7 +115,7 @@ export const pasetoDecoder = defineTool({
         input:
           "v4.public.eyJzdWIiOiJ1c2VyLTEyMyIsImV4cCI6IjIwMjUtMDEtMDFUMDA6MDA6MDBaIn0.eyJraWQiOiJrZXktMDAxIn0",
         output:
-          'PASETO Token Analysis\nVersion: v4\nPurpose: public\nPayload (encoded): eyJzdWIiOiJ1c2VyLTEyMyIsImV4cCI6IjIwMjUtMD...\nFooter: {"kid":"key-001"}\n\nNote: Public tokens are signed but not encrypted. Verification requires the public key.',
+          'PASETO Token Analysis\nVersion: v4\nPurpose: public\nPayload (encoded): eyJzdWIiOiJ1c2VyLTEyMyIsImV4cCI6IjIwMjUtMDEtMDFUMD...\nFooter: {"kid":"key-001"}\n\nNote: Public tokens are signed but not encrypted. Verification requires the public key.',
       },
     ],
   },

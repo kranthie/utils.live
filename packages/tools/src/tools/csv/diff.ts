@@ -248,7 +248,7 @@ export const csvDiff = defineTool({
         },
         options: { keyColumn: "id" },
         output:
-          '{"identical":false,"headerDiff":{"added":[],"removed":[],"common":["id","name","email","role"]},"rowDiff":{"added":1,"removed":1,"modified":1,"unchanged":1},"details":[{"row":-1,"type":"modified","data":{"id":"2","name":"Bob","email":"bob@example.com","role":"admin"},"changes":["role"]},{"row":-1,"type":"removed","data":{"id":"3","name":"Carol","email":"carol@example.com","role":"viewer"}},{"row":-1,"type":"added","data":{"id":"4","name":"Dave","email":"dave@example.com","role":"editor"}}]}',
+          '{\n  "identical": false,\n  "headerDiff": {\n    "added": [],\n    "removed": [],\n    "common": [\n      "id",\n      "name",\n      "email",\n      "role"\n    ]\n  },\n  "rowDiff": {\n    "added": 1,\n    "removed": 1,\n    "modified": 1,\n    "unchanged": 1\n  },\n  "details": [\n    {\n      "row": -1,\n      "type": "modified",\n      "data": {\n        "id": "2",\n        "name": "Bob",\n        "email": "bob@example.com",\n        "role": "admin"\n      },\n      "changes": [\n        "role"\n      ]\n    },\n    {\n      "row": -1,\n      "type": "removed",\n      "data": {\n        "id": "3",\n        "name": "Carol",\n        "email": "carol@example.com",\n        "role": "viewer"\n      }\n    },\n    {\n      "row": -1,\n      "type": "added",\n      "data": {\n        "id": "4",\n        "name": "Dave",\n        "email": "dave@example.com",\n        "role": "editor"\n      }\n    }\n  ]\n}',
       },
     ],
   },

@@ -70,6 +70,7 @@ export const copyrightNoticeGenerator = defineTool({
           year: "2023-2025",
           format: "mit",
         },
+        outputKind: "excerpt",
         output:
           "MIT License\n\nCopyright (c) 2023-2025 Acme Labs\n\nPermission is hereby granted, free of charge, to any person obtaining a copy",
       },

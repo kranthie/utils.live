@@ -88,8 +88,8 @@ export const relativeTime = defineTool({
         title: "Past Date",
         description: "Convert a past date to a relative time string",
         input: "2020-01-01T00:00:00Z",
-        output:
-          "(Relative time output — varies based on current date, e.g., '5 years ago')",
+        outputKind: "variable",
+        output: "6 years ago\n(2020-01-01T00:00:00.000Z)",
       },
     ],
   },

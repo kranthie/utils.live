@@ -147,8 +147,9 @@ export const jwtExpiryChecker = defineTool({
           "Inspect a JWT from January 2018 to see its expiry status and timestamps",
         input:
           "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLTEyMyIsImV4cCI6MTUxNjIzOTAyMiwiaWF0IjoxNTE2MjM4OTIyfQ.abc123",
+        outputKind: "variable",
         output:
-          "Issued At: 2018-01-18T01:28:42.000Z\nExpires At: 2018-01-18T01:30:22.000Z\n  Status: EXPIRED (elapsed time varies)",
+          "Issued At: 2018-01-18T01:28:42.000Z\nExpires At: 2018-01-18T01:30:22.000Z\n  Status: EXPIRED (Expired 2919d 10h 29m 38s ago)",
       },
     ],
   },

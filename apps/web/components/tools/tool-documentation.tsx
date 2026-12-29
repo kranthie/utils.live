@@ -135,6 +135,8 @@ export const ToolDocumentation = memo(function ToolDocumentation({
               )
                 images.push(example.output);
               const raster = example.outputKind === "image";
+              const descriptionOnly = example.outputKind === "description";
+              const excerpt = example.outputKind === "excerpt";
               return (
                 <TabsContent
                   key={i}
@@ -206,22 +208,33 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                       <ExampleImageResult id={toolId} example={example} />
                     ) : (
                       <CodeSnippet
+                        copyable={!descriptionOnly && !excerpt}
                         label={
-                          example.outputKind === "variable"
-                            ? t("variableOutput")
-                            : t("output")
+                          descriptionOnly
+                            ? t("resultDescription")
+                            : excerpt
+                              ? t("outputExcerpt")
+                              : example.outputKind === "variable"
+                                ? t("variableOutput")
+                                : t("output")
                         }
                         value={example.output}
                         language={
-                          example.resultLanguage ??
-                          exampleLanguage(
-                            example,
-                            ["to", "outputLanguage", "targetLanguage"],
-                            outputLanguage ?? inputLanguage
-                          )
+                          descriptionOnly
+                            ? "plaintext"
+                            : (example.resultLanguage ??
+                              exampleLanguage(
+                                example,
+                                ["to", "outputLanguage", "targetLanguage"],
+                                outputLanguage ?? inputLanguage
+                              ))
                         }
                       >
-                        {example.rgbHistogram ? (
+                        {descriptionOnly ? (
+                          <p className="text-muted-foreground p-4 text-sm leading-6 wrap-anywhere">
+                            {example.output}
+                          </p>
+                        ) : example.rgbHistogram ? (
                           <ExampleHistogram
                             bins={example.rgbHistogram}
                             report={example.output}

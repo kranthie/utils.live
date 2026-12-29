@@ -193,6 +193,7 @@ export const jsonSchemaFaker = defineTool({
           "Generate a fake user object from a JSON Schema definition",
         input:
           '{\n  "type": "object",\n  "properties": {\n    "name": {"type": "string"},\n    "email": {"type": "string", "format": "email"},\n    "age": {"type": "integer", "minimum": 18, "maximum": 65}\n  },\n  "required": ["name", "email", "age"]\n}',
+        outputKind: "variable",
         output:
           '{\n  "name": "kxqrm",\n  "email": "user472@example.com",\n  "age": 34\n}',
       },

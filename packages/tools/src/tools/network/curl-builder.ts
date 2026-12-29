@@ -248,7 +248,7 @@ export const curlBuilder = defineTool({
           contentType: "application/json",
         },
         output:
-          '{"command":"curl \\\\\\n  -X POST \\\\\\n  https://api.example.com/users \\\\\\n  -H \'Content-Type: application/json\' \\\\\\n  -d \'{\\"name\\": \\"John\\"}\'  \\\\\\n  -L","commandOneLine":"curl -X POST https://api.example.com/users -H \'Content-Type: application/json\' -d \'{\\"name\\": \\"John\\"}\' -L","commandParts":["curl","-X","POST","https://api.example.com/users","-H","\'Content-Type: application/json\'","-d","\'{\\"name\\": \\"John\\"}\' ","-L"]}',
+          '{"command":"curl \\\\\\n  -X POST \\\\\\n  https://api.example.com/users \\\\\\n  -H \'Content-Type: application/json\' \\\\\\n  -d \'{\\"name\\": \\"John\\"}\' \\\\\\n  -L","commandOneLine":"curl -X POST https://api.example.com/users -H \'Content-Type: application/json\' -d \'{\\"name\\": \\"John\\"}\' -L","commandParts":["curl","-X","POST","https://api.example.com/users","-H","\'Content-Type: application/json\'","-d","\'{\\"name\\": \\"John\\"}\'","-L"]}',
       },
     ],
   },

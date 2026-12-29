@@ -174,7 +174,7 @@ export const wordFrequency = defineTool({
         description: "Find the most common words in a sentence",
         input: "the cat sat on the mat and the cat slept",
         output:
-          '{"frequencies":[{"word":"the","count":3,"percentage":30},{"word":"cat","count":2,"percentage":20},{"word":"sat","count":1,"percentage":10},{"word":"on","count":1,"percentage":10},{"word":"mat","count":1,"percentage":10},{"word":"and","count":1,"percentage":10},{"word":"slept","count":1,"percentage":10}],"totalWords":10,"uniqueWords":7}',
+          '{\n  "frequencies": [\n    {\n      "word": "the",\n      "count": 3,\n      "percentage": 30\n    },\n    {\n      "word": "cat",\n      "count": 2,\n      "percentage": 20\n    },\n    {\n      "word": "sat",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "word": "on",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "word": "mat",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "word": "and",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "word": "slept",\n      "count": 1,\n      "percentage": 10\n    }\n  ],\n  "totalWords": 10,\n  "uniqueWords": 7\n}',
       },
     ],
   },

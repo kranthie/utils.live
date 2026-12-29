@@ -87,7 +87,9 @@ export const worldClock = defineTool({
         title: "Default World Clock",
         description: "Show current time in major cities worldwide",
         input: { cities: "" },
-        output: "(World clock output — times vary based on current time)",
+        outputKind: "variable",
+        output:
+          "=== World Clock ===\nReference: 2026-01-15T12:00:00.000Z\n\nNew York         Thu, Jan 15, 2026, 07:00:00 AM\nLondon           Thu, Jan 15, 2026, 12:00:00 PM\nParis            Thu, Jan 15, 2026, 01:00:00 PM\nDubai            Thu, Jan 15, 2026, 04:00:00 PM\nMumbai           Thu, Jan 15, 2026, 05:30:00 PM\nSingapore        Thu, Jan 15, 2026, 08:00:00 PM\nTokyo            Thu, Jan 15, 2026, 09:00:00 PM\nSydney           Thu, Jan 15, 2026, 11:00:00 PM\nLos Angeles      Thu, Jan 15, 2026, 04:00:00 AM\nChicago          Thu, Jan 15, 2026, 06:00:00 AM",
       },
     ],
   },

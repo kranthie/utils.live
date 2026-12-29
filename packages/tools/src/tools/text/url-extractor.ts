@@ -107,7 +107,7 @@ export const urlExtractor = defineTool({
         input:
           "Visit https://example.com or http://docs.example.com/guide for more info.",
         output:
-          '{"urls":["https://example.com","http://docs.example.com/guide"],"count":2,"unique":["https://example.com","http://docs.example.com/guide"],"domains":["example.com","docs.example.com"],"protocols":["https","http"]}',
+          '{\n  "urls": [\n    "https://example.com",\n    "http://docs.example.com/guide"\n  ],\n  "count": 2,\n  "unique": [\n    "https://example.com",\n    "http://docs.example.com/guide"\n  ],\n  "domains": [\n    "example.com",\n    "docs.example.com"\n  ],\n  "protocols": [\n    "https",\n    "http"\n  ]\n}',
       },
     ],
   },

@@ -75,7 +75,7 @@ export const emailRegex = defineTool({
       {
         title: "Standard email address validation pattern",
         description: "Generate a standard email validation regex pattern",
-        input: "standard",
+        input: { strictness: "standard" },
         output:
           "Email Regex (standard):\n\n^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\n\nStandard email validation: alphanumeric with common special chars\n\nUsage: new RegExp(pattern) or /pattern/i for case-insensitive",
       },

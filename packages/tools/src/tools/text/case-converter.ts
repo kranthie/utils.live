@@ -139,7 +139,7 @@ export const caseConverter = defineTool({
           "Convert a phrase into various programming naming conventions",
         input: "user profile settings",
         output:
-          '{"camelCase":"userProfileSettings","pascalCase":"UserProfileSettings","snakeCase":"user_profile_settings","kebabCase":"user-profile-settings","upperCase":"USER PROFILE SETTINGS","lowerCase":"user profile settings","titleCase":"User Profile Settings","sentenceCase":"User profile settings","constantCase":"USER_PROFILE_SETTINGS","dotCase":"user.profile.settings","pathCase":"user/profile/settings"}',
+          '{\n  "camelCase": "userProfileSettings",\n  "pascalCase": "UserProfileSettings",\n  "snakeCase": "user_profile_settings",\n  "kebabCase": "user-profile-settings",\n  "upperCase": "USER PROFILE SETTINGS",\n  "lowerCase": "user profile settings",\n  "titleCase": "User Profile Settings",\n  "sentenceCase": "User profile settings",\n  "constantCase": "USER_PROFILE_SETTINGS",\n  "dotCase": "user.profile.settings",\n  "pathCase": "user/profile/settings"\n}',
       },
     ],
   },

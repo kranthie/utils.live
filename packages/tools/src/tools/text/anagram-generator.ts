@@ -118,8 +118,9 @@ export const anagramGenerator = defineTool({
         title: "Shuffle a word",
         description: "Generate letter permutations of a short word",
         input: "listen",
+        outputKind: "variable",
         output:
-          "(Random letter permutations of input — output varies each run)",
+          '{\n  "anagrams": [\n    "lesint",\n    "iletsn",\n    "iltesn",\n    "lisnte",\n    "stnlei",\n    "ntslei",\n    "ltnsie",\n    "nitlse",\n    "tsinle",\n    "setnil",\n    "iltens",\n    "tneils",\n    "slinet",\n    "stlein",\n    "sntlie",\n    "tilsen",\n    "ensilt",\n    "selint",\n    "stilne",\n    "iletns"\n  ],\n  "totalPossible": 719\n}',
       },
     ],
   },

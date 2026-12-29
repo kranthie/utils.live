@@ -90,12 +90,14 @@ export const nanoidGenerator = defineTool({
           alphabet:
             "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-",
         },
+        outputKind: "variable",
         output: "V1StGXR8_Z5jdHi6B-myT",
       },
       {
         title: "Custom Numeric NanoID",
         description: "Generate 3 numeric-only 12-character NanoIDs",
         input: { length: 12, count: 3, alphabet: "0123456789" },
+        outputKind: "variable",
         output: "839471052637\n194826350741\n627305841926",
       },
     ],

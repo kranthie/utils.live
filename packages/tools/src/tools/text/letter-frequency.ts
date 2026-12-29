@@ -118,7 +118,7 @@ export const letterFrequency = defineTool({
         description: "Count letter occurrences in a phrase",
         input: "hello world",
         output:
-          '{"frequencies":[{"letter":"l","count":3,"percentage":30},{"letter":"o","count":2,"percentage":20},{"letter":"h","count":1,"percentage":10},{"letter":"e","count":1,"percentage":10},{"letter":"w","count":1,"percentage":10},{"letter":"r","count":1,"percentage":10},{"letter":"d","count":1,"percentage":10}],"totalLetters":10,"mostCommon":"l","leastCommon":"d","vowelCount":3,"consonantCount":7}',
+          '{\n  "frequencies": [\n    {\n      "letter": "l",\n      "count": 3,\n      "percentage": 30\n    },\n    {\n      "letter": "o",\n      "count": 2,\n      "percentage": 20\n    },\n    {\n      "letter": "h",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "letter": "e",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "letter": "w",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "letter": "r",\n      "count": 1,\n      "percentage": 10\n    },\n    {\n      "letter": "d",\n      "count": 1,\n      "percentage": 10\n    }\n  ],\n  "totalLetters": 10,\n  "mostCommon": "l",\n  "leastCommon": "d",\n  "vowelCount": 3,\n  "consonantCount": 7\n}',
       },
     ],
   },

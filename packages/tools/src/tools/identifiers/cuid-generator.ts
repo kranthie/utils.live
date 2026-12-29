@@ -95,12 +95,14 @@ export const cuidGenerator = defineTool({
         title: "Single CUID",
         description: "Generate one collision-resistant CUID",
         input: { count: 1 },
+        outputKind: "variable",
         output: "clpfz0x1a000008jq3v5r9g2h",
       },
       {
         title: "Multiple CUIDs",
         description: "Generate 3 CUIDs for use as database primary keys",
         input: { count: 3 },
+        outputKind: "variable",
         output:
           "clpfz0x1a000008jq3v5r9g2h\nclpfz0x1b000108jq4w6s0h3i\nclpfz0x1c000208jq5x7t1i4j",
       },

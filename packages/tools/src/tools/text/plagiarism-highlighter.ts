@@ -340,7 +340,7 @@ export const plagiarismHighlighter = defineTool({
           comparison: "A fast brown fox jumps over the lazy dog at the zoo.",
         },
         output:
-          '{"matches":[{"text":" brown fox jumps over the lazy dog ","sourceStart":9,"sourceEnd":44,"comparisonStart":6,"comparisonEnd":41}],"similarityScore":64.9,"highlightedSource":"The quick[[ brown fox jumps over the lazy dog ]]in the park.","highlightedComparison":"A fast[[ brown fox jumps over the lazy dog ]]at the zoo."}',
+          '{\n  "matches": [\n    {\n      "text": " brown fox jumps over the lazy dog ",\n      "sourceStart": 9,\n      "sourceEnd": 44,\n      "comparisonStart": 6,\n      "comparisonEnd": 41\n    }\n  ],\n  "similarityScore": 64.9,\n  "highlightedSource": "The quick[[ brown fox jumps over the lazy dog ]]in the park.",\n  "highlightedComparison": "A fast[[ brown fox jumps over the lazy dog ]]at the zoo."\n}',
       },
     ],
   },

@@ -71,8 +71,9 @@ export const passwordGenerator = defineTool({
           excludeAmbiguous: false,
           count: 1,
         },
+        outputKind: "description",
         output:
-          "(Generated 16-character password, e.g., kR7mN2xP9bQ4wL5j — output varies due to randomness)",
+          "With these settings, each run generates a new 16-character password.",
       },
     ],
   },

@@ -121,7 +121,9 @@ export const timezoneList = defineTool({
         title: "Filter European Timezones",
         description: "List all European timezones with current times",
         input: { filter: "Europe" },
-        output: "(Timezone list output — times vary based on current time)",
+        outputKind: "variable",
+        output:
+          "Europe/London                  12:00\nEurope/Dublin                  12:00\nEurope/Paris                   13:00\nEurope/Berlin                  13:00\nEurope/Madrid                  13:00\nEurope/Rome                    13:00\nEurope/Amsterdam               13:00\nEurope/Brussels                13:00\nEurope/Zurich                  13:00\nEurope/Vienna                  13:00\nEurope/Stockholm               13:00\nEurope/Oslo                    13:00\nEurope/Copenhagen              13:00\nEurope/Helsinki                14:00\nEurope/Warsaw                  13:00\nEurope/Prague                  13:00\nEurope/Budapest                13:00\nEurope/Bucharest               14:00\nEurope/Athens                  14:00\nEurope/Istanbul                15:00\nEurope/Moscow                  15:00\nEurope/Kiev                    14:00",
       },
     ],
   },

@@ -102,7 +102,9 @@ export const icalGenerator = defineTool({
           location: "Conference Room B",
           allDay: false,
         },
-        output: "(iCal output — UID and DTSTAMP vary based on current time)",
+        outputKind: "variable",
+        output:
+          "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//utils.live//Calendar//EN\r\nBEGIN:VEVENT\r\nUID:1768478400000-demo@utils.live\r\nDTSTAMP:20260115T120000Z\r\nDTSTART:20250315T100000Z\r\nDTEND:20250315T110000Z\r\nSUMMARY:Sprint Planning\r\nDESCRIPTION:Weekly sprint planning session\r\nLOCATION:Conference Room B\r\nEND:VEVENT\r\nEND:VCALENDAR",
       },
     ],
   },

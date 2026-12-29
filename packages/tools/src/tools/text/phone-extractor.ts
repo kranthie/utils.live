@@ -111,7 +111,7 @@ export const phoneExtractor = defineTool({
         description: "Find phone numbers in various formats",
         input: "Call us at (555) 123-4567 or 555.987.6543 for support.",
         output:
-          '{"phones":["(555) 123-4567","555.987.6543"],"count":2,"unique":["(555) 123-4567","555.987.6543"],"normalized":["5551234567","5559876543"]}',
+          '{\n  "phones": [\n    "(555) 123-4567",\n    "555.987.6543"\n  ],\n  "count": 2,\n  "unique": [\n    "(555) 123-4567",\n    "555.987.6543"\n  ],\n  "normalized": [\n    "5551234567",\n    "5559876543"\n  ]\n}',
       },
     ],
   },

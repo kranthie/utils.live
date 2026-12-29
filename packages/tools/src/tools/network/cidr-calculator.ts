@@ -144,7 +144,7 @@ export const cidrCalculator = defineTool({
           "Get network, broadcast, mask, and range for 192.168.1.0/24",
         input: "192.168.1.0/24",
         output:
-          '{"ranges":[{"cidr":"192.168.1.0/24","networkAddress":"192.168.1.0","broadcastAddress":"192.168.1.255","firstIp":"192.168.1.0","lastIp":"192.168.1.255","totalAddresses":256,"subnetMask":"255.255.255.0","wildcardMask":"0.0.0.255"}]}',
+          '{\n  "ranges": [\n    {\n      "cidr": "192.168.1.0/24",\n      "networkAddress": "192.168.1.0",\n      "broadcastAddress": "192.168.1.255",\n      "firstIp": "192.168.1.0",\n      "lastIp": "192.168.1.255",\n      "totalAddresses": 256,\n      "subnetMask": "255.255.255.0",\n      "wildcardMask": "0.0.0.255"\n    }\n  ]\n}',
       },
     ],
   },

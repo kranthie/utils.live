@@ -40,6 +40,8 @@ Use [CodeSnippet](../apps/web/components/shared/code-snippet.tsx) for read-only 
 
 Use the example’s declared input and options for a reproducible run. Keep saved preferences intact. Ask before replacing existing work, including a single side of an unfinished comparison. Link from the tool header to examples and documentation. Describe file limits and option semantics using the registry.
 
+The expected result should match the text copied from the workspace, including line breaks, whitespace and field order. Use a complete sample to illustrate a value that varies per run and mark it `outputKind: "variable"`. For a partial document, use `"excerpt"` so the reader knows it continues. For a format explanation, use `"description"` and avoid including a plausible secret. Neither an excerpt nor a description should offer Copy. See the [comparison test](../apps/web/__tests__/lib/published-results.test.ts) for output formats and browser-only reports.
+
 Keep match positions and capture groups next to the matching text. Give short examples enough space to show the captured values without scrolling. For long matches, let the text and the capture list scroll independently. Keep the original text report available.
 
 Give guide sections meaningful level-two headings. The [outline](../apps/web/lib/blog/outline.ts) builds section links from those headings and skips fenced code. List matching tools in the guide’s metadata so their pages link back. Check code colors and the contents menu on a narrow screen.

@@ -154,8 +154,8 @@ export const memorablePassword = defineTool({
         description:
           "Generate a memorable password combining two words and a number",
         input: { pattern: "word-number-word", count: 1 },
-        output:
-          "(Memorable password, e.g., Tiger428Phoenix — output varies due to random word selection)",
+        outputKind: "description",
+        output: "Each run combines randomly chosen words with digits.",
       },
     ],
   },

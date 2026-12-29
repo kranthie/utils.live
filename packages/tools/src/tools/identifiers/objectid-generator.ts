@@ -76,12 +76,14 @@ export const objectidGenerator = defineTool({
         title: "Single ObjectID",
         description: "Generate one MongoDB-style ObjectID",
         input: { count: 1 },
+        outputKind: "variable",
         output: "65a3f1b2c4d5e6f7a8b9c0d1",
       },
       {
         title: "Batch ObjectIDs",
         description: "Generate 3 ObjectIDs for database seeding",
         input: { count: 3 },
+        outputKind: "variable",
         output:
           "65a3f1b2c4d5e6f7a8b9c0d1\n65a3f1b2c4d5e6f7a8b9c0d2\n65a3f1b2c4d5e6f7a8b9c0d3",
       },

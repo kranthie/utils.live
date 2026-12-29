@@ -126,7 +126,7 @@ export const codeToImage = defineTool({
         description: "Generate a styled code screenshot with dark theme",
         input: "const greeting = 'Hello, World!';\nconsole.log(greeting);",
         output:
-          '<div style="background:#21252b;border-radius:12px;..."><pre>...</pre></div>',
+          '<div style="background:#21252b;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.3);max-width:720px;font-family:monospace;">\n  <div style="display:flex;align-items:center;padding:12px 16px;background:#21252b;">\n    <div style="display:flex;gap:8px;">\n      <div style="width:12px;height:12px;border-radius:50%;background:#ff5f56;"></div>\n      <div style="width:12px;height:12px;border-radius:50%;background:#ffbd2e;"></div>\n      <div style="width:12px;height:12px;border-radius:50%;background:#27c93f;"></div>\n    </div>\n    \n  </div>\n  <div style="display:flex;background:#282c34;padding:24px;">\n    <pre style="margin:0;padding-right:16px;line-height:1.6;font-size:14px;"><span style="color:#636d83;user-select:none;">  1</span>\n<span style="color:#636d83;user-select:none;">  2</span></pre>\n    <pre style="margin:0;color:#abb2bf;line-height:1.6;font-size:14px;overflow-x:auto;flex:1;">const greeting = \'Hello, World!\';\nconsole.log(greeting);</pre>\n  </div>\n</div>',
       },
     ],
     ui: { outputRenderer: "html" },

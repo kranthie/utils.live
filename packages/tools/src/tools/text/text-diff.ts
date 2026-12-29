@@ -133,7 +133,7 @@ export const textDiff = defineTool({
         description: "Show word-level differences between two texts",
         input: { input1: "The quick brown fox", input2: "The slow brown cat" },
         output:
-          '{"identical":false,"changes":[{"type":"unchanged","value":"The ","count":1},{"type":"removed","value":"quick","count":1},{"type":"added","value":"slow","count":1},{"type":"unchanged","value":" brown ","count":1},{"type":"removed","value":"fox","count":1},{"type":"added","value":"cat","count":1}],"stats":{"additions":2,"deletions":2,"unchanged":2}}',
+          '{\n  "identical": false,\n  "changes": [\n    {\n      "type": "unchanged",\n      "value": "The ",\n      "count": 1\n    },\n    {\n      "type": "removed",\n      "value": "quick",\n      "count": 1\n    },\n    {\n      "type": "added",\n      "value": "slow",\n      "count": 1\n    },\n    {\n      "type": "unchanged",\n      "value": " brown ",\n      "count": 1\n    },\n    {\n      "type": "removed",\n      "value": "fox",\n      "count": 1\n    },\n    {\n      "type": "added",\n      "value": "cat",\n      "count": 1\n    }\n  ],\n  "stats": {\n    "additions": 2,\n    "deletions": 2,\n    "unchanged": 2\n  }\n}',
       },
     ],
   },

@@ -57,7 +57,7 @@ export const textReverser = defineTool({
         description: "Reverse all characters in a string",
         input: "Hello, World!",
         output:
-          '{"characters":"!dlroW ,olleH","words":"World! Hello,","lines":"Hello, World!"}',
+          '{\n  "characters": "!dlroW ,olleH",\n  "words": "World! Hello,",\n  "lines": "Hello, World!"\n}',
       },
     ],
   },

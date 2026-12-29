@@ -98,7 +98,7 @@ export const creditCardRegex = defineTool({
       {
         title: "Visa card number validation pattern",
         description: "Generate a regex pattern to validate Visa card numbers",
-        input: "visa",
+        input: { type: "visa" },
         output:
           "Credit Card Regex (visa):\n\n^4\\d{12}(?:\\d{3})?$\n\nVisa: starts with 4, 13 or 16 digits\nPrefix: 4\n\nNote: This validates format only, not Luhn checksum.",
       },

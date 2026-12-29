@@ -152,8 +152,9 @@ export const jwtRs256Generator = defineTool({
           payload: '{"sub":"user-12345","name":"Jane Smith","role":"admin"}',
           expiresInMinutes: 60,
         },
+        outputKind: "description",
         output:
-          "(RS256-signed JWT token with RSA key pair — output varies due to key generation)",
+          "Each run creates an RSA key pair and signs a JSON Web Token with RS256.",
       },
     ],
   },

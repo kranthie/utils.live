@@ -301,7 +301,7 @@ export const markdownTableFormatter = defineTool({
         description: "Align columns in an unformatted Markdown table",
         input: "| Name | Age |\n|---|---|\n| Alice | 30 |\n| Bob | 25 |",
         output:
-          "| Name  | Age |\n| :----- | :--- |\n| Alice | 30  |\n| Bob   | 25  |",
+          "| Name  | Age |\n| :---- | :-- |\n| Alice | 30  |\n| Bob   | 25  |",
       },
     ],
   },

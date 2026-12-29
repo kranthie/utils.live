@@ -42,8 +42,9 @@ export const chacha20Encrypt_ = defineTool({
         description:
           "Encrypt a message using ChaCha20-Poly1305 authenticated encryption",
         input: { input: "Top secret data", key: "MySecretKey123!" },
+        outputKind: "description",
         output:
-          "(Base64-encoded ChaCha20-Poly1305 ciphertext — output varies due to random nonce and salt)",
+          "The tool returns Base64-encoded ciphertext. The salt and nonce change with each run.",
       },
     ],
   },

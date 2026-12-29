@@ -617,6 +617,8 @@
       "title": "相關工具"
     },
     "documentation": {
+      "resultDescription": "結果說明",
+      "outputExcerpt": "輸出節錄",
       "previewUnavailable": "此瀏覽器無法顯示預覽。請在工作區中試用範例。",
       "title": "文件",
       "overview": "概述",

@@ -128,7 +128,7 @@ export const numberExtractor = defineTool({
         description: "Pull out all numeric values from a sentence",
         input: "The server has 16 cores, 64GB RAM, and costs $12.50/hour.",
         output:
-          '{"numbers":[16,64,12.5],"integers":[16,64],"floats":[12.5],"count":3,"sum":92.5,"average":30.833,"min":12.5,"max":64}',
+          '{\n  "numbers": [\n    16,\n    64,\n    12.5\n  ],\n  "integers": [\n    16,\n    64\n  ],\n  "floats": [\n    12.5\n  ],\n  "count": 3,\n  "sum": 92.5,\n  "average": 30.833,\n  "min": 12.5,\n  "max": 64\n}',
       },
     ],
   },

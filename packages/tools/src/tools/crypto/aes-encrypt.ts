@@ -44,8 +44,9 @@ export const aesEncrypt = defineTool({
         title: "Encrypt Message",
         description: "Encrypt a message with a password using AES-256-GCM",
         input: { input: "Secret message for Bob", key: "MySecretKey123!" },
+        outputKind: "description",
         output:
-          "(Base64-encoded AES-256-GCM ciphertext — output varies due to random IV and salt)",
+          "The tool returns Base64-encoded ciphertext. The salt and initialization vector change with each run.",
       },
     ],
   },

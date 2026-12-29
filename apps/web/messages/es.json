@@ -617,6 +617,8 @@
       "title": "Herramientas relacionadas"
     },
     "documentation": {
+      "resultDescription": "Descripción del resultado",
+      "outputExcerpt": "Extracto de la salida",
       "previewUnavailable": "Este navegador no admite la vista previa. Prueba el ejemplo en el área de trabajo.",
       "title": "Documentación",
       "overview": "Descripción general",

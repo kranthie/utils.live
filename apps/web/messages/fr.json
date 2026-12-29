@@ -617,6 +617,8 @@
       "title": "Outils connexes"
     },
     "documentation": {
+      "resultDescription": "Description du résultat",
+      "outputExcerpt": "Extrait du résultat",
       "previewUnavailable": "Aperçu indisponible dans ce navigateur. Essayez l’exemple dans l’espace de travail.",
       "title": "Documentation",
       "overview": "Aperçu",

@@ -83,12 +83,14 @@ export const uuidV1Generator = defineTool({
         title: "Single UUID v1",
         description: "Generate one time-based UUID v1",
         input: { count: 1 },
+        outputKind: "variable",
         output: "d9e7a5e0-3b1a-11ee-be56-0242ac120002",
       },
       {
         title: "Multiple UUID v1s",
         description: "Generate 5 time-based UUID v1 identifiers",
         input: { count: 5 },
+        outputKind: "variable",
         output:
           "d9e7a5e0-3b1a-11ee-be56-0242ac120002\nd9e7a5e1-3b1a-11ee-be56-0242ac120002\nd9e7a5e2-3b1a-11ee-be56-0242ac120002\nd9e7a5e3-3b1a-11ee-be56-0242ac120002\nd9e7a5e4-3b1a-11ee-be56-0242ac120002",
       },

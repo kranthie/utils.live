@@ -43,8 +43,8 @@ export const pinGenerator = defineTool({
         title: "Generate 6-Digit PIN",
         description: "Generate a secure random 6-digit PIN",
         input: { length: 6, count: 1, allowRepeating: true },
-        output:
-          "(Random 6-digit PIN, e.g., 482619 — output varies due to randomness)",
+        outputKind: "description",
+        output: "The result is a random six-digit PIN.",
       },
     ],
   },

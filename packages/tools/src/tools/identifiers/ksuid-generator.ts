@@ -88,12 +88,14 @@ export const ksuidGenerator = defineTool({
         title: "Single KSUID",
         description: "Generate one K-Sortable Unique Identifier",
         input: { count: 1 },
+        outputKind: "variable",
         output: "2HFzVhtFxKEjP2oJMqXbOAlVMGy",
       },
       {
         title: "Batch KSUIDs",
         description: "Generate 3 KSUIDs for time-sortable event tracking",
         input: { count: 3 },
+        outputKind: "variable",
         output:
           "2HFzVhtFxKEjP2oJMqXbOAlVMGy\n2HFzVhtGxLFkQ3pKNrYcPBmWNHz\n2HFzVhtHxMGlR4qLOsZdQCnXOIa",
       },

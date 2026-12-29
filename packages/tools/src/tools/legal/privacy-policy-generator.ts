@@ -125,6 +125,7 @@ export const privacyPolicyGenerator = defineTool({
           usesAnalytics: true,
           hasNewsletter: true,
         },
+        outputKind: "excerpt",
         output:
           "# Privacy Policy\n\n**Effective Date:** 2025-01-01\n\nThis privacy policy describes how Acme Inc",
       },

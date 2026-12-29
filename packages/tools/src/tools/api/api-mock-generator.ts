@@ -210,8 +210,9 @@ export const apiMockGenerator = defineTool({
         description: "Generate mock user objects from a JSON Schema definition",
         input:
           '{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"email":{"type":"string","format":"email"},"active":{"type":"boolean"}}}',
+        outputKind: "variable",
         output:
-          "Output varies — generates randomized mock data matching the schema structure with realistic values for each field type.",
+          '{\n  "id": 321,\n  "name": "Alex",\n  "email": "alex@example.com",\n  "active": false\n}',
         options: { count: 1, wrapInArray: false },
       },
     ],

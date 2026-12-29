@@ -60,8 +60,9 @@ export const apiKeyGenerator = defineTool({
         title: "Stripe-style API Key",
         description: "Generate a Base62 API key with a prefix like Stripe",
         input: { prefix: "sk_test_", length: 32, format: "base62", count: 1 },
+        outputKind: "description",
         output:
-          "(Random Base62 API key with prefix, e.g., sk_test_aBcDeFgHiJkLmNoPqRsTuVwXyZ012345)",
+          "The result starts with your chosen prefix and ends with a randomly generated string.",
       },
     ],
   },

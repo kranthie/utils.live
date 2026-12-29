@@ -76,7 +76,7 @@ export const markdownToHtml = defineTool({
         input:
           "# Hello World\n\nThis is **bold** and *italic*.\n\n- Item 1\n- Item 2",
         output:
-          "<h1>Hello World</h1>\n<p>This is <strong>bold</strong> and <em>italic</em>.</p>\n<ul><li>Item 1</li><li>Item 2</li></ul>",
+          "<h1>Hello World</h1>\n<p>This is <strong>bold</strong> and <em>italic</em>.</p>\n<ul>\n<li>Item 1</li>\n<li>Item 2</li>\n</ul>\n",
       },
     ],
   },

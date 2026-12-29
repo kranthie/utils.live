@@ -146,8 +146,9 @@ export const fernetEncoder = defineTool({
         input: {
           payload: "db_password=Kx9!mP2$vL&7qR",
         },
+        outputKind: "description",
         output:
-          "(Base64-encoded Fernet token — output varies due to random key and IV)",
+          "The tool generates a Base64-encoded Fernet token. The value changes with each run.",
       },
     ],
   },

@@ -66,7 +66,7 @@ export const sqlValidator = defineTool({
         title: "Unmatched Parenthesis",
         description: "Detect an unmatched parenthesis in SQL",
         input: "SELECT * FROM users WHERE (active = true AND (role = 'admin'",
-        output: "SQL issues:\n  - 1 unclosed parenthesis(es)",
+        output: "SQL issues:\n  - 2 unclosed parenthesis(es)",
       },
     ],
   },

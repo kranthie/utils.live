@@ -617,6 +617,8 @@
       "title": "関連ツール"
     },
     "documentation": {
+      "resultDescription": "結果の説明",
+      "outputExcerpt": "出力の抜粋",
       "previewUnavailable": "このブラウザーではプレビューを表示できません。ワークスペースで例をお試しください。",
       "title": "ドキュメント",
       "overview": "概要",

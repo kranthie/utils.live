@@ -178,7 +178,7 @@ export const textStatistics = defineTool({
         input:
           "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs.",
         output:
-          '{"basic":{"characters":85,"charactersNoSpaces":69,"words":17,"uniqueWords":16,"sentences":2,"paragraphs":1,"lines":1},"averages":{"wordLength":4.06,"wordsPerSentence":8.5,"sentencesPerParagraph":2,"syllablesPerWord":1.24},"distribution":{"shortWords":11,"mediumWords":6,"longWords":0},"vocabulary":{"richness":0.941,"hapaxLegomena":15}}',
+          '{\n  "basic": {\n    "characters": 85,\n    "charactersNoSpaces": 69,\n    "words": 17,\n    "uniqueWords": 16,\n    "sentences": 2,\n    "paragraphs": 1,\n    "lines": 1\n  },\n  "averages": {\n    "wordLength": 4.06,\n    "wordsPerSentence": 8.5,\n    "sentencesPerParagraph": 2,\n    "syllablesPerWord": 1.24\n  },\n  "distribution": {\n    "shortWords": 11,\n    "mediumWords": 6,\n    "longWords": 0\n  },\n  "vocabulary": {\n    "richness": 0.941,\n    "hapaxLegomena": 15\n  }\n}',
       },
     ],
   },

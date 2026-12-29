@@ -225,7 +225,7 @@ export const macAddressLookup = defineTool({
           "Identify the manufacturer and properties for a VMware virtual NIC MAC",
         input: "00:0C:29:3E:4A:5B",
         output:
-          '{"mac":"00:0C:29:3E:4A:5B","macDash":"00-0C-29-3E-4A-5B","macDot":"000C.293E.4A5B","macBare":"000C293E4A5B","oui":"00:0C:29","vendor":"VMware","isUnicast":true,"isMulticast":false,"isUniversal":true,"isLocal":false,"binary":"00000000:00001100:00101001:00111110:01001010:01011011"}',
+          '{\n  "mac": "00:0C:29:3E:4A:5B",\n  "macDash": "00-0C-29-3E-4A-5B",\n  "macDot": "000C.293E.4A5B",\n  "macBare": "000C293E4A5B",\n  "oui": "00:0C:29",\n  "vendor": "VMware",\n  "isUnicast": true,\n  "isMulticast": false,\n  "isUniversal": true,\n  "isLocal": false,\n  "binary": "00000000:00001100:00101001:00111110:01001010:01011011"\n}',
       },
     ],
   },

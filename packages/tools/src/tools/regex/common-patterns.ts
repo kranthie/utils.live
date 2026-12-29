@@ -195,7 +195,7 @@ export const commonPatterns = defineTool({
       {
         title: "Email validation regex pattern",
         description: "Get the regex pattern for validating email addresses",
-        input: "email",
+        input: { category: "email" },
         output:
           "email:\n  Description: Email address validation\n  Pattern:     ^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\n  Example:     user@example.com",
       },

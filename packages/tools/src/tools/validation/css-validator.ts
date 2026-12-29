@@ -44,7 +44,7 @@ export const cssValidator = defineTool({
         description: "Detect a missing closing brace in CSS",
         input: ".container { display: flex; .item { color: red; }",
         output:
-          "CSS issues:\n  - Unclosed brace '{' \u2014 missing closing '}'",
+          "CSS issues:\n  - Identifier is expected at line 1, column 29\n  - Unclosed brace '{' — missing closing '}'",
       },
     ],
   },

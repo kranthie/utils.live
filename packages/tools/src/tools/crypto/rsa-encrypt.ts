@@ -39,6 +39,7 @@ export const rsaEncrypt = defineTool({
           input: "Hello from the demo!",
           publicKey: JSON.stringify(demoRsaPublic),
         },
+        outputKind: "variable",
         output: demoRsaCiphertext,
       },
     ],

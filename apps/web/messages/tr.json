@@ -617,6 +617,8 @@
       "title": "İlgili Araçlar"
     },
     "documentation": {
+      "resultDescription": "Sonuç açıklaması",
+      "outputExcerpt": "Çıktıdan alıntı",
       "previewUnavailable": "Bu tarayıcıda önizleme kullanılamıyor. Örneği çalışma alanında deneyin.",
       "title": "Dokümantasyon",
       "overview": "Genel Bakış",

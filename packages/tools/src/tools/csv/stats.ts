@@ -202,7 +202,7 @@ export const csvStats = defineTool({
         input:
           "name,age,salary\nAlice,30,95000\nBob,25,62000\nCarol,41,110000\nDave,28,58000",
         output:
-          '{"rowCount":4,"columnCount":3,"columns":[{"name":"name","type":"string","uniqueCount":4,"nullCount":0,"minValue":"Alice","maxValue":"Dave"},{"name":"age","type":"number","uniqueCount":4,"nullCount":0,"minValue":25,"maxValue":41,"mean":31,"median":29},{"name":"salary","type":"number","uniqueCount":4,"nullCount":0,"minValue":58000,"maxValue":110000,"mean":81250,"median":78500}],"sizeBytes":73}',
+          '{\n  "rowCount": 4,\n  "columnCount": 3,\n  "columns": [\n    {\n      "name": "name",\n      "type": "string",\n      "uniqueCount": 4,\n      "nullCount": 0,\n      "minValue": "Alice",\n      "maxValue": "Dave"\n    },\n    {\n      "name": "age",\n      "type": "number",\n      "uniqueCount": 4,\n      "nullCount": 0,\n      "minValue": 25,\n      "maxValue": 41,\n      "mean": 31,\n      "median": 29\n    },\n    {\n      "name": "salary",\n      "type": "number",\n      "uniqueCount": 4,\n      "nullCount": 0,\n      "minValue": 58000,\n      "maxValue": 110000,\n      "mean": 81250,\n      "median": 78500\n    }\n  ],\n  "sizeBytes": 73\n}',
       },
     ],
   },

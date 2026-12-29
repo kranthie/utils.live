@@ -205,7 +205,7 @@ export const ipRangeCalculator = defineTool({
           "Get start IP, end IP, total addresses, and CIDR blocks for 10.0.0.0/24",
         input: "10.0.0.0/24",
         output:
-          '{"startIp":"10.0.0.0","endIp":"10.0.0.255","totalAddresses":256,"cidrs":["10.0.0.0/24"],"ipCount":256,"isSubnet":true,"startIpDecimal":167772160,"endIpDecimal":167772415}',
+          '{\n  "startIp": "10.0.0.0",\n  "endIp": "10.0.0.255",\n  "totalAddresses": 256,\n  "cidrs": [\n    "10.0.0.0/24"\n  ],\n  "ipCount": 256,\n  "isSubnet": true,\n  "startIpDecimal": 167772160,\n  "endIpDecimal": 167772415\n}',
       },
     ],
   },
