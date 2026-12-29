@@ -10,15 +10,13 @@ export interface CsvSelection {
 export function useCsvColumns(
   id: string,
   input: string,
-  settings: Record<string, unknown>
+  settings: Record<string, unknown>,
+  initial?: CsvSelection
 ): {
   options: Record<string, unknown>;
   selection: CsvSelection | undefined;
   onChange: (selection: CsvSelection) => void;
 } {
-  const [selection, setSelection] = useState<
-    CsvSelection & { input: string; scope: string }
-  >();
   // These fields can change the identity or interpretation of the columns.
   // Adjusting JSON indentation should leave the selected types intact.
   const scope =
@@ -31,6 +29,9 @@ export function useCsvColumns(
           settings.skipEmptyLines !== false,
         ])
       : "";
+  const [selection, setSelection] = useState<
+    (CsvSelection & { input: string; scope: string }) | undefined
+  >(() => (initial ? { ...initial, input, scope } : undefined));
   if (selection && (selection.input !== input || selection.scope !== scope)) {
     setSelection(undefined);
   }

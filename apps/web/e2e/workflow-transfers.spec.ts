@@ -1,13 +1,17 @@
-import { expect, test } from "@playwright/test";
-import { inputEditor } from "./input-editor";
+import { expect, test } from "./browser-test";
+import { inputEditor, uploadText } from "./input-editor";
 
 test("converted CSV keeps explicit types through the JSON tree and path query", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 812 });
   await page.goto("/en/tools/csv/to-json");
-  await inputEditor(page).locator(".view-lines").click();
-  await page.keyboard.insertText("zip,sku\n02108,456");
+  await expect(inputEditor(page)).toBeVisible();
+  await uploadText(page.locator("#panel-input"), "zip,sku\n02108,456");
+  await expect(inputEditor(page).locator(".view-line")).toHaveText([
+    "zip,sku",
+    "02108,456",
+  ]);
   await page
     .getByRole("combobox", { name: "Type for sku" })
     .selectOption("text");

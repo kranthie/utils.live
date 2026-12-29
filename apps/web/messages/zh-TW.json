@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "5 分鐘內使用瀏覽器的「返回」按鈕即可還原此輸入。",
       "browser": "在瀏覽器中執行",
       "primeIntro": "將整數分解為質因數。",
       "regexIntro": "測試 JavaScript 正規表示式，查看擷取群組並儲存可重複使用的測試案例。",

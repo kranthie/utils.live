@@ -34,6 +34,12 @@ import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
 import { codeLanguage, resultFormat } from "@/lib/tools/result-format";
 import { presentStandardResult } from "@/lib/tools/standard-result";
+import { ArrowRight } from "lucide-react";
+import {
+  useWorkflowReturn,
+  type WorkflowInput,
+  type WorkflowStep,
+} from "@/lib/tools/workflow-return";
 import { startToolHandoff, type ToolHandoff } from "@/lib/tools/tool-handoff";
 import { ExamplePrompt } from "@/components/editor/example-prompt";
 import { InputPanel } from "@/components/editor/input-panel";
@@ -95,6 +101,7 @@ interface StandardToolLayoutProps {
   onOptionsChange: (values: Record<string, unknown>) => void;
   inputLabel: string;
   outputLabel: string;
+  step?: WorkflowStep;
   exampleInput?: string;
   exampleInputSeq?: number;
   sampleData?: string;
@@ -126,6 +133,7 @@ export function StandardToolLayout({
   onOptionsChange,
   inputLabel,
   outputLabel,
+  step,
   exampleInput,
   exampleInputSeq,
   sample,
@@ -137,7 +145,7 @@ export function StandardToolLayout({
   const t = useTranslations("tools.shell");
   const toolsText = useTranslations("tools");
   const router = useRouter();
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(step?.input ?? "");
   const ready = useHydrated();
   const [sourceMode, setSourceMode] = useState(false);
   const fields = useTranslations("tools.fields");
@@ -211,7 +219,7 @@ export function StandardToolLayout({
       </button>
     </div>
   );
-  const csv = useCsvColumns(tool.id, input, settings);
+  const csv = useCsvColumns(tool.id, input, settings, step?.columns);
   const { options } = csv;
   const command = useTranslations("tools.command");
   const [single, setSingle] = useState(false);
@@ -220,7 +228,7 @@ export function StandardToolLayout({
   const hasViews =
     clockOutput || regex || viewer || tool.id === "json/formatter";
   const [interactive, setInteractive] = useState(
-    clockOutput || regex || viewer
+    step?.interactive ?? (clockOutput || regex || viewer)
   );
   const hasInput = !missing && (regex ? input.length > 0 : input.trim() !== "");
 
@@ -531,9 +539,44 @@ export function StandardToolLayout({
           },
         ]
       : undefined);
+  const retain = tool.category === "json" || tool.category === "csv";
+  const snapshot = (): WorkflowInput => ({
+    destination: tool.id,
+    input,
+    options: settings,
+    columns: csv.selection,
+    interactive,
+  });
+  useWorkflowReturn(step?.entryId, snapshot);
   function openHandoff(transfer: ToolHandoff): void {
-    const fragment = startToolHandoff(transfer);
+    const fragment = startToolHandoff(
+      transfer,
+      retain ? snapshot() : undefined
+    );
     router.push(`/tools/${transfer.destination}${fragment}`);
+  }
+  function nextAction(
+    transfer: ToolHandoff,
+    label: string
+  ): React.ReactElement {
+    return (
+      <div className="flex min-w-0 flex-col items-start gap-1.5 md:ml-auto md:flex-row-reverse md:items-center md:gap-3">
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-h-11 max-w-full gap-2 whitespace-normal md:min-h-9"
+          onClick={() => openHandoff(transfer)}
+        >
+          {label}
+          <ArrowRight aria-hidden="true" />
+        </Button>
+        {retain && (
+          <span className="text-muted-foreground text-xs leading-5">
+            {t("returnInput")}
+          </span>
+        )}
+      </div>
+    );
   }
   const textView =
     regex || clockOutput
@@ -840,21 +883,11 @@ export function StandardToolLayout({
             </code>
             <CopyButton size="sm" value={pointer} />
           </div>
-          {selectedRows !== undefined && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                openHandoff({
-                  destination: "json/to-csv",
-                  input: selectedRows,
-                  options: {},
-                })
-              }
-            >
-              {t("exportRowsAsCsv")}
-            </Button>
-          )}
+          {selectedRows !== undefined &&
+            nextAction(
+              { destination: "json/to-csv", input: selectedRows, options: {} },
+              t("exportRowsAsCsv")
+            )}
         </div>
       )}
       {removal && (
@@ -870,17 +903,9 @@ export function StandardToolLayout({
           ) && " " + t("metadataAppearance")}
         </p>
       )}
-      {current && handoff && (
-        <div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => openHandoff(handoff)}
-          >
-            {followUpLabels[handoff.destination]}
-          </Button>
-        </div>
-      )}
+      {current &&
+        handoff &&
+        nextAction(handoff, followUpLabels[handoff.destination]!)}
     </>
   );
   if (!unitSchema) return editors;

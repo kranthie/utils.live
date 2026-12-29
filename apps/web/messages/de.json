@@ -490,6 +490,7 @@
       }
     },
     "shell": {
+      "returnInput": "Mit der Zurück-Taste des Browsers kannst du die Eingabe innerhalb von 5 Minuten wiederherstellen.",
       "browser": "Läuft in deinem Browser",
       "primeIntro": "Ermittle die Primfaktoren einer ganzen Zahl.",
       "regexIntro": "Teste ein JavaScript-Muster, prüfe Gruppen und speichere wiederverwendbare Testfälle.",

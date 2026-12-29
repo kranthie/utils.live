@@ -201,3 +201,9 @@ Keep a generated logo, QR code, barcode or illustration visible while editing. U
 Test QR readability locally at the selected resolution. Decode the pixels on white in a disposable worker. Only the success flag returns to the interface. Avoid echoing encoded information, which can include contact details or passwords. Remind developers to check the printed code on a real device.
 
 Give published SVG examples a picture, expandable highlighted source and a copy action for the full file. Use an isolated image for the picture. Keep the source in the static page. Verify generated artwork with both file and pixel checks, including transparent backgrounds, narrow previews and a round trip through a QR reader.
+
+## Moving between tools
+
+Offer a labeled action beside the current result. Use the source values associated with that result and hide the action during edits, processing or errors. Keep input and options out of links and persistent history. A transfer has a one-use, opaque identifier and expires after one minute.
+
+For explicit JSON and CSV workflows, show the browser Back hint next to the action. Associate each history entry with its own opaque marker. Keep at most eight inactive steps in this tab’s memory, each for five minutes after leaving the step. Restore the document, view and settings only at the matching tool. Clear the snapshot on use, expiry or page exit. Save the latest edits when moving Back and Forward between linked steps. Keep cleared documents empty. Test both sides of a schema comparison, typed CSV columns, a query and a full reload.
