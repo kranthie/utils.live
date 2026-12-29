@@ -28,6 +28,7 @@ export default defineConfig({
     "identifier-results",
     "picture-workspace",
     "initial-layout",
+    "large-results",
     "prime-workspace",
     "image-examples",
     "published-results",

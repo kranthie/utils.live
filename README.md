@@ -21,7 +21,7 @@
 
 - **700+ tools** across 34 categories (JSON, text, encoding, crypto, regex, color, datetime, and more)
 - **Privacy-first** -- all tools run entirely in your browser, no data leaves your device
-- **Instant results** -- zero latency, no loading spinners, no server round-trips
+- **Live results** update as you edit. Large text previews stay readable while the syntax editor loads, and Copy and Download use the full result.
 - **Open source** -- MIT licensed, fully transparent, community-driven
 - **Static site** -- deployed on Cloudflare Pages for fast global delivery
 - **Dark mode** -- full light/dark theme support

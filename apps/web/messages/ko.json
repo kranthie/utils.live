@@ -822,6 +822,9 @@
       "failedToRead": "파일을 읽지 못했습니다"
     },
     "output": {
+      "part": "총 {count}개 중 {page}번째 부분",
+      "prevPart": "이전 부분",
+      "nextPart": "다음 부분",
       "copy": "복사",
       "lines": "{count}줄",
       "title": "출력",

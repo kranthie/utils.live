@@ -822,6 +822,9 @@
       "failedToRead": "No se pudo leer el archivo"
     },
     "output": {
+      "part": "Parte {page} de {count}",
+      "prevPart": "Parte anterior",
+      "nextPart": "Parte siguiente",
       "copy": "Copiar",
       "lines": "{count, plural, one {# línea} other {# líneas}}",
       "title": "Salida",

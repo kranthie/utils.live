@@ -38,6 +38,8 @@ The shared preferences include only text size, line numbers and wrapping. They a
 
 ## Examples, documentation and guides
 
+For a large output, feed the full text directly to the code editor. A temporary plain-text view can use bounded parts, with a visible position and keyboard-accessible controls, to avoid laying out a second copy of the entire document. Keep the full result behind Copy and Download even if the editor fails to start.
+
 Use [CodeSnippet](../apps/web/components/shared/code-snippet.tsx) for read-only examples and guide fences. Keep text readable in the static HTML. Guides receive token markup at build time. Tool snippets use an optional grammar chunk near the viewport. Large examples have a bounded preview, a way to expand it and a copy action for the original text. Do not initialize another editor for a label or a documentation example.
 
 Use the example’s declared input and options for a reproducible run. Keep saved preferences intact. Ask before replacing existing work, including a single side of an unfinished comparison. Link from the tool header to examples and documentation. Describe file limits and option semantics using the registry.

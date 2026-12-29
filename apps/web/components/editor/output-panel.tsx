@@ -11,6 +11,7 @@ import { hasFeedPreview } from "@/lib/tools/feed";
 import { imageReports, type ImageAnalysis } from "@/lib/tools/image-workspace";
 
 import type { ValidationOutcome } from "@/lib/tools/standard-result";
+import { PlainResult, usePlainResult } from "./plain-result";
 import { OutputView } from "./output-view";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -36,15 +37,9 @@ const LazyResultEditor = lazy(() =>
 function CodeEditor(
   props: React.ComponentProps<typeof LazyResultEditor>
 ): React.ReactElement {
-  const t = useTranslations("editor.output");
-  const fallback = (
-    <textarea
-      readOnly
-      className="bg-canvas text-foreground block size-full resize-none p-3 font-mono text-sm"
-      value={props.value}
-      aria-label={t("title")}
-    />
-  );
+  // Keep the selected part above Suspense. The module and the editor itself
+  // can finish loading separately, replacing one fallback with the next.
+  const fallback = usePlainResult(props.value);
   return (
     <Suspense fallback={fallback}>
       <LazyResultEditor {...props} loading={fallback} />
@@ -833,12 +828,9 @@ export function OutputPanel({
             ) : (
               <div className="flex h-full flex-col overflow-auto">
                 <AssetNotice part="view" />
-                <textarea
-                  readOnly
-                  className="bg-canvas text-foreground min-h-24 w-full flex-1 resize-none p-3 font-mono text-sm"
-                  value={outputValue}
-                  aria-label={t("title")}
-                />
+                <div className="min-h-24 flex-1">
+                  <PlainResult value={outputValue} />
+                </div>
               </div>
             )
           }

@@ -822,6 +822,9 @@
       "failedToRead": "ファイルの読み込みに失敗しました"
     },
     "output": {
+      "part": "全{count}パート中{page}番目",
+      "prevPart": "前のパート",
+      "nextPart": "次のパート",
       "copy": "コピー",
       "lines": "{count} 行",
       "title": "出力",

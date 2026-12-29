@@ -822,6 +822,9 @@
       "failedToRead": "Dosya okunamadı"
     },
     "output": {
+      "part": "{page} / {count} bölüm",
+      "prevPart": "Önceki bölüm",
+      "nextPart": "Sonraki bölüm",
       "copy": "Kopyala",
       "lines": "{count} satır",
       "title": "Çıkış",
