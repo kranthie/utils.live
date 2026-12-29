@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "Algo salió mal",
-      "description": "Ocurrió un error inesperado. Hemos sido notificados e investigamos el problema.",
+      "description": "Vuelve a intentarlo o abre el directorio de herramientas para empezar otra tarea.",
       "errorId": "ID de error: {id}",
       "tryAgain": "Reintentar",
       "goHome": "Ir a inicio",

@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "문제가 발생했습니다",
-      "description": "예기치 않은 오류가 발생했습니다. 알림을 받았고 조사 중입니다.",
+      "description": "다시 시도하거나 도구 목록을 열어 새 작업을 시작하세요.",
       "errorId": "오류 ID: {id}",
       "tryAgain": "다시 시도",
       "goHome": "홈으로",

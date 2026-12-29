@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "エラーが発生しました",
-      "description": "予期しないエラーが発生しました。当社に通知され、調査しています。",
+      "description": "もう一度試すか、ツール一覧を開いて新しい作業を始めてください。",
       "errorId": "エラーID：{id}",
       "tryAgain": "もう一度試す",
       "goHome": "ホームに戻る",

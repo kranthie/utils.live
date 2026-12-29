@@ -1045,7 +1045,7 @@
   "errors": {
     "generic": {
       "heading": "Bir şeyler yanlış gitti",
-      "description": "Beklenmeyen bir hata oluştu. Biz haberdar edildi ve sorunu araştırıyoruz.",
+      "description": "Tekrar deneyin veya yeni bir işe başlamak için araç dizinini açın.",
       "errorId": "Hata ID: {id}",
       "tryAgain": "Tekrar Deneyin",
       "goHome": "Ana Sayfaya Dön",

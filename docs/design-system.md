@@ -253,3 +253,9 @@ Offer the public link as selectable text if a clipboard write is denied. For oth
 The published histogram shares its labeled bins with the result viewer. Keep the example independent of that viewer’s download. Display the text report as soon as processing completes, including while the optional visualization loads. Keep Copy and Download tied to the complete report.
 
 After building, run `pnpm --filter @utils-live/web test:e2e:examples` for a full local check. It opens each exported fragment at 320 CSS pixels, confirms the selected tab and return link are visible and compares the copied URL with the public address. Each page uses a private test clipboard so simultaneous copies stay independent.
+
+## Missing pages and failed renders
+
+When a link goes missing, keep a real HTTP 404 with a noindex directive and a single heading. Offer a path to the directory, guides and several tools before JavaScript runs. After hydration the directory link becomes a search field of the same height. Resolve the query locally, cancel pending navigation when the visitor edits the search or leaves the field, and leave the missing path out of the next request’s referrer.
+
+The exported file uses [Next.js global-not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found). Keep it separate from ordinary page bundles. The option is experimental, so retain the export audit and test the response and links on Cloudflare after framework changes. Localized missing pages and client failures share the same small recovery frame. Render error boundaries with client messages alone, move focus to the heading and offer an explicit retry. Keep exception text out of production UI.
