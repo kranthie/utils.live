@@ -23,6 +23,7 @@ const cases: [string, readonly string[]][] = [
   ["feeds/rss-validator", ["feed"]],
   ["datetime/holiday-lookup", ["calendar"]],
   ["text/date-extractor", ["calendar"]],
+  ["math/prime-checker", ["primeWorkspace"]],
   ["json/formatter", []],
 ];
 

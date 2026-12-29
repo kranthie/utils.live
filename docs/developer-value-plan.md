@@ -13,6 +13,7 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Keep the original bytes.** Charset Detector and BOM Remover show the source signature, distinguish ambiguous prefixes and save a copy that preserves every byte after it. Pasted text reports the number of characters removed.
 - **Read while working.** Reference material stays available in file modes and in Regex Test Suite. Loading a runnable example switches to the editor and leaves the file or suite intact.
 - **Read a date in words.** Date to Words shows the UTC date, lets you confirm the timestamp unit and offers three independently copyable English versions.
+- **Understand a result.** Prime Checker explains the verdict, lets you try adjacent integers, visualizes small groupings and keeps the original text answer available.
 
 ## Next developer tasks
 

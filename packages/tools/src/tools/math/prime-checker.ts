@@ -8,6 +8,10 @@ const inputSchema = z.object({
 
 const outputSchema = z.object({
   output: z.string().describe("Primality result"),
+  smallestFactor: z
+    .number()
+    .optional()
+    .describe("Smallest prime factor of a composite input"),
 });
 
 function smallestFactor(n: number): number {
@@ -65,6 +69,7 @@ export const primeChecker = defineTool({
     }
     const factor = smallestFactor(n);
     return {
+      ...(factor < n ? { smallestFactor: factor } : {}),
       output:
         factor === n
           ? `${n} is a prime number`
