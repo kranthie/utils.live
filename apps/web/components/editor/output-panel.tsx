@@ -130,12 +130,10 @@ const ImageTiles = dynamic(
     import("@/components/renderers/image-preview").then((m) => m.ImageTiles),
   { ssr: false }
 );
-const PictureReport = dynamic(
-  () =>
-    import("@/components/renderers/picture-report").then(
-      (m) => m.PictureReport
-    ),
-  { ssr: false }
+const PictureReport = lazy(() =>
+  import("@/components/renderers/picture-report").then((m) => ({
+    default: m.PictureReport,
+  }))
 );
 
 const ImagePreview = dynamic(
@@ -547,11 +545,13 @@ export function OutputPanel({
       );
     if (pictureReport)
       return (
-        <PictureReport
-          toolId={toolId}
-          report={outputValue}
-          analysis={analysis}
-        />
+        <Suspense fallback={<PlainResult value={outputValue} />}>
+          <PictureReport
+            toolId={toolId}
+            report={outputValue}
+            analysis={analysis}
+          />
+        </Suspense>
       );
     if (tiles)
       return (

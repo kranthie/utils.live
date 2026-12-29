@@ -9,6 +9,7 @@
       "contact": "Contact"
     },
     "actions": {
+      "copyFailed": "Couldn’t copy. Select and copy the text manually.",
       "copy": "Copy to clipboard",
       "copied": "Copied!",
       "download": "Download",
@@ -647,6 +648,9 @@
       "title": "Related Tools"
     },
     "documentation": {
+      "copyLink": "Copy link",
+      "linkLabel": "Copy link to {title}",
+      "manualLink": "Copy this example link manually",
       "preferences": "This browser can remember settings, pins and up to 10 recent tools. Clear or turn off recent tools in search.",
       "workflowDraft": "When you follow a linked JSON or CSV step, this tab can restore a draft for up to five minutes. Reloading clears it.",
       "counters": "Usage counters record views, manual runs, result copies and whether quick search found a match. They omit tool inputs and search text.",

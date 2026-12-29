@@ -243,3 +243,13 @@ Give the editor loader and main script one retry each on a failed request. Use a
 Use a short task description on directory, category, related and sharing cards. Prefer one complete sentence. Keep more detail in the workspace. Cards grow to fit text, including translated summaries. The catalog checks measure clipping after the fonts load. A unit check compares the English summaries to the text used for sharing.
 
 Give each public page a 1200 × 630 PNG. Use the terminal mark, graphite background, tool icon and category color from the site. Keep titles intact, use a complete sentence and include the reading time for a guide. Render from the public catalog, the guide metadata and the local Geist font. The export check verifies that each page publishes the right image for both Open Graph and Twitter and that each file is complete and unique. Exercise images on the deployed origin, including on previews. Keep sitemap modification dates tied to significant content and link edits. Use the UTC publication date, keeping it stable across rebuilds.
+
+## Linking to worked examples
+
+Link to a published example using the canonical tool URL and an anchor derived only from its public title. Keep titles stable when editing example content. Use the same duplicate and punctuation handling as guide section links. The target keeps the examples heading and the link back to the tool visible. Hash navigation selects a tab and leaves current work intact. Loading the example, changing the mode and replacing user input require explicit actions.
+
+Offer the public link as selectable text if a clipboard write is denied. For other clipboard errors, keep the source in place and give feedback without disclosing content or file names.
+
+The published histogram shares its labeled bins with the result viewer. Keep the example independent of that viewer’s download. Display the text report as soon as processing completes, including while the optional visualization loads. Keep Copy and Download tied to the complete report.
+
+After building, run `pnpm --filter @utils-live/web test:e2e:examples` for a full local check. It opens each exported fragment at 320 CSS pixels, confirms the selected tab and return link are visible and compares the copied URL with the public address. Each page uses a private test clipboard so simultaneous copies stay independent.

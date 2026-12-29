@@ -11,6 +11,11 @@ export async function enableTextClipboard(
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     return;
   }
+  await isolateClipboard(context);
+}
+
+// Parallel tests must not read each other's most recent copy.
+export async function isolateClipboard(context: BrowserContext): Promise<void> {
   await context.addInitScript(() => {
     let value = "";
     Object.defineProperty(navigator, "clipboard", {

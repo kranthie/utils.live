@@ -178,6 +178,9 @@ def audit(root):
         if url in tool_urls:
             if doc.snippets < 2 or any(doc.ids[name] != 1 for name in ("workspace", "examples", "documentation")):
                 errors.append(f"Check the static workspace, sample and documentation on {path}")
+            examples = [key for key in doc.ids if key.startswith("example-")]
+            if not examples or any(doc.ids[key] != 1 for key in examples):
+                errors.append(f"Missing or duplicate public example link on {path}")
             html_sizes.append(page.stat().st_size)
             navigation_sizes.append(page.with_suffix(".txt").stat().st_size)
             if not doc.scripts:

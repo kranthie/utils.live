@@ -148,6 +148,25 @@ test("a half turn rotates full pixels without adding a transparent row", async (
   );
 });
 
+test.describe("static histogram example", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  test("the worked chart and report are readable without the live viewer", async ({
+    page,
+  }) => {
+    await page.goto("/en/tools/image/image-histogram");
+    const example = page.locator("main .code-snippet").nth(1);
+    const bins = example.locator(".picture-chart [role=img]");
+    await expect(bins).toHaveCount(16);
+    await expect(bins.first()).toBeVisible();
+    await expect(bins.last()).toHaveAccessibleName(/^240–255/);
+    await example.locator("summary").click();
+    await expect(example.locator("pre code")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(320);
+  });
+});
+
 test.describe("image reports", () => {
   test.use({ locale: "en-US" });
   for (const pair of [
@@ -183,11 +202,11 @@ test.describe("image reports", () => {
               );
             expect(new Set(visibleColors).size).toBe(3);
             expect(visibleColors).not.toContain("rgba(0, 0, 0, 0)");
-            const labels = await page
-              .locator(".result-panel " + chart)
-              .evaluateAll((els) =>
-                els.map((e) => e.getAttribute("aria-label"))
-              );
+            const liveChart = page.locator(".result-panel " + chart);
+            await expect(liveChart).toHaveCount(16);
+            const labels = await liveChart.evaluateAll((els) =>
+              els.map((e) => e.getAttribute("aria-label"))
+            );
             expect(
               await snippet
                 .locator(chart)

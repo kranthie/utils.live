@@ -9,6 +9,7 @@
       "contact": "Kontakt"
     },
     "actions": {
+      "copyFailed": "Kopieren fehlgeschlagen. Markiere und kopiere den Text manuell.",
       "copy": "In Zwischenablage kopieren",
       "copied": "Kopiert!",
       "download": "Herunterladen",
@@ -647,6 +648,9 @@
       "title": "Verwandte Tools"
     },
     "documentation": {
+      "copyLink": "Link kopieren",
+      "linkLabel": "Link zu {title} kopieren",
+      "manualLink": "Diesen Beispiellink manuell kopieren",
       "preferences": "Dieser Browser kann Einstellungen, Favoriten und bis zu 10 zuletzt verwendete Tools speichern. In der Suche kannst du die Liste löschen oder deaktivieren.",
       "workflowDraft": "Bei verknüpften JSON- oder CSV-Schritten kann dieser Tab einen Entwurf bis zu fünf Minuten lang wiederherstellen. Beim Neuladen wird er gelöscht.",
       "counters": "Wir zählen Aufrufe, manuelle Ausführungen, kopierte Ergebnisse und ob die Schnellsuche Treffer liefert. Eingaben und Suchtexte werden dabei nicht erfasst.",

@@ -9,6 +9,7 @@
       "contact": "Contacto"
     },
     "actions": {
+      "copyFailed": "No se pudo copiar. Selecciona y copia el texto manualmente.",
       "copy": "Copiar al portapapeles",
       "copied": "¡Copiado!",
       "download": "Descargar",
@@ -647,6 +648,9 @@
       "title": "Herramientas relacionadas"
     },
     "documentation": {
+      "copyLink": "Copiar enlace",
+      "linkLabel": "Copiar enlace a {title}",
+      "manualLink": "Copia este enlace de ejemplo manualmente",
       "preferences": "Este navegador puede recordar ajustes, favoritos y hasta 10 herramientas recientes. Borra o desactiva las recientes en la búsqueda.",
       "workflowDraft": "Al seguir un enlace entre pasos de JSON o CSV, esta pestaña puede recuperar un borrador durante cinco minutos. Recargar la página lo borra.",
       "counters": "Contamos visitas, ejecuciones manuales, copias de resultados y si hubo coincidencias en la búsqueda rápida. Los contadores excluyen los datos introducidos y el texto de búsqueda.",

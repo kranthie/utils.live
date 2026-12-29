@@ -18,6 +18,7 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Find tools during a partial outage.** Use the bundled English catalog if the JSON index is missing, broken or slow. Preserve the query for Retry when both sources are unavailable.
 - **Keep editing during a network interruption.** If an editor download fails, try once more. Preserve focus and the latest draft. Keep a plain text field, copy and download available on sustained failure.
 - **Choose a tool from a link.** Tool cards describe a task in a full sentence, including on small screens. Each tool, category and guide has its own sharing image. It reflects public page content only.
+- **Share a worked example.** Copy a link to any published example. It selects the corresponding tab without including query parameters, filenames, settings or editor contents. Recipients choose when to load the example.
 
 ## Next developer tasks
 

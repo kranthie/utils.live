@@ -9,6 +9,7 @@
       "contact": "Contact"
     },
     "actions": {
+      "copyFailed": "Échec de la copie. Sélectionnez et copiez le texte manuellement.",
       "copy": "Copier dans le presse-papiers",
       "copied": "Copié !",
       "download": "Télécharger",
@@ -647,6 +648,9 @@
       "title": "Outils connexes"
     },
     "documentation": {
+      "copyLink": "Copier le lien",
+      "linkLabel": "Copier le lien vers {title}",
+      "manualLink": "Copiez le lien de cet exemple manuellement",
       "preferences": "Ce navigateur peut mémoriser les réglages, les favoris et les 10 derniers outils. Effacez ou désactivez la liste dans la recherche.",
       "workflowDraft": "Lorsque vous passez à une étape JSON ou CSV liée, cet onglet peut restaurer un brouillon pendant cinq minutes. Recharger la page l’efface.",
       "counters": "Nous comptons les vues, les exécutions manuelles, les copies de résultats et les recherches rapides avec ou sans résultat. Les compteurs excluent les données saisies et les termes de recherche.",

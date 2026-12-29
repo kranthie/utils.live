@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { Copy, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -50,9 +51,12 @@ export function CopyButton({
 
   const handleCopy = async (): Promise<void> => {
     const success = await copy(value);
-    if (success && onCopy) {
-      onCopy();
+    if (!success) {
+      toast.error(t("copyFailed"), { id: "clipboard-error" });
+      return;
     }
+    toast.dismiss("clipboard-error");
+    onCopy?.();
   };
 
   const iconSize = size === "sm" ? 14 : size === "lg" ? 20 : 16;
@@ -63,6 +67,7 @@ export function CopyButton({
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              type="button"
               variant={label ? "default" : "outline"}
               size={size === "default" ? "icon" : size}
               onClick={(): void => void handleCopy()}
