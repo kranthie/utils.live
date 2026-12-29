@@ -4,6 +4,11 @@ import type { ReactElement } from "react";
 // just as an edge switches to new files. Check the *same document* only on
 // startup failure. Never replace an active session or follow a redirect.
 // The browser marks the next navigation as "reload", limiting this to one try.
+//
+// Stylesheets can fail before this script runs. Their link and sheet can
+// still exist with no readable rules. Inspect the initial same-origin Next
+// CSS after load and retry each missing file in its original cascade position.
+// This path works independently of the document retry and never navigates.
 const watch = `(() => {
   const root = document.documentElement;
   const url = location.href;
@@ -11,6 +16,29 @@ const watch = `(() => {
   const controller = new AbortController();
   const signal = controller.signal;
   const stop = () => controller.abort();
+  function hasRules(link) {
+    try { return !!link.sheet?.cssRules.length; } catch { return false; }
+  }
+  function restoreStyles() {
+    const tried = new Set();
+    for (const link of document.head.querySelectorAll('link[rel="stylesheet"][data-precedence="next"]')) {
+      if (link.disabled || !link.href.startsWith(location.origin + "/_next/static/") ||
+        hasRules(link) || tried.has(link.href)) continue;
+      const asset = new URL(link.href);
+      if (!asset.pathname.endsWith(".css")) continue;
+      tried.add(link.href);
+      asset.searchParams.set("style-retry", "1");
+      const copy = link.cloneNode(false);
+      copy.removeAttribute("data-precedence");
+      copy.referrerPolicy = "no-referrer";
+      copy.href = asset.href;
+      copy.onload = copy.onerror = () => {
+        if (copy.isConnected && !hasRules(copy)) root.setAttribute("data-load-error", "");
+      };
+      link.after(copy);
+    }
+  }
+  addEventListener("load", restoreStyles, {once:true});
   let missing;
   function failed(event) {
     const file = event.target;
