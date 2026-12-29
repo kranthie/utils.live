@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parse } from "papaparse";
+import Papa from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -90,7 +90,7 @@ function execute(input: Input, options?: Options): Output {
   const includeCreate = options?.includeCreate ?? true;
   const batchSize = options?.batchSize ?? 100;
 
-  const result = parse<string[]>(input.input, {
+  const result = Papa.parse<string[]>(input.input, {
     delimiter,
     skipEmptyLines: true,
   });

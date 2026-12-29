@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
+import { isSearchIndex } from "@/lib/search-index-response";
 import type { searchTools } from "@/lib/tool-search";
 import type { SearchIndex } from "@/lib/search-data";
 
@@ -25,31 +26,56 @@ function publish(locale: string, state: IndexState): void {
   listeners.forEach((listener) => listener());
 }
 
+// Do not leave the search box waiting indefinitely for an edge response.
+// The fallback is loaded only on failure and only for a matching language.
+async function requestIndex(locale: string): Promise<SearchIndex | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch("/" + locale + "/search-index.json", {
+      signal: controller.signal,
+      mode: "same-origin",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    if (!response.ok) return null;
+    const data: unknown = await response.json();
+    return isSearchIndex(data) ? data : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function read(locale: string): Promise<ReadySearchIndex> {
+  const [index, { searchTools: search }] = await Promise.all([
+    requestIndex(locale),
+    import("@/lib/tool-search"),
+  ]);
+  if (index) return { ...index, search };
+  if (locale !== "en") throw new Error("Search index unavailable");
+  const { englishSearchFallback } = await import("@/lib/search-fallback");
+  return { ...englishSearchFallback, search };
+}
+
 async function load(locale: string, retry = false): Promise<void> {
   const state = catalogs.get(locale);
   if (state !== undefined && !(retry && state === "error")) return;
 
   publish(locale, "loading");
+  // A script request can also stall. Publish only the winning attempt so
+  // a late response cannot overwrite a later retry or change the selection.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<"error">((resolve) => {
+    timer = setTimeout(() => resolve("error"), 12000);
+  });
   try {
-    // Keep the palette and its input available immediately. Load ranking
-    // and conversion suggestions in parallel with the catalog on first use.
-    const [response, { searchTools: search }] = await Promise.all([
-      fetch(`/${locale}/search-index.json`),
-      import("@/lib/tool-search"),
-    ]);
-    if (locale === "en" && response.status === 403) {
-      const { englishSearchFallback } = await import("@/lib/search-fallback");
-      publish(locale, { ...englishSearchFallback, search });
-      return;
-    }
-    if (!response.ok) throw new Error("Search index unavailable");
-    const data = (await response.json()) as SearchIndex;
-    if (!Array.isArray(data?.tools) || !Array.isArray(data?.categories)) {
-      throw new Error("Invalid search index");
-    }
-    publish(locale, { ...data, search });
+    publish(locale, await Promise.race([read(locale), deadline]));
   } catch {
     publish(locale, "error");
+  } finally {
+    clearTimeout(timer);
   }
 }
 

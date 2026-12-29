@@ -15,6 +15,8 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Read a date in words.** Date to Words shows the UTC date, lets you confirm the timestamp unit and offers three independently copyable English versions.
 - **Understand a result.** Prime Checker explains the verdict, lets you try adjacent integers, visualizes small groupings and keeps the original text answer available.
 - **Keep usage comparisons meaningful.** The shared browser test setup suppresses synthetic tool and palette events. Exclude the December 28–29 rollout period from before-and-after comparisons. Some earlier manual release checks could have contributed events to site counters.
+- **Find tools during a partial outage.** Use the bundled English catalog if the JSON index is missing, broken or slow. Preserve the query for Retry when both sources are unavailable.
+- **Keep editing during a network interruption.** If an editor download fails, try once more. Preserve focus and the latest draft. Keep a plain text field, copy and download available on sustained failure.
 
 ## Next developer tasks
 

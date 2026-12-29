@@ -90,13 +90,22 @@ test("the split grip tracks the pointer and supports reset and keyboard resizing
 test("a failed editor download leaves editable text, live output and a real download", async ({
   page,
 }) => {
-  await page.route("**/monaco/**/vs/loader.js", (route) => route.abort());
+  let retries = 0;
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  await page.route("**/monaco/**/vs/loader.js*", (route) => {
+    if (new URL(route.request().url()).search) retries++;
+    return route.abort();
+  });
   await page.goto("/en/tools/json/formatter");
   const simple = page.locator("#panel-input textarea:not([readonly])");
   await simple.fill('{"fallback":42}');
   const result = page.locator("#panel-output textarea[readonly]");
   await expect(result).toHaveValue('{\n  "fallback": 42\n}');
   await expect(simple).toBeFocused();
+  await expect(page.getByText("Using the plain text editor.")).toBeVisible();
+  expect(retries).toBe(1);
+  expect(failures).toEqual([]);
   await page.keyboard.press("Tab");
   await expect(simple).not.toBeFocused();
   const saving = page.waitForEvent("download");
@@ -180,4 +189,103 @@ test("on a small phone the editor settings work in full screen and editing stays
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     320
   );
+});
+
+test("one interrupted editor script recovers without stealing focus or changing a draft", async ({
+  page,
+}) => {
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  const scripts = new Set<string>();
+  let resume!: () => void;
+  const held = new Promise<void>((done) => {
+    resume = done;
+  });
+  let retries = 0;
+  await page.route("**/monaco/**/vs/editor/editor.main.js*", async (route) => {
+    const url = new URL(route.request().url());
+    scripts.add(url.origin + url.pathname);
+    if (!url.search) return route.abort();
+    retries++;
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.goto("/en/tools/json/formatter", {
+      waitUntil: "domcontentloaded",
+    });
+    const input = page.locator("#panel-input textarea:not([readonly])");
+    const draft = '{"unsaved":"edited while reconnecting"}';
+    await input.fill(draft);
+    await expect.poll(() => retries).toBe(1);
+    resume();
+    await expect(page.locator("#panel-output .view-lines")).toContainText(
+      "edited while reconnecting"
+    );
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(draft);
+    await input.press("Tab");
+    await expect(inputEditor(page).locator(".view-lines")).toHaveText(draft);
+    await expect(page.getByText("Using the plain text editor.")).toHaveCount(0);
+    expect(retries).toBe(1);
+    expect(scripts.size).toBe(1);
+    expect(new URL([...scripts][0]!).origin).toBe(new URL(page.url()).origin);
+    expect(failures).toEqual([]);
+  } finally {
+    resume();
+  }
+});
+
+test("a lost editor connection stays usable, explains the fallback and preserves the current tab", async ({
+  page,
+}) => {
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  let retries = 0;
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.route("**/monaco/**/vs/editor/editor.main.js*", (route) => {
+    if (new URL(route.request().url()).search) retries++;
+    return route.abort();
+  });
+  await page.goto("/en/tools/regex/regex-tester?ref=private#examples");
+  const panel = page.locator("#panel-input");
+  const note = panel.getByText("Using the plain text editor.");
+  await expect(note).toBeVisible();
+  const open = panel.getByRole("link", { name: "Open fresh tab" });
+  await expect(open).toHaveAttribute("target", "_blank");
+  await expect(open).toHaveAttribute("href", "/en/tools/regex/regex-tester");
+  const input = panel.locator("textarea:not([readonly])").first();
+  await input.fill("unsaved");
+  await expect(input).toHaveValue("unsaved");
+  await page.getByRole("tab", { name: "Test suite" }).click();
+  await page.getByRole("tab", { name: "Single input" }).click();
+  await expect(input).toHaveValue("unsaved");
+  expect(retries).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+  expect(failures).toEqual([]);
+});
+
+test("the editor bootstrap retries once for the entire workspace", async ({
+  page,
+}) => {
+  const retries: string[] = [];
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  await page.route("**/monaco/**/vs/loader.js*", (route) => {
+    const url = new URL(route.request().url());
+    if (!url.search) return route.abort();
+    retries.push(url.search);
+    return route.continue();
+  });
+  await page.goto("/en/tools/json/formatter");
+  const editor = inputEditor(page).locator(".view-lines");
+  await editor.click();
+  await page.keyboard.insertText('{"ready":true}');
+  await expect(
+    page.locator("#panel-output .monaco-editor .view-lines")
+  ).toContainText("ready");
+  expect(retries).toEqual(["?retry=1"]);
+  expect(failures).toEqual([]);
 });

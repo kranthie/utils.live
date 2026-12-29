@@ -2,15 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as Monaco from "monaco-editor";
-import Editor, {
-  loader,
-  type OnMount,
-  type OnChange,
-} from "@monaco-editor/react";
+import Editor, { type OnMount, type OnChange } from "@monaco-editor/react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { registerFormats } from "./format-tokens";
-import { editorPath } from "./editor-assets";
+import { startEditor } from "./editor-runtime";
+import { AssetNotice } from "./asset-recovery";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useEditorDisplay } from "./workspace";
@@ -18,10 +15,6 @@ import { cn } from "@/lib/utils";
 import "@/styles/editor.css";
 
 type MonacoInstance = typeof Monaco;
-
-// Load the editor and workers from the static export. A network interruption
-// must leave an editable textarea, including while the library initializes.
-loader.config({ paths: { vs: editorPath } });
 
 // Monaco keeps one global theme registry. Define the palette once for all
 // input and output editors and switch via the existing prop.
@@ -198,17 +191,24 @@ export function CodeEditor({
   useEffect(() => {
     mountedEditor.current?.render(true);
   }, [resolvedTheme]);
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">(
+    "loading"
+  );
+  const ready = status === "ready";
   const [editingFallback, setEditingFallback] = useState(false);
   useEffect(() => {
-    const pending = loader.init();
-    void pending.then(
-      () => setReady(true),
+    let active = true;
+    void startEditor().then(
       () => {
-        /* Keep plain text available. */
+        if (active) setStatus("ready");
+      },
+      () => {
+        if (active) setStatus("failed");
       }
     );
-    return () => pending.cancel();
+    return () => {
+      active = false;
+    };
   }, []);
   const t = useTranslations("editor");
   const [shortcut, setShortcut] = useState("Ctrl+M");
@@ -345,6 +345,7 @@ export function CodeEditor({
       aria-label={placeholder ?? `${language} code editor`}
       aria-roledescription="code editor"
     >
+      {!readOnly && status === "failed" && <AssetNotice part="editor" />}
       <div className="min-h-0 flex-1">
         {!hydrated ? (
           (loading ?? (

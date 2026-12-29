@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { gridFromRows } from "./preview";
-import { parse } from "papaparse";
+import Papa from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -44,7 +44,7 @@ function execute(input: Input, options?: Options): Output {
   const limit = options?.limit ?? 100;
   const showLineNumbers = options?.showLineNumbers ?? true;
 
-  const result = parse<string[]>(input.input, {
+  const result = Papa.parse<string[]>(input.input, {
     delimiter,
     skipEmptyLines: true,
   });

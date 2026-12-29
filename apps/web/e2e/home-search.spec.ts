@@ -60,7 +60,7 @@ test("inline homepage search cancels a pending submit on edit and lets the keybo
   ).toBeVisible();
 });
 
-test("inline homepage search preserves the query on retry and shares the index with the palette", async ({
+test("inline homepage search keeps the query and shares its backup catalog with the palette", async ({
   page,
 }) => {
   let requests = 0;
@@ -74,7 +74,6 @@ test("inline homepage search preserves the query on retry and shares the index w
   await expect(input).toBeVisible();
   expect(requests).toBe(0);
   await input.fill("next cron run");
-  await page.getByRole("button", { name: "Retry" }).click();
   await expect(input).toHaveValue("next cron run");
   await expect(
     page.locator("#home-tool-results a[data-home-tool]").first()
@@ -90,5 +89,5 @@ test("inline homepage search preserves the query on retry and shares the index w
   );
   await palette.press("Escape");
   await expect(input).toHaveValue("next cron run");
-  expect(requests).toBe(2);
+  expect(requests).toBe(1);
 });

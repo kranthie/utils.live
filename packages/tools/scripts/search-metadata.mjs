@@ -1,7 +1,5 @@
 import { writeFileSync } from "node:fs";
-import registry from "../dist/index.js";
-
-const { getAllCategories, getAllTools } = registry;
+import { getAllCategories, getAllTools } from "../dist/index.mjs";
 
 // Keep the opt-in search fallback small. Titles and descriptions already
 // ship with the English messages. Do not expose examples or executable code.

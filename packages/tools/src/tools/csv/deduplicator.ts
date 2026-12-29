@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parse } from "papaparse";
+import Papa from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -54,7 +54,7 @@ function execute(input: Input, options?: Options): Output {
   const keyColumns = options?.keyColumns;
   const keepFirst = options?.keepFirst ?? true;
 
-  const result = parse<string[]>(input.input, {
+  const result = Papa.parse<string[]>(input.input, {
     delimiter,
     skipEmptyLines: true,
   });
