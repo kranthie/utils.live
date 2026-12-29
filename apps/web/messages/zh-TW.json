@@ -464,6 +464,18 @@
       "filename": "輸出檔名",
       "decodedFile": "解碼後的檔案"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {無標記} other {已移除 # 個}}",
+      "fileHint": "在本機檢查檔案開頭的位元組，下載只移除開頭位元組順序標記的副本。",
+      "textHint": "貼上的文字會移除所有 U+FEFF 和 U+FFFE。若只要移除開頭的標記，請選擇原始檔案。",
+      "mark": "偵測到 {encoding} 位元組順序標記。",
+      "ambiguous": "FF FE 00 00 位元組有兩種可能的意義。",
+      "choose": "請選擇檔案編碼。在 UTF-16LE 中，這兩個零位元組屬於內文。",
+      "noMark": "檔案開頭沒有位元組順序標記，無須變更。",
+      "remaining": "移除 {removed} 位元組 · 剩餘 {count, number} 位元組",
+      "download": "下載不含 BOM 的檔案",
+      "caution": "其餘位元組維持不變。部分讀取程式需要標記才能偵測編碼。"
+    },
     "charsetFile": {
       "modeLabel": "編碼偵測輸入方式",
       "pastedText": "貼上的文字",
@@ -482,7 +494,7 @@
       "downloadText": "下載 UTF-8 文字",
       "evidence": {
         "validMark": "偵測到 {encoding} 位元組順序記號。所有位元組都已成功解碼。",
-        "unsupportedMark": "偵測到 {encoding} 位元組順序記號。目前無法預覽或匯出 UTF-32 檔案。",
+        "unsupportedMark": "{encoding} 標記。無法預覽文字或轉換為 UTF-8。",
         "invalidMark": "偵測到 {encoding} 位元組順序記號。記號後的位元組序列在此編碼中無效。",
         "validUtf8": "未偵測到位元組順序記號。這是有效的 UTF-8 檔案。請比較預覽並選擇符合預期的文字。",
         "invalidUtf8": "未偵測到位元組順序記號。檔案包含無效的 UTF-8 位元組序列，Windows-1252 是一種可能的解讀方式。",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "BOM 移除器",
-        "description": "免費線上 BOM 移除器 — 在瀏覽器中立即從文字移除位元組順序標記字元。不儲存任何資料。偵測並移除 UTF-8、UTF-16 BE 和 UTF-16 LE BOM（位於文字開頭和中間）。"
+        "description": "移除 UTF-8、UTF-16 或 UTF-32 檔案開頭的位元組順序標記，保留原編碼和換行符號。"
       },
       "any-base-converter": {
         "name": "任意進制轉換器",

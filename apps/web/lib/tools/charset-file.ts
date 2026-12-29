@@ -21,6 +21,23 @@ const marks = [
   { bytes: [0xfe, 0xff], encoding: "UTF-16BE" },
 ];
 
+// UTF-32LE and UTF-16LE with a leading NUL share the same prefix.
+// Offer both choices before removing anything from the original file.
+export function byteOrderMarks(bytes: Uint8Array): typeof marks {
+  return marks.filter(({ bytes: prefix }) =>
+    prefix.every((byte, index) => bytes[index] === byte)
+  );
+}
+
+export function withoutMarkName(name: string): string {
+  const ending =
+    /\.(txt|csv|tsv|json|jsonl|ndjson|xml|yaml|yml|md|srt|vtt|log|ini|toml|properties)$/i;
+  const stem = name.replace(/[\u202A-\u202E\u2066-\u2069]/g, "");
+  return ending.test(stem)
+    ? stem.replace(ending, ".no-bom$&")
+    : stem + ".no-bom.txt";
+}
+
 function decode(
   bytes: Uint8Array<ArrayBuffer>,
   encoding: string
@@ -36,12 +53,9 @@ function decode(
 }
 
 export function inspectCharsetFile(
-  bytes: Uint8Array<ArrayBuffer>
+  bytes: Uint8Array<ArrayBuffer>,
+  mark = byteOrderMarks(bytes)[0]
 ): FileInspection {
-  const mark = marks.find(({ bytes: prefix }) =>
-    prefix.every((byte, i) => bytes[i] === byte)
-  );
-
   if (mark) {
     const result = decode(bytes, mark.encoding);
     if (!result) {

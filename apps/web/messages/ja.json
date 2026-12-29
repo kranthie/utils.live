@@ -464,6 +464,18 @@
       "filename": "出力ファイル名",
       "decodedFile": "デコードしたファイル"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {マークなし} other {# 個削除}}",
+      "fileHint": "先頭のバイトをローカルで確認し、先頭のバイト順マークだけを削除したコピーをダウンロードします。",
+      "textHint": "貼り付けたテキストからすべての U+FEFF と U+FFFE を削除します。先頭のマークだけを削除するには元のファイルを選びます。",
+      "mark": "{encoding} のバイト順マークが見つかりました。",
+      "ambiguous": "FF FE 00 00 の解釈は 2 通りあります。",
+      "choose": "ファイルの文字コードを選択してください。UTF-16LE では 2 つのゼロバイトはテキストの一部です。",
+      "noMark": "先頭にバイト順マークはありません。変更は不要です。",
+      "remaining": "{removed} バイトを削除 · 残り {count, number} バイト",
+      "download": "BOM なしでダウンロード",
+      "caution": "残りのバイトは変更されません。文字コードの判別にマークが必要なソフトもあります。"
+    },
     "charsetFile": {
       "modeLabel": "文字コード判定の入力方法",
       "pastedText": "貼り付けたテキスト",
@@ -482,7 +494,7 @@
       "downloadText": "UTF-8 テキストをダウンロード",
       "evidence": {
         "validMark": "{encoding} のバイト順マークがあります。すべてのバイトを正常にデコードできました。",
-        "unsupportedMark": "{encoding} のバイト順マークがあります。UTF-32 のプレビューとエクスポートには対応していません。",
+        "unsupportedMark": "{encoding} のマーク。テキストのプレビューと UTF-8 への変換はできません。",
         "invalidMark": "{encoding} のバイト順マークがあります。マークに続くバイト列はこの文字コードでは無効です。",
         "validUtf8": "バイト順マークはありません。有効な UTF-8 です。プレビューを比較して意図したテキストを選択してください。",
         "invalidUtf8": "バイト順マークはありません。無効な UTF-8 バイト列が含まれています。Windows-1252 として解釈できる可能性があります。",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "BOM Remover",
-        "description": "無料のオンラインBOM削除ツール — Byte Order Mark文字をテキストから即座に削除します。ブラウザで動作し、データは保存されません。UTF-8、UTF-16 BE、UTF-16 LEのBOMをテキストの開始位置と中間から検出・削除します。"
+        "description": "UTF-8、UTF-16、UTF-32 ファイルの文字コードや改行を変えずに、先頭のバイト順マークを削除します。"
       },
       "any-base-converter": {
         "name": "任意進数コンバーター",

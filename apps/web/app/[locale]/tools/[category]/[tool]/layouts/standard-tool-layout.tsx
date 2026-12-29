@@ -849,6 +849,15 @@ export function StandardToolLayout({
             }
             viewSwitcher={viewSwitcher}
             interactiveView={interactiveView}
+            successLabel={
+              tool.id === "encoding/bom-remover" &&
+              current?.success &&
+              typeof current.data === "string"
+                ? toolsText("bomFile.removed", {
+                    count: input.length - current.data.length,
+                  })
+                : undefined
+            }
             result={current}
             rendererType={ui.outputRenderer}
             language={outputLanguage}

@@ -38,7 +38,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import dynamic from "next/dynamic";
-import { CharsetDetectorModes } from "@/components/tools/charset-detector-modes";
 import { Workspace, WorkspaceControls } from "@/components/editor/workspace";
 import {
   ToolDocumentation,
@@ -92,6 +91,12 @@ import {
 const ReferenceSearch = dynamic(() =>
   import("@/components/tools/reference-search").then(
     (module) => module.ReferenceSearch
+  )
+);
+
+const CharsetDetectorModes = dynamic(() =>
+  import("@/components/tools/charset-detector-modes").then(
+    (module) => module.CharsetDetectorModes
   )
 );
 
@@ -158,9 +163,15 @@ export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
       </Base64FileModes>
     );
   }
-  if (props.tool.id === "encoding/charset-detector") {
+  if (
+    props.tool.id === "encoding/charset-detector" ||
+    props.tool.id === "encoding/bom-remover"
+  ) {
     return (
-      <CharsetDetectorModes maxFileSize={props.ui.maxFileSize}>
+      <CharsetDetectorModes
+        removeOnly={props.tool.id === "encoding/bom-remover"}
+        maxFileSize={props.ui.maxFileSize}
+      >
         {(active) => (
           <ToolPageBody
             {...props}
