@@ -79,7 +79,7 @@ export const urlRegex = defineTool({
       {
         title: "HTTPS URL validation pattern",
         description: "Get the regex pattern for validating HTTPS URLs only",
-        input: "https",
+        input: { type: "https" },
         output:
           "URL Regex (https):\n\n^https:\\/\\/[^\\s/$.?#].[^\\s]*$\n\nMatches HTTPS URLs only",
       },

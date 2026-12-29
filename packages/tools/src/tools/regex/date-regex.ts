@@ -96,7 +96,7 @@ export const dateRegex = defineTool({
         title: "ISO 8601 date format validation (YYYY-MM-DD)",
         description:
           "Get the regex pattern for ISO 8601 date format (YYYY-MM-DD)",
-        input: "iso",
+        input: { format: "iso" },
         output:
           "Date Regex (iso):\n\n^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$\n\nISO 8601 date format (YYYY-MM-DD)\n\nExamples:\n  2024-01-15\n  2023-12-31",
       },

@@ -135,8 +135,9 @@ export const meetingPlanner = defineTool({
           businessStart: 9,
           businessEnd: 17,
         },
+        outputKind: "variable",
         output:
-          "(Meeting planner output — UTC offsets vary based on current DST rules)",
+          "=== Meeting Planner ===\nBusiness hours: 9:00 - 17:00 local\n\nAmerica/New_York          UTC-5 | Business: 14:00 - 22:00 UTC\nEurope/London             UTC+0 | Business: 09:00 - 17:00 UTC\nAsia/Tokyo                UTC+9 | Business: 00:00 - 08:00 UTC\n\nNo overlapping business hours found.\nConsider adjusting business hours or scheduling across days.",
       },
     ],
   },

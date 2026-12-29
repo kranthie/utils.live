@@ -107,8 +107,9 @@ export const jwtClaimsBuilder = defineTool({
           includeJti: false,
           customClaims: '{"role":"admin","permissions":["read","write"]}',
         },
+        outputKind: "variable",
         output:
-          "(JSON claims object with iss, sub, aud, exp, iat, role, and permissions — exp/iat values vary based on current time)",
+          '{\n  "iss": "https://auth.example.com",\n  "sub": "user-12345",\n  "aud": "https://api.example.com",\n  "exp": 1768480200,\n  "iat": 1768478400,\n  "role": "admin",\n  "permissions": [\n    "read",\n    "write"\n  ]\n}',
       },
     ],
   },

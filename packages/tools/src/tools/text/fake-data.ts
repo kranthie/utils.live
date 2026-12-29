@@ -229,7 +229,9 @@ export const fakeName = defineTool({
         title: "Generate fake names",
         description: "Create random names for test data",
         input: { count: 2 },
-        output: "(Random fake names with emails — output varies each run)",
+        outputKind: "variable",
+        output:
+          '{\n  "names": [\n    {\n      "first": "Alex",\n      "last": "Smith",\n      "full": "Alex Smith",\n      "email": "alex.smith@example.com"\n    },\n    {\n      "first": "Sam",\n      "last": "Lee",\n      "full": "Sam Lee",\n      "email": "sam.lee@example.com"\n    }\n  ]\n}',
       },
     ],
   },
@@ -293,9 +295,12 @@ export const fakeAddress = defineTool({
     examples: [
       {
         title: "Generate fake addresses",
-        description: "Create random US addresses for testing",
+        description:
+          "Generate synthetic US address fields for a form test. City, state and ZIP combinations can vary independently.",
         input: { count: 1 },
-        output: "(Random fake US addresses — output varies each run)",
+        outputKind: "variable",
+        output:
+          '{\n  "addresses": [\n    {\n      "street": "123 Example Lane",\n      "city": "Portland",\n      "state": "Oregon",\n      "stateCode": "OR",\n      "zip": "97201",\n      "full": "123 Example Lane, Portland, OR 97201"\n    }\n  ]\n}',
       },
     ],
   },
@@ -359,8 +364,9 @@ export const fakeCompany = defineTool({
         title: "Generate fake companies",
         description: "Create random company names for testing",
         input: { count: 2 },
+        outputKind: "variable",
         output:
-          "(Random fake company names with industries — output varies each run)",
+          '{\n  "companies": [\n    {\n      "name": "Apex Group",\n      "industry": "Real Estate",\n      "catchPhrase": "Transforming ideas into reality"\n    },\n    {\n      "name": "Global Partners",\n      "industry": "Retail",\n      "catchPhrase": "Building the future today"\n    }\n  ]\n}',
       },
     ],
   },

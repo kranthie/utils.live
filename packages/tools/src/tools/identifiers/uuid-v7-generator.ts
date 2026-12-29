@@ -81,12 +81,14 @@ export const uuidV7Generator = defineTool({
         title: "Single UUID v7",
         description: "Generate one time-ordered UUID v7",
         input: { count: 1 },
+        outputKind: "variable",
         output: "01893a6a-3f4b-7abc-8def-0123456789ab",
       },
       {
         title: "Batch UUID v7",
         description: "Generate 3 sortable UUID v7 identifiers",
         input: { count: 3 },
+        outputKind: "variable",
         output:
           "01893a6a-3f4b-7abc-8def-0123456789ab\n01893a6a-3f4c-7def-9012-abcdef012345\n01893a6a-3f4d-7012-a345-6789abcdef01",
       },

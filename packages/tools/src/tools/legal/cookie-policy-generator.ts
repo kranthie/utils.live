@@ -118,6 +118,7 @@ export const cookiePolicyGenerator = defineTool({
           usesMarketing: true,
           usesPreferences: true,
         },
+        outputKind: "excerpt",
         output:
           "# Cookie Policy\n\n**Website:** https://store.example.com\n**Company:** Acme Store",
       },

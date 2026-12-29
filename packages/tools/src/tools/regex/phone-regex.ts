@@ -87,7 +87,7 @@ export const phoneRegex = defineTool({
       {
         title: "US phone number validation with area code",
         description: "Get the regex pattern for US phone number validation",
-        input: "us",
+        input: { format: "us" },
         output:
           "Phone Regex (us):\n\n^\\+?1?[-.\\s]?\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}$\n\nUS phone number (with optional country code, area code)\n\nExamples:\n  (555) 123-4567\n  +1-555-123-4567\n  5551234567",
       },

@@ -175,7 +175,7 @@ export const keywordExtractor = defineTool({
         input:
           "Machine learning algorithms process large datasets to identify patterns. Deep learning neural networks enable advanced pattern recognition in complex datasets.",
         output:
-          '{"keywords":[{"word":"learning","count":2,"score":0.89},{"word":"datasets","count":2,"score":0.89},{"word":"recognition","count":1,"score":0.61},{"word":"algorithms","count":1,"score":0.56},{"word":"identify","count":1,"score":0.44},{"word":"patterns","count":1,"score":0.44},{"word":"networks","count":1,"score":0.44},{"word":"advanced","count":1,"score":0.44},{"word":"machine","count":1,"score":0.39},{"word":"process","count":1,"score":0.39}]}',
+          '{\n  "keywords": [\n    {\n      "word": "learning",\n      "count": 2,\n      "score": 0.89\n    },\n    {\n      "word": "datasets",\n      "count": 2,\n      "score": 0.89\n    },\n    {\n      "word": "recognition",\n      "count": 1,\n      "score": 0.61\n    },\n    {\n      "word": "algorithms",\n      "count": 1,\n      "score": 0.56\n    },\n    {\n      "word": "identify",\n      "count": 1,\n      "score": 0.44\n    },\n    {\n      "word": "patterns",\n      "count": 1,\n      "score": 0.44\n    },\n    {\n      "word": "networks",\n      "count": 1,\n      "score": 0.44\n    },\n    {\n      "word": "advanced",\n      "count": 1,\n      "score": 0.44\n    },\n    {\n      "word": "machine",\n      "count": 1,\n      "score": 0.39\n    },\n    {\n      "word": "process",\n      "count": 1,\n      "score": 0.39\n    }\n  ]\n}',
       },
     ],
   },

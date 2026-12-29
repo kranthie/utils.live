@@ -78,7 +78,7 @@ export const xmlValidator = defineTool({
         description: "Validate a well-formed XML document with attributes",
         input:
           '<?xml version="1.0" encoding="UTF-8"?>\n<catalog>\n  <book id="1">\n    <title>Clean Code</title>\n    <author>Robert C. Martin</author>\n    <year>2008</year>\n  </book>\n  <book id="2">\n    <title>The Pragmatic Programmer</title>\n    <author>David Thomas</author>\n    <year>1999</year>\n  </book>\n</catalog>',
-        output: '{"valid":true}',
+        output: '{\n  "valid": true\n}',
       },
       {
         title: "Detect unclosed element tag",
@@ -86,7 +86,7 @@ export const xmlValidator = defineTool({
           "Catch a missing closing tag with line and column error position",
         input: "<root>\n  <item>unclosed\n  <other>text</other>\n</root>",
         output:
-          '{"valid":false,"error":"Expected closing tag \'item\' (opened in line 2, col 3) instead of closing tag \'root\'.","line":4,"column":1}',
+          '{\n  "valid": false,\n  "error": "Expected closing tag \'item\' (opened in line 2, col 3) instead of closing tag \'root\'.",\n  "line": 4,\n  "column": 1\n}',
       },
     ],
   },

@@ -617,6 +617,8 @@
       "title": "相关工具"
     },
     "documentation": {
+      "resultDescription": "结果说明",
+      "outputExcerpt": "输出节选",
       "previewUnavailable": "此浏览器无法显示预览。请在工作区中试用示例。",
       "title": "文档",
       "overview": "概览",

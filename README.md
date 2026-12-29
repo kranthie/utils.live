@@ -123,7 +123,7 @@ pnpm generate:tool          # Scaffold a new tool
 
 Every pull request builds the static export. Run `python3 apps/web/scripts/check-export.py` after the build to check sitemap coverage, canonical URLs, indexing directives, internal links, duplicate titles and reachability from the homepage. The audit reports the 95th percentile and maximum bytes for tool HTML, navigation data and compressed initial scripts. These budgets measure page weight. Browser load times depend on network and device conditions.
 
-The tools test suite executes each published example with its own options and validates the output schema. Selected deterministic examples also check the exact report. Use synthetic examples that work offline.
+The tools test suite executes each published example with its own options and validates the output schema. The [published results test](apps/web/__tests__/lib/published-results.test.ts) compares deterministic text with the workspace output, including whitespace, and verifies that excerpts are real prefixes. Browser tests cover images, charts, clipboard actions and downloads. Use synthetic examples that work offline and follow the [example guidelines](docs/design-system.md#examples-documentation-and-guides).
 
 On pushes to `main`, CI waits for Cloudflare Pages to report success for that commit. It checks the build identifier at `/release.json` and runs the homepage, mobile CSV download, JSON comparison and page link tests on production. A failure marks the build red and requires investigation. No rollback is performed automatically.
 

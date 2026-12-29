@@ -857,8 +857,9 @@ export const passphraseGenerator = defineTool({
           includeNumber: false,
           count: 1,
         },
+        outputKind: "description",
         output:
-          "(Diceware passphrase, e.g., apple-forest-beacon-crystal-harbor-flame — output varies due to random word selection)",
+          "Each run picks a new sequence of words and joins them with the chosen separator.",
       },
     ],
   },

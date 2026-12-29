@@ -370,7 +370,7 @@ export const jsonSchemaValidatorTool = defineTool({
             '{"type": "object", "properties": {"name": {"type": "string"}, "age": {"type": "integer", "minimum": 0}}, "required": ["name"]}',
         },
         output:
-          'VALID\n\nThe JSON data is valid against the provided schema.\n{\n  "type": "object",\n  "properties": {\n    "name": {\n      "type": "string"\n    },\n    "age": {\n      "type": "integer",\n      "minimum": 0\n    }\n  },\n  "required": [\n    "name"\n  ]\n}',
+          '{\n  "original": "VALID\\n\\nThe JSON data is valid against the provided schema.",\n  "modified": "{\\"type\\": \\"object\\", \\"properties\\": {\\"name\\": {\\"type\\": \\"string\\"}, \\"age\\": {\\"type\\": \\"integer\\", \\"minimum\\": 0}}, \\"required\\": [\\"name\\"]}",\n  "valid": true,\n  "errors": []\n}',
       },
     ],
   },

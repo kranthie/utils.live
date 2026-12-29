@@ -105,6 +105,7 @@ export const termsOfServiceGenerator = defineTool({
           effectiveDate: "2025-06-01",
           governingLaw: "State of California, United States",
         },
+        outputKind: "excerpt",
         output:
           "# Terms of Service\n\n**Effective Date:** 2025-06-01\n\n## 1. Acceptance of Terms\n\nBy accessing and using https://app.example.com",
       },

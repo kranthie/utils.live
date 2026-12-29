@@ -68,15 +68,17 @@ export const unixTimestamp = defineTool({
         title: "Unix Timestamp to Date",
         description: "Convert a Unix timestamp to a human-readable date",
         input: "1735689600",
+        outputKind: "variable",
         output:
-          "Input unit: seconds (estimated from digit count; choose the known unit to override).\nUnix Timestamp (s):  1735689600\nUnix Timestamp (ms): 1735689600000\nISO 8601:            2025-01-01T00:00:00.000Z\nUTC:                 Wed, 01 Jan 2025 00:00:00 GMT\nLocal:               Tue Dec 31 2024 16:00:00 GMT-0800 (Pacific Standard Time)",
+          "Input unit: seconds (estimated from digit count; choose the known unit to override).\nUnix Timestamp (s):  1735689600\nUnix Timestamp (ms): 1735689600000\nISO 8601:            2025-01-01T00:00:00.000Z\nUTC:                 Wed, 01 Jan 2025 00:00:00 GMT\nLocal:               Wed Jan 01 2025 00:00:00 GMT+0000 (Coordinated Universal Time)",
       },
       {
         title: "Date to Unix Timestamp",
         description: "Convert an ISO date string to a Unix timestamp",
         input: "2025-07-04T12:00:00Z",
+        outputKind: "variable",
         output:
-          "Input: calendar date.\nUnix Timestamp (s):  1751630400\nUnix Timestamp (ms): 1751630400000\nISO 8601:            2025-07-04T12:00:00.000Z\nUTC:                 Fri, 04 Jul 2025 12:00:00 GMT\nLocal:               Fri Jul 04 2025 05:00:00 GMT-0700 (Pacific Daylight Time)",
+          "Input: calendar date.\nUnix Timestamp (s):  1751630400\nUnix Timestamp (ms): 1751630400000\nISO 8601:            2025-07-04T12:00:00.000Z\nUTC:                 Fri, 04 Jul 2025 12:00:00 GMT\nLocal:               Fri Jul 04 2025 12:00:00 GMT+0000 (Coordinated Universal Time)",
       },
     ],
   },

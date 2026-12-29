@@ -43,7 +43,8 @@ export const javascriptValidator = defineTool({
         title: "Syntax Error",
         description: "Detect a JavaScript syntax error",
         input: "function test( { return 42; }",
-        output: "JavaScript issues:\n  - Unexpected token at line 1, column 17",
+        output:
+          "JavaScript issues:\n  - Unexpected keyword 'return' (1:17) at line 1, column 17",
       },
     ],
   },

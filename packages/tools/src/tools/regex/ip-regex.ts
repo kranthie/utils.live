@@ -76,7 +76,7 @@ export const ipRegex = defineTool({
       {
         title: "IPv4 address validation pattern",
         description: "Get the regex pattern for validating IPv4 addresses",
-        input: "ipv4",
+        input: { type: "ipv4" },
         output:
           "IP Regex (ipv4):\n\n^(?:(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)\\.){3}(?:25[0-5]|2[0-4]\\d|[01]?\\d\\d?)$\n\nIPv4 address (e.g., 192.168.1.1)",
       },

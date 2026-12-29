@@ -40,8 +40,9 @@ export const ecKeyGenerator = defineTool({
         title: "Generate P-256 Key Pair",
         description: "Generate an ECDSA P-256 key pair in JWK format",
         input: { curve: "P-256", format: "jwk" },
+        outputKind: "description",
         output:
-          "(ECDSA P-256 key pair in JWK format — output varies due to random key generation)",
+          "Each run creates an elliptic curve key pair in JSON Web Key format.",
       },
     ],
   },

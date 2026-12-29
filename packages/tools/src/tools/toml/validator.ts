@@ -72,7 +72,8 @@ export const tomlValidator = defineTool({
         description:
           "Detect a missing closing bracket in a table header — reports the exact error position",
         input: '[package\nname = "my-app"',
-        output: '{\n  "valid": false,\n  "error": "Unexpected character..."\n}',
+        output:
+          '{\n  "valid": false,\n  "error": "Unexpected character, expected whitespace, . or ] at row 1, col 10, pos 9:\\n1> [package\\n            ^\\n2: name = \\"my-app\\"\\n\\n",\n  "line": 0,\n  "column": 9\n}',
       },
     ],
   },

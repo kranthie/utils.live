@@ -147,7 +147,7 @@ export const fancyText = defineTool({
           "Convert uppercase text to circled Unicode letters for decorative headers",
         input: "HELLO",
         options: { style: "circled" },
-        output: "\u24BD\u24BE\u24C1\u24C1\u24C4",
+        output: "ⒽⒺⓁⓁⓄ",
       },
     ],
   },

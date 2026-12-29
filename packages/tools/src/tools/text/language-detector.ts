@@ -260,7 +260,7 @@ export const languageDetector = defineTool({
         description: "Identify the language of an English sentence",
         input: "The quick brown fox jumps over the lazy dog in the garden.",
         output:
-          '{"detected":"en","language":"English","confidence":44,"alternatives":[{"code":"nl","language":"Dutch","confidence":30},{"code":"de","language":"German","confidence":15},{"code":"es","language":"Spanish","confidence":0}]}',
+          '{\n  "detected": "en",\n  "language": "English",\n  "confidence": 44,\n  "alternatives": [\n    {\n      "code": "nl",\n      "language": "Dutch",\n      "confidence": 30\n    },\n    {\n      "code": "de",\n      "language": "German",\n      "confidence": 15\n    },\n    {\n      "code": "es",\n      "language": "Spanish",\n      "confidence": 0\n    }\n  ]\n}',
       },
     ],
   },

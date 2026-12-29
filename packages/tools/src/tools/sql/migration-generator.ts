@@ -338,8 +338,9 @@ export const sqlMigrationGenerator = defineTool({
             },
           ],
         },
+        outputKind: "variable",
         output:
-          "-- Migration: add_email_to_users\n\n-- Up Migration\nBEGIN;\n\nALTER TABLE users ADD COLUMN email VARCHAR(255) NOT NULL;\n\nCOMMIT;\n\n-- Down Migration (Rollback)\nBEGIN;\n\nALTER TABLE users DROP COLUMN email;\n\nCOMMIT;",
+          "-- Migration: add_email_to_users\n-- Generated: 2026-01-15T12:00:00.000Z\n\n-- Up Migration\nBEGIN;\n\nALTER TABLE users ADD COLUMN email VARCHAR(255) NOT NULL;\n\nCOMMIT;\n\n-- Down Migration (Rollback)\nBEGIN;\n\nALTER TABLE users DROP COLUMN email;\n\nCOMMIT;",
       },
     ],
   },

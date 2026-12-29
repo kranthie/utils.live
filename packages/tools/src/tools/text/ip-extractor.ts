@@ -83,7 +83,7 @@ export const ipExtractor = defineTool({
         input:
           "Connection from 192.168.1.1 refused. Retry from 10.0.0.5 succeeded.",
         output:
-          '{"ips":["192.168.1.1","10.0.0.5"],"ipv4":["192.168.1.1","10.0.0.5"],"ipv6":[],"count":2,"unique":["192.168.1.1","10.0.0.5"]}',
+          '{\n  "ips": [\n    "192.168.1.1",\n    "10.0.0.5"\n  ],\n  "ipv4": [\n    "192.168.1.1",\n    "10.0.0.5"\n  ],\n  "ipv6": [],\n  "count": 2,\n  "unique": [\n    "192.168.1.1",\n    "10.0.0.5"\n  ]\n}',
       },
     ],
   },

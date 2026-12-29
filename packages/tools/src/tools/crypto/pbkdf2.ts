@@ -47,8 +47,9 @@ export const pbkdf2 = defineTool({
         description:
           "Derive a 256-bit key from a password and salt using PBKDF2",
         input: { input: "MyPassword123", salt: "random-salt-value" },
+        outputKind: "description",
         output:
-          "(64-character hex derived key — output is deterministic when the same password, salt, iterations, and hash are used)",
+          "The derived key contains 64 hexadecimal characters. The same settings and input produce the same value.",
       },
     ],
   },

@@ -72,7 +72,7 @@ export const emailExtractor = defineTool({
         input:
           "Contact us at support@example.com or sales@example.com for help.",
         output:
-          '{"emails":["support@example.com","sales@example.com"],"count":2,"unique":["support@example.com","sales@example.com"],"domains":["example.com"]}',
+          '{\n  "emails": [\n    "support@example.com",\n    "sales@example.com"\n  ],\n  "count": 2,\n  "unique": [\n    "support@example.com",\n    "sales@example.com"\n  ],\n  "domains": [\n    "example.com"\n  ]\n}',
       },
     ],
   },

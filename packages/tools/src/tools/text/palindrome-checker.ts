@@ -81,7 +81,7 @@ export const palindromeChecker = defineTool({
           "Verify if a sentence reads the same forwards and backwards",
         input: "A man, a plan, a canal: Panama",
         output:
-          '{"isPalindrome":true,"normalized":"amanaplanacanalpanama","reversed":"amanaplanacanalpanama"}',
+          '{\n  "isPalindrome": true,\n  "normalized": "amanaplanacanalpanama",\n  "reversed": "amanaplanacanalpanama"\n}',
       },
     ],
   },

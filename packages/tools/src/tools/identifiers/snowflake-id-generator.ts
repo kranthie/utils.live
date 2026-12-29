@@ -104,6 +104,7 @@ export const snowflakeIdGenerator = defineTool({
         description:
           "Generate a Snowflake ID with default Twitter epoch. Output varies with current timestamp — bits 12-16 encode workerId, bits 17-21 encode datacenterId.",
         input: { count: 1, workerId: 1, datacenterId: 1, epoch: 1288834974657 },
+        outputKind: "variable",
         output: "7316717846122496",
       },
       {
@@ -111,6 +112,7 @@ export const snowflakeIdGenerator = defineTool({
         description:
           "Generate 3 Snowflake IDs for worker 5, datacenter 3. IDs are time-dependent; each run will produce different values.",
         input: { count: 3, workerId: 5, datacenterId: 3, epoch: 1288834974657 },
+        outputKind: "variable",
         output: "7316717846167557\n7316717846167558\n7316717846167559",
       },
     ],

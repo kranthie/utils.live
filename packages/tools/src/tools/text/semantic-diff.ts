@@ -168,7 +168,7 @@ export const semanticDiff = defineTool({
           second: "Python is a popular programming language for data science.",
         },
         output:
-          '{"similarity":33,"commonWords":["popular","programming","language"],"uniqueToFirst":["javascript","web","development"],"uniqueToSecond":["python","data","science"],"analysis":"Texts have some overlap but are mostly different."}',
+          '{\n  "similarity": 33,\n  "commonWords": [\n    "popular",\n    "programming",\n    "language"\n  ],\n  "uniqueToFirst": [\n    "javascript",\n    "web",\n    "development"\n  ],\n  "uniqueToSecond": [\n    "python",\n    "data",\n    "science"\n  ],\n  "analysis": "Texts have some overlap but are mostly different."\n}',
       },
     ],
   },

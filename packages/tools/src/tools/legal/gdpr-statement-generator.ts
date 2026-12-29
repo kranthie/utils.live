@@ -111,6 +111,7 @@ export const gdprStatementGenerator = defineTool({
           country: "Germany",
           dataTypes: "name, email, IP address, usage data",
         },
+        outputKind: "excerpt",
         output:
           "# GDPR Compliance Statement\n\n## Data Controller\n\nAcme GmbH, located in Germany, acts as the data controller",
       },

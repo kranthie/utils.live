@@ -301,7 +301,7 @@ export const openapiValidator = defineTool({
         input:
           '{"openapi":"3.0.3","info":{"title":"Pet Store","version":"1.0.0"},"paths":{"/pets":{"get":{"summary":"List pets","responses":{"200":{"description":"OK"}}}}}}',
         output:
-          '{\n  "valid": true,\n  "version": "3.0.3",\n  "errors": [],\n  "warnings": [\n    "Missing recommended \'info.description\'",\n    "Missing recommended \'info.contact\'",\n    "Missing \'operationId\' in GET /pets",\n    "Missing \'servers\' array (recommended for OpenAPI 3.x)"\n  ],\n  "stats": {\n    "paths": 1,\n    "operations": 1,\n    "schemas": 0,\n    "parameters": 0\n  }\n}',
+          '{\n  "valid": true,\n  "version": "3.0.3",\n  "errors": [],\n  "warnings": [\n    "Missing recommended \'info.description\'",\n    "Missing recommended \'info.contact\'",\n    "Missing \'servers\' array (recommended for OpenAPI 3.x)",\n    "Missing \'operationId\' in GET /pets"\n  ],\n  "stats": {\n    "paths": 1,\n    "operations": 1,\n    "schemas": 0,\n    "parameters": 0\n  }\n}',
       },
     ],
   },

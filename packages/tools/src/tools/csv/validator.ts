@@ -147,7 +147,7 @@ export const csvValidator = defineTool({
           "Check a 3-column, 2-row CSV for structural validity and column consistency",
         input: "name,age,city\nAlice,30,Portland\nBob,25,Seattle",
         output:
-          '{"valid":true,"errors":[],"rowCount":2,"columnCount":3,"hasConsistentColumns":true}',
+          '{\n  "valid": true,\n  "errors": [],\n  "rowCount": 2,\n  "columnCount": 3,\n  "hasConsistentColumns": true\n}',
       },
     ],
   },

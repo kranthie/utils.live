@@ -215,7 +215,7 @@ export const subnetCalculator = defineTool({
           "Get network, broadcast, host range, mask, class, and binary for a /24 subnet",
         input: "192.168.1.0/24",
         output:
-          '{"networkAddress":"192.168.1.0","broadcastAddress":"192.168.1.255","subnetMask":"255.255.255.0","wildcardMask":"0.0.0.255","cidr":24,"firstHost":"192.168.1.1","lastHost":"192.168.1.254","totalHosts":256,"usableHosts":254,"ipClass":"C","isPrivate":true,"binaryMask":"11111111.11111111.11111111.00000000","ipBinary":"11000000.10101000.00000001.00000000"}',
+          '{\n  "networkAddress": "192.168.1.0",\n  "broadcastAddress": "192.168.1.255",\n  "subnetMask": "255.255.255.0",\n  "wildcardMask": "0.0.0.255",\n  "cidr": 24,\n  "firstHost": "192.168.1.1",\n  "lastHost": "192.168.1.254",\n  "totalHosts": 256,\n  "usableHosts": 254,\n  "ipClass": "C",\n  "isPrivate": true,\n  "binaryMask": "11111111.11111111.11111111.00000000",\n  "ipBinary": "11000000.10101000.00000001.00000000"\n}',
       },
     ],
   },

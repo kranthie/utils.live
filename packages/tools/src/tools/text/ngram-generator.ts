@@ -105,7 +105,7 @@ export const ngramGenerator = defineTool({
         description: "Create word-level bigrams from a sentence",
         input: "the cat sat on the mat",
         output:
-          '{"ngrams":[{"ngram":"the cat","count":1,"percentage":20},{"ngram":"cat sat","count":1,"percentage":20},{"ngram":"sat on","count":1,"percentage":20},{"ngram":"on the","count":1,"percentage":20},{"ngram":"the mat","count":1,"percentage":20}],"totalNgrams":5,"uniqueNgrams":5}',
+          '{\n  "ngrams": [\n    {\n      "ngram": "the cat",\n      "count": 1,\n      "percentage": 20\n    },\n    {\n      "ngram": "cat sat",\n      "count": 1,\n      "percentage": 20\n    },\n    {\n      "ngram": "sat on",\n      "count": 1,\n      "percentage": 20\n    },\n    {\n      "ngram": "on the",\n      "count": 1,\n      "percentage": 20\n    },\n    {\n      "ngram": "the mat",\n      "count": 1,\n      "percentage": 20\n    }\n  ],\n  "totalNgrams": 5,\n  "uniqueNgrams": 5\n}',
       },
     ],
   },

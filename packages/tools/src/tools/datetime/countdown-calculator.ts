@@ -77,9 +77,11 @@ export const countdownCalculator = defineTool({
     examples: [
       {
         title: "New Year Countdown",
-        description: "Calculate time remaining until New Year 2026",
-        input: "2026-01-01T00:00:00Z",
-        output: "(Countdown output — varies based on current date)",
+        description: "Calculate the time until the start of 2030 in UTC.",
+        input: "2030-01-01T00:00:00Z",
+        outputKind: "variable",
+        output:
+          "1446d 12h 0m 0s remaining\n\nCounting down to: 2030-01-01T00:00:00.000Z\n\nDays: 1446\nHours: 34716\nMinutes: 2082960\nSeconds: 124977600",
       },
     ],
   },

@@ -574,7 +574,7 @@ export const httpStatusReference = defineTool({
           "Get the meaning, category, and RFC spec for status code 429",
         input: "429",
         output:
-          '{"results":[{"code":429,"phrase":"Too Many Requests","description":"The user has sent too many requests in a given amount of time (rate limiting).","category":"Client Error","spec":"RFC 6585"}],"totalKnown":62}',
+          '{\n  "results": [\n    {\n      "code": 429,\n      "phrase": "Too Many Requests",\n      "description": "The user has sent too many requests in a given amount of time (rate limiting).",\n      "category": "Client Error",\n      "spec": "RFC 6585"\n    }\n  ],\n  "totalKnown": 62\n}',
       },
     ],
   },

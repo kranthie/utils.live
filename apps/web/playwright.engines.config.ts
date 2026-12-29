@@ -27,6 +27,7 @@ export default defineConfig({
     "identifier-results",
     "picture-workspace",
     "image-examples",
+    "published-results",
     "reference-list",
     "startup-retry",
     "stylesheet-retry",

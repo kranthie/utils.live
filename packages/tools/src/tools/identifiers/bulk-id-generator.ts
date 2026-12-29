@@ -158,6 +158,7 @@ export const bulkIdGenerator = defineTool({
         title: "Batch UUID v4",
         description: "Generate 5 UUID v4 identifiers separated by newlines",
         input: { type: "uuid-v4", count: 5, length: 21, separator: "newline" },
+        outputKind: "variable",
         output:
           "550e8400-e29b-41d4-a716-446655440000\n6ba7b810-9dad-11d1-80b4-00c04fd430c8\n7c9e6679-7425-40de-944b-e07fc1f90ae7\na1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d\nf47ac10b-58cc-4372-a567-0e02b2c3d479",
       },
@@ -165,6 +166,7 @@ export const bulkIdGenerator = defineTool({
         title: "Comma-Separated Short IDs",
         description: "Generate 3 short alphanumeric IDs separated by commas",
         input: { type: "short-id", count: 3, length: 8, separator: "comma" },
+        outputKind: "variable",
         output: "a1b2c3d4, e5f6g7h8, k9m0n1p2",
       },
     ],

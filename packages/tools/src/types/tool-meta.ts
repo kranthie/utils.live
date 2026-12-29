@@ -12,8 +12,12 @@ export interface ToolExample {
   description?: string;
   /** Example input (string for standard tools, object for generator tools) */
   input: string | Record<string, unknown>;
-  /** Variable results are illustrative. Image examples carry a static caption and render the real bytes in the browser. */
-  outputKind?: "variable" | "image";
+  /**
+   * Omit for exact text. Variable examples show a representative result.
+   * Image examples render the real bytes in the browser. Descriptions and
+   * excerpts never offer Copy as if they were the complete tool result.
+   */
+  outputKind?: "variable" | "image" | "description" | "excerpt";
   /** RGB counts for a graphical example of an image analysis report. */
   rgbHistogram?: [number, number, number][];
   /** Expected output string */

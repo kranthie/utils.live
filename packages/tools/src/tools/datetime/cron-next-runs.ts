@@ -227,7 +227,9 @@ export const cronNextRuns = defineTool({
         description: "Show next 5 execution times for an hourly cron job",
         input: "0 * * * *",
         options: { count: 5 },
-        output: "(Next run times — varies based on current date and time)",
+        outputKind: "variable",
+        output:
+          "Cron: 0 * * * *\nNumeric five-field Unix cron · UTC\nStarting after 2026-01-15T12:00:00.000Z\nClock changes skip missing local times and include both occurrences of repeated times.\nNext 5 execution times:\n\n  1. 01/15/2026, 13:00 GMT+00:00 · 2026-01-15T13:00:00.000Z\n  2. 01/15/2026, 14:00 GMT+00:00 · 2026-01-15T14:00:00.000Z\n  3. 01/15/2026, 15:00 GMT+00:00 · 2026-01-15T15:00:00.000Z\n  4. 01/15/2026, 16:00 GMT+00:00 · 2026-01-15T16:00:00.000Z\n  5. 01/15/2026, 17:00 GMT+00:00 · 2026-01-15T17:00:00.000Z",
       },
       {
         title: "A repeated local time",
@@ -240,7 +242,7 @@ export const cronNextRuns = defineTool({
           startAfter: "2026-11-01T00:00:00Z",
         },
         output:
-          "Nov 1, 2026 · 01:30 (GMT-04:00) · 2026-11-01T05:30:00.000Z\nNov 1, 2026 · 01:30 (GMT-05:00) · 2026-11-01T06:30:00.000Z",
+          "Cron: 30 1 * * *\nNumeric five-field Unix cron · America/New_York\nStarting after 2026-11-01T00:00:00.000Z\nClock changes skip missing local times and include both occurrences of repeated times.\nNext 2 execution times:\n\n  1. 11/01/2026, 01:30 GMT-04:00 · 2026-11-01T05:30:00.000Z\n  2. 11/01/2026, 01:30 GMT-05:00 · 2026-11-01T06:30:00.000Z",
       },
     ],
   },

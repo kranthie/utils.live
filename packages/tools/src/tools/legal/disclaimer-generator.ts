@@ -70,6 +70,7 @@ export const disclaimerGenerator = defineTool({
           websiteUrl: "https://blog.example.com",
           type: "financial",
         },
+        outputKind: "excerpt",
         output:
           "# Disclaimer\n\n**Website:** https://blog.example.com\n**Company:** Acme Finance Blog\n\n## Financial Disclaimer",
       },
@@ -82,6 +83,7 @@ export const disclaimerGenerator = defineTool({
           websiteUrl: "https://reviews.example.com",
           type: "affiliate",
         },
+        outputKind: "excerpt",
         output:
           "# Disclaimer\n\n**Website:** https://reviews.example.com\n**Company:** Acme Reviews\n\n## Affiliate Disclaimer",
       },

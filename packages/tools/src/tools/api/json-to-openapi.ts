@@ -50,7 +50,7 @@ export const jsonToOpenapi = defineTool({
         input:
           '{"openapi":"3.0.3","info":{"title":"Users API","version":"1.0.0"},"paths":{"/users":{"get":{"summary":"List users","responses":{"200":{"description":"OK"}}}}}}',
         output:
-          'openapi: 3.0.3\ninfo:\n  title: Users API\n  version: 1.0.0\npaths:\n  /users:\n    get:\n      summary: List users\n      responses:\n        "200":\n          description: OK',
+          'openapi: 3.0.3\ninfo:\n  title: Users API\n  version: 1.0.0\npaths:\n  /users:\n    get:\n      summary: List users\n      responses:\n        "200":\n          description: OK\n',
       },
     ],
   },

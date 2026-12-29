@@ -195,7 +195,7 @@ export const similarityScore = defineTool({
         description: "Calculate similarity scores between two sentences",
         input: { input1: "The quick brown fox", input2: "The fast brown fox" },
         output:
-          '{"levenshtein":{"distance":5,"similarity":73.68},"jaccard":0.6,"cosine":0.75,"dice":0.75,"overallSimilarity":70.86}',
+          '{\n  "levenshtein": {\n    "distance": 5,\n    "similarity": 73.68\n  },\n  "jaccard": 0.6,\n  "cosine": 0.75,\n  "dice": 0.75,\n  "overallSimilarity": 70.86\n}',
       },
     ],
   },

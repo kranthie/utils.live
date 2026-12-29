@@ -78,7 +78,7 @@ export const hashtagExtractor = defineTool({
         input:
           "Just launched our new feature! #ProductUpdate #WebDev #Launch2024",
         output:
-          '{"hashtags":["#ProductUpdate","#WebDev","#Launch2024"],"tags":["ProductUpdate","WebDev","Launch2024"],"count":3,"unique":["#ProductUpdate","#WebDev","#Launch2024"]}',
+          '{\n  "hashtags": [\n    "#ProductUpdate",\n    "#WebDev",\n    "#Launch2024"\n  ],\n  "tags": [\n    "ProductUpdate",\n    "WebDev",\n    "Launch2024"\n  ],\n  "count": 3,\n  "unique": [\n    "#ProductUpdate",\n    "#WebDev",\n    "#Launch2024"\n  ]\n}',
       },
     ],
   },

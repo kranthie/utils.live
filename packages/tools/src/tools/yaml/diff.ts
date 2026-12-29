@@ -197,7 +197,7 @@ export const yamlDiff = defineTool({
             "server:\n  host: 0.0.0.0\n  port: 8080\ndatabase:\n  url: postgres://db.example.com/prod\ndebug: false",
         },
         output:
-          '{"identical":false,"differences":[{"path":"$.server.host","type":"changed","oldValue":"localhost","newValue":"0.0.0.0"},{"path":"$.server.port","type":"changed","oldValue":3000,"newValue":8080},{"path":"$.database.url","type":"changed","oldValue":"postgres://localhost/dev","newValue":"postgres://db.example.com/prod"},{"path":"$.debug","type":"changed","oldValue":true,"newValue":false}],"summary":{"added":0,"removed":0,"changed":4,"total":4}}',
+          '{\n  "identical": false,\n  "differences": [\n    {\n      "path": "$.server.host",\n      "type": "changed",\n      "oldValue": "localhost",\n      "newValue": "0.0.0.0"\n    },\n    {\n      "path": "$.server.port",\n      "type": "changed",\n      "oldValue": 3000,\n      "newValue": 8080\n    },\n    {\n      "path": "$.database.url",\n      "type": "changed",\n      "oldValue": "postgres://localhost/dev",\n      "newValue": "postgres://db.example.com/prod"\n    },\n    {\n      "path": "$.debug",\n      "type": "changed",\n      "oldValue": true,\n      "newValue": false\n    }\n  ],\n  "summary": {\n    "added": 0,\n    "removed": 0,\n    "changed": 4,\n    "total": 4\n  }\n}',
       },
     ],
   },

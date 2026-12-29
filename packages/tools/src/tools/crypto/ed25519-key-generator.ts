@@ -38,8 +38,9 @@ export const ed25519KeyGenerator = defineTool({
         title: "Generate Ed25519 Key Pair",
         description: "Generate an Ed25519 signing key pair in hex format",
         input: { format: "hex" },
+        outputKind: "description",
         output:
-          "(Ed25519 key pair in hex format — output varies due to random key generation)",
+          "Each run creates a new Ed25519 key pair in hexadecimal format.",
       },
     ],
   },

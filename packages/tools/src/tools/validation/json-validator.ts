@@ -44,8 +44,9 @@ export const jsonValidator = defineTool({
         title: "Invalid JSON",
         description: "Detect a trailing comma in JSON",
         input: '{"name": "Alice",}',
+        outputKind: "variable",
         output:
-          "Invalid JSON: Expected double-quoted property name in JSON at position 17",
+          "Invalid JSON: Expected double-quoted property name in JSON at position 17 (line 1 column 18)",
       },
     ],
   },

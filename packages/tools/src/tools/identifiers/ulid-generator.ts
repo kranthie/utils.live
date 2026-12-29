@@ -81,12 +81,14 @@ export const ulidGenerator = defineTool({
         title: "Single ULID",
         description: "Generate one lexicographically sortable ULID",
         input: { count: 1 },
+        outputKind: "variable",
         output: "01ARZ3NDEKTSV4RRFFQ69G5FAV",
       },
       {
         title: "Batch ULIDs",
         description: "Generate 3 ULIDs for time-ordered database records",
         input: { count: 3 },
+        outputKind: "variable",
         output:
           "01ARZ3NDEKTSV4RRFFQ69G5FAV\n01ARZ3NDEKTSV4RRFFQ69G5FAW\n01ARZ3NDEKTSV4RRFFQ69G5FAX",
       },

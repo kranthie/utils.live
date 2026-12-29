@@ -258,11 +258,11 @@ export const loremIpsum = defineTool({
     examples: [
       {
         title: "One Paragraph",
-        description:
-          "Generate a single paragraph of placeholder text (output varies due to randomness)",
+        description: "Generate a single paragraph of placeholder text.",
         input: { count: 1 },
+        outputKind: "variable",
         output:
-          "(Random Lorem Ipsum placeholder text — output varies each run)",
+          "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Egestas semper montes consectetur labore felis pariatur ut montes nulla ex morbi magnis deserunt laborum. Natoque semper irure dis elit ea cras quam cupidatat ad posuere. Cillum reprehenderit nostrud veniam anim pariatur nec incididunt. Semper dictum nisi mauris nascetur anim semper felis pellentesque cras magna magnis sagittis. Excepteur sagittis montes nisi consectetur dis sed elit nulla semper nec cras ipsum molestie.",
       },
     ],
   },

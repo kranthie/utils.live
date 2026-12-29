@@ -617,6 +617,8 @@
       "title": "Related Tools"
     },
     "documentation": {
+      "resultDescription": "Result description",
+      "outputExcerpt": "Output excerpt",
       "previewUnavailable": "Preview unavailable in this browser. Try the example in the workspace.",
       "title": "Documentation",
       "overview": "Overview",
