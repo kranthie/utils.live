@@ -98,3 +98,11 @@
     height: 6.25rem;
   }
 }
+
+.time-words .time-row {
+  @apply py-3;
+}
+
+.time-words .time-row:not(:first-child) dd:not(.time-copy) {
+  @apply font-sans text-[15px] leading-relaxed;
+}

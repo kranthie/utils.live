@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { enableTextClipboard } from "./clipboard";
 import { test, expect, type Page } from "./browser-test";
 import { inputEditor, selectEditorText } from "./input-editor";
@@ -160,4 +161,81 @@ test("duration inputs allow signed times beyond a day and exact fractional secon
     out.getByRole("button", { name: "Download", exact: true })
   ).toHaveCount(0);
   await expect(out).toContainText("Use HH:MM:SS");
+});
+
+test("Date to Words copies separate English forms, keeps the UTC day and clears invalid dates", async ({
+  page,
+  context,
+}) => {
+  await enableTextClipboard(context);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/en/tools/datetime/date-to-words");
+  const out = page.locator("#panel-output");
+  await typeInput(page, "2025-07-05T00:05:00+02:00");
+  const formal = "Friday, the fourth of July, two thousand twenty-five";
+  const us = "July fourth, two thousand twenty-five";
+  const uk = "the fourth of July, two thousand and twenty-five";
+  for (const [label, value] of [
+    ["UTC date", "2025-07-04"],
+    ["Formal", formal],
+    ["US · Month first", us],
+    ["UK · Day first", uk],
+  ] as const) {
+    await expect(out).toContainText(value);
+    await out
+      .getByRole("button", { name: "Copy " + label, exact: true })
+      .click();
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(value);
+  }
+  const saving = page.waitForEvent("download");
+  await out.getByRole("button", { name: "Download", exact: true }).click();
+  expect(await readFile(await (await saving).path(), "utf8")).toBe(
+    [formal, us, uk].join("\n")
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+  await typeInput(page, "2025-02-29");
+  await expect(out).toContainText("Invalid calendar date");
+  await expect(out).not.toContainText("2025-07-04");
+  await expect(out.getByRole("button", { name: "Copy Formal" })).toHaveCount(0);
+  await typeInput(page, "2024-02-29");
+  await expect(out).toContainText("Thursday, the twenty-ninth of February");
+  await typeInput(page, "02/03/2025");
+  await expect(out).toContainText("Read as month/day/year");
+  await expect(out).toContainText("2025-02-03");
+  await typeInput(page, "Feb. 29, 2025");
+  await expect(out).toContainText("Invalid calendar date");
+  await typeInput(page, "29 Feb. 2024");
+  await expect(out).toContainText("2024-02-29");
+  await expect(out).not.toContainText("month/day/year");
+});
+
+test("Date to Words makes units explicit and accepts a calendar day after a numeric timestamp", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/datetime/date-to-words");
+  const out = page.locator("#panel-output");
+  await typeInput(page, "4102444800");
+  await expect(out).toContainText("2100-01-01");
+  await expect(out).toContainText("seconds (estimated");
+  await page.getByRole("combobox", { name: "Input Unit" }).click();
+  await page.getByRole("option", { name: "milliseconds", exact: true }).click();
+  await expect(out).toContainText("1970-02-17");
+  const day = page.locator("#panel-input input[type=date]");
+  await expect(day).toHaveValue("1970-02-17");
+  await expect(out).toContainText("milliseconds (selected)");
+  await typeInput(page, "-31536000000");
+  await expect(out).toContainText("1969-01-01");
+  await expect(day).toHaveValue("1969-01-01");
+  await day.fill("2024-02-29");
+  await page.getByRole("button", { name: "Use value", exact: true }).click();
+  await expect(out).toContainText("2024-02-29");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(day).toHaveValue("1969-01-01");
+  await typeInput(page, "2025-07-04");
+  await expect(out).toContainText("2025-07-04");
+  await expect(out).toContainText("July fourth");
 });

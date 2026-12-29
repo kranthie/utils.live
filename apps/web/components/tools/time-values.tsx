@@ -203,30 +203,41 @@ export function TimeValues({
 }): React.ReactElement {
   const t = useTranslations("tools.clock");
   const instant = data.instant as Instant | undefined;
-  const rows: Row[] = instant
+  const written = id === "datetime/date-to-words";
+  const rows: Row[] = written
     ? [
-        ["ISO 8601", instant.iso],
-        ["Seconds", instant.seconds],
-        ["Milliseconds", instant.milliseconds],
-        ["Microseconds", instant.microseconds],
-        ["Nanoseconds", instant.nanoseconds],
-        ["UTC", data.utc],
-        ["Local", data.local],
-        ["Excel serial", data.excelSerial],
-        ["Julian day", data.julianDay],
+        [t("utcDate"), data.utcDate],
+        [t("formal"), data.formal],
+        [t("monthFirst"), data.monthFirst],
+        [t("dayFirst"), data.dayFirst],
       ]
-    : values(id, data, options);
-  const note =
-    instant?.interpretation ??
-    (id === "datetime/workdays-calculator"
-      ? t("weekdays")
-      : id === "datetime/date-difference"
-        ? t("elapsed") + " · UTC"
-        : id === "datetime/duration-calculator"
-          ? String(data.original) +
-            (options.operation === "subtract" ? " − " : " + ") +
-            String(data.modified)
-          : undefined);
+    : instant
+      ? [
+          ["ISO 8601", instant.iso],
+          ["Seconds", instant.seconds],
+          ["Milliseconds", instant.milliseconds],
+          ["Microseconds", instant.microseconds],
+          ["Nanoseconds", instant.nanoseconds],
+          ["UTC", data.utc],
+          ["Local", data.local],
+          ["Excel serial", data.excelSerial],
+          ["Julian day", data.julianDay],
+        ]
+      : values(id, data, options);
+  const note = written
+    ? typeof data.interpretation === "string"
+      ? data.interpretation
+      : undefined
+    : (instant?.interpretation ??
+      (id === "datetime/workdays-calculator"
+        ? t("weekdays")
+        : id === "datetime/date-difference"
+          ? t("elapsed") + " · UTC"
+          : id === "datetime/duration-calculator"
+            ? String(data.original) +
+              (options.operation === "subtract" ? " − " : " + ") +
+              String(data.modified)
+            : undefined));
   return (
     <div
       className="time-values h-full min-h-0 overflow-auto wrap-anywhere"
@@ -242,7 +253,7 @@ export function TimeValues({
       {instant && chooseZone && (
         <LocalTime instant={instant} zone={zone} chooseZone={chooseZone} />
       )}
-      <dl>
+      <dl className={written ? "time-words" : undefined}>
         {rows.map(
           ([name, value]) =>
             (typeof value === "string" || typeof value === "number") && (

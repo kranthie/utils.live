@@ -259,6 +259,10 @@
       "duplicates": "중복된 값"
     },
     "clock": {
+      "utcDate": "UTC 날짜",
+      "formal": "정식 표기",
+      "monthFirst": "미국식 · 월 먼저",
+      "dayFirst": "영국식 · 일 먼저",
       "values": "값",
       "now": "지금",
       "today": "오늘",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "날짜를 단어로",
-        "description": "무료 온라인 날짜를 단어로 변환기 — 모든 날짜를 영어 글말로 브라우저에서 즉시 표기하세요. 데이터는 저장되지 않습니다. 서수 요일 이름 및 영어로 된 연도를 생성합니다."
+        "description": "날짜 또는 Unix 타임스탬프를 영어로 풀어 씁니다. UTC 날짜를 확인하고 정식 표기, 미국식 또는 영국식 표현을 복사하세요."
       },
       "timezone-converter": {
         "name": "타임존 변환기",

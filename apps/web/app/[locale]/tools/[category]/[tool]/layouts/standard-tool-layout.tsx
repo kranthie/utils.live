@@ -782,6 +782,13 @@ export function StandardToolLayout({
                         id={tool.id}
                         options={options}
                         input={input}
+                        utcDay={
+                          tool.id === "datetime/date-to-words" &&
+                          current?.success &&
+                          typeof run?.data?.timeData?.utcDate === "string"
+                            ? run.data.timeData.utcDate
+                            : undefined
+                        }
                         onChange={replace}
                       />
                     )

@@ -259,6 +259,10 @@
       "duplicates": "Valores repetidos"
     },
     "clock": {
+      "utcDate": "Fecha UTC",
+      "formal": "Formal",
+      "monthFirst": "EE. UU. · Mes primero",
+      "dayFirst": "Reino Unido · Día primero",
       "values": "Valores",
       "now": "Ahora",
       "today": "Hoy",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "Fecha a Palabras",
-        "description": "Convertidor de fecha a palabras gratuito en línea — escribe cualquier fecha en forma de palabras en inglés al instante en tu navegador. No se almacenan datos. Produce nombres de días ordinales y años en palabras."
+        "description": "Convierte una fecha o marca de tiempo Unix a palabras en inglés. Comprueba la fecha UTC y copia la versión formal, estadounidense o británica."
       },
       "timezone-converter": {
         "name": "Convertidor de Zonas Horarias",
