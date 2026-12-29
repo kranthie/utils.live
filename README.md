@@ -15,7 +15,7 @@
 
 ---
 
-700+ developer tools across 34 categories -- JSON formatters, encoders, converters, hash generators, regex testers, and more. Every tool runs client-side with zero server round-trips. Your data never leaves your device.
+Format JSON, test regular expressions and convert files in your browser. Search by task or browse 34 categories. You can start with a published example and switch to your own input when ready.
 
 ## Features
 

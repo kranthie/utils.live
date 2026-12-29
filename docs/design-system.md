@@ -229,3 +229,11 @@ Use a numeric keyboard for the common case. Keep pasted lines separate so that t
 Explain what happens to inputs, preferences, linked drafts and usage counters within the documentation. Keep this disclosure keyboard accessible before hydration. The tool counter sends an event name, public tool ID and category. The command palette sends a match or empty outcome. Omit credentials and the referrer on both kinds of requests. This scope covers those counters. Ordinary page requests, the contact form and externally opened links have their own behavior.
 
 Use the shared Playwright fixture in `apps/web/e2e/browser-test.ts` for all browser checks. It intercepts synthetic tool usage and command palette reports in the browser. Ordinary fetches, static assets and release checks still reach the selected site. Use `observeEvents` to inspect event bodies with local route handlers. Retain separate assertions for navigation and result contents. Infrastructure requests and Cloudflare traffic counters can still include automated checks, so compare complete periods outside a release window.
+
+## Catalog recovery
+
+Validate the catalog before publishing it to search. It must have populated categories, usable IDs and complete search fields. If the request fails or stalls, including while reading the response, use the matching local catalog bundle in English. The same ranking and keyword data apply. Load it only on failure. If neither catalog is available, preserve the query and make Retry keyboard accessible. Ignore delayed responses after the request deadline.
+
+## Recovering the code editor
+
+Give the editor loader and main script one retry each on a failed request. Use a fixed URL on the same origin for each attempt. Share the result across input and output panels. Keep the plain text field focused while someone is typing, even if the syntax editor finishes loading. Replace it on blur. When recovery fails, keep the plain text editor, show the fallback notice and offer the same tool in a fresh tab. Leave the original tab and its draft intact.

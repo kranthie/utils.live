@@ -32,12 +32,17 @@ test("a cold tool opens search immediately, preserves a query through retry and 
   await expect(
     dialog.getByText("No tools found.", { exact: true })
   ).toHaveCount(0);
+  // Simulate a disconnected tab. Neither the catalog nor the secondary
+  // script can load. A retry should use the original query and regain focus.
+  const chunks = "**/_next/static/chunks/*.js*";
+  await page.route(chunks, (route) => route.abort());
   release!();
 
   const retry = dialog.getByRole("button", { name: "Retry" });
   await expect(retry).toBeVisible();
   await input.press("Tab");
   await expect(retry).toBeFocused();
+  await page.unroute(chunks);
   await retry.press("Enter");
   await expect(input).toBeFocused();
   await expect(input).toHaveValue("extract a field from JSON");

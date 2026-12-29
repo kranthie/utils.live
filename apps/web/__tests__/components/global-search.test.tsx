@@ -27,7 +27,19 @@ vi.mock("@/components/search/search-command", () => ({
     ),
 }));
 
-const index = { tools: [{ name: "JSON Formatter" }], categories: [] };
+const index: SearchIndex = {
+  tools: [
+    {
+      id: "json/formatter",
+      name: "JSON Formatter",
+      category: "json",
+      description: "Format JSON.",
+      icon: "{}",
+      keywords: ["format"],
+    },
+  ],
+  categories: [{ id: "json", name: "JSON", icon: "{}" }],
+};
 
 function Palette({ locale }: { locale: string }): React.ReactElement {
   return (
@@ -53,7 +65,13 @@ describe("GlobalSearch", () => {
     keyboard.isSearchOpen = true;
     rerender(<Palette locale="fr" />);
     await screen.findByText("JSON Formatter");
-    expect(fetchIndex).toHaveBeenCalledWith("/fr/search-index.json");
+    expect(fetchIndex).toHaveBeenCalledWith(
+      "/fr/search-index.json",
+      expect.objectContaining({
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+      })
+    );
     keyboard.isSearchOpen = false;
     rerender(<Palette locale="fr" />);
     keyboard.isSearchOpen = true;
@@ -81,12 +99,12 @@ describe("GlobalSearch", () => {
     expect(fetchIndex).toHaveBeenCalledTimes(2);
   });
 
-  it("retries after a missing or invalid index", async () => {
+  it("keeps retry available for a language without a bundled catalog", async () => {
     keyboard.isSearchOpen = true;
     fetchIndex.mockResolvedValueOnce(new Response(null, { status: 503 }));
     fetchIndex.mockResolvedValueOnce(Response.json({}));
     fetchIndex.mockResolvedValueOnce(Response.json(index));
-    render(<Palette locale="en" />);
+    render(<Palette locale="de" />);
     fireEvent.click(await screen.findByText("error"));
     await waitFor(() => expect(fetchIndex).toHaveBeenCalledTimes(2));
     fireEvent.click(await screen.findByText("error"));

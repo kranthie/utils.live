@@ -64,7 +64,7 @@ test("all parts remain readable and copyable on a phone with the editor blocked"
 }) => {
   await enableTextClipboard(context);
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.route("**/monaco/**/vs/loader.js", (route) => route.abort());
+  await page.route("**/monaco/**/vs/loader.js*", (route) => route.abort());
   await page.goto("/en/tools/json/formatter");
   const original = page.locator("#panel-input textarea:not([readonly])");
   const { input, output } = documentText();

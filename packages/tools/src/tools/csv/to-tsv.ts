@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parse } from "papaparse";
+import Papa from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -49,7 +49,7 @@ function execute(input: Input, options?: Options): Output {
   const inputDelimiter = options?.inputDelimiter ?? ",";
   const escapeMode = options?.escapeMode ?? "escape";
 
-  const result = parse<string[]>(input.input, {
+  const result = Papa.parse<string[]>(input.input, {
     delimiter: inputDelimiter,
     skipEmptyLines: true,
   });

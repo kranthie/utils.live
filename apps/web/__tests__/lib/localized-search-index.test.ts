@@ -1,3 +1,4 @@
+import { isSearchIndex } from "@/lib/search-index-response";
 import en from "@/messages/en.json";
 import { englishSearchFallback } from "@/lib/search-fallback";
 import { describe, expect, it } from "vitest";
@@ -23,4 +24,34 @@ describe("localized search index", () => {
 
 it("keeps every translation, keyword, icon and tie break in the bundled catalog", () => {
   expect(englishSearchFallback).toEqual(getLocalizedSearchIndex(en));
+});
+
+it("rejects incomplete catalogs, unusable routes and broken search fields", () => {
+  const index = getLocalizedSearchIndex(en);
+  expect(isSearchIndex(index)).toBe(true);
+  const tool = index.tools[0]!;
+  const group = index.categories.find((g) => g.id === tool.category)!;
+  const one = { tools: [tool], categories: [group] };
+  expect(isSearchIndex(one)).toBe(true);
+  for (const value of [
+    null,
+    {},
+    { tools: [], categories: [] },
+    { tools: [tool], categories: [] },
+    { tools: [null], categories: [{}] },
+    { tools: [tool, tool], categories: [group] },
+    { tools: [tool], categories: [group, group] },
+    { tools: [tool], categories: [group, { ...group, id: "empty" }] },
+    ...[
+      { id: "../about" },
+      { id: "json/../contact" },
+      { category: "missing" },
+      { name: 12 },
+      { description: null },
+      { icon: "" },
+      { keywords: "json" },
+      { keywords: [null] },
+    ].map((partial) => ({ ...one, tools: [{ ...tool, ...partial }] })),
+  ])
+    expect(isSearchIndex(value)).toBe(false);
 });

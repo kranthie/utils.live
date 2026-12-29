@@ -9,15 +9,20 @@ describe("primeChecker", () => {
   });
 
   it("shares the existing divisor only for a composite number", async () => {
-    expect((await executeTool(primeChecker, { input: "91" })).data).toEqual({
-      output: "91 is not a prime number. 91 = 7 × 13.",
-      smallestFactor: 7,
+    expect(await executeTool(primeChecker, { input: "91" })).toMatchObject({
+      success: true,
+      data: {
+        output: "91 is not a prime number. 91 = 7 × 13.",
+        smallestFactor: 7,
+      },
     });
-    for (const input of ["1", "97"])
-      expect(
-        (await executeTool(primeChecker, { input })).data
-      ).not.toHaveProperty("smallestFactor");
+    for (const input of ["1", "97"]) {
+      const result = await executeTool(primeChecker, { input });
+      expect(result.success).toBe(true);
+      expect(result).not.toHaveProperty("data.smallestFactor");
+    }
   });
+
   it.each([
     ["2", "2 is a prime number"],
     ["3", "3 is a prime number"],

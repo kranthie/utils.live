@@ -1,4 +1,4 @@
-import { parse } from "papaparse";
+import Papa from "papaparse";
 
 export interface DataGrid {
   /** Column labels are positional, not object keys. */
@@ -39,7 +39,7 @@ export function previewDelimited(
       limit
     );
   }
-  const result = parse<string[]>(source, {
+  const result = Papa.parse<string[]>(source, {
     delimiter: options.delimiter,
     dynamicTyping: false,
     header: false,
@@ -52,7 +52,7 @@ export function previewDelimited(
 export function firstRecord(source: string, delimiter: string): string[] {
   if (!source.trim()) return [];
   return (
-    parse<string[]>(source, {
+    Papa.parse<string[]>(source, {
       delimiter,
       dynamicTyping: false,
       header: false,

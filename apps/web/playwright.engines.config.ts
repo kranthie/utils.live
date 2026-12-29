@@ -12,6 +12,7 @@ export default defineConfig({
     "usage-events",
     "navigation-recent",
     "task-search",
+    "search-catalog",
     "editor-modes",
     "css-designer",
     "feed-workspace",

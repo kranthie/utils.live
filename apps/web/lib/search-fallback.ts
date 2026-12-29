@@ -9,7 +9,7 @@ const labels: Record<
 > = toolMeta;
 const groups: Record<string, { name: string }> = categoryMeta;
 
-// Fetched on a denied English catalog request only. Match registry order,
+// Fetched only if the English catalog is unavailable or invalid. Match registry order,
 // ranking keywords, icons and translations without loading the tool engines.
 export const englishSearchFallback: SearchIndex = {
   tools: metadata.tools.map(({ id, category, keywords, icon }) => {
