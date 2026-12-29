@@ -259,6 +259,10 @@
       "duplicates": "重复值"
     },
     "clock": {
+      "utcDate": "UTC 日期",
+      "formal": "正式写法",
+      "monthFirst": "美式 · 月在前",
+      "dayFirst": "英式 · 日在前",
       "values": "值",
       "now": "现在",
       "today": "今天",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "日期转文字",
-        "description": "免费在线日期转文字转换器 — 在浏览器中即时将任何日期拼写为英文单词形式。无数据存储。生成序数日期名称和年份的单词形式。"
+        "description": "将日期或 Unix 时间戳转换为英文文字。核对 UTC 日期，复制正式、美式或英式写法。"
       },
       "timezone-converter": {
         "name": "时区转换器",

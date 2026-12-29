@@ -18,12 +18,14 @@ export function TimeControls({
   options,
   id,
   input,
+  utcDay,
   onChange,
 }: {
   kind: TimeInputKind;
   options: Record<string, unknown>;
   id: string;
   input: string;
+  utcDay?: string;
   onChange: (value: string) => void;
 }): React.ReactElement {
   const ready = useHydrated();
@@ -37,9 +39,17 @@ export function TimeControls({
   const today = !picked && !clock;
   const zone = sourceZone(id, options);
   const unit = options.inputUnit;
-  const [date, setDate] = useState("");
+  // Reflect the interpreted date until a visitor starts editing the picker.
+  // A late result must never replace a pending calendar choice.
+  const [draft, setDate] = useState<string>();
+  const date =
+    draft ??
+    (utcDay && /^\d{4}-\d{2}-\d{2}$/.test(utcDay) && !utcDay.startsWith("0000")
+      ? utcDay
+      : "");
   const [time, setTime] = useState("00:00:00");
   function replace(value: string): void {
+    if (id === "datetime/date-to-words") setDate(undefined);
     if (value === input) return;
     setUndo({ before: input, after: value });
     onChange(value);
@@ -171,7 +181,14 @@ export function TimeControls({
               />
             </label>
           )}
-          <button disabled={!valid || !ready} type="submit">
+          <button
+            disabled={
+              !valid ||
+              !ready ||
+              (id === "datetime/date-to-words" && date === input)
+            }
+            type="submit"
+          >
             {t("use")}
           </button>
         </form>

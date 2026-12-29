@@ -259,6 +259,10 @@
       "duplicates": "Valeurs répétées"
     },
     "clock": {
+      "utcDate": "Date UTC",
+      "formal": "Formelle",
+      "monthFirst": "États-Unis · Mois en premier",
+      "dayFirst": "Royaume-Uni · Jour en premier",
       "values": "Valeurs",
       "now": "Maintenant",
       "today": "Aujourd’hui",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "Date en toutes lettres",
-        "description": "Convertisseur de date en toutes lettres gratuit en ligne — épellez instantanément n'importe quelle date sous forme écrite en français dans votre navigateur. Aucune donnée n'est stockée. Produit les noms ordinaux des jours et l'année en toutes lettres."
+        "description": "Écrivez une date ou un horodatage Unix en toutes lettres en anglais. Vérifiez la date UTC et copiez la version formelle, américaine ou britannique."
       },
       "timezone-converter": {
         "name": "Convertisseur de fuseau horaire",

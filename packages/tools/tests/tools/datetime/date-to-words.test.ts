@@ -128,3 +128,89 @@ describe("Date to Words", () => {
     }
   });
 });
+
+describe("Date to Words calendar and epoch inputs", () => {
+  it.each([
+    "2025-02-29",
+    "2024-02-31",
+    "2024-02-31T03:00Z",
+    "2024/02/31",
+    "2/29/2025",
+    "February 29, 2025",
+    "31 Apr 2025",
+    "Feb. 29, 2025",
+    "29 Feb. 2025",
+    "February 29 2025 10:30",
+    "Feb 29, 2025 19:30:00 GMT",
+    "2025-02",
+    "2024-10-16 13:45 PM",
+    "2024-04-01 09:00 unknown",
+  ])("rejects %s instead of rolling into the next month", async (input) => {
+    const result = await executeTool(dateToWords, { input });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error?.message).toContain("Invalid calendar date");
+  });
+  it.each([
+    ["2024-02-29", "2024-02-29"],
+    ["29 Feb 2024", "2024-02-29"],
+    ["Feb. 29, 2024", "2024-02-29"],
+    ["29 Sept 2025", "2025-09-29"],
+    ["1 Jan 2025 00:00", "2025-01-01"],
+    ["July 4, 2025 12:17 am", "2025-07-04"],
+    ["7/4/2025 11:55 PM -0200", "2025-07-05"],
+    ["Sun, 06 Nov 1994 08:49:37 GMT", "1994-11-06"],
+    ["-000001-01-01", "-000001-01-01"],
+    ["2025-07-04T00:20", "2025-07-04"],
+    ["2025-07-04T00:20:00.123456789+02:00", "2025-07-03"],
+    ["2025-07-04T23:59:59-04:00", "2025-07-05"],
+    ["4102444800", "2100-01-01"],
+    ["-31536000000", "1969-01-01"],
+    ["-0.000000001", "1969-12-31"],
+    ["0000-01-01", "0000-01-01"],
+  ] as const)("interprets %s as %s UTC", async (input, expected) => {
+    const result = await executeTool(dateToWords, { input });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      const { output, utcDate, formal, monthFirst, dayFirst } =
+        result.data as Record<string, string>;
+      expect(utcDate).toBe(expected);
+      expect(output).toBe([formal, monthFirst, dayFirst].join("\n"));
+      expect(output).not.toContain("undefined");
+      if (expected === "0000-01-01") expect(formal).toContain("one BC");
+    }
+  });
+  it.each([
+    ["seconds", "86400"],
+    ["milliseconds", "86400000"],
+    ["microseconds", "86400000000"],
+    ["nanoseconds", "86400000000000"],
+  ] as const)(
+    "uses the chosen %s unit while still accepting a picked day",
+    async (inputUnit, input) => {
+      const options = { inputUnit };
+      const numeric = await executeTool(dateToWords, { input }, options);
+      expect(numeric).toMatchObject({
+        success: true,
+        data: {
+          utcDate: "1970-01-02",
+          interpretation: expect.stringContaining("(selected)") as string,
+        },
+      });
+      const picked = await executeTool(
+        dateToWords,
+        { input: "2025-07-04" },
+        options
+      );
+      expect(picked).toMatchObject({
+        success: true,
+        data: {
+          utcDate: "2025-07-04",
+          formal: "Friday, the fourth of July, two thousand twenty-five",
+          monthFirst: "July fourth, two thousand twenty-five",
+          dayFirst: "the fourth of July, two thousand and twenty-five",
+        },
+      });
+    }
+  );
+});

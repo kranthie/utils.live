@@ -42,6 +42,7 @@ export function timeInputKind(id: string): TimeInputKind | undefined {
 
 export function timeResults(id: string): boolean {
   switch (id) {
+    case "datetime/date-to-words":
     case "datetime/unix-timestamp":
     case "datetime/epoch-converter":
     case "datetime/timezone-converter":

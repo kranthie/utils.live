@@ -259,6 +259,10 @@
       "duplicates": "Yinelenen değerler"
     },
     "clock": {
+      "utcDate": "UTC tarihi",
+      "formal": "Resmî",
+      "monthFirst": "ABD · Önce ay",
+      "dayFirst": "Birleşik Krallık · Önce gün",
       "values": "Değerler",
       "now": "Şimdi",
       "today": "Bugün",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "Tarihi Sözcüklere Dönüştür",
-        "description": "Ücretsiz çevrimiçi tarih sözcüklere dönüştürme — herhangi bir tarihi yazılı İngilizce biçimde anında yazın. Veri depolanmaz. Sıra gün adlarını ve yılı sözcüklerle üretir."
+        "description": "Bir tarihi veya Unix zaman damgasını İngilizce yazıya çevirin. UTC tarihini kontrol edip resmî, Amerikan veya İngiliz biçimini kopyalayın."
       },
       "timezone-converter": {
         "name": "Saat Dilimi Dönüştürücü",

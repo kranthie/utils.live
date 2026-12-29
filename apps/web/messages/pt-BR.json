@@ -259,6 +259,10 @@
       "duplicates": "Valores repetidos"
     },
     "clock": {
+      "utcDate": "Data UTC",
+      "formal": "Formal",
+      "monthFirst": "EUA · Mês primeiro",
+      "dayFirst": "Reino Unido · Dia primeiro",
       "values": "Valores",
       "now": "Agora",
       "today": "Hoje",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "Data em Palavras",
-        "description": "Conversor gratuito de data em palavras online — escreva qualquer data em forma de texto em inglês instantaneamente no seu navegador. Nenhum dado é armazenado. Produz nomes de dia ordinal e ano em palavras."
+        "description": "Escreva uma data ou um carimbo de tempo Unix por extenso em inglês. Confira a data UTC e copie a versão formal, americana ou britânica."
       },
       "timezone-converter": {
         "name": "Conversor de Fuso Horário",

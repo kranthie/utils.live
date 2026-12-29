@@ -259,6 +259,10 @@
       "duplicates": "Wiederholte Werte"
     },
     "clock": {
+      "utcDate": "UTC-Datum",
+      "formal": "Formell",
+      "monthFirst": "USA · Monat zuerst",
+      "dayFirst": "UK · Tag zuerst",
       "values": "Werte",
       "now": "Jetzt",
       "today": "Heute",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "Datum in Worten",
-        "description": "Kostenloser Online-Datum-zu-Worten-Konverter — schreibe beliebige Daten in ausgeschriebener Form sofort in deinem Browser auf. Keine Daten werden gespeichert. Erzeugt Ordinalzahlen für Tage und Jahr in Worten."
+        "description": "Schreibe ein Datum oder einen Unix-Zeitstempel in englischen Worten aus. Prüfe das UTC-Datum und kopiere die formelle, amerikanische oder britische Variante."
       },
       "timezone-converter": {
         "name": "Zeitzonen-Konverter",

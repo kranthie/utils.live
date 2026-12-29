@@ -259,6 +259,10 @@
       "duplicates": "Repeated values"
     },
     "clock": {
+      "utcDate": "UTC date",
+      "formal": "Formal",
+      "monthFirst": "US · Month first",
+      "dayFirst": "UK · Day first",
       "values": "Values",
       "now": "Now",
       "today": "Today",
@@ -2618,7 +2622,7 @@
       },
       "date-to-words": {
         "name": "Date to Words",
-        "description": "Free online date to words converter — spell out any date in written English form instantly in your browser. No data is stored. Produces ordinal day names and year in words."
+        "description": "Convert a date or Unix timestamp to English words. Check the UTC day and copy a formal, US or UK version."
       },
       "timezone-converter": {
         "name": "Timezone Converter",

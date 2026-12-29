@@ -215,3 +215,7 @@ Keep byte operations separate from decoded text. Inspect the signature before in
 ## Alternate input modes
 
 Keep the workspace inside the mode tabs. Examples, field documentation and related tools remain visible outside the tab panels. Following a section link leaves the current mode and its inputs untouched. Loading an example returns to the primary editor after any replacement confirmation. Cancel keeps the active panel, text draft and original file. When returning to the other mode, retain its file or suite and scope keyboard shortcuts to the visible workspace.
+
+## Calendar dates and timestamps
+
+Keep a calendar value independent of the browser time zone. In Date to Words, show which UTC day was used. Preserve the written day for an ISO date or an ISO time without an offset. Respect explicit offsets. Validate civil dates before any automatic rollover. For decimal timestamps, describe how the unit was chosen and permit an override. Reflect the interpreted day in the picker until the visitor begins an edit. Changing the date is explicit and reversible. Keep the formal, month-first and day-first forms separately copyable and include all three in the text export.
