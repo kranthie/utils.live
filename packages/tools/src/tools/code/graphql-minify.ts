@@ -7,7 +7,7 @@ const inputSchema = z.object({
   input: z.string().describe("GraphQL to minify"),
 });
 const outputSchema = z.object({
-  output: z.string(),
+  output: z.string().describe("Minified GraphQL document"),
   originalSize: z.number(),
   minifiedSize: z.number(),
   reduction: z.number(),

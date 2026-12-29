@@ -9,6 +9,7 @@ export default defineConfig({
     "compact-options",
     "css-designer",
     "feed-workspace",
+    "field-reference",
     "unit-workspace",
     "unit-search",
     "tool-theme",

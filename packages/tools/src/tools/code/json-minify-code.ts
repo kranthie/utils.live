@@ -5,7 +5,7 @@ import { minifyJson, getByteSize, calcReduction } from "./_minify-utils";
 
 const inputSchema = z.object({ input: z.string().describe("JSON to minify") });
 const outputSchema = z.object({
-  output: z.string(),
+  output: z.string().describe("Minified JSON"),
   originalSize: z.number(),
   minifiedSize: z.number(),
   reduction: z.number(),

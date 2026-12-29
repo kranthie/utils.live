@@ -190,7 +190,7 @@ function ToolPageBody({
   ui,
   inputSchema,
   optionsSchema,
-  outputSchema: _outputSchema,
+  outputSchema,
   relatedTools,
   examples,
   onRegexOptionsChange,
@@ -1040,7 +1040,9 @@ function ToolPageBody({
             : undefined
         }
         maxFileSize={ui.maxFileSize}
-        fields={optionsSchemaFormatted.properties}
+        inputSchema={inputSchema}
+        optionsSchema={optionsSchema}
+        outputSchema={outputSchema}
       />
 
       {/* Related tools */}

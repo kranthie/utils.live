@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldReference } from "./field-reference";
+import type { SchemaField } from "@/lib/tools/form-schema";
 import { ExampleGraphic } from "./example-graphic";
 import type { ToolExample } from "@utils-live/tools";
 import { memo } from "react";
@@ -35,7 +37,9 @@ interface ToolDocumentationProps {
   outputLanguage?: string;
   acceptedFileTypes?: string[];
   maxFileSize?: number;
-  fields?: Record<string, { description?: string }>;
+  inputSchema?: SchemaField;
+  optionsSchema?: SchemaField;
+  outputSchema?: SchemaField;
 }
 
 function exampleLanguage(
@@ -62,14 +66,13 @@ export const ToolDocumentation = memo(function ToolDocumentation({
   outputLanguage,
   acceptedFileTypes,
   maxFileSize,
-  fields,
+  inputSchema,
+  optionsSchema,
+  outputSchema,
 }: ToolDocumentationProps): React.ReactElement {
   const t = useTranslations("tools.documentation");
   const ref = useTranslations("tools.reference");
   const ready = useHydrated();
-  const options = Object.entries(fields ?? {}).filter(
-    ([, field]) => field.description
-  );
   return (
     <div className="mt-4 grid min-w-0 gap-8 md:mt-7 md:gap-10">
       {examples.length > 0 && (
@@ -286,26 +289,13 @@ export const ToolDocumentation = memo(function ToolDocumentation({
           <p className="text-muted-foreground mt-3 max-w-prose text-[15px] leading-7 wrap-anywhere">
             {toolIntro(description)}
           </p>
-          {options.length > 0 && (
-            <div className="mt-5">
-              <h3 className="mb-1 text-sm font-semibold">{ref("options")}</h3>
-              <dl className="divide-y">
-                {options.map(([key, field]) => (
-                  <div
-                    key={key}
-                    className="grid min-w-0 gap-1 py-3 text-sm sm:grid-cols-[minmax(8rem,25%)_1fr] sm:gap-4"
-                  >
-                    <dt className="font-mono text-[13px] wrap-anywhere">
-                      {key}
-                    </dt>
-                    <dd className="text-muted-foreground wrap-anywhere">
-                      {field.description}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
+          <FieldReference
+            id={toolId}
+            input={inputSchema}
+            options={optionsSchema}
+            output={outputSchema}
+            sample={examples[0]?.output ?? ""}
+          />
         </div>
         <div className="text-muted-foreground min-w-0 space-y-4 self-start text-sm leading-relaxed md:border-l md:pl-6">
           {acceptedFileTypes && acceptedFileTypes.length > 0 && (
