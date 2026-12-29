@@ -42,12 +42,17 @@ async function prepare(): Promise<void> {
   const main = editorPath + "/editor/editor.main";
   amd.config({
     paths: {
-      vs: editorPath,
+      // Ordinary modules can retry the same URL after a transport failure.
+      // Only the preloaded scripts need a distinct URL to avoid a failed preload.
+      vs: [editorPath, editorPath],
       "vs/editor/editor.main": [main, main + ".js?retry=1"],
     },
   });
   const monaco = await new Promise<typeof Monaco>((resolve, reject) => {
-    amd(["vs/editor/editor.main"], resolve, reject);
+    // The AMD loader does not pass plugin failures to the parent module.
+    // Also request the message loader directly so a persistent failure
+    // reaches our plain-text notice. AMD shares the request with editor.main.
+    amd(["vs/editor/editor.main", "vs/nls.messages-loader"], resolve, reject);
   });
   // Supply an initialized editor to React. Failed downloads stay on our
   // single promise instead of also rejecting inside the React adapter.

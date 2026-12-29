@@ -289,3 +289,56 @@ test("the editor bootstrap retries once for the entire workspace", async ({
   expect(retries).toEqual(["?retry=1"]);
   expect(failures).toEqual([]);
 });
+
+test("shared editor dependencies recover from one interrupted request each", async ({
+  page,
+}) => {
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  const attempts = new Map<string, string[]>();
+  for (const part of ["editor.api-*.js", "nls.messages-loader.js"]) {
+    const urls: string[] = [];
+    attempts.set(part, urls);
+    await page.route("**/monaco/**/vs/" + part + "*", (route) => {
+      urls.push(route.request().url());
+      return urls.length === 1
+        ? route.abort("connectionreset")
+        : route.continue();
+    });
+  }
+  await page.goto("/en/tools/json/formatter");
+  await inputEditor(page).locator(".view-lines").click();
+  await page.keyboard.insertText('{"reconnected":true}');
+  await expect(
+    page.locator("#panel-output .monaco-editor .view-lines")
+  ).toContainText("reconnected");
+  for (const [part, urls] of attempts) {
+    expect(urls, part).toHaveLength(2);
+    expect(urls[1]).toBe(urls[0]);
+    expect(new URL(urls[0]!).origin).toBe(new URL(page.url()).origin);
+  }
+  expect(failures).toEqual([]);
+});
+
+test("a missing language loader explains the plain text fallback and keeps live output", async ({
+  page,
+}) => {
+  const failures: string[] = [];
+  page.on("pageerror", (error) => failures.push(error.message));
+  let attempts = 0;
+  await page.route("**/monaco/**/vs/nls.messages-loader.js*", (route) => {
+    attempts++;
+    return route.abort("connectionreset");
+  });
+  await page.goto("/en/tools/json/formatter");
+  const input = page.locator("#panel-input textarea:not([readonly])");
+  await input.fill('{"kept":42}');
+  await expect(page.getByText("Using the plain text editor.")).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('{"kept":42}');
+  await expect(page.locator("#panel-output textarea[readonly]")).toHaveValue(
+    '{\n  "kept": 42\n}'
+  );
+  expect(attempts).toBe(2);
+  expect(failures).toEqual([]);
+});

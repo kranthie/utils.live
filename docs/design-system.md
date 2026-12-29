@@ -236,7 +236,7 @@ Validate the catalog before publishing it to search. It must have populated cate
 
 ## Recovering the code editor
 
-Give the editor loader and main script one retry each on a failed request. Use a fixed URL on the same origin for each attempt. Share the result across input and output panels. Keep the plain text field focused while someone is typing, even if the syntax editor finishes loading. Replace it on blur. When recovery fails, keep the plain text editor, show the fallback notice and offer the same tool in a fresh tab. Leave the original tab and its draft intact.
+Retry a failed editor script once. The two preloaded scripts use a fixed second URL on the same origin because a failed preload can be reused. Ordinary modules retry the original URL. Load Monaco’s message plugin as a direct dependency as well, so a persistent failure reaches the fallback. Check for one request per successful module and at most two when interrupted. Share the result across input and output panels. Keep the plain text field focused while someone is typing, even if the syntax editor finishes loading. Replace it on blur. When recovery fails, keep the plain text editor, show the fallback notice and offer the same tool in a fresh tab. Leave the original tab and its draft intact.
 
 ## Sharing images
 
