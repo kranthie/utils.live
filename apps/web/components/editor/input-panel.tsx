@@ -40,7 +40,9 @@ const CodeEditor = dynamic(
 interface InputPanelProps {
   label?: string;
   clearLabel?: string;
-  editorRef?: React.RefObject<editor.IStandaloneCodeEditor | null>;
+  onPairedEditorChange?: (
+    instance: editor.IStandaloneCodeEditor | null
+  ) => void;
   modeSwitch?: React.ReactNode;
   sampleRevision?: number;
   extraControls?: (replace: (value: string) => void) => React.ReactNode;
@@ -103,7 +105,7 @@ interface InputPanelProps {
 export function InputPanel({
   label,
   clearLabel,
-  editorRef,
+  onPairedEditorChange,
   modeSwitch,
   inputSize,
   value,
@@ -136,11 +138,10 @@ export function InputPanel({
   );
   const readSequence = useRef(0);
   useLayoutEffect(() => {
-    if (editorRef) editorRef.current = inputEditor;
-    return () => {
-      if (editorRef) editorRef.current = null;
-    };
-  }, [editorRef, inputEditor]);
+    if (!onPairedEditorChange) return;
+    onPairedEditorChange(inputEditor);
+    return () => onPairedEditorChange(null);
+  }, [onPairedEditorChange, inputEditor]);
   useLayoutEffect(() => {
     // Even an empty replacement or swapping two equal strings cancels
     // an outstanding file/clipboard read in this panel.
@@ -528,6 +529,7 @@ export function InputPanel({
         >
           <CodeEditor
             minHeight="0px"
+            paired={Boolean(onPairedEditorChange)}
             onMount={setInputEditor}
             fullscreen={fullscreen}
             value={value}

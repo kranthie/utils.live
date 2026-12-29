@@ -93,6 +93,7 @@ function defineThemes(monaco: MonacoInstance): void {
 }
 
 interface CodeEditorProps {
+  paired?: boolean;
   fullscreen?: boolean;
   /**
    * The current value of the editor
@@ -159,6 +160,7 @@ interface CodeEditorProps {
 }
 
 export function CodeEditor({
+  paired = false,
   value,
   onChange,
   language = "plaintext",
@@ -291,6 +293,12 @@ export function CodeEditor({
       readOnly,
       // A read-only result has no indentation operation to perform.
       tabFocusMode: readOnly,
+      // Paired editors mark explicit selections in both documents. Monaco's
+      // delayed cursor highlighter can reject on a quick history change.
+      ...(paired && {
+        occurrencesHighlight: "off" as const,
+        selectionHighlight: true,
+      }),
       ...(!readOnly && {
         ariaLabel: t("keyboard.inputLabel", { hint: tabHint }),
       }),
@@ -322,6 +330,7 @@ export function CodeEditor({
       overviewRulerBorder: false,
     }),
     [
+      paired,
       readOnly,
       lineNumbers,
       minimap,

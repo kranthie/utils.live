@@ -139,6 +139,19 @@
   @apply h-full min-h-[200px] w-full;
 }
 
+/* A thin rule distinguishes a match from the actual text selection. */
+.monaco-editor .paired-text-match {
+  background: hsl(var(--primary) / 0.1);
+  box-shadow: inset 0 -2px hsl(var(--primary));
+  border-radius: 2px;
+}
+@media (forced-colors: active) {
+  .monaco-editor .paired-text-match {
+    outline: 1px dashed Highlight;
+    outline-offset: -1px;
+  }
+}
+
 /* Editor wrapper - uses card background to match Monaco */
 .editor-wrapper {
   @apply border-border bg-canvas shadow-panel relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border;

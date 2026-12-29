@@ -834,6 +834,7 @@
       "numbers": "Números de linha",
       "focus": "Expandir área de trabalho",
       "exit": "Sair da área expandida",
+      "firstMatch": "Ir para a primeira ocorrência em {panel} ({count})",
       "find": "Buscar no editor",
       "paste": "Colar",
       "failed": "Área de transferência indisponível. Cole diretamente no editor."

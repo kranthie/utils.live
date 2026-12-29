@@ -114,6 +114,10 @@ Treat column names as positions for display. Preserve duplicate headings, empty 
 
 For comparisons, validation and merges, label the inputs by role. Use the [shared input panel](../apps/web/components/editor/input-panel.tsx) for both sides. Keep the result below them in the same reading order on mobile. Show which inputs have values and preserve each editor through rotation. Cancel stale reads after a swap, clear, sample or other edit. Let the user try a sample in one step and protect a draft in either panel.
 
+When a user selects a short piece of text in a paired editor, mark matching text in the other document. The count button jumps to the first match and reveals its tab on phones. Keep the selected text out of storage and analytics. A jump never changes either value. Refresh the count on focus as well as on selection changes. The return trip can restore an identical selection.
+
+Use literal, case-sensitive matching, independent of the comparison options. Limit this aid to one nonblank single-line selection of up to 128 UTF-16 code units and a target of at most 1,048,576 units. Mark the first 100 occurrences and display 100+ if there are more. Leave regular editor search available. Use selection highlighting in paired editors because the delayed cursor highlighter in Monaco 0.55.1 can reject during rapid Back navigation. Single editors keep their usual cursor highlighting.
+
 Show separate, copyable examples for both inputs in their native syntax. When the tool produces a usable file, make that the primary download. Give a summary or alternate format its own name, syntax and extension.
 
 ## Comparing versions

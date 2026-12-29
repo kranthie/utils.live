@@ -120,6 +120,8 @@ test("a multi-step return brings back CSV column choices and the original rows o
 test("the schema workflow restores both documents on Forward", async ({
   page,
 }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/en/tools/json/json-schema-generator");
   const editor = inputEditor(page).locator(".view-lines");
   await editor.click();
@@ -141,4 +143,5 @@ test("the schema workflow restores both documents on Forward", async ({
   await expect(data).toContainText("revised");
   await expect(schema).toContainText("properties");
   await checkLocal(page, "824206");
+  expect(errors).toEqual([]);
 });

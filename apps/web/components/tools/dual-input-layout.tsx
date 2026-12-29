@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  useState,
-  useCallback,
-  useRef,
-  useImperativeHandle,
-  type Ref,
-} from "react";
+import { useState, useCallback, useImperativeHandle, type Ref } from "react";
+import { flushSync } from "react-dom";
 import type { editor } from "monaco-editor";
 import { useTranslations } from "next-intl";
-import { ArrowLeftRight } from "lucide-react";
+import { usePairedMatches } from "./use-paired-matches";
+import { ArrowLeftRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InputPanel } from "@/components/editor/input-panel";
 import { useIsMobile } from "@/hooks/use-media-query";
@@ -99,8 +95,10 @@ export function DualInputLayout({
 
   const [swaps, setSwaps] = useState(0);
   const actions = useTranslations("common.actions");
-  const left = useRef<editor.IStandaloneCodeEditor | null>(null);
-  const right = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const [left, setLeft] = useState<editor.IStandaloneCodeEditor | null>(null);
+  const [right, setRight] = useState<editor.IStandaloneCodeEditor | null>(null);
+  const match = usePairedMatches(left, right, revision + swaps);
+  const view = useTranslations("editor.view");
   useImperativeHandle(
     navigationRef,
     () =>
@@ -108,7 +106,7 @@ export function DualInputLayout({
         setMobileActiveTab(side);
         // A phone may need to reveal the other panel before Monaco can focus it.
         requestAnimationFrame(() => {
-          const instance = (side === "original" ? left : right).current;
+          const instance = side === "original" ? left : right;
           if (!instance?.getModel()) return;
           const position = { lineNumber: line, column };
           instance.setPosition(position);
@@ -117,9 +115,50 @@ export function DualInputLayout({
           instance.getDomNode()?.scrollIntoView({ block: "nearest" });
         });
       },
-    []
+    [left, right]
   );
 
+  const matchLabel = match
+    ? view("firstMatch", {
+        panel:
+          match.side === "original"
+            ? (originalLabel ?? "Original")
+            : (modifiedLabel ?? "Modified"),
+        count: match.count,
+      })
+    : "";
+
+  function showMatch(): void {
+    if (!match) return;
+    const instance = match.side === "original" ? left : right;
+    if (!instance?.getModel()) return;
+    // Reveal the selected phone tab before focusing. Keep focus within this
+    // user gesture and let rapid follow-up typing reach the intended input.
+    if (isMobile) flushSync(() => setMobileActiveTab(match.side));
+    else setMobileActiveTab(match.side);
+    instance.setSelection(match.first);
+    instance.revealRangeInCenterIfOutsideViewport(match.first);
+    instance.focus();
+    instance.getDomNode()?.scrollIntoView({ block: "nearest" });
+  }
+
+  const findMatch = match && (
+    <Button
+      type="button"
+      variant="ghost"
+      className="text-primary bg-primary/10 hover:bg-primary/15 hover:text-primary flex size-11 shrink-0 flex-col gap-0.5 rounded-lg p-0 text-xs leading-none tabular-nums md:absolute md:top-[calc(50%+1.5rem)] md:h-10 md:w-9"
+      onClick={showMatch}
+      aria-label={matchLabel}
+      title={matchLabel}
+    >
+      <Search className="size-4" aria-hidden />
+      {match.count}
+    </Button>
+  );
+
+  // Each tab gives up 22 pixels to the 44-pixel match button. Keep its
+  // available text width stable so long labels do not add an extra line.
+  const tabPadding = match ? "px-1" : "px-[15px]";
   const swapLabel = `Swap ${originalLabel ?? "original"} and ${modifiedLabel ?? "modified"}`;
   const handleSwap = useCallback(() => {
     setSwaps((n) => n + 1);
@@ -161,7 +200,7 @@ export function DualInputLayout({
         )}
       >
         <InputPanel
-          editorRef={original ? left : right}
+          onPairedEditorChange={original ? setLeft : setRight}
           sampleRevision={revision + swaps}
           label={label ?? (original ? "Original" : "Modified")}
           clearLabel={actions("clear") + " " + (label ?? side)}
@@ -183,6 +222,9 @@ export function DualInputLayout({
     <div
       className={cn("flex h-full min-h-0 min-w-0 max-md:flex-col", className)}
     >
+      <span className="sr-only" aria-live="polite">
+        {matchLabel}
+      </span>
       {/* Keep the controls mounted too, so they stay inert behind the expanded editor. */}
       <div className="bg-muted/30 flex shrink-0 items-center border-b md:hidden">
         <div
@@ -199,10 +241,11 @@ export function DualInputLayout({
             onKeyDown={switchInput}
             aria-controls="dual-panel-original"
             className={cn(
-              "min-w-0 flex-1 touch-manipulation px-2 py-3 text-sm font-medium wrap-anywhere transition-colors",
+              "relative min-h-11 min-w-0 flex-1 touch-manipulation border-b-2 py-3 text-[13px] leading-[18px] font-medium wrap-anywhere transition-colors sm:text-sm",
+              tabPadding,
               mobileActiveTab === "original"
-                ? "bg-background border-primary text-primary border-b-2"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-background border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground border-transparent"
             )}
             onClick={() => setMobileActiveTab("original")}
           >
@@ -210,7 +253,7 @@ export function DualInputLayout({
             {originalValue && (
               <span
                 aria-hidden="true"
-                className="bg-primary ml-1.5 inline-block size-1.5 rounded-full align-middle"
+                className="bg-primary absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full"
               />
             )}
           </button>
@@ -223,10 +266,11 @@ export function DualInputLayout({
             onKeyDown={switchInput}
             aria-controls="dual-panel-modified"
             className={cn(
-              "min-w-0 flex-1 touch-manipulation px-2 py-3 text-sm font-medium wrap-anywhere transition-colors",
+              "relative min-h-11 min-w-0 flex-1 touch-manipulation border-b-2 py-3 text-[13px] leading-[18px] font-medium wrap-anywhere transition-colors sm:text-sm",
+              tabPadding,
               mobileActiveTab === "modified"
-                ? "bg-background border-primary text-primary border-b-2"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-background border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground border-transparent"
             )}
             onClick={() => setMobileActiveTab("modified")}
           >
@@ -234,11 +278,12 @@ export function DualInputLayout({
             {modifiedValue && (
               <span
                 aria-hidden="true"
-                className="bg-primary ml-1.5 inline-block size-1.5 rounded-full align-middle"
+                className="bg-primary absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full"
               />
             )}
           </button>
         </div>
+        {findMatch}
         <Button
           variant="ghost"
           size="icon"
@@ -252,7 +297,7 @@ export function DualInputLayout({
         </Button>
       </div>
       {renderPanel("original")}
-      <div className="hidden shrink-0 items-center justify-center px-1 md:flex">
+      <div className="relative hidden shrink-0 items-center justify-center px-1 md:flex">
         <Button
           variant="outline"
           size="icon"
@@ -264,6 +309,7 @@ export function DualInputLayout({
         >
           <ArrowLeftRight className="h-4 w-4" />
         </Button>
+        {findMatch}
       </div>
       {renderPanel("modified")}
     </div>

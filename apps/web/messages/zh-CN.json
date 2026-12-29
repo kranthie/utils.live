@@ -834,6 +834,7 @@
       "numbers": "行号",
       "focus": "展开工作区",
       "exit": "退出展开视图",
+      "firstMatch": "跳转至{panel}中的第一个匹配项（{count} 个）",
       "find": "在编辑器中查找",
       "paste": "粘贴",
       "failed": "无法访问剪贴板。请直接粘贴到编辑器中。"
