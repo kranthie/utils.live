@@ -1,6 +1,5 @@
 import { inputEditor } from "./input-editor";
-import type { Page } from "@playwright/test";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "./browser-test";
 
 import { readFile } from "node:fs/promises";
 
@@ -149,7 +148,8 @@ test("prime number checker explains a composite and links to factorization", asy
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Prime Number Checker"
   );
-  await typeInputAndWaitForOutput(page, "91");
+  await page.getByRole("textbox", { name: "Number", exact: true }).fill("91");
+  await expect(page.locator(".output-status-success")).toBeVisible();
   expect(await getOutputText(page)).toBe(
     "91 is not a prime number. 91 = 7 × 13."
   );
@@ -189,7 +189,8 @@ test("prime checker carries the original integer to factorization", async ({
   page,
 }) => {
   await page.goto("/en/tools/math/prime-checker");
-  await typeInputAndWaitForOutput(page, "221");
+  await page.getByRole("textbox", { name: "Number", exact: true }).fill("221");
+  await expect(page.locator(".output-status-success")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Factor this number" }).click();
   await expect(page).toHaveURL(/\/tools\/math\/prime-factorization\/?$/);

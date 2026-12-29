@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "./browser-test";
 
 test("prime factorization explores branches and highlights repeated primes by keyboard", async ({
@@ -110,5 +111,100 @@ test("prime factorization bounds a deep tree on a phone and discards stale runs"
     page
       .getByRole("region", { name: "Prime factors", exact: true })
       .getByRole("button", { name: "Copy to clipboard", exact: true })
+  ).toHaveCount(0);
+});
+
+test("the prime checker explains the same answer it exports", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/math/prime-checker");
+  const field = page.getByRole("textbox", { name: "Number", exact: true });
+  await expect(field).toHaveAttribute("inputmode", "numeric");
+  await field.fill("91");
+  const output = page.locator("#panel-output");
+  await expect(
+    output.getByRole("heading", { name: "91 is composite." })
+  ).toBeVisible();
+  await expect(output.getByText("91 = 7 × 13")).toBeVisible();
+  await expect(output.getByText("13 groups of 7 · 0 left over")).toBeVisible();
+  await output
+    .getByRole("button", { name: "Increase group size" })
+    .press("Enter");
+  await expect(output.getByText("11 groups of 8 · 3 left over")).toBeVisible();
+  const saving = page.waitForEvent("download");
+  await output.getByRole("button", { name: "Download", exact: true }).click();
+  const path = await (await saving).path();
+  if (!path) throw new Error("Missing answer");
+  expect(await readFile(path, "utf8")).toBe(
+    "91 is not a prime number. 91 = 7 × 13."
+  );
+  await output.getByRole("button", { name: "Text", exact: true }).click();
+  await expect(output.locator(".view-lines")).toContainText("91 = 7 × 13.");
+  await output
+    .getByRole("button", { name: "Explanation", exact: true })
+    .click();
+  await page.getByRole("button", { name: "97", exact: true }).click();
+  await expect(
+    output.getByRole("heading", { name: "97 is prime." })
+  ).toBeVisible();
+  await expect(output.getByText("10 groups of 9 · 7 left over")).toBeVisible();
+  await page.getByRole("button", { name: "Next integer" }).click();
+  await expect(field).toHaveValue("98");
+  await expect(output.getByText("98 = 2 × 49")).toBeVisible();
+  await page.getByRole("button", { name: "Previous integer" }).click();
+  await expect(field).toHaveValue("97");
+  await expect(
+    output.getByRole("heading", { name: "97 is prime." })
+  ).toBeVisible();
+});
+
+test("the prime checker keeps signed and multiline input intact, including on a phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 746 });
+  await page.goto("/en/tools/math/prime-checker");
+  const field = page.getByRole("textbox", { name: "Number", exact: true });
+  const output = page.locator("#panel-output");
+  await field.fill("1");
+  await expect(
+    output.getByRole("heading", { name: "1 is neither prime nor composite." })
+  ).toBeVisible();
+  await field.fill(" +00121 ");
+  await expect(output.getByText("121 = 11 × 11")).toBeVisible();
+  await output.getByRole("button", { name: "Increase group size" }).click();
+  await expect(output.getByText("10 groups of 12 · 1 left over")).toBeVisible();
+  const input = page.locator("#panel-input");
+  await input.getByRole("button", { name: "Text", exact: true }).click();
+  await expect(input.locator(".view-lines")).toContainText("+00121");
+  await input.getByRole("button", { name: "Number", exact: true }).click();
+  await expect(field).toHaveValue(" +00121 ");
+  await field.fill("9\n1");
+  await expect(field).toHaveAccessibleDescription(/whole number/);
+  await expect(field).toHaveValue("9\n1");
+  await expect(output.getByRole("heading")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Factor this number" })
+  ).toHaveCount(0);
+  await field.fill("9007199254740991");
+  await expect(
+    output.getByRole("heading", { name: "9007199254740991 is composite." })
+  ).toBeVisible();
+  await expect(output.getByText("Group size")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Next integer" })
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Factor this number" })
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+  await field.fill("9007199254740992");
+  await expect(field).toHaveAccessibleDescription(/between/);
+  await expect(
+    output.getByRole("button", { name: "Download", exact: true })
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Factor this number" })
   ).toHaveCount(0);
 });

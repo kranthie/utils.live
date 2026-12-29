@@ -58,6 +58,12 @@ const CalendarList = dynamic(() =>
 const TimeControls = dynamic(() =>
   import("@/components/tools/time-controls").then((m) => m.TimeControls)
 );
+const PrimeNumberField = dynamic(() =>
+  import("@/components/tools/prime-check").then((m) => m.PrimeNumberField)
+);
+const PrimeCheck = dynamic(() =>
+  import("@/components/tools/prime-check").then((m) => m.PrimeCheck)
+);
 const TimeValues = dynamic(() =>
   import("@/components/tools/time-values").then((m) => m.TimeValues)
 );
@@ -165,8 +171,9 @@ export function StandardToolLayout({
   const pictures = useTranslations("tools.picture");
   const [fileRevision, setFileRevision] = useState(0);
   const palette = useTranslations("tools.palette");
+  const primeCheck = tool.id === "math/prime-checker";
   const form =
-    (picture || color || structuredInput) &&
+    (primeCheck || picture || color || structuredInput) &&
     !sourceMode &&
     (!structuredInput || values !== null);
   const missing =
@@ -189,7 +196,7 @@ export function StandardToolLayout({
             )))
       );
     });
-  const modeSwitch = (picture || color || structuredInput) && (
+  const modeSwitch = (primeCheck || picture || color || structuredInput) && (
     <div className="form-toggle" role="group" aria-label={inputLabel}>
       <button
         type="button"
@@ -203,11 +210,13 @@ export function StandardToolLayout({
           setSourceMode(false);
         }}
       >
-        {picture
-          ? pictures("image")
-          : color
-            ? palette("color")
-            : fields("fields")}
+        {primeCheck
+          ? toolsText("primeWorkspace.number")
+          : picture
+            ? pictures("image")
+            : color
+              ? palette("color")
+              : fields("fields")}
       </button>
       <button
         type="button"
@@ -225,10 +234,10 @@ export function StandardToolLayout({
   const [single, setSingle] = useState(false);
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
-  const hasViews =
-    clockOutput || regex || viewer || tool.id === "json/formatter";
+  const liveFirst = clockOutput || regex || viewer || primeCheck;
+  const hasViews = liveFirst || tool.id === "json/formatter";
   const [interactive, setInteractive] = useState(
-    step?.interactive ?? (clockOutput || regex || viewer)
+    step?.interactive ?? liveFirst
   );
   const hasInput = !missing && (regex ? input.length > 0 : input.trim() !== "");
 
@@ -328,6 +337,16 @@ export function StandardToolLayout({
           tool.id === "network/curl-builder" &&
           typeof data.commandOneLine === "string"
             ? data.commandOneLine
+            : undefined,
+        primeCheck:
+          tool.id === "math/prime-checker"
+            ? {
+                value: Number(inputText),
+                factor:
+                  typeof data.smallestFactor === "number"
+                    ? data.smallestFactor
+                    : undefined,
+              }
             : undefined,
         timeData: clockOutput ? data : undefined,
         unitData: unitSchema ? data : undefined,
@@ -581,17 +600,18 @@ export function StandardToolLayout({
   const textView =
     regex || clockOutput
       ? t("reportView")
-      : viewer
+      : viewer || primeCheck
         ? t("textView")
         : t("formattedView");
-  const liveView = clockOutput
-    ? clock("values")
-    : regex
-      ? t("matchesView")
-      : t("treeView");
+  const liveView = primeCheck
+    ? toolsText("primeWorkspace.why")
+    : clockOutput
+      ? clock("values")
+      : regex
+        ? t("matchesView")
+        : t("treeView");
   // View state belongs to the tool, not a particular execution. Keep the
   // switch mounted while the input changes, including during validation errors.
-  const liveFirst = regex || viewer || clockOutput;
   const viewSwitcher =
     tool.id === "network/curl-builder" ? (
       <OutputView
@@ -614,7 +634,9 @@ export function StandardToolLayout({
     hasViews &&
     interactive &&
     current?.success &&
-    (dateExtraction && run?.data?.timeData ? (
+    (run?.data?.primeCheck ? (
+      <PrimeCheck {...run.data.primeCheck} />
+    ) : dateExtraction && run?.data?.timeData ? (
       <CalendarList
         items={run.data.timeData.dates as CalendarEntry[]}
         onCopy={onCopy}
@@ -669,11 +691,13 @@ export function StandardToolLayout({
       )}
       <div
         className={
-          timeKind
-            ? "workspace-panels time-panels"
-            : regex
-              ? "workspace-panels regex-panels"
-              : "workspace-panels"
+          primeCheck
+            ? "workspace-panels prime-check-panels"
+            : timeKind
+              ? "workspace-panels time-panels"
+              : regex
+                ? "workspace-panels regex-panels"
+                : "workspace-panels"
         }
       >
         <ToolLayout
@@ -689,6 +713,7 @@ export function StandardToolLayout({
           isGenerator={form}
           isImage={ui.outputRenderer === "image"}
           interactiveOutput={
+            primeCheck ||
             ui.outputRenderer === "diagram" ||
             ui.outputRenderer === "json-tree" ||
             ui.outputRenderer === "markdown" ||
@@ -702,7 +727,21 @@ export function StandardToolLayout({
             (hasViews && interactive)
           }
         >
-          {picture && form ? (
+          {primeCheck && form ? (
+            <FieldPanel
+              modeSwitch={modeSwitch}
+              onLoadSample={onLoadSample}
+              hasChanges={input.length > 0}
+              onReset={stableReset}
+            >
+              <PrimeNumberField
+                value={input}
+                disabled={!ready}
+                onChange={handleInputChange}
+                error={current?.error?.message}
+              />
+            </FieldPanel>
+          ) : picture && form ? (
             <FieldPanel
               modeSwitch={modeSwitch}
               onLoadSample={onLoadSample}

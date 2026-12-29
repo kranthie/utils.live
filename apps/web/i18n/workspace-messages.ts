@@ -30,7 +30,7 @@ const routesByGroup: Record<string, readonly string[]> = {
   base64File: base64,
   sriFile: ["web/sri-hash-generator"],
   curl: ["api/curl-converter"],
-  primeWorkspace: ["math/prime-factorization"],
+  primeWorkspace: ["math/prime-factorization", "math/prime-checker"],
 };
 
 /** Omit the tool ID in the locale layout to get shared UI strings. */

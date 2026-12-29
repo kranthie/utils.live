@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test.describe("mobile full-screen editor", () => {
@@ -179,6 +179,10 @@ test("full-screen editing keeps newly generated tool actions out of the focus or
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/en/tools/math/prime-checker");
+  await page
+    .locator("#panel-input")
+    .getByRole("button", { name: "Text", exact: true })
+    .click();
   await page.getByRole("button", { name: "Edit full screen" }).click();
   await page.keyboard.insertText("91");
   const factor = page.getByText("Factor this number", { exact: true });

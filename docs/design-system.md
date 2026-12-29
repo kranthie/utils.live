@@ -219,3 +219,7 @@ Keep the workspace inside the mode tabs. Examples, field documentation and relat
 ## Calendar dates and timestamps
 
 Keep a calendar value independent of the browser time zone. In Date to Words, show which UTC day was used. Preserve the written day for an ISO date or an ISO time without an offset. Respect explicit offsets. Validate civil dates before any automatic rollover. For decimal timestamps, describe how the unit was chosen and permit an override. Reflect the interpreted day in the picker until the visitor begins an edit. Changing the date is explicit and reversible. Keep the formal, month-first and day-first forms separately copyable and include all three in the text export.
+
+## Single numbers and explanations
+
+Use a numeric keyboard for the common case. Keep pasted lines separate so that two rows can never change into one valid integer. Offer steps between safe integers and keep text editing and file uploads one switch away. Preserve signed input when changing views. Display a written explanation of the result before an optional illustration. In Prime Checker, show the existing factor pair for a composite value and let visitors group 4 to 144 items with an exact count of leftovers. Changing the grouping does not change the result, the export or the value sent to Prime Factorization.

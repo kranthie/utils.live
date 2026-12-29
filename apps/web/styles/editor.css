@@ -9,6 +9,9 @@
 }
 
 @media (min-width: 48rem) {
+  .workspace-panels.prime-check-panels {
+    height: clamp(24rem, 47svh, 29.5rem);
+  }
   .workspace-panels.regex-panels {
     height: clamp(22rem, calc(100svh - 27rem), 48rem);
   }
