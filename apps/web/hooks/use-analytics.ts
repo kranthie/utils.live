@@ -13,24 +13,17 @@ interface AnalyticsPayload {
 const ANALYTICS_ENDPOINT = "/api/analytics";
 
 function sendEvent(payload: AnalyticsPayload): void {
-  if (typeof navigator === "undefined") return;
+  if (typeof fetch !== "function") return;
 
-  const body = JSON.stringify(payload);
-
-  // Prefer sendBeacon (fire-and-forget, survives page unloads)
-  if (navigator.sendBeacon) {
-    navigator.sendBeacon(
-      ANALYTICS_ENDPOINT,
-      new Blob([body], { type: "application/json" })
-    );
-    return;
-  }
-
-  // Fallback for environments where sendBeacon is unavailable
+  // Beacons can attach ambient cookies and the same-origin page URL.
+  // Restrict the counter to its three public fields, even on tagged links.
   void fetch(ANALYTICS_ENDPOINT, {
+    mode: "same-origin",
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body,
+    body: JSON.stringify(payload),
     keepalive: true,
   }).catch(() => {
     // Analytics failures are non-fatal
@@ -49,7 +42,7 @@ interface UseAnalyticsReturn {
  *
  * - Fires a `tool_view` event once on mount
  * - Exposes `trackExecute` and `trackCopy` callbacks
- * - All events are sent via `navigator.sendBeacon` (fire-and-forget, no PII)
+ * - Counter requests omit credentials and the referring URL.
  */
 export function useAnalytics(
   toolId: string,

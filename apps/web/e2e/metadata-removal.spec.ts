@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { sampleMetadataJpeg } from "../../../packages/tools/src/tools/image/sample-images";
 
 test("downloads a metadata-cleaned progressive JPEG with the original pixels", async ({

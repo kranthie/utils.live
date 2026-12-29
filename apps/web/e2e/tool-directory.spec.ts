@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 test("directory search keeps results in view on phones and resets filters on edit", async ({
   page,

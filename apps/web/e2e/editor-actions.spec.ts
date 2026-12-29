@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 // Playwright can scroll an overflow-hidden panel during click(). Check the

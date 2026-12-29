@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator } from "./browser-test";
 import { inputEditor } from "./input-editor";
 import { chooseTheme, minimumContrast } from "./theme-helpers";
 

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { chooseTheme } from "./theme-helpers";
 
 test("navigation theme keeps both About page headings readable when switching themes", async ({

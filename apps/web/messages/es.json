@@ -647,13 +647,16 @@
       "title": "Herramientas relacionadas"
     },
     "documentation": {
+      "preferences": "Este navegador puede recordar ajustes, favoritos y hasta 10 herramientas recientes. Borra o desactiva las recientes en la búsqueda.",
+      "workflowDraft": "Al seguir un enlace entre pasos de JSON o CSV, esta pestaña puede recuperar un borrador durante cinco minutos. Recargar la página lo borra.",
+      "counters": "Contamos visitas, ejecuciones manuales, copias de resultados y si hubo coincidencias en la búsqueda rápida. Los contadores excluyen los datos introducidos y el texto de búsqueda.",
       "resultDescription": "Descripción del resultado",
       "outputExcerpt": "Extracto de la salida",
       "previewUnavailable": "Este navegador no admite la vista previa. Prueba el ejemplo en el área de trabajo.",
       "title": "Documentación",
       "overview": "Descripción general",
       "category": "Categoría:",
-      "privacyNote": "Se ejecuta completamente en tu navegador. No se envía ningún dato a nuestros servidores.",
+      "privacyNote": "Tu entrada se procesa en este navegador.",
       "examples": "Ejemplos",
       "input": "Entrada",
       "output": "Salida",
@@ -923,7 +926,7 @@
         },
         "privacyByDesign": {
           "title": "Privacidad por Diseño",
-          "description": "Los datos que introduces se quedan en tu dispositivo. Este navegador solo guarda los identificadores de las últimas 10 herramientas que abriste. Abre el buscador para borrar o desactivar la lista de herramientas recientes."
+          "description": "Tus datos se procesan localmente. Contamos visitas, ejecuciones y copias por herramienta y si la búsqueda rápida obtiene resultados. El navegador recuerda hasta 10 herramientas recientes por ID. Puedes borrar o desactivar esta lista en la búsqueda."
         },
         "developerExperience": {
           "title": "Experiencia del Desarrollador",
@@ -1032,7 +1035,7 @@
     },
     "cta": {
       "heading": "Pruébalo en utils.live",
-      "description": "Herramientas gratuitas basadas en navegador — sin registro requerido, tus datos nunca salen de tu dispositivo."
+      "description": "Prueba estas herramientas en el navegador sin crear una cuenta."
     }
   },
   "errors": {

@@ -86,6 +86,25 @@ export default tseslint.config(
     },
   },
 
+  // Release checks exercise the same tools as real visitors.
+  {
+    files: ["apps/web/e2e/**/*.spec.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test"],
+              message: "Import test from ./browser-test to keep synthetic events out of usage counts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Disable type-checked rules for JavaScript files (they don't use the TS parser)
   {
     files: ["**/*.js", "**/*.mjs", "**/*.cjs"],

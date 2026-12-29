@@ -14,6 +14,7 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Read while working.** Reference material stays available in file modes and in Regex Test Suite. Loading a runnable example switches to the editor and leaves the file or suite intact.
 - **Read a date in words.** Date to Words shows the UTC date, lets you confirm the timestamp unit and offers three independently copyable English versions.
 - **Understand a result.** Prime Checker explains the verdict, lets you try adjacent integers, visualizes small groupings and keeps the original text answer available.
+- **Keep usage comparisons meaningful.** The shared browser test setup suppresses synthetic tool and palette events. Exclude the December 28–29 rollout period from before-and-after comparisons. Some earlier manual release checks could have contributed events to site counters.
 
 ## Next developer tasks
 

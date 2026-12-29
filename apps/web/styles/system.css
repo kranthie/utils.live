@@ -108,6 +108,13 @@
   }
 }
 @layer components {
+  /* Reuse the foundation across controls. Variants and caller utilities still
+     override component defaults. Keep text and SVG sizing on the component
+     so custom font sizes can clear the default line height. */
+  .ui-button {
+    @apply ring-offset-background focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center gap-2 rounded-md font-[550] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50;
+  }
+
   .site-width {
     width: min(var(--page-width), 100% - 2 * var(--page-gutter));
     margin-inline: auto;

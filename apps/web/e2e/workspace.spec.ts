@@ -1,11 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
-
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    navigator.sendBeacon = () => true;
-  });
-});
 
 test("a same-origin editor offers a working example and preferences across tools", async ({
   page,

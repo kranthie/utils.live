@@ -1,6 +1,6 @@
 import { inputEditor } from "./input-editor";
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./browser-test";
 import { Resvg } from "@resvg/resvg-js";
 import jsQR from "jsqr";
 import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";

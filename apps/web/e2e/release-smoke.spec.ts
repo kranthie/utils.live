@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
-import { searchShortcut } from "./browser-test";
+import { expect, test, searchShortcut, type Page } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 async function download(page: Page): Promise<string> {
@@ -29,16 +28,6 @@ if (expected) {
     });
   });
 }
-
-// This file runs against the static export, Cloudflare previews and production.
-// Use synthetic data, suppress analytics and never call an external API.
-test.beforeEach(async ({ page }) => {
-  // Keep the browser's normal HTTP cache and resource loading. Request
-  // interception disables the cache for the entire page, including search.
-  await page.addInitScript(() => {
-    navigator.sendBeacon = () => true;
-  });
-});
 
 test("the homepage hydrates and opens a tool from its search index", async ({
   page,

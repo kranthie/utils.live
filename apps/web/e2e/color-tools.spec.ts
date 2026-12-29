@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { inputEditor } from "./input-editor";
 
 test("color channels, CSS input, text view and per-format copy stay synchronized", async ({

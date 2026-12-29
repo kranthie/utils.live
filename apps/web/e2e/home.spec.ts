@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./browser-test";
 
 test.describe("Home Page", () => {
   test("should display the landing page", async ({ page }) => {

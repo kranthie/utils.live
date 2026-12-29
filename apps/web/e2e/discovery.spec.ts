@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 import { minimumContrast } from "./theme-helpers";
 
 test("a directory pin appears once in the palette and still works after clearing recent visits", async ({

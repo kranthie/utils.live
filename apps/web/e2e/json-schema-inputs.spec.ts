@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 for (const width of [375, 1280]) {
   test(`JSON Schema validation labels the data and schema inputs at ${width}px`, async ({
