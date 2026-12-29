@@ -38,6 +38,7 @@ export function CompactOption({
 }): React.ReactElement {
   const id = useId();
   const t = useTranslations("tools.shell");
+  const toolLabels = useTranslations("tools");
   const [key, field] = option;
   const label = fieldName(key, field);
   const selected = values[key] ?? field.default;
@@ -45,6 +46,15 @@ export function CompactOption({
     onChange({ ...values, [key]: value });
   const choices = field.enum ?? [];
   const hint = field.description;
+  function choiceName(item: unknown, i: number): string {
+    if (key === "inputUnit" && item === "auto") return t("detectUnit");
+    if (key === "dateOrder") {
+      if (item === "month-first") return toolLabels("calendar.monthFirst");
+      if (item === "day-first") return toolLabels("calendar.dayFirst");
+      if (item === "flag") return toolLabels("calendar.flag");
+    }
+    return field.enumNames?.[i] ?? String(item);
+  }
   return (
     <div className="compact-option" title={hint}>
       {field.type === "boolean" ? (
@@ -75,10 +85,7 @@ export function CompactOption({
           description={hint}
           options={choices.map((item, i) => ({
             value: item,
-            label:
-              key === "inputUnit" && item === "auto"
-                ? t("detectUnit")
-                : (field.enumNames?.[i] ?? String(item)),
+            label: choiceName(item, i),
           }))}
           searchable={choices.length > 5}
           value={selected}

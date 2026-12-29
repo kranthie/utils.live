@@ -214,6 +214,7 @@ function ToolPageBody({
     lookup ||
     isCssDesigner(tool.id) ||
     isFeedGenerator(tool.id) ||
+    tool.id === "datetime/holiday-lookup" ||
     liveArtwork(tool.id);
   const docs = useTranslations("tools.documentation");
   const confirmReplace = useRef<HTMLDialogElement>(null);

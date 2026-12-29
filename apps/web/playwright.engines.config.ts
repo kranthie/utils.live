@@ -23,6 +23,7 @@ export default defineConfig({
     "editor-theme",
     "comparison",
     "date-time",
+    "calendar-list",
     "identifier-results",
     "picture-workspace",
     "reference-list",

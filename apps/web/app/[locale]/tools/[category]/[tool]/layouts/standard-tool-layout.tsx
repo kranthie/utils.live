@@ -1,5 +1,7 @@
 "use client";
 
+import type { CalendarEntry } from "@/components/tools/calendar-list";
+
 import { artworkTools } from "@/lib/tools/artwork";
 
 import { hasFeedPreview } from "@/lib/tools/feed";
@@ -43,6 +45,9 @@ import { getToolDownload, getSampleData } from "./utils";
 
 const UnitWorkspace = dynamic(() =>
   import("@/components/tools/unit-workspace").then((m) => m.UnitWorkspace)
+);
+const CalendarList = dynamic(() =>
+  import("@/components/tools/calendar-list").then((m) => m.CalendarList)
 );
 const TimeControls = dynamic(() =>
   import("@/components/tools/time-controls").then((m) => m.TimeControls)
@@ -143,7 +148,8 @@ export function StandardToolLayout({
   const clock = useTranslations("tools.clock");
   const [zone, setZone] = useState("");
   const timeKind = timeInputKind(tool.id);
-  const clockOutput = timeResults(tool.id);
+  const dateExtraction = tool.id === "text/date-extractor";
+  const clockOutput = dateExtraction || timeResults(tool.id);
   const color = tool.category === "color";
   const picture =
     tool.category === "image" && tool.id !== "image/base64-to-image";
@@ -565,7 +571,12 @@ export function StandardToolLayout({
     hasViews &&
     interactive &&
     current?.success &&
-    (clockOutput && run?.data?.timeData ? (
+    (dateExtraction && run?.data?.timeData ? (
+      <CalendarList
+        items={run.data.timeData.dates as CalendarEntry[]}
+        onCopy={onCopy}
+      />
+    ) : clockOutput && run?.data?.timeData ? (
       <TimeValues
         id={tool.id}
         data={run.data.timeData}

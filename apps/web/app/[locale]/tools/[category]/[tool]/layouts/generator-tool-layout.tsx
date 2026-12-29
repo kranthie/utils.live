@@ -1,5 +1,8 @@
 "use client";
 
+import { useHydrated } from "@/hooks/use-hydrated";
+import type { Holiday } from "@/components/tools/calendar-list";
+
 import { artworkTools, liveArtwork } from "@/lib/tools/artwork";
 
 import { isFeedGenerator } from "@/lib/tools/feed";
@@ -76,10 +79,17 @@ interface GeneratorToolLayoutProps {
   }) => void;
 }
 
+const HolidayFields = dynamic(() =>
+  import("@/components/tools/holiday-fields").then((m) => m.HolidayFields)
+);
+const CalendarList = dynamic(() =>
+  import("@/components/tools/calendar-list").then((m) => m.CalendarList)
+);
 interface GeneratedArtifact {
   output: string;
   values?: string[];
   reference?: ReferenceListData;
+  holidays?: Holiday[];
   design?: CssExample;
   barcode?: { upce: string; upca: string; checkDigit: number };
 }
@@ -110,10 +120,22 @@ export function GeneratorToolLayout({
   const lookup = hasReferenceList(tool.id);
   const designId = isCssDesigner(tool.id) ? tool.id : undefined;
   const feed = isFeedGenerator(tool.id);
+  const calendar = tool.id === "datetime/holiday-lookup";
+  const hydrated = useHydrated();
+  const [clientYear] = useState(() => new Date().getFullYear());
+  // The exported schema may predate a New Year in the user's time zone.
+  const nowYear =
+    calendar && !hydrated
+      ? Number(
+          (inputSchema.properties as Record<string, { default?: number }>).year
+            ?.default ?? clientYear
+        )
+      : clientYear;
+  const [choice, setChoice] = useState<{ items: Holiday[]; month: string }>();
   const art = liveArtwork(tool.id);
   const needsText =
     tool.id === "diagram/qr-code-generator" && !generatorInputValues.text;
-  const live = lookup || !!designId || feed || art;
+  const live = lookup || !!designId || feed || art || calendar;
   const [canvas, setCanvas] = useState<CanvasSettings>({});
   const identifiers = tool.category === "identifiers";
 
@@ -150,6 +172,8 @@ export function GeneratorToolLayout({
         return { output: design.css, design };
       }
       const { output } = presentStandardResult(data, tool.id);
+      if (tool.id === "datetime/holiday-lookup")
+        return { output, holidays: data.holidays as Holiday[] };
       if (hasReferenceList(tool.id))
         return { output, reference: referenceList(data) };
       if (
@@ -192,12 +216,14 @@ export function GeneratorToolLayout({
     for (const [key, prop] of Object.entries(inputSchemaProps)) {
       if (generatorInputValues[key] !== undefined) {
         structuredInput[key] = generatorInputValues[key];
+      } else if (calendar && key === "year") {
+        structuredInput[key] = nowYear;
       } else if (prop.default !== undefined) {
         structuredInput[key] = prop.default;
       }
     }
     return structuredInput;
-  }, [inputSchema, generatorInputValues]);
+  }, [inputSchema, generatorInputValues, calendar, nowYear]);
 
   // Build and execute with structured input
   const handleFormBasedExecute = useCallback(() => {
@@ -210,9 +236,12 @@ export function GeneratorToolLayout({
   // Keep explicit execution for generators with random or expensive results.
   useEffect(() => {
     if (!live || needsText) return;
-    const timer = setTimeout(handleFormBasedExecute, feed || art ? 130 : 0);
+    const timer = setTimeout(
+      handleFormBasedExecute,
+      feed || art || calendar ? 130 : 0
+    );
     return () => clearTimeout(timer);
-  }, [live, needsText, feed, art, handleFormBasedExecute]);
+  }, [live, needsText, feed, art, calendar, handleFormBasedExecute]);
 
   // Store latest values in refs to avoid re-render loop
   const handleFormBasedExecuteRef = useRef(handleFormBasedExecute);
@@ -271,7 +300,16 @@ export function GeneratorToolLayout({
   const barcode = currentResult?.data?.barcode;
   const ids = currentResult?.data?.values;
   const report = currentResult?.data?.reference;
-  const rows = report?.entries ?? ids;
+  const holidays = currentResult?.data?.holidays;
+  const month =
+    choice && choice.items === holidays && view === 0
+      ? choice.month
+      : undefined;
+  const chooseMonth = (next?: string): void => {
+    setView(0);
+    setChoice(next && holidays ? { items: holidays, month: next } : undefined);
+  };
+  const rows = report?.entries ?? holidays ?? ids;
   const json = rows && view === 2;
   // Changing views reformats the same run. Never regenerate random values
   // or parse a numeric identifier as a JavaScript number.
@@ -346,7 +384,10 @@ export function GeneratorToolLayout({
                 : [batch("list"), t("textView"), batch("json")]
             }
             active={view}
-            onSelect={setView}
+            onSelect={(next) => {
+              setChoice(undefined);
+              setView(next);
+            }}
           />
         )
       }
@@ -358,6 +399,17 @@ export function GeneratorToolLayout({
             settings={canvas}
             onChange={setCanvas}
             onCopy={onCopy}
+          />
+        ) : holidays ? (
+          <CalendarList
+            key={month}
+            items={
+              month
+                ? holidays.filter((item) => item.date.slice(5, 7) === month)
+                : holidays
+            }
+            onCopy={onCopy}
+            onShowAll={month ? () => chooseMonth() : undefined}
           />
         ) : report ? (
           <ReferenceList
@@ -431,6 +483,7 @@ export function GeneratorToolLayout({
           interactiveOutput={
             !!designId ||
             feed ||
+            calendar ||
             artworkTools.includes(tool.id) ||
             tool.category === "color" ||
             ui.outputRenderer === "markdown" ||
@@ -439,7 +492,27 @@ export function GeneratorToolLayout({
           }
           isImage={ui.outputRenderer === "image"}
         >
-          {designId ? (
+          {calendar ? (
+            <FieldPanel
+              onReset={() => {
+                chooseMonth();
+                onReset();
+              }}
+              onLoadSample={onLoadSample}
+              hasChanges={
+                !!month || Object.keys(generatorInputValues).length > 0
+              }
+            >
+              <HolidayFields
+                values={generatorInputValues}
+                onChange={onGeneratorInputChange}
+                holidays={holidays}
+                month={month}
+                choose={chooseMonth}
+                now={nowYear}
+              />
+            </FieldPanel>
+          ) : designId ? (
             <FieldPanel
               onReset={onReset}
               onLoadSample={onLoadSample}

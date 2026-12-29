@@ -14,6 +14,7 @@ const base64 = [
 ];
 const routesByGroup: Record<string, readonly string[]> = {
   artwork: artworkTools,
+  calendar: ["datetime/holiday-lookup", "text/date-extractor"],
   feed: [...feedPreviews, "feeds/rss-validator"],
   cssDemo: Object.keys(designs),
   units: Object.keys(unitGroups),
