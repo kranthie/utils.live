@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { FileModeProps } from "./workspace-modes";
 import { useTranslations } from "next-intl";
 import { base64ToBytes, bytesToBase64 } from "@utils-live/tools/base64";
 import { CopyButton } from "@/components/shared/copy-button";
@@ -191,16 +192,13 @@ function FilePanel({
 }
 
 export function Base64FileModes({
-  toolId,
-  maxFileSize,
+  mode,
+  setMode,
   children,
-}: {
-  toolId: string;
-  maxFileSize: number;
-  children: (active: boolean) => ReactNode;
-}): React.ReactElement {
+  maxFileSize,
+  toolId,
+}: FileModeProps & { toolId: string }): React.ReactElement {
   const t = useTranslations("tools.base64File");
-  const [mode, setMode] = useState("text");
   const encode = toolId.endsWith("-encode");
   return (
     <Tabs value={mode} onValueChange={setMode}>
@@ -211,7 +209,7 @@ export function Base64FileModes({
         </TabsTrigger>
       </TabsList>
       <TabsContent value="text" forceMount hidden={mode !== "text"}>
-        {children(mode === "text")}
+        {children}
       </TabsContent>
       <TabsContent value="file" forceMount hidden={mode !== "file"}>
         <FilePanel
