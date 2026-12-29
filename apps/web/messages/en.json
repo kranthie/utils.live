@@ -834,6 +834,7 @@
       "numbers": "Line numbers",
       "focus": "Expand workspace",
       "exit": "Exit expanded workspace",
+      "firstMatch": "Go to first match in {panel} ({count})",
       "find": "Find in editor",
       "paste": "Paste",
       "failed": "Clipboard unavailable. Paste directly into the editor."

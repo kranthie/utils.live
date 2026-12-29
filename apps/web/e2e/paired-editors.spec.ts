@@ -1,3 +1,4 @@
+import { selectEditorText, uploadText } from "./input-editor";
 import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "./browser-test";
 
@@ -149,4 +150,91 @@ test("phone input tabs use arrow keys and Swap is a separate action", async ({
   await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: /^Swap / })).toBeFocused();
+});
+
+for (const [width, theme] of [
+  [1366, "light"],
+  [320, "dark"],
+] as const) {
+  test(
+    "a selection finds literal matches in the other document at " +
+      width +
+      "px",
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      await page.emulateMedia({ colorScheme: theme });
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto("/en/tools/text/diff");
+      const source = page.locator("#dual-panel-original");
+      const target = page.locator("#dual-panel-modified");
+      await expect(source.locator(".view-lines")).toBeVisible();
+      await uploadText(target, "sku.1 skux1 SKU.1\nsku.1");
+      await uploadText(source, "sku.1");
+      await expect(source.locator(".view-lines")).toContainText("sku.1");
+      await source.locator(".view-lines").click();
+      const tabs = page.getByRole("tablist", { name: "Input panels" });
+      const initialHeight =
+        width < 768 ? (await tabs.boundingBox())?.height : undefined;
+      await selectEditorText(page);
+      const jump = page.getByRole("button", {
+        name: /Go to first match in .+ \(2\)$/,
+      });
+      await expect(jump).toBeVisible();
+      if (width > 767)
+        await expect(target.locator(".paired-text-match")).toHaveCount(2);
+      await expect(source.locator(".view-lines")).toContainText("sku.1");
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth)
+      ).toBe(width);
+      if (width < 768)
+        expect((await tabs.boundingBox())?.height).toBe(initialHeight);
+      await jump.click();
+      await expect(target.locator(".view-lines")).toBeVisible();
+      await expect(target.getByRole("textbox").first()).toBeFocused();
+      await expect(target.locator(".view-lines")).toContainText("skux1");
+      // A second jump returns to an unchanged selection. It still needs
+      // to reverse the match direction even when Monaco omits a change event.
+      const back = page.getByRole("button", {
+        name: /Go to first match in .+ \(1\)$/,
+      });
+      await back.press("Enter");
+      await expect(source.getByRole("textbox").first()).toBeFocused();
+      await expect(jump).toBeVisible();
+      await jump.click();
+      await expect(target.getByRole("textbox").first()).toBeFocused();
+      await page.keyboard.insertText("changed");
+      await expect(target.locator(".view-lines")).toContainText("changed");
+      await expect(target.locator(".view-line").nth(1)).toHaveText("sku.1");
+      await expect(
+        page.getByRole("button", { name: /Go to first match in/ })
+      ).toHaveCount(0);
+      if (width < 768)
+        await page
+          .getByRole("tablist", { name: "Input panels" })
+          .getByRole("tab")
+          .first()
+          .click();
+      await expect(source.locator(".view-lines")).toHaveText("sku.1");
+      expect(errors).toEqual([]);
+    }
+  );
+}
+
+test("a frequent match is bounded and swapping clears the selection marks", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/text/diff");
+  const source = page.locator("#dual-panel-original");
+  await expect(source.locator(".view-lines")).toBeVisible();
+  await uploadText(page.locator("#dual-panel-modified"), "total\n".repeat(120));
+  await uploadText(source, "total");
+  await expect(source.locator(".view-lines")).toHaveText("total");
+  await source.locator(".view-lines").click();
+  await selectEditorText(page);
+  const jump = page.getByRole("button", { name: /^Go to first match in/ });
+  await expect(jump).toHaveText("100+");
+  await page.getByRole("button", { name: /^Swap / }).click();
+  await expect(jump).toHaveCount(0);
+  await expect(page.locator(".paired-text-match")).toHaveCount(0);
 });

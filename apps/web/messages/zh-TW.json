@@ -834,6 +834,7 @@
       "numbers": "行號",
       "focus": "展開工作區",
       "exit": "退出展開檢視",
+      "firstMatch": "前往{panel}中的第一個相符項目（{count} 個）",
       "find": "在編輯器中尋找",
       "paste": "貼上",
       "failed": "無法存取剪貼簿。請直接貼到編輯器中。"

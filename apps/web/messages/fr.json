@@ -834,6 +834,7 @@
       "numbers": "Numéros de ligne",
       "focus": "Agrandir l’espace de travail",
       "exit": "Quitter la vue agrandie",
+      "firstMatch": "Aller à la première correspondance dans {panel} ({count})",
       "find": "Rechercher dans l’éditeur",
       "paste": "Coller",
       "failed": "Presse-papiers indisponible. Collez directement dans l’éditeur."

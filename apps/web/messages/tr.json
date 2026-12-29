@@ -834,6 +834,7 @@
       "numbers": "Satır numaraları",
       "focus": "Çalışma alanını genişlet",
       "exit": "Genişletilmiş görünümden çık",
+      "firstMatch": "{panel} içindeki ilk eşleşmeye git ({count})",
       "find": "Düzenleyicide bul",
       "paste": "Yapıştır",
       "failed": "Panoya erişilemiyor. Doğrudan düzenleyiciye yapıştırın."

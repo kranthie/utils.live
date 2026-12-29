@@ -834,6 +834,7 @@
       "numbers": "Números de línea",
       "focus": "Ampliar área de trabajo",
       "exit": "Salir de vista ampliada",
+      "firstMatch": "Ir a la primera coincidencia en {panel} ({count})",
       "find": "Buscar en el editor",
       "paste": "Pegar",
       "failed": "Portapapeles no disponible. Pega directamente en el editor."
