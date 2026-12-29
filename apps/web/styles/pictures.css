@@ -98,25 +98,6 @@
 .pixel-picker span {
   @apply pointer-events-none absolute size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_black,inset_0_0_0_1px_black];
 }
-.picture-chart {
-  @apply border-border grid h-36 items-stretch gap-px border-b;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-}
-.picture-chart div {
-  @apply flex items-end justify-stretch;
-}
-.picture-chart span {
-  @apply flex-1 rounded-t-sm;
-}
-.rgb-histogram [data-channel="red"] {
-  @apply bg-rose-600 dark:bg-rose-400;
-}
-.rgb-histogram [data-channel="green"] {
-  @apply bg-green-700 dark:bg-green-400;
-}
-.rgb-histogram [data-channel="blue"] {
-  @apply bg-blue-600 dark:bg-blue-400;
-}
 @container (width<21rem) {
   .picture-controls [aria-pressed] span {
     @apply sr-only;

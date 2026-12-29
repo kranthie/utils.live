@@ -4,7 +4,9 @@ import { FieldReference } from "./field-reference";
 import type { SchemaField } from "@/lib/tools/form-schema";
 import { ExampleGraphic } from "./example-graphic";
 import type { ToolExample } from "@utils-live/tools";
-import { memo } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
+import { ExampleLink } from "./example-link";
+import { sectionId } from "@/lib/section-id";
 import {
   ArrowUp,
   BookOpen,
@@ -80,10 +82,38 @@ export const ToolDocumentation = memo(function ToolDocumentation({
   const t = useTranslations("tools.documentation");
   const ref = useTranslations("tools.reference");
   const ready = useHydrated();
+  const [active, select] = useState("0");
+  const anchors = useMemo(() => {
+    const names = new Set<string>();
+    return examples.map(
+      (example) => "example-" + sectionId(example.title, names)
+    );
+  }, [examples]);
+
+  useEffect(() => {
+    // A fragment can reveal a published example. Running it is always explicit.
+    function openLinkedExample(): void {
+      const match = anchors.findIndex(
+        (id) => "#" + encodeURIComponent(id) === window.location.hash
+      );
+      if (match !== -1) select(String(match));
+    }
+    window.addEventListener("hashchange", openLinkedExample);
+    openLinkedExample();
+    return () => window.removeEventListener("hashchange", openLinkedExample);
+  }, [anchors]);
   return (
     <div className="mt-4 grid min-w-0 gap-8 md:mt-7 md:gap-10">
       {examples.length > 0 && (
-        <section aria-labelledby="examples" className="min-w-0">
+        <section aria-labelledby="examples" className="relative min-w-0">
+          {anchors.map((anchor) => (
+            <span
+              key={anchor}
+              id={anchor}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 size-px"
+            />
+          ))}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
             <h2
               className="section-title flex items-center gap-2"
@@ -95,13 +125,18 @@ export const ToolDocumentation = memo(function ToolDocumentation({
             </h2>
             <a
               href="#workspace"
-              className="text-primary flex min-h-11 items-center gap-1.5 text-[13px] font-medium hover:underline"
+              className="text-primary flex min-h-11 min-w-0 items-center gap-1.5 text-[13px] font-medium wrap-anywhere hover:underline"
+              aria-label={ref("top") + " · " + name}
             >
-              <ArrowUp className="size-4" aria-hidden="true" />
-              {ref("top")}
+              <ArrowUp className="size-4 shrink-0" aria-hidden="true" />
+              {name}
             </a>
           </div>
-          <Tabs defaultValue="0" className="surface overflow-hidden">
+          <Tabs
+            value={active}
+            onValueChange={select}
+            className="surface overflow-hidden"
+          >
             <TabsList
               aria-label={t("examples")}
               className="bg-muted/60 flex h-auto w-full flex-wrap justify-start gap-1 rounded-none border-b px-3 pt-2 pb-0 sm:px-5"
@@ -157,18 +192,27 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                     <p className="text-muted-foreground min-w-0 flex-[1_1_20rem] text-sm leading-relaxed wrap-anywhere">
                       {example.description}
                     </p>
-                    {onLoadExample && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="text-primary bg-accent hover:bg-primary/15 min-h-11 md:min-h-9"
-                        disabled={!ready}
-                        onClick={() => onLoadExample(example)}
-                      >
-                        <Play aria-hidden="true" />
-                        {t("loadExample")}
-                      </Button>
-                    )}
+                    <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+                      {onLoadExample && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          type="button"
+                          className="text-primary bg-accent hover:bg-primary/15 min-h-11 px-2.5 md:min-h-9"
+                          disabled={!ready}
+                          onClick={() => onLoadExample(example)}
+                        >
+                          <Play aria-hidden="true" />
+                          {t("loadExample")}
+                        </Button>
+                      )}
+                      <ExampleLink
+                        toolId={toolId}
+                        anchor={anchors[i]!}
+                        title={example.title}
+                        ready={ready}
+                      />
+                    </div>
                   </div>
                   <div className="grid min-w-0 gap-3 md:grid-cols-2">
                     {pair && pairId ? (

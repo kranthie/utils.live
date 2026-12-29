@@ -1,15 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import dynamic from "next/dynamic";
+import { Histogram } from "@/components/renderers/histogram";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import type { ToolExample } from "@utils-live/tools";
 import { CodeSnippet } from "@/components/shared/code-snippet";
-
-const Histogram = dynamic(() =>
-  import("@/components/renderers/picture-report").then((mod) => mod.Histogram)
-);
 
 export function ExampleHistogram({
   bins,

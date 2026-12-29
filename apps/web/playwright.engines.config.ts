@@ -14,6 +14,7 @@ export default defineConfig({
     "task-search",
     "search-catalog",
     "editor-modes",
+    "example-links",
     "css-designer",
     "feed-workspace",
     "field-reference",

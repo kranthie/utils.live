@@ -9,6 +9,7 @@
       "contact": "İletişim"
     },
     "actions": {
+      "copyFailed": "Kopyalanamadı. Metni seçip elle kopyalayın.",
       "copy": "Panoya kopyala",
       "copied": "Kopyalandı!",
       "download": "İndir",
@@ -647,6 +648,9 @@
       "title": "İlgili Araçlar"
     },
     "documentation": {
+      "copyLink": "Bağlantıyı kopyala",
+      "linkLabel": "{title} bağlantısını kopyala",
+      "manualLink": "Bu örneğin bağlantısını elle kopyalayın",
       "preferences": "Bu tarayıcı ayarlarınızı, sabitlenenleri ve en son kullanılan 10 aracı hatırlayabilir. Arama bölümünde son araçları temizleyebilir veya kapatabilirsiniz.",
       "workflowDraft": "Bağlantılı bir JSON veya CSV adımını izlediğinizde bu sekme taslağı beş dakikaya kadar geri yükleyebilir. Sayfa yenilendiğinde taslak silinir.",
       "counters": "Sayaçlar görüntülemeleri, elle çalıştırmaları, sonuç kopyalarını ve hızlı aramanın eşleşme bulup bulmadığını kaydeder. Araç girdileri ve arama metni sayaçlara dahil edilmez.",

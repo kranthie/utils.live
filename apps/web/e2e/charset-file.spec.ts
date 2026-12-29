@@ -14,7 +14,9 @@ test("compares original bytes and exports the selected full UTF-8 text", async (
       Buffer.alloc(1500, 0x61),
     ]),
   });
-  await expect(page.getByRole("status")).toContainText("invalid UTF-8");
+  await expect(
+    page.getByRole("tabpanel", { name: "Original file" }).getByRole("status")
+  ).toContainText("invalid UTF-8");
   await expect(
     page.getByRole("button", { name: "Download", exact: true })
   ).toHaveCount(0);
@@ -58,7 +60,9 @@ test("remove exactly one leading mark and keep the original payload, encoding an
   await page.getByRole("tab", { name: "Original file" }).click();
   const choose = page.getByLabel("Original text file");
   const download = page.getByRole("button", { name: "Download without BOM" });
-  const status = page.getByRole("status");
+  const status = page
+    .getByRole("tabpanel", { name: "Original file" })
+    .getByRole("status");
   for (const [mark, rest, encoding] of [
     ["efbbbf", "41efbbbf420d0a", "UTF-8"],
     ["fffe", "4100bb030d000a00", "UTF-16LE"],
@@ -110,9 +114,9 @@ test("choose between a UTF-32LE mark and UTF-16LE with a leading NUL on either f
       buffer: original,
     });
     const download = page.getByRole("button", { name: "Download without BOM" });
-    await expect(page.getByRole("status")).toContainText(
-      "two possible meanings"
-    );
+    await expect(
+      page.getByRole("tabpanel", { name: "Original file" }).getByRole("status")
+    ).toContainText("two possible meanings");
     await expect(download).toHaveCount(0);
     for (const length of [4, 2]) {
       await page
@@ -157,7 +161,9 @@ test("a late read never replaces a new choice or revives a cleared file", async 
       mimeType: "text/plain",
       buffer: Buffer.from("efbbbf77", "hex"),
     });
-    await expect(page.getByRole("status")).toContainText("Reading");
+    await expect(
+      page.getByRole("tabpanel", { name: "Original file" }).getByRole("status")
+    ).toContainText("Reading");
     if (clear)
       await page.getByRole("button", { name: "Clear", exact: true }).click();
     else
@@ -167,11 +173,18 @@ test("a late read never replaces a new choice or revives a cleared file", async 
         buffer: Buffer.from("no mark"),
       });
     await page.evaluate(() => window.dispatchEvent(new Event("resume-read")));
-    if (clear) await expect(page.getByRole("status")).toHaveCount(0);
+    if (clear)
+      await expect(
+        page
+          .getByRole("tabpanel", { name: "Original file" })
+          .getByRole("status")
+      ).toHaveCount(0);
     else
-      await expect(page.getByRole("status")).toContainText(
-        "No leading byte-order mark"
-      );
+      await expect(
+        page
+          .getByRole("tabpanel", { name: "Original file" })
+          .getByRole("status")
+      ).toContainText("No leading byte-order mark");
     await expect(
       page.getByRole("button", { name: "Download without BOM" })
     ).toHaveCount(0);

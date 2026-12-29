@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "test:e2e:engines": "PLAYWRIGHT_STATIC_EXPORT=1 playwright test --config=playwright.engines.config.ts",
     "test:e2e:catalog": "PLAYWRIGHT_STATIC_EXPORT=1 CATALOG_AUDIT=1 playwright test e2e/catalog-a11y.spec.ts --workers=4 --reporter=line",
+    "test:e2e:examples": "PLAYWRIGHT_STATIC_EXPORT=1 EXAMPLE_LINK_AUDIT=1 playwright test e2e/catalog-examples.spec.ts --workers=4 --reporter=line",
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {

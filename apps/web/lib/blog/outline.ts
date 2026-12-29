@@ -1,3 +1,5 @@
+import { sectionId } from "@/lib/section-id";
+
 /** Keep links readable and stable when prose above a heading changes.
  * Match the source lines that react-markdown exposes on its h2 elements. */
 export function guideOutline(
@@ -15,16 +17,7 @@ export function guideOutline(
     }
     if (fence || !line.startsWith("## ")) continue;
     const title = line.slice(3).replace(/[`*]/g, "").trim();
-    const base =
-      title
-        .toLowerCase()
-        .normalize("NFKD")
-        .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
-        .replace(/^-|-$/g, "") || "section";
-    let id = base;
-    let n = 1;
-    while (names.has(id)) id = base + "-" + ++n;
-    names.add(id);
+    const id = sectionId(title, names);
     result.push({ id, title, line: index + 1 });
   }
   return result;

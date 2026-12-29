@@ -47,7 +47,11 @@ test("a Base64 file round trip preserves bytes, filename and editor state", asyn
   if (!decodedPath) throw new Error("Missing binary output");
   expect(await readFile(decodedPath)).toEqual(bytes);
   await page.getByLabel("Base64 text").fill("AA=A");
-  await expect(page.getByRole("status")).toContainText("Invalid Base64");
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^(Encode a file|Decode to a file)$/ })
+      .getByRole("status")
+  ).toContainText("Invalid Base64");
   await expect(page.getByRole("button", { name: /Download/ })).toHaveCount(0);
 });
 
@@ -70,7 +74,11 @@ test("Base64URL file mode defaults to URL-safe and allows an empty file", async 
     mimeType: "application/octet-stream",
     buffer: Buffer.alloc(0),
   });
-  await expect(page.getByRole("status")).toContainText("0 bytes");
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^(Encode a file|Decode to a file)$/ })
+      .getByRole("status")
+  ).toContainText("0 bytes");
   await expect(
     page.getByRole("button", { name: "Download", exact: true })
   ).toBeVisible();
@@ -78,9 +86,17 @@ test("Base64URL file mode defaults to URL-safe and allows an empty file", async 
   await expect(inputEditor(page)).toBeVisible();
   await page.getByRole("tab", { name: "Decode to a file" }).click();
   await page.getByLabel("Base64 text").fill("_w");
-  await expect(page.getByRole("status")).toContainText("1 byte");
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^(Encode a file|Decode to a file)$/ })
+      .getByRole("status")
+  ).toContainText("1 byte");
   await page.getByRole("checkbox", { name: /URL-safe/ }).uncheck();
-  await expect(page.getByRole("status")).toContainText("Invalid Base64");
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^(Encode a file|Decode to a file)$/ })
+      .getByRole("status")
+  ).toContainText("Invalid Base64");
 });
 
 test("a pending Base64 file read cannot replace pasted text or restore a stale download", async ({
@@ -134,8 +150,10 @@ test("a pending Base64 file read cannot replace pasted text or restore a stale d
     mimeType: "application/octet-stream",
     buffer: Buffer.alloc(5 * 1024 * 1024 + 1),
   });
-  await expect(page.getByRole("status")).toContainText(
-    "5,242,880 bytes or less"
-  );
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^(Encode a file|Decode to a file)$/ })
+      .getByRole("status")
+  ).toContainText("5,242,880 bytes or less");
   await expect(download).toHaveCount(0);
 });
