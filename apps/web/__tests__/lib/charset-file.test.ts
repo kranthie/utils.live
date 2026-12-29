@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { inspectCharsetFile } from "@/lib/tools/charset-file";
+import {
+  byteOrderMarks,
+  inspectCharsetFile,
+  withoutMarkName,
+} from "@/lib/tools/charset-file";
 
 describe("charset files", () => {
   it.each([
@@ -43,5 +47,35 @@ describe("charset files", () => {
       evidence: { kind: "identicalText" },
       initialEncoding: "",
     });
+  });
+});
+
+describe("byte order mark choices", () => {
+  it("keeps the leading zero bytes in UTF-16LE when told to use the short signature", () => {
+    const bytes = new Uint8Array([255, 254, 0, 0, 65, 0, 0, 0]);
+    const choices = byteOrderMarks(bytes);
+    expect(choices.map((mark) => mark.encoding)).toEqual([
+      "UTF-32LE",
+      "UTF-16LE",
+    ]);
+    expect(inspectCharsetFile(bytes, choices[1]).candidates[0]?.text).toBe(
+      "\0A\0"
+    );
+  });
+  it("recognizes complete signatures only at the start", () => {
+    for (const value of [
+      [],
+      [255],
+      [239, 187],
+      [65, 239, 187, 191],
+      [0, 0, 254],
+    ]) {
+      expect(byteOrderMarks(new Uint8Array(value))).toHaveLength(0);
+    }
+  });
+  it("preserves common data suffixes and gives unknown types a text suffix", () => {
+    expect(withoutMarkName("alpha.raw.CSV")).toBe("alpha.raw.no-bom.CSV");
+    expect(withoutMarkName("export.dat")).toBe("export.dat.no-bom.txt");
+    expect(withoutMarkName("té\u202est.txt")).toBe("tést.no-bom.txt");
   });
 });

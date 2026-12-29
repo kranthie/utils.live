@@ -5,7 +5,8 @@ import messages from "@/messages/en.json";
 
 const file = ["base64File", "charsetFile"] as const;
 const cases: [string, readonly string[]][] = [
-  ["encoding/charset-detector", ["charsetFile"]],
+  ["encoding/charset-detector", ["bomFile", "charsetFile"]],
+  ["encoding/bom-remover", ["bomFile", "charsetFile"]],
   ["web/sri-hash-generator", ["charsetFile", "sriFile"]],
   ["encoding/base64-encode", file],
   ["encoding/base64-decode", file],

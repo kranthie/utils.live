@@ -20,7 +20,9 @@ const routesByGroup: Record<string, readonly string[]> = {
   units: Object.keys(unitGroups),
   regexWorkspace: ["regex/regex-tester"],
   regexSuite: ["regex/regex-tester"],
+  bomFile: ["encoding/bom-remover", "encoding/charset-detector"],
   charsetFile: [
+    "encoding/bom-remover",
     "encoding/charset-detector",
     "web/sri-hash-generator",
     ...base64,

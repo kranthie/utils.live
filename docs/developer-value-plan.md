@@ -10,13 +10,13 @@ The original review and its priority numbers below are a baseline. Use the [desi
 - **Do the work.** Live results stack under the input on phones. Both panels stay visible when expanding on desktop. The split is adjustable per tool. Structured forms, file inspectors, interactive previews and specialized controls use the same keyboard and feedback patterns.
 - **Trust the result.** Examples run through the real tools. A tool page describes its fields and output. Large results remain readable while the editor loads, and Copy and Download use the complete value. The catalog checks cover 724 tool pages in the static export.
 - **Follow a result.** Explicit JSON and CSV workflow actions let developers return to the previous document and move forward again in the same tab. Drafts have a short lifetime in memory.
+- **Keep the original bytes.** Charset Detector and BOM Remover show the source signature, distinguish ambiguous prefixes and save a copy that preserves every byte after it. Pasted text reports the number of characters removed.
 
 ## Next developer tasks
 
-1. **Inspect a file and remove only its leading signature.** Show the original bytes and the exact bytes the download will keep. Test UTF-8, both byte orders of UTF-16 and UTF-32, ambiguous prefixes, an empty file and a file with no signature. Verify the downloaded bytes independently.
-2. **Review high-use tasks with fresh data.** Start with Prime Checker, Date to Words and Charset Detector, which drew search visits in the December 2026 export. Watch a phone and keyboard user complete one real task in each. Prioritize incorrect results, lost edits and blocked exports before expanding controls.
-3. **Make the next step useful.** Evaluate reusable combinations such as a filtered CSV opened in a JSON explorer or a validator error opened at the right source location. Keep only actions that lead to a working result, respect user edits and have a clear return path. Avoid automatic transfers of credentials and signed requests.
-4. **Measure each release.** Compare complete, equal-length periods after indexing settles. Segment Search Console by page and device. Compare aggregate successful actions and failures with the traffic mix and deployment errors. Keep query text, documents, paths inside documents and filenames out of event data.
+1. **Review high-use tasks with fresh data.** Start with Prime Checker, Date to Words and Charset Detector, which drew search visits in the December 2026 export. Watch a phone and keyboard user complete one real task in each. Prioritize incorrect results, lost edits and blocked exports before expanding controls.
+2. **Make the next step useful.** Evaluate reusable combinations such as a filtered CSV opened in a JSON explorer or a validator error opened at the right source location. Keep only actions that lead to a working result, respect user edits and have a clear return path. Avoid automatic transfers of credentials and signed requests.
+3. **Measure each release.** Compare complete, equal-length periods after indexing settles. Segment Search Console by page and device. Compare aggregate successful actions and failures with the traffic mix and deployment errors. Keep query text, documents, paths inside documents and filenames out of event data.
 
 ## Release maintenance
 

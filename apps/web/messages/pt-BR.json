@@ -464,6 +464,18 @@
       "filename": "Nome do arquivo de saída",
       "decodedFile": "Arquivo decodificado"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {Sem marcas} one {# removida} other {# removidas}}",
+      "fileHint": "Verifique os primeiros bytes localmente. Baixe uma cópia sem a marca inicial de ordem de bytes.",
+      "textHint": "No texto colado, todos os U+FEFF e U+FFFE são removidos. Selecione o arquivo original para remover apenas a marca inicial.",
+      "mark": "Marca de ordem de bytes de {encoding} encontrada.",
+      "ambiguous": "Os bytes FF FE 00 00 podem ter dois significados.",
+      "choose": "Selecione a codificação do arquivo. Em UTF-16LE, os dois bytes nulos fazem parte do texto.",
+      "noMark": "Sem marca de ordem de bytes inicial. O arquivo não precisa de alterações.",
+      "remaining": "Remover {removed} bytes · {count, plural, one {resta # byte} other {restam # bytes}}",
+      "download": "Baixar sem BOM",
+      "caution": "Os outros bytes permanecem inalterados. Alguns leitores precisam da marca para identificar a codificação."
+    },
     "charsetFile": {
       "modeLabel": "Modo de entrada para detecção de codificação",
       "pastedText": "Texto colado",
@@ -482,7 +494,7 @@
       "downloadText": "Baixar texto em UTF-8",
       "evidence": {
         "validMark": "Marca de ordem de bytes de {encoding}. Todos os bytes foram decodificados com sucesso.",
-        "unsupportedMark": "Marca de ordem de bytes de {encoding}. A prévia e a exportação de UTF-32 estão indisponíveis.",
+        "unsupportedMark": "Marca de {encoding}. A prévia do texto e a conversão para UTF-8 não estão disponíveis.",
         "invalidMark": "Marca de ordem de bytes de {encoding}. A sequência de bytes após a marca é inválida para essa codificação.",
         "validUtf8": "Sem marca de ordem de bytes. O arquivo é UTF-8 válido. Compare as prévias e escolha a que exibe o texto esperado.",
         "invalidUtf8": "Sem marca de ordem de bytes. O arquivo contém uma sequência UTF-8 inválida. Windows-1252 é uma interpretação possível.",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "Removedor de BOM",
-        "description": "Removedor de BOM online gratuito — remova caracteres de Byte Order Mark de texto instantaneamente no seu navegador. Nenhum dado é armazenado. Detecta e remove BOMs UTF-8, UTF-16 BE e UTF-16 LE do início e meio do texto."
+        "description": "Remova a marca de ordem de bytes no início de um arquivo UTF-8, UTF-16 ou UTF-32 sem alterar a codificação nem as quebras de linha."
       },
       "any-base-converter": {
         "name": "Conversor de Qualquer Base",

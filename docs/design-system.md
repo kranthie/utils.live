@@ -207,3 +207,7 @@ Give published SVG examples a picture, expandable highlighted source and a copy 
 Offer a labeled action beside the current result. Use the source values associated with that result and hide the action during edits, processing or errors. Keep input and options out of links and persistent history. A transfer has a one-use, opaque identifier and expires after one minute.
 
 For explicit JSON and CSV workflows, show the browser Back hint next to the action. Associate each history entry with its own opaque marker. Keep at most eight inactive steps in this tab’s memory, each for five minutes after leaving the step. Restore the document, view and settings only at the matching tool. Clear the snapshot on use, expiry or page exit. Save the latest edits when moving Back and Forward between linked steps. Keep cleared documents empty. Test both sides of a schema comparison, typed CSV columns, a query and a full reload.
+
+## Original text files
+
+Keep byte operations separate from decoded text. Inspect the signature before interpreting the file, highlight the exact prefix and offer a copy with only the chosen prefix stripped. Require a choice when the first four bytes fit both UTF-32LE and UTF-16LE followed by NUL. Preserve all following bytes, including line breaks, embedded marks and malformed sequences. Offer UTF-8 conversion as a separate action for decodable files. Keep the pasted-text mode explicit about removing every matching character and report the count. Test actual downloads after changing files and clearing a pending read.

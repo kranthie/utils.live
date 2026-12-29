@@ -1,7 +1,8 @@
 import { inputEditor } from "./input-editor";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./browser-test";
 
 for (const [tool, original, alternate] of [
+  ["encoding/bom-remover", "Pasted text", "Original file"],
   ["encoding/charset-detector", "Pasted text", "Original file"],
   ["regex/regex-tester", "Single input", "Test suite"],
 ] as const) {

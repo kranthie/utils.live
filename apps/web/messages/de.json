@@ -464,6 +464,18 @@
       "filename": "Ausgabedateiname",
       "decodedFile": "Dekodierte Datei"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {Keine BOM} other {# entfernt}}",
+      "fileHint": "Die ersten Bytes lokal prüfen. Beim Herunterladen wird nur die führende Byte-Reihenfolge-Markierung entfernt.",
+      "textHint": "Bei eingefügtem Text werden alle U+FEFF und U+FFFE entfernt. Wähle „Originaldatei“, um nur die führende Markierung zu entfernen.",
+      "mark": "Byte-Reihenfolge-Markierung für {encoding} gefunden.",
+      "ambiguous": "Die Bytes FF FE 00 00 können zwei Bedeutungen haben.",
+      "choose": "Wähle die Kodierung der Datei. Bei UTF-16LE gehören die beiden Nullbytes zum Text.",
+      "noMark": "Keine führende Byte-Reihenfolge-Markierung. Keine Änderung nötig.",
+      "remaining": "{removed} Bytes entfernen · {count, plural, one {# Byte bleibt} other {# Bytes bleiben}}",
+      "download": "Ohne BOM herunterladen",
+      "caution": "Die übrigen Bytes bleiben unverändert. Manche Programme benötigen die Markierung zum Erkennen der Kodierung."
+    },
     "charsetFile": {
       "modeLabel": "Eingabemodus zur Kodierungserkennung",
       "pastedText": "Eingefügter Text",
@@ -482,7 +494,7 @@
       "downloadText": "UTF-8-Text herunterladen",
       "evidence": {
         "validMark": "BOM für {encoding} erkannt. Alle Bytes lassen sich dekodieren.",
-        "unsupportedMark": "BOM für {encoding} erkannt. Vorschau und Export sind für UTF-32 nicht verfügbar.",
+        "unsupportedMark": "Markierung für {encoding}. Textvorschau und Konvertierung in UTF-8 sind nicht verfügbar.",
         "invalidMark": "BOM für {encoding} erkannt. Die Bytefolge nach der Markierung ist für diese Kodierung ungültig.",
         "validUtf8": "Keine BOM erkannt. Die Datei ist gültiges UTF-8. Vergleiche die Vorschauen und wähle den erwarteten Text.",
         "invalidUtf8": "Keine BOM erkannt. Die Datei enthält ungültiges UTF-8. Windows-1252 ist eine mögliche Interpretation.",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "BOM-Entferner",
-        "description": "Kostenloser Online-BOM-Entferner — entfernen Sie Byte Order Mark-Zeichen sofort aus Text in Ihrem Browser. Keine Daten werden gespeichert. Erkennt und entfernt UTF-8-, UTF-16 BE- und UTF-16 LE-BOMs vom Anfang und der Mitte des Textes."
+        "description": "Entferne die führende Byte-Reihenfolge-Markierung aus einer UTF-8-, UTF-16- oder UTF-32-Datei. Kodierung und Zeilenenden bleiben erhalten."
       },
       "any-base-converter": {
         "name": "Any-Base-Konverter",

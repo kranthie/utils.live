@@ -464,6 +464,18 @@
       "filename": "Çıktı dosyasının adı",
       "decodedFile": "Kodu çözülen dosya"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {İşaret yok} other {# kaldırıldı}}",
+      "fileHint": "İlk baytları cihazınızda inceleyin. Yalnızca baştaki bayt sırası işareti kaldırılmış bir kopya indirin.",
+      "textHint": "Yapıştırılan metindeki tüm U+FEFF ve U+FFFE karakterleri kaldırılır. Yalnızca ilk işareti kaldırmak için özgün dosyayı seçin.",
+      "mark": "{encoding} bayt sırası işareti bulundu.",
+      "ambiguous": "FF FE 00 00 baytları iki farklı anlam taşıyabilir.",
+      "choose": "Dosyanın kodlamasını seçin. UTF-16LE için iki sıfır bayt metnin parçasıdır.",
+      "noMark": "Başta bayt sırası işareti yok. Dosyanın değiştirilmesi gerekmiyor.",
+      "remaining": "{removed} baytı kaldır · {count, number} bayt kalır",
+      "download": "BOM olmadan indir",
+      "caution": "Kalan baytlar değişmez. Bazı okuyucuların kodlamayı belirlemesi için işaret gerekir."
+    },
     "charsetFile": {
       "modeLabel": "Kodlama tespiti için giriş biçimi",
       "pastedText": "Yapıştırılan metin",
@@ -482,7 +494,7 @@
       "downloadText": "Metni UTF-8 olarak indir",
       "evidence": {
         "validMark": "{encoding} bayt sırası işareti bulundu. Tüm baytlar başarıyla çözümlendi.",
-        "unsupportedMark": "{encoding} bayt sırası işareti bulundu. UTF-32 dosyaları için önizleme ve dışa aktarma kullanılamıyor.",
+        "unsupportedMark": "{encoding} işareti. Metin önizlemesi ve UTF-8 dönüşümü kullanılamıyor.",
         "invalidMark": "{encoding} bayt sırası işareti bulundu. İşaretten sonraki bayt dizisi bu kodlamada geçersiz.",
         "validUtf8": "Bayt sırası işareti yok. Dosya geçerli UTF-8 içeriyor. Önizlemeleri karşılaştırıp beklediğiniz metni seçin.",
         "invalidUtf8": "Bayt sırası işareti yok. Dosya geçersiz bir UTF-8 dizisi içeriyor. Windows-1252 olası yorumlardan biri.",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "BOM Kaldırıcısı",
-        "description": "Ücretsiz çevrimiçi BOM kaldırıcısı — Bayt Sırası İşaretini metinden tarayıcınızda anında çıkarın. Hiçbir veri depolanmaz. UTF-8, UTF-16 BE ve UTF-16 LE BOM'larını metnin başından ve ortasından algılar ve kaldırır."
+        "description": "UTF-8, UTF-16 veya UTF-32 dosyasının başındaki bayt sırası işaretini, kodlamayı veya satır sonlarını değiştirmeden kaldırın."
       },
       "any-base-converter": {
         "name": "Herhangi Tabanlı Dönüştürücü",

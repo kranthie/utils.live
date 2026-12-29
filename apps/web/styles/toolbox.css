@@ -8,6 +8,17 @@
   opacity: 1;
 }
 
+/* The file inspector uses the radio labels as the selection surface. */
+fieldset.encoding-choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.encoding-choices legend {
+  padding-inline: 0;
+}
+
 .home-hero {
   --hero-sheet: #f2f7f4;
   --hero-ink: #397760;

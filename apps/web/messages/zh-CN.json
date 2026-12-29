@@ -464,6 +464,18 @@
       "filename": "输出文件名",
       "decodedFile": "解码后的文件"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {无标记} other {已移除 # 个}}",
+      "fileHint": "在本地检查文件开头的字节，下载仅移除开头字节顺序标记的副本。",
+      "textHint": "粘贴的文本将移除所有 U+FEFF 和 U+FFFE。若要仅移除开头的标记，请选择原始文件。",
+      "mark": "检测到 {encoding} 字节顺序标记。",
+      "ambiguous": "FF FE 00 00 字节有两种可能的含义。",
+      "choose": "请选择文件编码。对于 UTF-16LE，这两个零字节属于正文。",
+      "noMark": "文件开头没有字节顺序标记，无需更改。",
+      "remaining": "移除 {removed} 字节 · 剩余 {count, number} 字节",
+      "download": "下载无 BOM 的文件",
+      "caution": "其余字节保持不变。部分读取程序需要标记才能检测编码。"
+    },
     "charsetFile": {
       "modeLabel": "编码检测输入方式",
       "pastedText": "粘贴的文本",
@@ -482,7 +494,7 @@
       "downloadText": "下载 UTF-8 文本",
       "evidence": {
         "validMark": "检测到 {encoding} 字节顺序标记。所有字节均已成功解码。",
-        "unsupportedMark": "检测到 {encoding} 字节顺序标记。暂不支持预览或导出 UTF-32 文件。",
+        "unsupportedMark": "{encoding} 标记。无法预览文本或转换为 UTF-8。",
         "invalidMark": "检测到 {encoding} 字节顺序标记。标记后的字节序列对于该编码无效。",
         "validUtf8": "未检测到字节顺序标记。此文件是有效的 UTF-8 文件。请比较预览，选择符合预期的文本。",
         "invalidUtf8": "未检测到字节顺序标记。文件包含无效的 UTF-8 字节序列，Windows-1252 是一种可能的解读方式。",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "BOM移除器",
-        "description": "免费在线BOM移除器——在浏览器中即时从文本中删除字节顺序标记(BOM)字符。不存储任何数据。检测并移除UTF-8、UTF-16 BE和UTF-16 LE的BOM标记(包括文本开头和中间位置)。"
+        "description": "移除 UTF-8、UTF-16 或 UTF-32 文件开头的字节顺序标记，保留原编码和换行符。"
       },
       "any-base-converter": {
         "name": "任意进制转换器",

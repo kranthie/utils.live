@@ -464,6 +464,18 @@
       "filename": "Output filename",
       "decodedFile": "Decoded file"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {No marks} one {# removed} other {# removed}}",
+      "fileHint": "Inspect the first bytes locally. Download a copy with only the leading byte-order mark removed.",
+      "textHint": "Pasted text removes every U+FEFF and U+FFFE. Choose Original file to remove only the leading mark.",
+      "mark": "{encoding} byte-order mark found.",
+      "ambiguous": "The bytes FF FE 00 00 have two possible meanings.",
+      "choose": "Choose the file encoding. In UTF-16LE the two zero bytes are part of the text.",
+      "noMark": "No leading byte-order mark. The file needs no changes.",
+      "remaining": "Remove {removed} bytes · {count, plural, one {# byte remains} other {# bytes remain}}",
+      "download": "Download without BOM",
+      "caution": "The remaining bytes stay unchanged. Some readers need the mark to detect the encoding."
+    },
     "charsetFile": {
       "modeLabel": "Encoding input mode",
       "pastedText": "Pasted text",
@@ -482,7 +494,7 @@
       "downloadText": "Download UTF-8 text",
       "evidence": {
         "validMark": "{encoding} byte-order mark. All bytes decode successfully.",
-        "unsupportedMark": "{encoding} byte-order mark. UTF-32 preview and export are unavailable.",
+        "unsupportedMark": "{encoding} mark. Text preview and conversion to UTF-8 are unavailable.",
         "invalidMark": "{encoding} byte-order mark. The byte sequence after the mark is invalid for that encoding.",
         "validUtf8": "No byte-order mark. The file is valid UTF-8. Compare the previews and choose the intended text.",
         "invalidUtf8": "No byte-order mark. The file contains invalid UTF-8. Windows-1252 is one possible interpretation.",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "BOM Remover",
-        "description": "Free online BOM remover — strip Byte Order Mark characters from text instantly in your browser. No data is stored. Detects and removes UTF-8, UTF-16 BE, and UTF-16 LE BOMs from the start and middle of text."
+        "description": "Remove the leading byte-order mark from a UTF-8, UTF-16 or UTF-32 file without changing its encoding or line endings."
       },
       "any-base-converter": {
         "name": "Any Base Converter",

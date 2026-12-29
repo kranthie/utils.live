@@ -464,6 +464,18 @@
       "filename": "Nom du fichier de sortie",
       "decodedFile": "Fichier décodé"
     },
+    "bomFile": {
+      "removed": "{count, plural, =0 {Aucune marque} one {# retirée} other {# retirées}}",
+      "fileHint": "Examinez les premiers octets localement. Téléchargez une copie sans la marque d’ordre des octets initiale.",
+      "textHint": "Pour le texte collé, tous les U+FEFF et U+FFFE sont supprimés. Choisissez le fichier d’origine pour ne retirer que la marque initiale.",
+      "mark": "Marque d’ordre des octets de {encoding} détectée.",
+      "ambiguous": "Les octets FF FE 00 00 ont deux interprétations possibles.",
+      "choose": "Choisissez l’encodage. En UTF-16LE les deux octets nuls font partie du texte.",
+      "noMark": "Aucune marque d’ordre des octets initiale. Le fichier ne nécessite aucune modification.",
+      "remaining": "Retirer {removed} octets · {count, plural, one {# octet restant} other {# octets restants}}",
+      "download": "Télécharger sans BOM",
+      "caution": "Les octets restants sont inchangés. Certains logiciels utilisent la marque pour déterminer l’encodage."
+    },
     "charsetFile": {
       "modeLabel": "Mode de saisie pour la détection de l’encodage",
       "pastedText": "Texte collé",
@@ -482,7 +494,7 @@
       "downloadText": "Télécharger le texte en UTF-8",
       "evidence": {
         "validMark": "Marque d’ordre des octets pour {encoding}. Tous les octets sont décodés correctement.",
-        "unsupportedMark": "Marque d’ordre des octets pour {encoding}. L’aperçu et l’exportation en UTF-32 ne sont pas disponibles.",
+        "unsupportedMark": "Marque de {encoding}. L’aperçu du texte et la conversion en UTF-8 sont indisponibles.",
         "invalidMark": "Marque d’ordre des octets pour {encoding}. La suite d’octets après la marque est invalide pour cet encodage.",
         "validUtf8": "Aucune marque d’ordre des octets. Le fichier est un texte UTF-8 valide. Comparez les aperçus et choisissez le texte attendu.",
         "invalidUtf8": "Aucune marque d’ordre des octets. Le fichier contient une séquence UTF-8 invalide. Windows-1252 est une interprétation possible.",
@@ -1640,7 +1652,7 @@
       },
       "bom-remover": {
         "name": "Supprimeur de BOM",
-        "description": "Supprimeur de BOM gratuit en ligne — supprimez les caractères de marque d'ordre des bytes (BOM) du texte instantanément dans votre navigateur. Aucune donnée n'est stockée. Détecte et supprime les BOMs UTF-8, UTF-16 BE et UTF-16 LE au début et au milieu du texte."
+        "description": "Retirez la marque d’ordre des octets au début d’un fichier UTF-8, UTF-16 ou UTF-32 en conservant l’encodage et les fins de ligne."
       },
       "any-base-converter": {
         "name": "Convertisseur de base quelconque",

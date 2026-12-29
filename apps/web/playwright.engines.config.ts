@@ -7,6 +7,8 @@ export default defineConfig({
   testMatch: [
     "artwork",
     "compact-options",
+    "charset-file",
+    "editor-modes",
     "css-designer",
     "feed-workspace",
     "field-reference",
