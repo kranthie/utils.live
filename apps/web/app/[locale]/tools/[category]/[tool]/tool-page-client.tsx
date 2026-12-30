@@ -1033,7 +1033,7 @@ function ToolPageBody({
 
   return (
     <>
-      <div className="flex min-w-0 items-center justify-between gap-2 md:gap-5">
+      <div className="flex min-w-0 items-center justify-between gap-2 max-sm:-mt-2 max-sm:-mb-3.5 md:gap-5">
         {navigation}
         <QuickHelp
           name={tool.name}
