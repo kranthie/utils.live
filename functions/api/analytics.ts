@@ -1,3 +1,5 @@
+import { isAutomatedCheck } from "../../scripts/check-traffic.ts";
+
 interface Env {
   ANALYTICS_KV: KVNamespace;
 }
@@ -19,6 +21,10 @@ function getDateKey(): string {
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+  // Fallback for direct HTTP tests and automation outside our browser fixture.
+  if (isAutomatedCheck(request.headers.get("User-Agent"))) {
+    return new Response(null, { status: 202 });
+  }
   // CORS
   const headers = {
     "Access-Control-Allow-Origin": "https://utils.live",

@@ -1,4 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
+import { checkAgent } from "../../scripts/check-traffic";
+
+export function checkDevice(
+  name: "Desktop Chrome" | "Desktop Firefox" | "Desktop Safari"
+): (typeof devices)["Desktop Chrome"] {
+  const device = devices[name];
+  return { ...device, userAgent: `${device.userAgent} ${checkAgent}` };
+}
 
 const testExport = process.env.PLAYWRIGHT_STATIC_EXPORT === "1";
 const baseURL =
@@ -19,7 +27,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: checkDevice("Desktop Chrome"),
     },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL

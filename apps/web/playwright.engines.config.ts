@@ -1,5 +1,5 @@
-import { defineConfig, devices } from "@playwright/test";
-import base from "./playwright.config";
+import { defineConfig } from "@playwright/test";
+import base, { checkDevice } from "./playwright.config";
 
 // Exercise the same workflows with both additional engines.
 export default defineConfig({
@@ -49,7 +49,7 @@ export default defineConfig({
   ].map((name) => "**/" + name + ".spec.ts"),
   workers: 4,
   projects: [
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "firefox", use: checkDevice("Desktop Firefox") },
+    { name: "webkit", use: checkDevice("Desktop Safari") },
   ],
 });

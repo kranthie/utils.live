@@ -232,7 +232,7 @@ Use a numeric keyboard for the common case. Keep pasted lines separate so that t
 
 Explain what happens to inputs, preferences, linked drafts and usage counters within the documentation. Keep this disclosure keyboard accessible before hydration. The tool counter sends an event name, public tool ID and category. The command palette sends a match or empty outcome. Omit credentials and the referrer on both kinds of requests. This scope covers those counters. Ordinary page requests, the contact form and externally opened links have their own behavior.
 
-Use the shared Playwright fixture in `apps/web/e2e/browser-test.ts` for all browser checks. It intercepts synthetic tool usage and command palette reports in the browser. Ordinary fetches, static assets and release checks still reach the selected site. Use `observeEvents` to inspect event bodies with local route handlers. Retain separate assertions for navigation and result contents. Infrastructure requests and Cloudflare traffic counters can still include automated checks, so compare complete periods outside a release window.
+Use the shared Playwright fixture in `apps/web/e2e/browser-test.ts` for all browser checks. Both modes suppress Cloudflare browser reports. The default fixture also intercepts synthetic tool usage and command palette reports. Use `observeEvents` to inspect those event bodies with local route handlers. Retain separate assertions for navigation and result contents. Ordinary page and asset requests still reach the selected site with a test label. Use the [filtered traffic report](../README.md#separating-release-checks-from-traffic) for production HTTP counts.
 
 ## Catalog recovery
 

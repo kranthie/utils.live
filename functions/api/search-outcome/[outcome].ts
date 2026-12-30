@@ -1,4 +1,6 @@
-// Count successful POSTs to each fixed path in Cloudflare HTTP analytics.
+import { isAutomatedCheck } from "../../../scripts/check-traffic.ts";
+
+// Only 204 responses count as search outcomes in Cloudflare HTTP analytics.
 export const onRequestPost: PagesFunction<unknown, "outcome"> = ({
   params,
   request,
@@ -8,6 +10,9 @@ export const onRequestPost: PagesFunction<unknown, "outcome"> = ({
   }
   if (request.headers.get("Sec-Fetch-Site") === "cross-site") {
     return new Response(null, { status: 403 });
+  }
+  if (isAutomatedCheck(request.headers.get("User-Agent"))) {
+    return new Response(null, { status: 202 });
   }
   return new Response(null, { status: 204 });
 };
