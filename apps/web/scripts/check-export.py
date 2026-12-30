@@ -23,6 +23,8 @@ class Document(HTMLParser):
         super().__init__()
         self.builds = []
         self.canonical = []
+        self.languages = []
+        self.sharing_urls = []
         self.preview = []
         self.twitter = []
         self.scripts = set()
@@ -61,6 +63,10 @@ class Document(HTMLParser):
             self.headings += 1
         if tag == "link" and attributes.get("rel") == "canonical":
             self.canonical.append(attributes.get("href"))
+        if tag == "link" and attributes.get("rel") == "alternate" and "hreflang" in attributes:
+            self.languages.append((attributes["hreflang"], attributes.get("href")))
+        if tag == "meta" and attributes.get("property") == "og:url":
+            self.sharing_urls.append(attributes.get("content"))
         if tag == "meta" and attributes.get("property") == "og:image":
             self.preview.append(attributes.get("content"))
         if tag == "meta" and attributes.get("name") == "twitter:image":
@@ -95,10 +101,18 @@ def share_file(path):
 def audit(root):
     errors = []
     release = json.loads((root / "release.json").read_text())["id"]
-    entries = [node.text for node in ET.parse(root / "sitemap.xml").findall(".//{*}loc")]
+    sitemap = ET.parse(root / "sitemap.xml")
+    entries = [node.text for node in sitemap.findall(".//{*}loc")]
     urls = set(entries)
     if len(entries) != len(urls) or HOME not in urls:
         errors.append("Sitemap must include the homepage and list each URL once")
+    for entry in sitemap.findall("{*}url"):
+        url = entry.findtext("{*}loc")
+        alternates = [(link.get("hreflang"), link.get("href"))
+                      for link in entry.findall("{http://www.w3.org/1999/xhtml}link")
+                      if link.get("rel") == "alternate"]
+        if Counter(alternates) != Counter([("en", url), ("x-default", url)]):
+            errors.append(f"Sitemap language links disagree with the public URL for {url}")
     # Compare independent inventories so an omitted page cannot silently pass.
     for page in (root / "en").rglob("*.html"):
         route = page.relative_to(root).with_suffix("").as_posix()
@@ -155,6 +169,9 @@ def audit(root):
             errors.append(f"Wrong build identifier on {path}")
         if doc.canonical != [url] or doc.blocked or not doc.title.strip() or not doc.headings:
             errors.append(f"Check canonical, robots, title and H1 for {url}")
+        if (doc.sharing_urls != [url]
+                or Counter(doc.languages) != Counter([("en", url), ("x-default", url)])):
+            errors.append(f"Check og:url and hreflang links for {url}")
         image = share_file(path)
         public = [f"{ORIGIN}/og/{image}"]
         if doc.preview != public or doc.twitter != public:

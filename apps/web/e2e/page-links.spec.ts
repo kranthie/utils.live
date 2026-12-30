@@ -55,6 +55,10 @@ test("sitemap and sharing links use the direct public URL for each type of page"
             .querySelector('link[rel="canonical"]')
             ?.getAttribute("href"),
           openGraph: content('meta[property="og:url"]'),
+          languages: Array.from(
+            doc.querySelectorAll('link[rel="alternate"][hreflang]'),
+            (link) => [link.getAttribute("hreflang"), link.getAttribute("href")]
+          ).sort(),
           image: content('meta[property="og:image"]'),
           twitter: content('meta[name="twitter:image"]'),
         };
@@ -80,8 +84,25 @@ test("sitemap and sharing links use the direct public URL for each type of page"
     expect(tags, path).toEqual({
       canonical: url,
       openGraph: url,
+      languages: [
+        ["en", url],
+        ["x-default", url],
+      ],
       image: png,
       twitter: png,
     });
   }
+});
+
+test("referral parameters stay out of the public URL", async ({ page }) => {
+  const response = await page.goto("/en?ref=example");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://utils.live/en"
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://utils.live/en"
+  );
 });
