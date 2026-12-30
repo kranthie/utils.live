@@ -482,6 +482,7 @@
       "caution": "残りのバイトは変更されません。文字コードの判別にマークが必要なソフトもあります。"
     },
     "charsetFile": {
+      "samples": "「café」で試す",
       "modeLabel": "文字コード判定の入力方法",
       "pastedText": "貼り付けたテキスト",
       "originalFile": "元のファイル",
@@ -1034,6 +1035,7 @@
       "gradientText": "ブログ",
       "description": "エンコーディング、ハッシュ、トークンなどに関する実践的なガイド。毎日使用するツールについて理解してください。",
       "readArticle": "記事を読む",
+      "updated": "更新日 {date}",
       "minRead": "{count} 分で読めます",
       "allArticles": "すべての記事",
       "backToArticles": "すべての記事に戻る"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "Charset Detector",
+        "seoTitle": "文字コード判定 – ファイルの文字コードと BOM を確認",
         "description": "無料のオンライン文字セット検出器 — テキストエンコーディング特性と互換性を即座に分析できます。ブラウザで動作し、データは保存されません。ASCII、Latin-1、BMP、補助文字の分布レポートとUTF-8/UTF-16/UTF-32サイズ推定を表示します。"
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "SHA-256ハッシュ",
+        "seoTitle": "UTF-8 テキストの SHA-256 ハッシュ生成",
         "description": "無料のオンラインSHA-256ハッシュジェネレーター — SHA-256ダイジェストをブラウザ上で即座に計算します。データは保存されません。Web Crypto APIを使用してデータ整合性と暗号検証用の64文字16進ハッシュを生成します。"
       },
       "sha384-hash": {

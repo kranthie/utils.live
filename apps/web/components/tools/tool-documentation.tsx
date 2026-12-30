@@ -28,6 +28,7 @@ import { CodeSnippet } from "@/components/shared/code-snippet";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { inputPair, pairLabels } from "@/lib/tools/comparison";
 import { toolIntro } from "@/lib/tools/tool-intro";
+import type { ToolNote } from "@/lib/tools/tool-notes";
 import { formatBytes } from "@/lib/utils";
 
 export interface Example extends ToolExample {
@@ -36,6 +37,7 @@ export interface Example extends ToolExample {
 
 interface ToolDocumentationProps {
   toolId: string;
+  notes?: ToolNote[];
   pairId?: string;
   name: string;
   category?: string;
@@ -65,6 +67,7 @@ function exampleLanguage(
 
 export const ToolDocumentation = memo(function ToolDocumentation({
   name,
+  notes,
   toolId,
   pairId,
   category,
@@ -337,9 +340,20 @@ export const ToolDocumentation = memo(function ToolDocumentation({
             <BookOpen aria-hidden="true" className="text-primary size-5" />
             {t("title")}
           </h2>
-          <p className="text-muted-foreground mt-3 max-w-prose text-[15px] leading-7 wrap-anywhere">
-            {toolIntro(description)}
-          </p>
+          {notes?.length ? (
+            <div className="mt-4 max-w-prose space-y-5 text-[15px] leading-7 wrap-anywhere">
+              {notes.map(({ heading, text }) => (
+                <div key={heading}>
+                  <h3 className="font-semibold">{heading}</h3>
+                  <p className="text-muted-foreground mt-1">{text}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground mt-3 max-w-prose text-[15px] leading-7 wrap-anywhere">
+              {toolIntro(description)}
+            </p>
+          )}
           <FieldReference
             id={toolId}
             input={inputSchema}

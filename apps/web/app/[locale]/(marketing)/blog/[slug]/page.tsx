@@ -47,6 +47,7 @@ export async function generateMetadata({
     title: post.title,
     description: post.description,
     publishedAt: post.publishedAt,
+    updatedAt: post.updatedAt,
   });
 }
 
@@ -97,6 +98,11 @@ export default async function BlogPostPage({
               <Calendar className="size-3.5" aria-hidden="true" />
               {formatDate(post.publishedAt)}
             </time>
+            {post.updatedAt && (
+              <time className="text-muted-foreground" dateTime={post.updatedAt}>
+                {t("page.updated", { date: formatDate(post.updatedAt) })}
+              </time>
+            )}
             <span className="text-muted-foreground inline-flex items-center gap-1.5">
               <Clock className="size-3.5" aria-hidden="true" />
               {t("page.minRead", { count: post.readingTimeMinutes })}

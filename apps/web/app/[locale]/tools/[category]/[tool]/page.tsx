@@ -21,6 +21,7 @@ import { Breadcrumb } from "@/components/layout/breadcrumb";
 import { PinTool } from "@/components/tools/pin-tool";
 import { ToolIcon } from "@/components/shared/tool-icon";
 import { toolIntro } from "@/lib/tools/tool-intro";
+import { toolNotes } from "@/lib/tools/tool-notes";
 import { WorkspaceMessages } from "@/components/providers/workspace-messages";
 import { workspaceMessages } from "@/i18n/workspace-messages";
 import { ToolPageClient } from "./tool-page-client";
@@ -184,6 +185,7 @@ export default async function ToolPage({
     <ToolPageClient
       key={meta.id}
       tool={meta}
+      notes={toolNotes(locale, meta.id)?.sections}
       ui={ui}
       inputSchema={inputSchema}
       optionsSchema={optionsSchema}

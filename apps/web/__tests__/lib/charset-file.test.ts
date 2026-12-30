@@ -1,11 +1,30 @@
 import { describe, it, expect } from "vitest";
 import {
   byteOrderMarks,
+  charsetSamples,
   inspectCharsetFile,
   withoutMarkName,
 } from "@/lib/tools/charset-file";
 
 describe("charset files", () => {
+  it.each(charsetSamples)(
+    "decodes the $label sample from the advertised bytes",
+    ({ label, bytes }) => {
+      const report = inspectCharsetFile(new Uint8Array(bytes));
+      expect(report.candidates).toContainEqual({
+        encoding: label,
+        text: "café",
+      });
+      expect(report.initialEncoding).toBe(label === "UTF-16LE" ? label : "");
+      if (label === "UTF-8") {
+        expect(report.candidates).toContainEqual({
+          encoding: "Windows-1252",
+          text: "cafÃ©",
+        });
+      }
+    }
+  );
+
   it.each([
     [[0xff, 0xfe, 0xe9, 0], "UTF-16LE", "é"],
     [[0xfe, 0xff, 0, 0xe9], "UTF-16BE", "é"],

@@ -482,6 +482,7 @@
       "caution": "나머지 바이트는 그대로 유지됩니다. 일부 프로그램은 인코딩을 감지할 때 표시가 필요합니다."
     },
     "charsetFile": {
+      "samples": "café로 테스트하기",
       "modeLabel": "인코딩 감지 입력 방식",
       "pastedText": "붙여넣은 텍스트",
       "originalFile": "원본 파일",
@@ -1034,6 +1035,7 @@
       "gradientText": "블로그",
       "description": "인코딩, 해싱, 토큰 등에 대한 실용 가이드. 매일 사용하는 도구를 이해하세요.",
       "readArticle": "기사 읽기",
+      "updated": "업데이트 {date}",
       "minRead": "{count}분 읽기",
       "allArticles": "모든 기사",
       "backToArticles": "모든 기사로 돌아가기"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "문자 집합 탐지기",
+        "seoTitle": "문자 인코딩 감지기 – 파일 인코딩 및 BOM 확인",
         "description": "무료 온라인 문자 집합 탐지기 — 텍스트 인코딩 특성 및 호환성을 즉시 분석하세요. 데이터는 저장되지 않습니다. ASCII, Latin-1, BMP, 보조 문자 분포를 보고하고 UTF-8/UTF-16/UTF-32 크기 추정을 제공합니다."
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "SHA-256 해시",
+        "seoTitle": "UTF-8 텍스트용 SHA-256 해시 생성기",
         "description": "무료 온라인 SHA-256 해시 생성기 — 브라우저에서 즉시 SHA-256 다이제스트를 계산합니다. 데이터가 저장되지 않습니다. Web Crypto API를 사용하여 데이터 무결성 및 암호화 검증을 위한 64자 16진수 해시를 생성합니다."
       },
       "sha384-hash": {

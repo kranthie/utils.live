@@ -482,6 +482,7 @@
       "caution": "Os outros bytes permanecem inalterados. Alguns leitores precisam da marca para identificar a codificação."
     },
     "charsetFile": {
+      "samples": "Testar café em…",
       "modeLabel": "Modo de entrada para detecção de codificação",
       "pastedText": "Texto colado",
       "originalFile": "Arquivo original",
@@ -1034,6 +1035,7 @@
       "gradientText": "Blog",
       "description": "Guias práticos sobre encoding, hashing, tokens e muito mais. Entenda as ferramentas que você usa todos os dias.",
       "readArticle": "Ler artigo",
+      "updated": "Atualizado em {date}",
       "minRead": "{count} min de leitura",
       "allArticles": "Todos os artigos",
       "backToArticles": "Voltar para todos os artigos"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "Detector de Conjunto de Caracteres",
+        "seoTitle": "Detector de codificação de arquivos e BOM",
         "description": "Detector online gratuito de conjunto de caracteres — analise características de codificação de texto e compatibilidade instantaneamente no seu navegador. Nenhum dado é armazenado. Relata distribuição de ASCII, Latin-1, BMP e caracteres suplementares com estimativas de tamanho UTF-8/UTF-16/UTF-32."
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "Hash SHA-256",
+        "seoTitle": "Gerador de hash SHA-256 para texto UTF-8",
         "description": "Gerador de hash SHA-256 online gratuito — calcule SHA-256 digests instantaneamente no seu navegador. Nenhum dado é armazenado. Produz um hash hex de 64 caracteres usando Web Crypto API para integridade de dados e verificação criptográfica."
       },
       "sha384-hash": {

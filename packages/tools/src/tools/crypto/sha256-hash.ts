@@ -15,7 +15,7 @@ export const sha256Hash = defineTool({
     id: "crypto/sha256-hash",
     name: "SHA-256 Hash",
     description:
-      "Free online SHA-256 hash generator — compute SHA-256 digests instantly in your browser. No data is stored. Produces a 64-character hex hash using the Web Crypto API for data integrity and cryptographic verification.",
+      "Generate a 64-character SHA-256 hex digest from UTF-8 text. Compare examples with and without a final newline. Your text stays in this browser.",
     category: "crypto",
     subgroup: "Hash Generators",
     tier: ToolTier.CLIENT,
@@ -41,9 +41,24 @@ export const sha256Hash = defineTool({
           "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
       },
       {
+        title: "Add punctuation",
+        description: "Add one exclamation point to the five letters of hello.",
+        input: "hello!",
+        output:
+          "ce06092fb948d9ffac7d1a376e404b26b7575bcc11ee05a4615fef4fec3a308b",
+      },
+      {
+        title: "Final newline",
+        description:
+          "Hash hello followed by one line feed (LF), as in a text file ending with a newline.",
+        input: "hello\n",
+        output:
+          "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+      },
+      {
         title: "Hash Password",
         description:
-          "SHA-256 hash of a password string (not recommended for password storage -- use bcrypt instead)",
+          "This example uses dummy text. Keep real passwords out of this tool. Use a dedicated password hashing library for password storage.",
         input: "my-secret-password",
         output:
           "a9c90c47c231afb31950169ccb89951337eb0689d31660e32c34835bb7018c0c",

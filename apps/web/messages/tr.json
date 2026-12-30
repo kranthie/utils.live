@@ -482,6 +482,7 @@
       "caution": "Kalan baytlar değişmez. Bazı okuyucuların kodlamayı belirlemesi için işaret gerekir."
     },
     "charsetFile": {
+      "samples": "café sözcüğünü dene",
       "modeLabel": "Kodlama tespiti için giriş biçimi",
       "pastedText": "Yapıştırılan metin",
       "originalFile": "Özgün dosya",
@@ -1034,6 +1035,7 @@
       "gradientText": "Blog",
       "description": "Kodlama, hashing, tokenlar ve daha fazlası hakkında pratik rehberler. Her gün kullandığınız araçları anlayın.",
       "readArticle": "Yazıyı oku",
+      "updated": "Güncelleme tarihi {date}",
       "minRead": "{count} dakikalık okuma",
       "allArticles": "Tüm makaleler",
       "backToArticles": "Tüm makalelere geri dön"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "Karakter Seti Algılayıcısı",
+        "seoTitle": "Karakter seti algılama – Dosya kodlaması ve BOM denetimi",
         "description": "Ücretsiz çevrimiçi karakter seti algılayıcısı — metin kodlama özelliklerini ve uyumluluğunu tarayıcınızda anında analiz edin. Hiçbir veri depolanmaz. ASCII, Latin-1, BMP ve ek karakter dağılımını UTF-8/UTF-16/UTF-32 boyut tahminleriyle raporlar."
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "SHA-256 Hash",
+        "seoTitle": "UTF-8 metin için SHA-256 özeti oluşturma",
         "description": "Ücretsiz çevrimiçi SHA-256 hash üreticisi — SHA-256 özeti tarayıcıda anında hesaplayın. Veri depolanmaz. Web Crypto API'yi kullanarak veri bütünlüğü ve kriptografik doğrulama için 64 karakterlik onaltılık hash üretir."
       },
       "sha384-hash": {

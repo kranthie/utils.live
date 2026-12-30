@@ -130,6 +130,8 @@ def audit(root):
     titles = Counter()
     previews = {}
     graph = {}
+    section_ids = {}
+    section_links = []
     html_sizes, navigation_sizes, scripts = [], [], []
     for url in sorted(urls):
         path = urlsplit(url).path
@@ -148,6 +150,7 @@ def audit(root):
             errors.append(f"Missing export for {url}")
             continue
         doc = Document(page.read_text())
+        section_ids[url] = doc.ids
         if doc.builds != [release]:
             errors.append(f"Wrong build identifier on {path}")
         if doc.canonical != [url] or doc.blocked or not doc.title.strip() or not doc.headings:
@@ -181,8 +184,8 @@ def audit(root):
             if target.netloc != "utils.live" or not target.path.startswith("/en"):
                 continue
             destination = ORIGIN + target.path
-            if destination == url and target.fragment and doc.ids[unquote(target.fragment)] != 1:
-                errors.append(f"Missing or ambiguous section {href} on {path}")
+            if target.fragment:
+                section_links.append((path, destination, unquote(target.fragment)))
             if destination not in urls:
                 errors.append(f"{path} links to unlisted {href}")
             graph[url].add(destination)
@@ -200,6 +203,11 @@ def audit(root):
                 sum(compressed_size(root / src[1:]) for src in doc.scripts)
             )
 
+    # A guide can link directly to a named example on another page.
+    # Wait until all destinations have been parsed before resolving fragments.
+    for path, destination, fragment in section_links:
+        if section_ids.get(destination, {}).get(fragment) != 1:
+            errors.append(f"Missing or ambiguous section {destination}#{fragment} on {path}")
     for title, count in titles.items():
         if count > 1:
             errors.append(f"Duplicate page title ({count} pages) {title}")

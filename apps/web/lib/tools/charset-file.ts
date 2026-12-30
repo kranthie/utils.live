@@ -3,6 +3,17 @@ export interface DecodingCandidate {
   text: string;
 }
 
+// The same word, café, with and without an explicit byte-order mark.
+// Keep the source bytes intact until the visitor chooses a preview.
+export const charsetSamples = [
+  { label: "UTF-8", bytes: [0x63, 0x61, 0x66, 0xc3, 0xa9] },
+  { label: "Windows-1252", bytes: [0x63, 0x61, 0x66, 0xe9] },
+  {
+    label: "UTF-16LE",
+    bytes: [0xff, 0xfe, 0x63, 0, 0x61, 0, 0x66, 0, 0xe9, 0],
+  },
+] as const;
+
 type FileEvidence =
   | { kind: "validMark" | "unsupportedMark" | "invalidMark"; encoding: string }
   | { kind: "validUtf8" | "invalidUtf8" | "identicalText" };

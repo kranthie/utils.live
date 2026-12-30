@@ -482,6 +482,7 @@
       "caution": "其餘位元組維持不變。部分讀取程式需要標記才能偵測編碼。"
     },
     "charsetFile": {
+      "samples": "用 café 試試看",
       "modeLabel": "編碼偵測輸入方式",
       "pastedText": "貼上的文字",
       "originalFile": "原始檔案",
@@ -1034,6 +1035,7 @@
       "gradientText": "部落格",
       "description": "關於編碼、雜湊、Token 等的實用指南。了解您每天使用的工具。",
       "readArticle": "閱讀文章",
+      "updated": "更新於 {date}",
       "minRead": "{count} 分鐘閱讀",
       "allArticles": "所有文章",
       "backToArticles": "返回所有文章"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "字符集偵測器",
+        "seoTitle": "字元編碼偵測 – 檢查檔案編碼和 BOM",
         "description": "免費線上字符集偵測器 — 在瀏覽器中立即分析文字編碼特性和相容性。不儲存任何資料。報告 ASCII、Latin-1、BMP 和補充字元分佈，以及 UTF-8/UTF-16/UTF-32 大小估計。"
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "SHA-256 雜湊",
+        "seoTitle": "UTF-8 文字 SHA-256 雜湊產生器",
         "description": "免費線上 SHA-256 雜湊產生器 — 在瀏覽器中立即計算 SHA-256 摘要。不儲存任何資料。使用 Web Crypto API 產生 64 字元十六進位雜湊以進行資料完整性和密碼學驗證。"
       },
       "sha384-hash": {

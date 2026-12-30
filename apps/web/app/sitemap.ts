@@ -3,11 +3,12 @@ import { locales } from "@/i18n/config";
 import { buildAlternates } from "@/lib/alternates";
 import { allPosts } from "@/lib/blog";
 import { getAllToolCards, getCategorySummaries } from "@/lib/tools/get-tool";
+import { toolNotes } from "@/lib/tools/tool-notes";
 
 export const dynamic = "force-static";
 
 // UTC publication dates for substantial content changes. Keep them fixed
-// across rebuilds. Individual edits can set their own dates in the future.
+// across rebuilds. A more recent guide revision overrides the catalog date.
 const catalogCopyUpdated = "2026-12-29"; // Directory and category summaries
 const toolContentUpdated = "2026-12-29"; // Field reference, examples and local processing details
 const aboutUpdated = "2026-12-29"; // What the local settings and counters retain
@@ -28,7 +29,7 @@ const highTrafficTools = new Set([
 type Page = Pick<
   MetadataRoute.Sitemap[number],
   "changeFrequency" | "priority" | "lastModified"
-> & { path: string };
+> & { path: string; toolId?: string };
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Omit lastModified where there is no known content date.
@@ -51,7 +52,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...allPosts.map(
       (post): Page => ({
         path: `/blog/${post.slug}`,
-        lastModified: post.publishedAt,
+        lastModified: post.updatedAt ?? post.publishedAt,
         changeFrequency: "monthly",
         priority: 0.6,
       })
@@ -67,6 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getAllToolCards().map(
       (tool): Page => ({
         path: tool.href,
+        toolId: tool.id,
         lastModified: toolContentUpdated,
         changeFrequency: "weekly",
         priority: highTrafficTools.has(tool.id) ? 0.9 : 0.75,
@@ -75,8 +77,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   return locales.flatMap((locale) =>
-    pages.map(({ path, ...metadata }) => {
+    pages.map(({ path, toolId, ...metadata }) => {
       const { canonical, languages } = buildAlternates(locale, path);
+      const revision = toolId && toolNotes(locale, toolId)?.updated;
+      if (revision && revision > toolContentUpdated) {
+        metadata.lastModified = revision;
+      }
       return { url: canonical, alternates: { languages }, ...metadata };
     })
   );
