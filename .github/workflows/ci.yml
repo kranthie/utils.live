@@ -37,7 +37,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo lint
-      - run: pnpm exec eslint functions/api apps/web/functions
+      - run: pnpm exec eslint functions/api apps/web/functions scripts/check-traffic.ts scripts/traffic-report.ts
 
   test:
     name: Test
@@ -126,7 +126,7 @@ jobs:
         env:
           PLAYWRIGHT_BASE_URL: ${{ steps.pages.outputs.url }}
           EXPECTED_RELEASE: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts --reporter=line
+        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts counter-isolation.spec.ts --reporter=line
 
   security:
     name: Security Audit

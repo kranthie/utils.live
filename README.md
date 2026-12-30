@@ -131,6 +131,12 @@ On pushes to `main`, CI waits for Cloudflare Pages to report success for that co
 
 Include `[check-preview]` in a same-repository PR description before pushing to run the same browser checks against that commit's Cloudflare preview. The homepage must open the expected tool even if the public search catalog returns HTTP 403. In that case, CI warns and verifies the fallback using the bundled English tool names and descriptions.
 
+### Separating release checks from traffic
+
+Run deployed browser checks with the shared [Playwright fixtures](apps/web/e2e/browser-test.ts). They suppress Cloudflare browser reports on both beacon endpoints and keep tool and palette events local. For separate HTTP probes, include `UtilsLiveCheck/1.0` in the User-Agent. This label contains no run ID. The counter handlers also ignore tagged requests and recognizable headless test agents. Only a 204 response counts as a completed search.
+
+Cloudflare records the underlying page and asset requests even when browser reporting is off. To see production HTTP counts without marked tests, set `CLOUDFLARE_API_TOKEN` in the environment with Zone Read and Analytics Read access to utils.live. Run `pnpm exec tsx scripts/traffic-report.ts` for yesterday in UTC or pass a date in `YYYY-MM-DD` format. The report shows excluded requests separately and breaks out verified bots from successful HTML responses. These are sampled request counts. A person may generate many requests, and unmarked automation can still appear. The label cannot identify earlier unmarked release checks.
+
 ## i18n — Translation Pipeline
 
 UI strings live in `apps/web/messages/en.json`. To generate a translated locale file, run the AI translation script:

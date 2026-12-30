@@ -15,29 +15,60 @@ export function searchShortcut(page: Page): Promise<string> {
   return primaryShortcut(page, "k");
 }
 
-// Keep browser cache behavior intact for release checks. A route handler
-// would disable the HTTP cache for the entire page. Intercept only the counter endpoints and discard beacons.
+// Runs in every document before app code and Cloudflare's injected script.
+// Avoid context.route here because enabling routing disables the HTTP cache.
+function isolateReports(observeCounters: boolean): void {
+  function block(resource: string | URL | Request): boolean {
+    const url = new URL(
+      resource instanceof Request ? resource.url : resource.toString(),
+      document.baseURI
+    );
+    const local = url.origin === location.origin;
+    if (url.pathname === "/cdn-cgi/rum" || url.pathname === "/cdn-cgi/rum/") {
+      return local || url.origin === "https://cloudflareinsights.com";
+    }
+    return (
+      !observeCounters &&
+      local &&
+      (url.pathname === "/api/analytics" ||
+        url.pathname.startsWith("/api/search-outcome/"))
+    );
+  }
+
+  const beacon = navigator.sendBeacon.bind(navigator);
+  navigator.sendBeacon = (url, data) => block(url) || beacon(url, data);
+  const send = window.fetch.bind(window);
+  window.fetch = (resource, options) =>
+    block(resource)
+      ? Promise.resolve(new Response(null, { status: 204 }))
+      : send(resource, options);
+
+  // The performance beacon can fall back to XHR. A request object may be
+  // opened again against a different URL, so evaluate every open().
+  window.XMLHttpRequest = class extends XMLHttpRequest {
+    private suppressed = false;
+
+    override open(
+      method: string,
+      url: string | URL,
+      async = true,
+      user?: string | null,
+      password?: string | null
+    ): void {
+      this.suppressed = block(url);
+      super.open(method, url, async, user, password);
+    }
+
+    override send(body?: Document | XMLHttpRequestBodyInit | null): void {
+      if (this.suppressed) this.abort();
+      else super.send(body);
+    }
+  };
+}
+
 export const test = base.extend({
   context: async ({ context }, provide) => {
-    await context.addInitScript(() => {
-      function counter(value: string | URL | Request): boolean {
-        const url = new URL(
-          value instanceof Request ? value.url : value.toString(),
-          document.baseURI
-        );
-        return (
-          url.origin === location.origin &&
-          (url.pathname === "/api/analytics" ||
-            url.pathname.startsWith("/api/search-outcome/"))
-        );
-      }
-      navigator.sendBeacon = () => true;
-      const send = window.fetch.bind(window);
-      window.fetch = (resource, options) =>
-        counter(resource)
-          ? Promise.resolve(new Response(null, { status: 204 }))
-          : send(resource, options);
-    });
+    await context.addInitScript(isolateReports, false);
     await provide(context);
   },
 });
@@ -46,8 +77,10 @@ export const test = base.extend({
 // run first. Catch every remaining counter request before it reaches the site.
 export const observeEvents = base.extend({
   context: async ({ context }, provide) => {
-    await context.route("**/api/analytics", (route) =>
-      route.fulfill({ status: 204 })
+    await context.addInitScript(isolateReports, true);
+    await context.route(
+      (url) => url.pathname === "/api/analytics",
+      (route) => route.fulfill({ status: 204 })
     );
     await context.route("**/api/search-outcome/**", (route) =>
       route.fulfill({ status: 204 })
