@@ -57,7 +57,6 @@ jobs:
     name: Build
     permissions:
       contents: read
-      checks: read
     # Match the OS supported by the pinned Playwright Chromium build.
     runs-on: ubuntu-24.04
     steps:
@@ -81,13 +80,30 @@ jobs:
           name: web-out
           path: apps/web/out
           retention-days: 1
+
+  # The deployed site and the local export are independent checks. The
+  # former can be rerun on the same release without rebuilding the site.
+  deployment:
+    name: Cloudflare verification
+    permissions:
+      contents: read
+      checks: read
+    runs-on: ubuntu-24.04
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(github.event.pull_request.body, '[check-preview]'))
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Wait for this commit on Cloudflare Pages
         id: pages
-        if: >-
-          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-          (github.event_name == 'pull_request' &&
-           github.event.pull_request.head.repo.full_name == github.repository &&
-           contains(github.event.pull_request.body, '[check-preview]'))
         timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
@@ -120,13 +136,13 @@ jobs:
           done
           echo "::error::Timed out waiting for the Cloudflare Pages deployment"
           exit 1
+      - run: pnpm --filter @utils-live/web exec playwright install --with-deps chromium
       - name: Exercise real editors and downloads on the Cloudflare deployment
-        if: steps.pages.outputs.url != ''
         timeout-minutes: 6
         env:
           PLAYWRIGHT_BASE_URL: ${{ steps.pages.outputs.url }}
           EXPECTED_RELEASE: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts counter-isolation.spec.ts search-content.spec.ts --reporter=line
+        run: pnpm --filter @utils-live/web exec playwright test release-smoke.spec.ts page-links.spec.ts counter-isolation.spec.ts search-content.spec.ts quick-help.spec.ts --reporter=line
 
   security:
     name: Security Audit
