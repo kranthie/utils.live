@@ -141,6 +141,17 @@ for (const [status, contentType] of [
     page,
   }) => {
     let navigations = 0;
+    await page.addInitScript(() => {
+      const send = window.fetch.bind(window);
+      window.fetch = (url, options) => {
+        if (options?.method === "HEAD") {
+          options.signal?.addEventListener("abort", () =>
+            document.documentElement.setAttribute("data-check-ended", "")
+          );
+        }
+        return send(url, options);
+      };
+    });
     page.on("request", (request) => {
       if (request.isNavigationRequest()) navigations++;
     });
@@ -151,7 +162,12 @@ for (const [status, contentType] of [
     });
     const probe = page.waitForResponse((r) => r.request().method() === "HEAD");
     await page.goto(path);
-    await (await probe).finished();
+    // HEAD has no body. Wait for its headers and the guard's cleanup,
+    // rather than waiting for a body after the signal is aborted.
+    expect((await probe).status()).toBe(status);
+    await page.waitForFunction(() =>
+      document.documentElement.hasAttribute("data-check-ended")
+    );
     await expect(page.locator("#startup-notice")).toBeVisible();
     expect(navigations).toBe(1);
   });

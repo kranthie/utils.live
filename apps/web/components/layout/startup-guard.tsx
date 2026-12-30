@@ -7,6 +7,8 @@ import type { ReactElement } from "react";
 // replace an active session or follow a redirect.
 // The browser marks the next navigation as "reload", limiting this to one try.
 //
+// Some browsers finish a failed request before the listener is installed.
+// Also inspect explicit HTTP failures of initial scripts at window load.
 // Stylesheets can fail before this script runs. Their link and sheet can
 // still exist with no readable rules. Inspect the initial same-origin Next
 // CSS after load and retry each missing file in its original cascade position.
@@ -43,14 +45,14 @@ const watch = String.raw`(() => {
   }
   addEventListener("load", restoreStyles, {once:true});
   const missing = new Set();
-  function failed(event) {
-    const file = event.target;
+  function record(file) {
     if (file instanceof HTMLScriptElement && file.hasAttribute("async") &&
       file.src.startsWith(location.origin + "/_next/static/chunks/")) {
       root.setAttribute("data-load-error", "");
       missing.add(file.src.slice(location.origin.length));
     }
   }
+  const failed = event => record(event.target);
   function untouched() {
     return !signal.aborted && location.href === url &&
       document.visibilityState === "visible" && document.activeElement === document.body &&
@@ -59,6 +61,10 @@ const watch = String.raw`(() => {
   async function check() {
     removeEventListener("error", failed, true);
     try {
+      for (const item of performance.getEntriesByType("resource")) {
+        if (item.initiatorType === "script" && item.responseStatus >= 400)
+          record([...document.scripts].find(file => file.src === item.name));
+      }
       if (!missing.size || !untouched() || location.search || location.hash || window !== top ||
         !/^[a-f0-9]{64}$/.test(build) ||
         performance.getEntriesByType("navigation")[0]?.type !== "navigate") return;
