@@ -649,6 +649,10 @@
       "title": "Related Tools"
     },
     "documentation": {
+      "quickHelp": "Quick help",
+      "viewExample": "View example",
+      "saveFixture": "Save JSON fixture",
+      "fixtureHint": "Download this public example with its input, options and any exact expected output.",
       "copyLink": "Copy link",
       "linkLabel": "Copy link to {title}",
       "manualLink": "Copy this example link manually",

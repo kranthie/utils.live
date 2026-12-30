@@ -649,6 +649,10 @@
       "title": "İlgili Araçlar"
     },
     "documentation": {
+      "quickHelp": "Hızlı yardım",
+      "viewExample": "Örneği gör",
+      "saveFixture": "JSON örneğini kaydet",
+      "fixtureHint": "Bu herkese açık örneği girdisi, seçenekleri ve varsa beklenen kesin çıktısıyla indirin.",
       "copyLink": "Bağlantıyı kopyala",
       "linkLabel": "{title} bağlantısını kopyala",
       "manualLink": "Bu örneğin bağlantısını elle kopyalayın",

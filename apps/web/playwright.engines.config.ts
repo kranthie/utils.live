@@ -17,6 +17,7 @@ export default defineConfig({
     "missing-page",
     "editor-modes",
     "example-links",
+    "quick-help",
     "css-designer",
     "feed-workspace",
     "field-reference",

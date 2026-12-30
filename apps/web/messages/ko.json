@@ -649,6 +649,10 @@
       "title": "관련 도구"
     },
     "documentation": {
+      "quickHelp": "빠른 도움말",
+      "viewExample": "예시 보기",
+      "saveFixture": "JSON 예시 저장",
+      "fixtureHint": "공개 예시의 입력과 옵션을 다운로드합니다. 예상 출력이 고정된 경우 해당 값도 포함합니다.",
       "copyLink": "링크 복사",
       "linkLabel": "{title} 링크 복사",
       "manualLink": "이 예시 링크를 직접 복사하세요",

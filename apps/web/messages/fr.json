@@ -649,6 +649,10 @@
       "title": "Outils connexes"
     },
     "documentation": {
+      "quickHelp": "Aide rapide",
+      "viewExample": "Voir l’exemple",
+      "saveFixture": "Enregistrer en JSON",
+      "fixtureHint": "Télécharger cet exemple public avec ses données, ses options et le résultat exact attendu, si disponible.",
       "copyLink": "Copier le lien",
       "linkLabel": "Copier le lien vers {title}",
       "manualLink": "Copiez le lien de cet exemple manuellement",

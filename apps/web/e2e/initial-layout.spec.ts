@@ -48,6 +48,13 @@ test.describe("the initial HTML", () => {
             else await expect(content).toBeHidden();
           }
         }
+        // Queries typed before the client has installed its change handler
+        // would be silently overwritten by stored options or an example.
+        await page.goto("/en/tools/json/path-query");
+        await expect(page.locator("#json-path-query")).toBeDisabled();
+        await expect(
+          page.getByRole("button", { name: "Quick help" })
+        ).toBeDisabled();
         await page.goto("/en/tools/json/diff");
         if (desktop)
           await expect(page.locator("#dual-panel-modified")).toBeVisible();
