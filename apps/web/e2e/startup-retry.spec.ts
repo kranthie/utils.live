@@ -91,7 +91,9 @@ test("an edge still serving the old document cannot trigger a reload loop", asyn
   expect(counts).toEqual({ documents: 2, checks: 1 });
 });
 
-test("the same release keeps the manual recovery notice", async ({ page }) => {
+test("a changed script list under the same build keeps manual recovery", async ({
+  page,
+}) => {
   const { counts } = await stage(page, "same");
   const check = page.waitForResponse(
     (r) =>
@@ -103,6 +105,57 @@ test("the same release keeps the manual recovery notice", async ({ page }) => {
   await expect(page.locator("#startup-notice")).toBeVisible();
   expect(counts).toEqual({ documents: 1, checks: 1 });
 });
+
+test("a temporarily unavailable startup chunk can recover on the same build", async ({
+  page,
+}) => {
+  let failures = 0;
+  const probes: string[] = [];
+  await page.route("**/_next/static/chunks/turbopack-*.js", async (route) => {
+    const request = route.request();
+    if (request.method() === "HEAD") {
+      probes.push(request.headers()["referer"] ?? "none");
+      // Use the actual deployed response status and MIME type.
+      await route.continue();
+    } else if (probes.length === 0) {
+      failures++;
+      await route.fulfill({ status: 503, body: "Unavailable" });
+    } else await route.continue();
+  });
+  await page.goto(path, { waitUntil: "commit" });
+  await expect(inputEditor(page)).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("#startup-notice")).toBeHidden();
+  expect(failures).toBeGreaterThan(0);
+  expect(probes).toEqual(["none"]);
+  await page.getByRole("button", { name: "Load sample data" }).click();
+  await expect(
+    page.locator("#panel-output .output-status-success")
+  ).toBeVisible();
+});
+
+for (const [status, contentType] of [
+  [404, "text/javascript"],
+  [200, "text/html"],
+] as const) {
+  test(`a ${status} ${contentType} response cannot trigger a retry`, async ({
+    page,
+  }) => {
+    let navigations = 0;
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) navigations++;
+    });
+    await page.route("**/_next/static/chunks/turbopack-*.js", async (route) => {
+      if (route.request().method() === "HEAD") {
+        await route.fulfill({ status, contentType });
+      } else await route.fulfill({ status: 503, body: "Unavailable" });
+    });
+    const probe = page.waitForResponse((r) => r.request().method() === "HEAD");
+    await page.goto(path);
+    await (await probe).finished();
+    await expect(page.locator("#startup-notice")).toBeVisible();
+    expect(navigations).toBe(1);
+  });
+}
 
 test("interacting during the release check cancels automatic recovery", async ({
   page,
