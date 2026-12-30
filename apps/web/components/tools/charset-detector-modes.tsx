@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   byteOrderMarks,
+  charsetSamples,
   inspectCharsetFile,
   withoutMarkName,
 } from "@/lib/tools/charset-file";
@@ -21,6 +22,7 @@ type Source = {
   id: number;
   name: string;
   bytes: Uint8Array<ArrayBuffer>;
+  sample?: string;
 };
 const previewLength = 1200;
 
@@ -130,6 +132,38 @@ function FileInspector({
           </Button>
         )}
       </div>
+      {!removeOnly && (!source || source.sample) && message !== "reading" && (
+        <div
+          role="group"
+          aria-label={t("samples")}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span className="text-muted-foreground basis-full text-sm sm:basis-auto">
+            {t("samples")}
+          </span>
+          {charsetSamples.map(({ label, bytes }) => (
+            <Button
+              type="button"
+              key={label}
+              className="min-h-11 px-2 text-xs sm:px-3 sm:text-sm"
+              variant={source?.sample === label ? "default" : "outline"}
+              aria-pressed={source?.sample === label}
+              onClick={() => {
+                if (source?.sample === label) return;
+                setSource({
+                  id: ++request.current,
+                  name: `cafe-${label.toLowerCase()}.txt`,
+                  bytes: new Uint8Array(bytes),
+                  sample: label,
+                });
+                setMessage(null);
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       {message && (
         <div role="status" className="text-sm">
           {t(message, { count: maxFileSize })}

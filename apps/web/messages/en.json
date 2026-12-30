@@ -482,10 +482,11 @@
       "caution": "The remaining bytes stay unchanged. Some readers need the mark to detect the encoding."
     },
     "charsetFile": {
+      "samples": "Try café in…",
       "modeLabel": "Encoding input mode",
       "pastedText": "Pasted text",
       "originalFile": "Original file",
-      "textHint": "Pasted text shows character compatibility. Use an original file to inspect its encoding bytes.",
+      "textHint": "Pasted text shows character compatibility. Choose Original file to inspect the bytes or try a sample.",
       "originalTextFile": "Original text file",
       "fileHint": "Files stay in this browser. A byte-order mark can identify Unicode encodings. Other files may have several valid interpretations.",
       "tooLarge": "Choose a file of {count, plural, one {# byte} other {# bytes}} or less.",
@@ -1034,6 +1035,7 @@
       "gradientText": "Blog",
       "description": "Find a working example, copy a snippet or open the matching tool to try it in your browser.",
       "readArticle": "Read article",
+      "updated": "Updated {date}",
       "minRead": "{count} min read",
       "allArticles": "All guides",
       "backToArticles": "All guides"
@@ -1673,7 +1675,8 @@
       },
       "charset-detector": {
         "name": "Charset Detector",
-        "description": "Check a file for a byte-order mark, compare encoding previews and download UTF-8 text. Paste text to check character compatibility."
+        "seoTitle": "Charset Detector – Check File Encoding and BOM",
+        "description": "Check file encoding and byte-order marks (BOM). Compare UTF-8 and Windows-1252 previews, try sample files and download a UTF-8 copy."
       },
       "bom-remover": {
         "name": "BOM Remover",
@@ -2395,7 +2398,8 @@
       },
       "sha256-hash": {
         "name": "SHA-256 Hash",
-        "description": "Free online SHA-256 hash generator — compute SHA-256 digests instantly in your browser. No data is stored. Produces a 64-character hex hash using the Web Crypto API for data integrity and cryptographic verification."
+        "seoTitle": "SHA-256 Hash Generator for UTF-8 Text",
+        "description": "Generate a 64-character SHA-256 hex digest from UTF-8 text. Compare examples with and without a final newline. Your text stays in this browser."
       },
       "sha384-hash": {
         "name": "SHA-384 Hash",

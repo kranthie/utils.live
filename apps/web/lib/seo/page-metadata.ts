@@ -10,6 +10,7 @@ interface PageDetails {
   keywords?: Metadata["keywords"];
   image?: string;
   publishedAt?: string;
+  updatedAt?: string;
 }
 
 /** One address and one title for a page, its search listing and shared links. */
@@ -21,6 +22,7 @@ export function pageMetadata({
   keywords,
   image = "/og/default.png",
   publishedAt,
+  updatedAt,
 }: PageDetails): Metadata {
   const alternates = buildAlternates(locale, path);
   const fullTitle =
@@ -40,7 +42,11 @@ export function pageMetadata({
       url: alternates.canonical,
       images,
       ...(publishedAt
-        ? { type: "article", publishedTime: publishedAt }
+        ? {
+            type: "article",
+            publishedTime: publishedAt,
+            ...(updatedAt ? { modifiedTime: updatedAt } : {}),
+          }
         : { type: "website" }),
     },
     twitter: {

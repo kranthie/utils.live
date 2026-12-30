@@ -482,6 +482,7 @@
       "caution": "Les octets restants sont inchangés. Certains logiciels utilisent la marque pour déterminer l’encodage."
     },
     "charsetFile": {
+      "samples": "Essayer café en…",
       "modeLabel": "Mode de saisie pour la détection de l’encodage",
       "pastedText": "Texte collé",
       "originalFile": "Fichier d’origine",
@@ -1034,6 +1035,7 @@
       "gradientText": "Blog",
       "description": "Guides pratiques sur l'encodage, le hachage, les tokens, et bien plus. Comprenez les outils que vous utilisez chaque jour.",
       "readArticle": "Lire l'article",
+      "updated": "Mis à jour le {date}",
       "minRead": "{count} min de lecture",
       "allArticles": "Tous les articles",
       "backToArticles": "Retour à tous les articles"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "Détecteur de jeu de caractères",
+        "seoTitle": "Détecteur d’encodage de fichiers et de BOM",
         "description": "Détecteur de jeu de caractères gratuit en ligne — analysez les caractéristiques d'encodage de texte et la compatibilité instantanément dans votre navigateur. Aucune donnée n'est stockée. Rapporte la distribution des caractères ASCII, Latin-1, BMP et supplémentaires avec estimations de taille UTF-8/UTF-16/UTF-32."
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "Hash SHA-256",
+        "seoTitle": "Générateur d’empreinte SHA-256 pour texte UTF-8",
         "description": "Générateur de hash SHA-256 gratuit en ligne — calculez les digests SHA-256 instantanément dans votre navigateur. Aucune donnée n'est stockée. Produit un hash hexadécimal de 64 caractères en utilisant l'API Web Crypto pour l'intégrité des données et la vérification cryptographique."
       },
       "sha384-hash": {

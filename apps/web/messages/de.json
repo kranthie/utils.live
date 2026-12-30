@@ -482,6 +482,7 @@
       "caution": "Die übrigen Bytes bleiben unverändert. Manche Programme benötigen die Markierung zum Erkennen der Kodierung."
     },
     "charsetFile": {
+      "samples": "„café“ ausprobieren in…",
       "modeLabel": "Eingabemodus zur Kodierungserkennung",
       "pastedText": "Eingefügter Text",
       "originalFile": "Originaldatei",
@@ -1034,6 +1035,7 @@
       "gradientText": "Blog",
       "description": "Praktische Leitfäden zu Encoding, Hashing, Tokens und mehr. Verstehen Sie die Tools, die Sie jeden Tag verwenden.",
       "readArticle": "Artikel lesen",
+      "updated": "Aktualisiert am {date}",
       "minRead": "{count} min Lesezeit",
       "allArticles": "Alle Artikel",
       "backToArticles": "Zurück zu allen Artikeln"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "Zeichensatzerkenner",
+        "seoTitle": "Zeichensatz erkennen – Dateikodierung und BOM prüfen",
         "description": "Kostenloser Online-Zeichensatzerkenner — analysieren Sie Textkodierungsmerkmale und Kompatibilität sofort in Ihrem Browser. Keine Daten werden gespeichert. Meldet ASCII-, Latin-1-, BMP- und Zusatzzeichenverteilung mit UTF-8/UTF-16/UTF-32-Größenschätzungen."
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "SHA-256 Hash",
+        "seoTitle": "SHA-256-Hash für UTF-8-Text erzeugen",
         "description": "Kostenloser SHA-256-Hash-Generator – berechnen Sie SHA-256-Digests sofort in Ihrem Browser. Keine Daten werden gespeichert. Erzeugt einen 64-stelligen Hex-Hash mit der Web Crypto API für Datenintegrität und kryptografische Verifikation."
       },
       "sha384-hash": {

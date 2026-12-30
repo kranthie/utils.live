@@ -13,6 +13,7 @@ export default defineConfig({
     "navigation-recent",
     "task-search",
     "search-catalog",
+    "search-content",
     "missing-page",
     "editor-modes",
     "example-links",

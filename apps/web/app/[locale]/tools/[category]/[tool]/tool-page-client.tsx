@@ -1,6 +1,7 @@
 "use client";
 
 import { liveArtwork } from "@/lib/tools/artwork";
+import type { ToolNote } from "@/lib/tools/tool-notes";
 
 import { isFeedGenerator } from "@/lib/tools/feed";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
@@ -107,6 +108,7 @@ const RegexControls = dynamic(() =>
 );
 
 interface ToolPageClientProps {
+  notes?: ToolNote[];
   primeSample?: PrimeSample;
   tool: ToolMeta;
   ui: ToolUIConfig;
@@ -124,6 +126,7 @@ export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
 
 function ToolPageBody({
   tool,
+  notes,
   ui: defaults,
   inputSchema,
   optionsSchema,
@@ -988,6 +991,7 @@ function ToolPageBody({
       {/* Documentation section */}
       <ToolDocumentation
         toolId={tool.id}
+        notes={notes}
         pairId={variant === "diff" ? tool.id : undefined}
         name={tool.name}
         description={tool.description}

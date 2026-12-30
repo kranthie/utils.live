@@ -482,6 +482,7 @@
       "caution": "其余字节保持不变。部分读取程序需要标记才能检测编码。"
     },
     "charsetFile": {
+      "samples": "用 café 试一试",
       "modeLabel": "编码检测输入方式",
       "pastedText": "粘贴的文本",
       "originalFile": "原始文件",
@@ -1034,6 +1035,7 @@
       "gradientText": "博客",
       "description": "编码、哈希、令牌等方面的实用指南。深入理解你每天使用的工具。",
       "readArticle": "阅读文章",
+      "updated": "更新于 {date}",
       "minRead": "{count} 分钟阅读",
       "allArticles": "所有文章",
       "backToArticles": "返回所有文章"
@@ -1673,6 +1675,7 @@
       },
       "charset-detector": {
         "name": "字符集检测器",
+        "seoTitle": "字符编码检测 – 检查文件编码和 BOM",
         "description": "免费在线字符集检测器——在浏览器中即时分析文本编码特性和兼容性。不存储任何数据。报告ASCII、Latin-1、BMP和补充字符分布,以及UTF-8/UTF-16/UTF-32大小估计。"
       },
       "bom-remover": {
@@ -2395,6 +2398,7 @@
       },
       "sha256-hash": {
         "name": "SHA-256 哈希",
+        "seoTitle": "UTF-8 文本 SHA-256 哈希生成器",
         "description": "免费在线 SHA-256 哈希生成器 — 在浏览器中即时计算 SHA-256 摘要。不存储任何数据。使用 Web Crypto API 生成 64 字符十六进制哈希，用于数据完整性和加密验证。"
       },
       "sha384-hash": {

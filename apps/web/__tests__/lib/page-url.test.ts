@@ -62,6 +62,11 @@ describe("public page URLs", () => {
     ];
     const entries = sitemap();
     const byUrl = new Map(entries.map((entry) => [entry.url, entry]));
+    const revisedTools = new Set([
+      "/tools/math/prime-checker",
+      "/tools/encoding/charset-detector",
+      "/tools/crypto/sha256-hash",
+    ]);
     expect(byUrl.size).toBe(entries.length);
     expect(entries).toHaveLength(routes.length * locales.length);
     for (const locale of locales) {
@@ -74,9 +79,11 @@ describe("public page URLs", () => {
         const post = allPosts.find((p) => path === `/blog/${p.slug}`);
         const updatedContent =
           path === "/tools" || path.startsWith("/tools/") || path === "/about";
-        expect(entry?.lastModified).toBe(
-          updatedContent ? "2026-12-29" : post?.publishedAt
-        );
+        let expectedDate = post?.updatedAt ?? post?.publishedAt;
+        if (updatedContent) expectedDate = "2026-12-29";
+        if (locale === "en" && revisedTools.has(path))
+          expectedDate = "2026-12-30";
+        expect(entry?.lastModified, url).toBe(expectedDate);
       }
     }
     expect(robots()).toMatchObject({

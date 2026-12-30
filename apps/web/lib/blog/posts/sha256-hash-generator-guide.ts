@@ -2,34 +2,81 @@ import type { BlogPost } from "../types";
 
 export const sha256HashGeneratorGuide: BlogPost = {
   slug: "sha256-hash-generator-guide",
-  title: "SHA-256 Hash Generator: Cryptographic Hashing Explained",
+  title: "SHA-256 Specification, Examples and File Checksums",
   description:
-    "Understand how SHA-256 works, what makes it secure, and where it is used in modern software and cryptography.",
+    "Find the SHA-256 specification, reproduce three UTF-8 examples and verify a file checksum on Windows, macOS or Linux.",
   publishedAt: "2026-03-30",
-  readingTimeMinutes: 9,
+  updatedAt: "2026-12-30",
+  readingTimeMinutes: 7,
   category: "Crypto",
-  ctaTools: [
-    { name: "SHA-256 Generator", href: "/tools/crypto/sha256-hash" },
-  ],
+  ctaTools: [{ name: "SHA-256 Generator", href: "/tools/crypto/sha256-hash" }],
   content: `## What Is SHA-256?
 
-SHA-256 is a cryptographic hash function that takes an input of any length and produces a fixed-size 256-bit (32-byte) output, typically represented as a 64-character hexadecimal string. It belongs to the SHA-2 family of hash functions, designed by the United States National Security Agency (NSA) and published by the National Institute of Standards and Technology (NIST) in 2001.
+SHA-256 takes bytes as input and produces a 256-bit digest. That is 32 bytes, usually written as 64 hexadecimal digits. The [SHA-256 specification in NIST FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) defines the algorithm in section 6.2. Text encoding is a separate choice. These examples all use UTF-8.
 
-The "256" refers to the digest size: no matter what you feed into SHA-256 — a single character, a novel, or a 10 GB video file — the output is always exactly 256 bits long.
+### Try the same bytes in two places
 
-Example: the SHA-256 hash of the string \`"hello"\` is:
+Enter \`hello\` in the [SHA-256 generator](/en/tools/crypto/sha256-hash#example-hash-text) and compare it with the first command below. The input contains five bytes, \`68 65 6c 6c 6f\` in hexadecimal, with no quotes or newline.
+
+\`\`\`bash
+printf %s hello | sha256sum
+\`\`\`
 
 \`\`\`
 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
 \`\`\`
 
-And the hash of \`"hello!"\` (just one character different) is:
+[Add one exclamation point](/en/tools/crypto/sha256-hash#example-add-punctuation) to get \`hello!\`. The final byte is now \`21\`.
+
+\`\`\`bash
+printf %s 'hello!' | sha256sum
+\`\`\`
 
 \`\`\`
-ce06092fb948d9af insert completely different value
+ce06092fb948d9ffac7d1a376e404b26b7575bcc11ee05a4615fef4fec3a308b
 \`\`\`
 
-This dramatic change from a tiny input difference is called the **avalanche effect**, and it is one of the defining properties of a secure hash function.
+A less obvious change happens when a command adds a line break. [Load the final newline example](/en/tools/crypto/sha256-hash#example-final-newline) to hash \`hello\` followed by one line feed. Both six-byte inputs start with the same five letters, but this one ends in \`0a\`.
+
+\`\`\`bash
+printf 'hello\\n' | sha256sum
+\`\`\`
+
+\`\`\`
+5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03
+\`\`\`
+
+These commands use Linux. On macOS, replace \`sha256sum\` with \`shasum -a 256\`. Compare only the 64 hex digits. The dash in the terminal output means the command read standard input.
+
+## How to verify a downloaded file
+
+1. Get the expected SHA-256 digest from a trusted source, such as the publisher’s signed release manifest. Match the exact file name, version and platform.
+2. Run the command for your system in the download directory. Replace \`release.zip\` with your file name. Keep the file in its original form.
+3. Compare all 64 digits, ignoring the case of letters A through F. If they differ, pause the installation and verify the source, version and download.
+
+### Linux
+
+\`\`\`bash
+sha256sum "release.zip"
+\`\`\`
+
+### macOS
+
+\`\`\`bash
+shasum -a 256 "release.zip"
+\`\`\`
+
+### Windows PowerShell
+
+\`\`\`powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\\release.zip"
+\`\`\`
+
+A match checks the file against the reference you chose. Anyone able to replace both the file and its checksum could make them agree. For publisher identity, verify a signature with a trusted key.
+
+### Why do two copies of the same text give different results?
+
+Check for a trailing newline, Windows line endings (\`0d 0a\`), a UTF-8 byte-order mark (\`ef bb bf\`) or a different encoding. An editor may hide these differences. [Inspect the original file bytes](/en/tools/encoding/charset-detector) before copying text into a browser. Use the original file commands above when verifying a download.
 
 ---
 
@@ -59,7 +106,7 @@ SHA-256 is a member of the Merkle-Damgard construction family. Here is a simplif
 
 ### Step 1: Padding
 
-The input message is padded to ensure its length is congruent to 448 bits modulo 512 bits. Padding always begins with a \`1\` bit, followed by enough \`0\` bits, followed by a 64-bit representation of the original message length in bits.
+Append a single one bit and enough zero bits to reach 448 bits modulo 512. The final 64 bits store the original message length in bits. The total is now a multiple of 512.
 
 ### Step 2: Parsing into 512-bit Blocks
 
@@ -78,9 +125,7 @@ For each 512-bit block, SHA-256 runs 64 rounds of a compression function. Each r
 
 ### Step 5: Final Output
 
-After processing all blocks, the eight 32-bit working variables are concatenated to produce the 256-bit final hash.
-
-The use of modular arithmetic, bit rotations, and non-linear operations throughout ensures that the output is extremely sensitive to any change in the input.
+Each block updates the running hash state. After the last block, the eight 32-bit values in that state form the 256-bit result.
 
 ---
 
@@ -88,26 +133,15 @@ The use of modular arithmetic, bit rotations, and non-linear operations througho
 
 ### Git Commit Identifiers
 
-Git uses SHA-1 for legacy reasons, but GitHub and other modern Git implementations are migrating to SHA-256. Every commit, tree, and blob object in a Git repository is identified by its hash. If even a single byte of a commit object changes, the hash changes — making it impossible to silently tamper with history.
-
-\`\`\`bash
-git log --format="%H %s" -5
-# a3f1c2... Add user authentication
-# b89d40... Fix login redirect bug
-\`\`\`
+A Git object ID covers a [Git object header and its contents](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects). A file checksum covers the raw file. Even in a repository configured for SHA-256, a blob ID and a file checksum cover different bytes.
 
 ### File Integrity Verification
 
-When you download software, the provider often publishes a SHA-256 checksum alongside the file. After downloading, you compute the SHA-256 of the downloaded file and compare it to the published value. If they match, the file was not tampered with in transit.
-
-\`\`\`bash
-sha256sum ubuntu-24.04.1-desktop-amd64.iso
-# Compare output to the official checksum
-\`\`\`
+An archive and its extracted files also have different checksums. Run the verification command on the specific artifact named in the publisher’s manifest.
 
 ### Digital Certificates (TLS/HTTPS)
 
-Modern TLS certificates use SHA-256 as the signature algorithm (often written as "sha256WithRSAEncryption" or "ecdsa-with-SHA256"). When your browser connects to an HTTPS website, it verifies the server's certificate signature, which involves SHA-256 hashing.
+Some certificate signature schemes use SHA-256. A browser also checks the certificate chain and the server name. A file checksum alone cannot replace those checks.
 
 ### Bitcoin and Blockchain
 
@@ -122,22 +156,22 @@ SHA-256 is used as the underlying hash function in HMAC (Hash-based Message Auth
 
 ### Password Hashing: What SHA-256 Is NOT Good For
 
-Despite being a strong cryptographic hash, **SHA-256 is not appropriate for hashing passwords**. The problem is that SHA-256 is designed to be fast — it can process billions of hashes per second on modern hardware. This makes brute-force and dictionary attacks against password hashes feasible.
-
-Password hashing requires slow, memory-hard functions like bcrypt, scrypt, or Argon2. These are specifically designed to make brute-force attacks expensive even with specialized hardware.
+Use a password storage library with a dedicated password hashing function. The [OWASP password storage guide](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) covers Argon2id and configuration choices.
 
 ---
 
 ## SHA-256 vs SHA-1 vs MD5
 
-| Algorithm | Output size | Status | Notes |
-|-----------|-------------|--------|-------|
-| MD5 | 128 bits | Broken | Collision attacks published 1996; do not use for security |
-| SHA-1 | 160 bits | Broken | Collision attack demonstrated 2017 (SHAttered); deprecated |
-| SHA-256 | 256 bits | Secure | Current standard; no known practical attacks |
-| SHA-3-256 | 256 bits | Secure | Different internal design (Keccak sponge); alternative to SHA-256 |
+Match the algorithm specified by the publisher. The length of a hex string helps catch mistakes, but a length alone cannot identify an algorithm.
 
-For new systems, always prefer SHA-256 or higher. MD5 and SHA-1 are acceptable only for non-security purposes like checksums where collision attacks are not a concern (though SHA-256 is fast enough that there is little reason to choose MD5 or SHA-1 even then).
+| Digest | Bytes | Hex digits |
+|---|---:|---:|
+| MD5 | 16 | 32 |
+| SHA-1 | 20 | 40 |
+| SHA-256 | 32 | 64 |
+| SHA3-256 | 32 | 64 |
+
+SHA-256 and SHA3-256 have the same output size and use different algorithms.
 
 ---
 
@@ -146,7 +180,7 @@ For new systems, always prefer SHA-256 or higher. MD5 and SHA-1 are acceptable o
 ### JavaScript (Browser / Node.js)
 
 \`\`\`javascript
-// Using the Web Crypto API (works in browsers and modern Node.js)
+// Use a secure browser console or a modern Node.js ES module
 async function sha256(message) {
   const encoder = new TextEncoder()
   const data = encoder.encode(message)
@@ -174,24 +208,22 @@ print(hash_value)
 ### Go
 
 \`\`\`go
+package main
+
 import (
     "crypto/sha256"
     "fmt"
 )
 
-sum := sha256.Sum256([]byte("hello"))
-fmt.Printf("%x\\n", sum)
+func main() {
+    sum := sha256.Sum256([]byte("hello"))
+    fmt.Printf("%x\\n", sum)
+}
 \`\`\`
 
 ### Command Line
 
-\`\`\`bash
-# macOS
-echo -n "hello" | shasum -a 256
-
-# Linux
-echo -n "hello" | sha256sum
-\`\`\`
+For scripts, use \`printf %s\` to make the exact input explicit. The examples at the beginning of this guide use the same UTF-8 bytes as the code above.
 
 ---
 
@@ -209,6 +241,6 @@ Always be explicit about the format when communicating hash values. "SHA-256" al
 
 ## Generate SHA-256 Hashes Instantly
 
-Whether you need to verify a file checksum, debug an HMAC signature, or explore how SHA-256 handles different inputs, the SHA-256 Generator on utils.live computes the hash of any text instantly in your browser — no data is sent to a server.
+[Open the SHA-256 text generator](/en/tools/crypto/sha256-hash) to compare the examples. Each one runs locally. For files, use the checksum commands above.
 `,
 };
