@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { validateDatePart } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Year number or date string"),
@@ -27,9 +28,12 @@ function execute(input: Input): Output {
 
   let year: number;
   const num = Number(str);
-  if (!isNaN(num) && Number.isInteger(num) && num > 0 && num < 10000) {
+  if (!Number.isNaN(num)) {
+    if (!/^\d{1,4}$/.test(str) || num < 1)
+      throw new Error("Enter a whole year from 1 to 9999.");
     year = num;
   } else {
+    validateDatePart(str);
     const date = new Date(str);
     if (isNaN(date.getTime()))
       throw new Error("Unable to parse input as year or date");

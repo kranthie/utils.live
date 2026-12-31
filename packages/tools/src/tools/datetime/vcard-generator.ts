@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { escapeText, serializeLines } from "./content-lines";
 
 const inputSchema = z.object({
   firstName: z.string().default("John").describe("First name"),
@@ -26,17 +27,19 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
+  if (/[\n\r]/.test(input.website))
+    throw new Error("The website must be a single line.");
   const lines: string[] = [
     "BEGIN:VCARD",
     "VERSION:3.0",
-    `N:${input.lastName};${input.firstName};;;`,
-    `FN:${input.firstName} ${input.lastName}`,
+    `N:${escapeText(input.lastName)};${escapeText(input.firstName)};;;`,
+    `FN:${escapeText([input.firstName, input.lastName].filter(Boolean).join(" "))}`,
   ];
 
-  if (input.organization) lines.push(`ORG:${input.organization}`);
-  if (input.title) lines.push(`TITLE:${input.title}`);
-  if (input.email) lines.push(`EMAIL;TYPE=INTERNET:${input.email}`);
-  if (input.phone) lines.push(`TEL;TYPE=CELL:${input.phone}`);
+  if (input.organization) lines.push(`ORG:${escapeText(input.organization)}`);
+  if (input.title) lines.push(`TITLE:${escapeText(input.title)}`);
+  if (input.email) lines.push(`EMAIL;TYPE=INTERNET:${escapeText(input.email)}`);
+  if (input.phone) lines.push(`TEL;TYPE=CELL:${escapeText(input.phone)}`);
 
   if (
     input.address ||
@@ -46,17 +49,17 @@ function execute(input: Input): Output {
     input.country
   ) {
     lines.push(
-      `ADR;TYPE=HOME:;;${input.address};${input.city};${input.state};${input.zip};${input.country}`
+      `ADR;TYPE=HOME:;;${escapeText(input.address)};${escapeText(input.city)};${escapeText(input.state)};${escapeText(input.zip)};${escapeText(input.country)}`
     );
   }
 
   if (input.website) lines.push(`URL:${input.website}`);
-  if (input.note) lines.push(`NOTE:${input.note}`);
+  if (input.note) lines.push(`NOTE:${escapeText(input.note)}`);
 
   lines.push(`REV:${new Date().toISOString()}`);
   lines.push("END:VCARD");
 
-  return { output: lines.join("\r\n") };
+  return { output: serializeLines(lines) };
 }
 
 // FIXME(category-mismatch): Tool belongs in 'communication' category, not 'datetime'. Tracked in DC-006.

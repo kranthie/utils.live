@@ -670,6 +670,17 @@
       "copy": "Copiar valor {index}",
       "empty": "No hay valores coincidentes"
     },
+    "commonFactors": {
+      "view": "Pasos",
+      "gcd": "Máximo común divisor",
+      "lcm": "Mínimo común múltiplo",
+      "copy": "Copiar {label}",
+      "how": "Cómo se calculan",
+      "hint": "Usa los valores absolutos. Divide el mayor entre el menor y repite con el divisor y el resto. Cuando el resto es cero, el divisor es el MCD. Úsalo en el siguiente par.",
+      "partial": "Se muestran los primeros {count} de {total} pares. Ambos resultados incluyen todos los números.",
+      "zero": "Si hay un cero, el otro valor es el MCD. El MCM es cero.",
+      "multiple": "Para el MCM, multiplica el primer valor por el siguiente y divide entre su MCD. Repite con los valores restantes."
+    },
     "documentation": {
       "quickHelp": "Ayuda rápida",
       "viewExample": "Ver ejemplo",

@@ -1,9 +1,20 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { calendarNumberOrInstant, epochUnits } from "./epoch-instant";
+import { utcDate } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Julian Day Number or date string"),
+});
+
+const optionsSchema = z.object({
+  inputUnit: z
+    .enum([...epochUnits, "julian-day"])
+    .default("auto")
+    .describe(
+      "Dates always work. Auto treats up to eight integer digits as Julian Day Numbers. Nine or more use Unix time by digit count. Choose seconds or milliseconds for a known UTC timestamp, especially near 1970."
+    ),
 });
 
 const outputSchema = z.object({
@@ -40,18 +51,28 @@ function julianDayToDate(jd: number): Date {
   const day = e - Math.floor((153 * m + 2) / 5) + 1;
   const month = m + 3 - 12 * Math.floor(m / 10);
   const year = 100 * b + d - 4800 + Math.floor(m / 10);
-  return new Date(Date.UTC(year, month - 1, day));
+  return utcDate(year, month - 1, day);
 }
 
-function execute(input: Input): Output {
+function execute(
+  input: Input,
+  options?: z.infer<typeof optionsSchema>
+): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
 
-  const num = Number(str);
-
-  // If it looks like a Julian Day Number (typically > 1000000)
-  if (!isNaN(num) && num > 1721000 && num < 5373485) {
-    const date = julianDayToDate(Math.floor(num));
+  const parsed = calendarNumberOrInstant(str, options?.inputUnit ?? "auto");
+  if (typeof parsed === "number") {
+    const num = parsed;
+    if (!Number.isInteger(num) || /\.\d*[1-9]/.test(str))
+      throw new Error(
+        "Enter a whole Julian Day Number to convert a calendar day."
+      );
+    if (num <= 1721000 || num >= 5373485)
+      throw new Error(
+        "Use a Julian Day Number from 1721001 to 5373484. Choose a Unix time unit for timestamps."
+      );
+    const date = julianDayToDate(num);
     return {
       output: `Julian Day ${num} = ${date.toISOString().split("T")[0]}`,
       julianDay: num,
@@ -59,23 +80,12 @@ function execute(input: Input): Output {
     };
   }
 
-  // Try parsing as date
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) {
-    throw new Error("Unable to parse input as date or Julian Day Number");
-  }
-
+  const { date } = parsed;
   const jd = dateToJulianDay(date);
   return {
     output: `${date.toISOString().split("T")[0]} = Julian Day ${jd}`,
     julianDay: jd,
-    iso: date.toISOString(),
+    iso: parsed.iso,
   };
 }
 
@@ -105,6 +115,7 @@ export const julianDayConverter = defineTool({
     ],
   },
   inputSchema,
+  optionsSchema,
   outputSchema,
   execute,
 });

@@ -1,13 +1,20 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { utcDate, validateDatePart } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Date string, YYYY-MM, or month number (1-12)"),
 });
 
 const optionsSchema = z.object({
-  year: z.number().default(0).describe("Year (if input is month number only)"),
+  year: z
+    .number()
+    .int()
+    .min(0)
+    .max(9999)
+    .default(0)
+    .describe("Year (if input is month number only)"),
 });
 
 const outputSchema = z.object({
@@ -43,14 +50,10 @@ function execute(input: Input, options?: Options): Output {
   let month: number;
   let year: number;
 
-  const monthNum = Number(str);
-  if (
-    !isNaN(monthNum) &&
-    monthNum >= 1 &&
-    monthNum <= 12 &&
-    Number.isInteger(monthNum)
-  ) {
-    month = monthNum;
+  if (!Number.isNaN(Number(str))) {
+    if (!/^\d{1,2}$/.test(str))
+      throw new Error("Use a month number from 1 to 12, or YYYY-MM.");
+    month = Number(str);
     year =
       options?.year && options.year > 0
         ? options.year
@@ -60,6 +63,7 @@ function execute(input: Input, options?: Options): Output {
     year = parseInt(parts[0]!, 10);
     month = parseInt(parts[1]!, 10);
   } else {
+    validateDatePart(str);
     const date = new Date(str);
     if (isNaN(date.getTime())) throw new Error("Unable to parse input");
     month = date.getUTCMonth() + 1;
@@ -70,7 +74,7 @@ function execute(input: Input, options?: Options): Output {
     throw new Error("Month must be between 1 and 12");
 
   // Days in month: use day 0 of next month
-  const days = new Date(year, month, 0).getDate();
+  const days = utcDate(year, month, 0).getUTCDate();
 
   return {
     output: `${MONTH_NAMES[month - 1]} ${year}: ${days} days`,

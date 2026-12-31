@@ -670,6 +670,17 @@
       "copy": "Copy value {index}",
       "empty": "No matching values"
     },
+    "commonFactors": {
+      "view": "Steps",
+      "gcd": "Greatest common divisor",
+      "lcm": "Least common multiple",
+      "copy": "Copy {label}",
+      "how": "How the numbers reduce",
+      "hint": "Use absolute values. Divide the larger number by the smaller one, then repeat with the divisor and remainder. The divisor at remainder zero is the GCD. Carry it into the next pair.",
+      "partial": "Showing the first {count} of {total} pairs. Both results include every number.",
+      "zero": "With a zero, the other value is the GCD. The LCM is zero.",
+      "multiple": "For the LCM, start with the first value. Multiply by the next value and divide by their GCD. Repeat for the rest of the list."
+    },
     "documentation": {
       "quickHelp": "Quick help",
       "viewExample": "View example",

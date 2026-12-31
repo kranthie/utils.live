@@ -78,12 +78,14 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
-  let filtered = TIMEZONES;
-
-  if (input.filter) {
-    const filterLower = input.filter.toLowerCase();
-    filtered = TIMEZONES.filter((tz) => tz.toLowerCase().includes(filterLower));
-  }
+  const available = new Set([
+    ...TIMEZONES,
+    ...(Intl.supportedValuesOf?.("timeZone") ?? []),
+  ]);
+  const filter = input.filter.trim().replace(/\s+/g, "_").toLowerCase();
+  const filtered = Array.from(available).filter((zone) =>
+    zone.toLowerCase().includes(filter)
+  );
 
   const now = new Date();
   const lines = filtered.map((tz) => {
@@ -91,7 +93,7 @@ function execute(input: Input): Output {
       const time = now.toLocaleString("en-US", {
         timeZone: tz,
         timeStyle: "short",
-        hour12: false,
+        hourCycle: "h23",
       });
       return `${tz.padEnd(30)} ${time}`;
     } catch {

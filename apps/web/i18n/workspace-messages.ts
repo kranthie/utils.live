@@ -16,6 +16,7 @@ const base64 = [
 const routesByGroup: Record<string, readonly string[]> = {
   artwork: artworkTools,
   extraction: extractionTools,
+  commonFactors: ["math/gcd-lcm-calculator"],
   jsonSize: ["json/size-analyzer"],
   calendar: ["datetime/holiday-lookup", "text/date-extractor"],
   feed: [...feedPreviews, "feeds/rss-validator"],

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   principal: z
@@ -57,17 +58,20 @@ export const compoundInterest = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const P = input.principal ?? 1000;
-    const r = (input.rate ?? 5) / 100;
+    const P = new Quantity(input.principal).toDecimalPlaces(2);
+    const r = new Quantity(input.rate).div(100);
     const t = input.years ?? 10;
     const compounding = input.compounding ?? "annually";
     const n = frequencyMap[compounding];
     if (n === undefined) throw new Error("Unknown compounding frequency");
-    const A = P * Math.pow(1 + r / n, n * t);
-    const interest = A - P;
+    const factor = r.div(n).plus(1);
+    if (!r.isZero() && factor.eq(1))
+      throw new Error("The rate is too small for this calculation.");
+    const A = P.times(factor.pow(new Quantity(t).times(n))).toDecimalPlaces(2);
+    const interest = A.minus(P);
     const lines = [
       `Principal: $${P.toFixed(2)}`,
-      `Annual Rate: ${(r * 100).toFixed(2)}%`,
+      `Annual Rate: ${r.times(100).toFixed(2)}%`,
       `Time: ${t} years`,
       `Compounding: ${input.compounding ?? "annually"}`,
       ``,

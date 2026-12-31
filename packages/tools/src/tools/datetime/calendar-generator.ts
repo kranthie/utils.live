@@ -1,16 +1,19 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { utcDate } from "./calendar-date";
 
 const inputSchema = z.object({
   month: z
     .number()
+    .int()
     .min(1)
     .max(12)
     .default(new Date().getMonth() + 1)
     .describe("Month (1-12)"),
   year: z
     .number()
+    .int()
     .min(1)
     .max(9999)
     .default(new Date().getFullYear())
@@ -41,8 +44,8 @@ const MONTH_NAMES = [
 
 function execute(input: Input): Output {
   const { month, year } = input;
-  const firstDay = new Date(year, month - 1, 1).getDay();
-  const daysInMonth = new Date(year, month, 0).getDate();
+  const firstDay = utcDate(year, month - 1, 1).getUTCDay();
+  const daysInMonth = utcDate(year, month, 0).getUTCDate();
   const title = `${MONTH_NAMES[month - 1]} ${year}`;
 
   const lines: string[] = [];

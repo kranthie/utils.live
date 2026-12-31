@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { validateCivilDate } from "./calendar-date";
+import { validateDatePart } from "./calendar-date";
+import { calendarMillis, type SourceZone } from "./zoned-time";
 
 const fractionalDigits = {
   seconds: 9,
@@ -9,9 +10,16 @@ const fractionalDigits = {
 } as const;
 
 type Unit = keyof typeof fractionalDigits;
+export const epochUnits = [
+  "auto",
+  "seconds",
+  "milliseconds",
+  "microseconds",
+  "nanoseconds",
+] as const;
 export const epochOptions = z.object({
   inputUnit: z
-    .enum(["auto", "seconds", "milliseconds", "microseconds", "nanoseconds"])
+    .enum(epochUnits)
     .default("auto")
     .describe(
       "Auto estimates the unit from the number of digits before the decimal point. Choose the known unit for ambiguous values, or use Auto for date strings."
@@ -88,26 +96,17 @@ function decimalInstant(
 
 // Validate civil components before Date.parse can roll an invalid day into the
 // next month. Preserve local time and offset handling for native date inputs.
-function calendarInstant(value: string): ParsedInstant {
-  const yearFirst = /^([+-]\d{6}|\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)/.exec(
-    value
-  );
-  const monthFirst = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?!\d)/.exec(value);
-  if (yearFirst) {
-    validateCivilDate(
-      Number(yearFirst[1]),
-      Number(yearFirst[2]),
-      Number(yearFirst[3])
-    );
-  } else if (monthFirst) {
-    validateCivilDate(
-      Number(monthFirst[3]),
-      Number(monthFirst[1]),
-      Number(monthFirst[2])
-    );
+function calendarInstant(value: string, source?: SourceZone): ParsedInstant {
+  try {
+    validateDatePart(value);
+  } catch (error) {
+    if (source)
+      throw new Error(
+        "Enter a valid date and time, for example 2026-01-15T09:00."
+      );
+    throw error;
   }
-  // Keep sub-millisecond digits separate while Date.parse resolves local times
-  // and explicit offsets exactly as it does for the existing date input.
+  // Split off sub-millisecond digits before resolving the source time zone.
   const fraction = /(\d{2}:\d{2}:\d{2})\.(\d+)/.exec(value);
   const digits = trimFraction(fraction?.[2] ?? "");
   if (digits.length > 9) throw new Error("Date precision exceeds nanoseconds.");
@@ -118,7 +117,7 @@ function calendarInstant(value: string): ParsedInstant {
   const dateInput = fraction
     ? value.replace(fraction[0], `${fraction[1]}.${nanos.slice(0, 3)}`)
     : value;
-  const ms = Date.parse(dateInput);
+  const ms = calendarMillis(dateInput, source);
   if (!Number.isFinite(ms)) {
     throw new Error(
       "Enter a decimal timestamp or a valid date, such as 2025-01-01T00:00:00Z."
@@ -139,7 +138,8 @@ function decimalValue(ns: bigint, places: number): string {
 
 export function parseEpochInstant(
   input: string,
-  selection: EpochOptions["inputUnit"] = "auto"
+  selection: EpochOptions["inputUnit"] = "auto",
+  source?: SourceZone
 ): EpochConversion {
   const value = input.trim();
   if (!value) throw new Error("Input cannot be empty");
@@ -151,7 +151,7 @@ export function parseEpochInstant(
   }
   const { ns, interpretation } = numeric
     ? decimalInstant(value, selection)
-    : calendarInstant(value);
+    : calendarInstant(value, source);
   if (ns < -maxNanoseconds || ns > maxNanoseconds) throw new Error(outOfRange);
 
   // BigInt division truncates toward zero. Use the preceding millisecond for
@@ -173,4 +173,19 @@ export function parseEpochInstant(
     microseconds: decimalValue(ns, 3),
     nanoseconds: ns.toString(),
   };
+}
+
+/** Distinguish a calendar number from a timestamp before range validation.
+ * An invalid Excel serial or Julian day must never fall through as Unix seconds. */
+export function calendarNumberOrInstant(
+  value: string,
+  unit: EpochOptions["inputUnit"] | "excel-serial" | "julian-day"
+): number | EpochConversion {
+  // The date picker always inserts calendar text for Today and Now.
+  // This selector only applies to numbers.
+  if (!decimalPattern.test(value)) return parseEpochInstant(value);
+  if (unit === "excel-serial" || unit === "julian-day") return Number(value);
+  const digits = value.replace(/^[+-]?0*/, "").split(".")[0]!.length;
+  if (unit === "auto" && digits <= 8) return Number(value);
+  return parseEpochInstant(value, unit);
 }

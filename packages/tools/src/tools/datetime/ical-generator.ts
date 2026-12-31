@@ -1,17 +1,23 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { escapeText, serializeLines } from "./content-lines";
+import { parseEpochInstant } from "./epoch-instant";
 
 const inputSchema = z.object({
   title: z.string().default("Meeting").describe("Event title"),
   startDate: z
     .string()
     .default("")
-    .describe("Start date (ISO format or YYYY-MM-DD HH:MM)"),
+    .describe(
+      "Use YYYY-MM-DD for all-day events. A clock without an offset uses the local zone. Include an offset such as 2026-11-01T01:30-05:00 for repeated times."
+    ),
   endDate: z
     .string()
     .default("")
-    .describe("End date (ISO format or YYYY-MM-DD HH:MM)"),
+    .describe(
+      "Exclusive end date. Leave blank for one hour, or one day for all-day events."
+    ),
   description: z.string().default("").describe("Event description"),
   location: z.string().default("").describe("Event location"),
   allDay: z.boolean().default(false).describe("All-day event"),
@@ -25,29 +31,51 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function formatICalDate(date: Date, allDay: boolean): string {
-  if (allDay) {
-    const y = date.getUTCFullYear();
-    const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-    const d = String(date.getUTCDate()).padStart(2, "0");
-    return `${y}${m}${d}`;
-  }
+  if (allDay) return date.toISOString().slice(0, 10).replaceAll("-", "");
   return date
     .toISOString()
     .replace(/[-:]/g, "")
     .replace(/\.\d{3}/, "");
 }
 
+function eventDate(value: string, fallback: Date, allDay: boolean): Date {
+  const raw = value.trim();
+  const calendar =
+    /^(\d{4}-\d{2}-\d{2})(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?)?$/i.exec(
+      raw
+    );
+  if (raw && !calendar)
+    throw new Error("Invalid event date. Use YYYY-MM-DD or an ISO timestamp.");
+  // All-day values preserve the written day. Timed meetings go through
+  // explicit resolution of gaps and repeated local clocks before UTC export.
+  const result = calendar
+    ? parseEpochInstant(allDay ? calendar[1]! : raw.replace(" ", "T")).date
+    : fallback;
+  if (result.getUTCFullYear() < 0 || result.getUTCFullYear() > 9999)
+    throw new Error("Use a four-digit event year.");
+  if (allDay) result.setUTCHours(0, 0, 0, 0);
+  else result.setUTCMilliseconds(0);
+  return result;
+}
+
 function execute(input: Input): Output {
   const now = new Date();
-  const startDate = input.startDate
-    ? new Date(input.startDate)
-    : new Date(now.getTime() + 86400000);
-  const endDate = input.endDate
-    ? new Date(input.endDate)
-    : new Date(startDate.getTime() + 3600000);
-
-  if (isNaN(startDate.getTime())) throw new Error("Invalid start date");
-  if (isNaN(endDate.getTime())) throw new Error("Invalid end date");
+  const startDate = eventDate(
+    input.startDate,
+    new Date(now.getTime() + 86400000),
+    input.allDay
+  );
+  const endDate = eventDate(
+    input.endDate,
+    new Date(startDate.getTime() + (input.allDay ? 86400000 : 3600000)),
+    input.allDay
+  );
+  if (endDate <= startDate)
+    throw new Error(
+      input.allDay
+        ? "For all-day events, use the first day after the event as the end date."
+        : "The end must be later than the start, in whole seconds."
+    );
 
   const uid = `${Date.now()}-${Math.random().toString(36).slice(2)}@utils.live`;
   const stamp = formatICalDate(now, false);
@@ -69,14 +97,14 @@ function execute(input: Input): Output {
     lines.push(`DTEND:${formatICalDate(endDate, false)}`);
   }
 
-  lines.push(`SUMMARY:${input.title}`);
+  lines.push(`SUMMARY:${escapeText(input.title)}`);
   if (input.description)
-    lines.push(`DESCRIPTION:${input.description.replace(/\n/g, "\\n")}`);
-  if (input.location) lines.push(`LOCATION:${input.location}`);
+    lines.push(`DESCRIPTION:${escapeText(input.description)}`);
+  if (input.location) lines.push(`LOCATION:${escapeText(input.location)}`);
   lines.push("END:VEVENT");
   lines.push("END:VCALENDAR");
 
-  return { output: lines.join("\r\n") };
+  return { output: serializeLines(lines) };
 }
 
 export const icalGenerator = defineTool({

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decimalList, displayDecimal, Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   input: z
@@ -35,48 +36,53 @@ export const quadraticSolver = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const parts = input.input
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number);
-    if (
-      parts.length < 3 ||
-      parts.some(isNaN) ||
-      parts[0] === undefined ||
-      parts[1] === undefined ||
-      parts[2] === undefined
-    )
-      throw new Error("Provide a, b, c (e.g., '1, -5, 6')");
-    const a = parts[0];
-    const b = parts[1];
-    const c = parts[2];
-    if (a === 0)
-      throw new Error(
-        "Coefficient 'a' cannot be zero (not a quadratic equation)"
-      );
+    const coefficients = decimalList(input.input);
+    if (coefficients.length !== 3)
+      throw new Error("Enter exactly three coefficients, a, b and c.");
+    // Keep both products exact through the discriminant subtraction.
+    const Coefficient = Quantity.clone({ precision: 208 });
+    const a = new Coefficient(coefficients[0]!);
+    const b = new Coefficient(coefficients[1]!);
+    const c = new Coefficient(coefficients[2]!);
+    if (a.isZero())
+      throw new Error("Coefficient a must be nonzero for a quadratic.");
+    const discriminant = b.times(b).minus(a.times(c).times(4));
 
-    const discriminant = b * b - 4 * a * c;
     const lines = [
-      `Equation: ${a}x² + ${b}x + ${c} = 0`,
-      `Discriminant: ${discriminant}`,
+      `Equation: ${a.toString()}x² + ${b.toString()}x + ${c.toString()} = 0`,
+      `Discriminant: ${discriminant.toString()}`,
     ];
 
-    if (discriminant > 0) {
-      const x1 = (-b + Math.sqrt(discriminant)) / (2 * a);
-      const x2 = (-b - Math.sqrt(discriminant)) / (2 * a);
-      lines.push(`Two real roots:`, `x₁ = ${x1}`, `x₂ = ${x2}`);
-    } else if (discriminant === 0) {
-      const x = -b / (2 * a);
-      lines.push(`One repeated root:`, `x = ${x}`);
-    } else {
-      const real = -b / (2 * a);
-      const imag = Math.sqrt(-discriminant) / (2 * a);
+    const twiceA = a.times(2);
+    if (discriminant.gt(0)) {
+      // Compute the larger magnitude root without subtracting near equals.
+      // The product of both roots is c/a, including when c is zero.
+      const root = discriminant.sqrt();
+      const q = b.isNegative() ? root.minus(b).div(2) : root.plus(b).div(-2);
+      const large = q.div(a);
+      const small = c.div(q);
+      const [x1, x2] = b.isNegative() ? [large, small] : [small, large];
       lines.push(
-        `Two complex roots:`,
-        `x₁ = ${real} + ${imag}i`,
-        `x₂ = ${real} - ${imag}i`
+        "Two real roots:",
+        "x₁ = " + displayDecimal(x1),
+        "x₂ = " + displayDecimal(x2)
       );
+    } else {
+      const real = displayDecimal(b.negated().div(twiceA));
+      if (discriminant.isZero())
+        lines.push("One repeated root:", "x = " + real);
+      else {
+        const imag = displayDecimal(
+          discriminant.negated().sqrt().div(twiceA.abs())
+        );
+        lines.push(
+          "Two complex roots:",
+          "x₁ = " + real + " + " + imag + "i",
+          "x₂ = " + real + " - " + imag + "i"
+        );
+      }
     }
+
     return { output: lines.join("\n") };
   },
 });

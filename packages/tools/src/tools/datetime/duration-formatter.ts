@@ -28,7 +28,10 @@ function execute(input: Input): Output {
   if (!str) throw new Error("Input cannot be empty");
 
   const ms = Number(str);
-  if (isNaN(ms)) throw new Error("Input must be a number (milliseconds)");
+  if (!/^[+-]?\d+(?:\.0+)?$/.test(str) || !Number.isSafeInteger(ms))
+    throw new Error(
+      "Enter a whole number of milliseconds within the safe integer range."
+    );
 
   const abs = Math.abs(ms);
   const days = Math.floor(abs / 86400000);

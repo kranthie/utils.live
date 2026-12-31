@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { addUTCMonths, validateDatePart } from "./calendar-date";
 
 const inputSchema = z.object({
   startDate: z.string().default("2024-01-01").describe("Start date"),
@@ -59,6 +60,8 @@ function formatDateValue(date: Date, format: string): string {
 }
 
 function execute(input: Input): Output {
+  validateDatePart(input.startDate.trim());
+  validateDatePart(input.endDate.trim());
   const start = new Date(input.startDate);
   const end = new Date(input.endDate);
 
@@ -67,11 +70,16 @@ function execute(input: Input): Output {
   if (start > end) throw new Error("Start date must be before end date");
 
   const dates: string[] = [];
-  const current = new Date(start);
+  let current = new Date(start);
   const maxDates = 1000;
 
-  while (current <= end && dates.length < maxDates) {
+  while (current <= end) {
+    if (dates.length >= maxDates)
+      throw new Error(
+        "Range exceeds 1,000 dates. Shorten the range or increase the step."
+      );
     dates.push(formatDateValue(current, input.format));
+    if (current.getTime() === end.getTime()) break;
 
     switch (input.step) {
       case "day":
@@ -81,7 +89,7 @@ function execute(input: Input): Output {
         current.setUTCDate(current.getUTCDate() + 7);
         break;
       case "month":
-        current.setUTCMonth(current.getUTCMonth() + 1);
+        current = addUTCMonths(start, dates.length);
         break;
     }
   }

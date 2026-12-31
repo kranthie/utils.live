@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { addUTCMonths, validateDatePart } from "./calendar-date";
 
 const inputSchema = z.object({
   birthdate: z
@@ -25,29 +26,29 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
+  validateDatePart(input.birthdate.trim());
+  validateDatePart(input.referenceDate.trim());
   const birth = new Date(input.birthdate);
   if (isNaN(birth.getTime())) throw new Error("Invalid birthdate");
-
   const ref = input.referenceDate ? new Date(input.referenceDate) : new Date();
   if (isNaN(ref.getTime())) throw new Error("Invalid reference date");
+  birth.setUTCHours(0, 0, 0, 0);
+  ref.setUTCHours(0, 0, 0, 0);
+  if (birth > ref)
+    throw new Error("Birthdate cannot be after the reference date");
 
-  if (birth > ref) throw new Error("Birthdate cannot be in the future");
-
-  let years = ref.getUTCFullYear() - birth.getUTCFullYear();
-  let months = ref.getUTCMonth() - birth.getUTCMonth();
-  let days = ref.getUTCDate() - birth.getUTCDate();
-
-  if (days < 0) {
-    months--;
-    const prevMonth = new Date(
-      Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), 0)
-    );
-    days += prevMonth.getUTCDate();
+  let elapsedMonths =
+    (ref.getUTCFullYear() - birth.getUTCFullYear()) * 12 +
+    ref.getUTCMonth() -
+    birth.getUTCMonth();
+  let anniversary = addUTCMonths(birth, elapsedMonths);
+  if (anniversary > ref) {
+    elapsedMonths--;
+    anniversary = addUTCMonths(birth, elapsedMonths);
   }
-  if (months < 0) {
-    years--;
-    months += 12;
-  }
+  const years = Math.floor(elapsedMonths / 12);
+  const months = elapsedMonths % 12;
+  const days = (ref.getTime() - anniversary.getTime()) / 86400000;
 
   const totalDays = Math.floor((ref.getTime() - birth.getTime()) / 86400000);
 
@@ -60,13 +61,7 @@ function execute(input: Input): Output {
   lines.push(`Born: ${birth.toISOString().split("T")[0]}`);
   lines.push(`As of: ${ref.toISOString().split("T")[0]}`);
 
-  // Next birthday
-  const nextBday = new Date(
-    Date.UTC(ref.getUTCFullYear(), birth.getUTCMonth(), birth.getUTCDate())
-  );
-  if (nextBday <= ref) {
-    nextBday.setUTCFullYear(nextBday.getUTCFullYear() + 1);
-  }
+  const nextBday = addUTCMonths(birth, (years + 1) * 12);
   const daysToNext = Math.ceil((nextBday.getTime() - ref.getTime()) / 86400000);
   lines.push(
     `\nNext birthday in ${daysToNext} days (${nextBday.toISOString().split("T")[0]})`

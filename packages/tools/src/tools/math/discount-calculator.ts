@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   originalPrice: z.number().min(0).default(100).describe("Original price"),
@@ -39,10 +40,10 @@ export const discountCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const price = input.originalPrice ?? 100;
-    const discount = input.discountPercent ?? 20;
-    const savings = price * (discount / 100);
-    const finalPrice = price - savings;
+    const price = new Quantity(input.originalPrice).toDecimalPlaces(2);
+    const discount = input.discountPercent;
+    const savings = price.times(discount).div(100).toDecimalPlaces(2);
+    const finalPrice = price.minus(savings);
     const lines = [
       `Original Price: $${price.toFixed(2)}`,
       `Discount: ${discount}% (-$${savings.toFixed(2)})`,

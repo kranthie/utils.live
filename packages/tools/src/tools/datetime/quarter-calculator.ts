@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseEpochInstant } from "./epoch-instant";
+import { utcDate } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Date string"),
@@ -18,26 +20,15 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
-  const str = input.input.trim();
-  if (!str) throw new Error("Input cannot be empty");
-
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) throw new Error("Unable to parse date");
+  const { date } = parseEpochInstant(input.input);
 
   const month = date.getUTCMonth();
   const quarter = Math.floor(month / 3) + 1;
   const year = date.getUTCFullYear();
 
   const startMonth = (quarter - 1) * 3;
-  const quarterStart = new Date(Date.UTC(year, startMonth, 1));
-  const quarterEnd = new Date(Date.UTC(year, startMonth + 3, 0));
+  const quarterStart = utcDate(year, startMonth, 1);
+  const quarterEnd = utcDate(year, startMonth + 3, 0);
 
   const lines: string[] = [];
   lines.push(`Date: ${date.toISOString().split("T")[0]}`);

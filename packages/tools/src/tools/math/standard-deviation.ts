@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decimalList, displayDecimal, sumDecimals } from "./decimal-input";
 
 const inputSchema = z.object({
   input: z.string().describe("Numbers separated by commas or spaces"),
@@ -41,25 +42,21 @@ export const standardDeviation = defineTool({
   outputSchema,
   optionsSchema,
   execute: (input, options) => {
-    const nums = input.input
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number);
-    if (nums.length === 0 || nums.some(isNaN))
-      throw new Error("Provide valid numbers");
+    const nums = decimalList(input.input);
     const type = options?.type ?? "population";
-    const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
-    const sqDiffs = nums.map((n) => (n - mean) ** 2);
+    const mean = sumDecimals(nums).div(nums.length);
     const divisor = type === "population" ? nums.length : nums.length - 1;
     if (divisor === 0)
       throw new Error("Need at least 2 values for sample standard deviation");
-    const variance = sqDiffs.reduce((a, b) => a + b, 0) / divisor;
-    const stdDev = Math.sqrt(variance);
+    const sqDiffs = nums.map((value) => value.minus(mean).pow(2));
+    const variance = sumDecimals(sqDiffs).div(divisor);
+    const stdDev = variance.sqrt();
+
     const lines = [
       `Type: ${type}`,
-      `Mean: ${mean}`,
-      `Variance: ${variance}`,
-      `Standard Deviation: ${stdDev}`,
+      `Mean: ${displayDecimal(mean)}`,
+      `Variance: ${displayDecimal(variance)}`,
+      `Standard Deviation: ${displayDecimal(stdDev)}`,
     ];
     return { output: lines.join("\n") };
   },

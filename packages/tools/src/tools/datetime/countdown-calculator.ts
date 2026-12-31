@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { validateDatePart } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Target date/time for countdown"),
@@ -23,6 +24,7 @@ function execute(input: Input): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
 
+  validateDatePart(str);
   const target = new Date(str);
   if (isNaN(target.getTime())) throw new Error("Unable to parse target date");
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { validateDatePart } from "./calendar-date";
+import { parseEpochInstant } from "./epoch-instant";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -24,24 +24,13 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function parseDate(str: string): Date {
-  validateDatePart(str);
-  const num = Number(str);
-  if (!isNaN(num)) {
-    return Math.abs(num) < 4102444800 ? new Date(num * 1000) : new Date(num);
-  }
-  return new Date(str);
-}
-
 function execute(input: Input): Output {
-  const date1 = parseDate(input.input1.trim());
-  const date2 = parseDate(input.input2.trim());
-
-  if (isNaN(date1.getTime())) throw new Error("Unable to parse start date");
-  if (isNaN(date2.getTime())) throw new Error("Unable to parse end date");
-
-  const diffMs = Math.abs(date2.getTime() - date1.getTime());
-  const seconds = Math.floor(diffMs / 1000);
+  const first = parseEpochInstant(input.input1);
+  const second = parseEpochInstant(input.input2);
+  // Subtract complete instants before flooring. Losing a fraction at each end
+  // can turn 0.999999999 seconds into one completed second.
+  const elapsed = BigInt(second.nanoseconds) - BigInt(first.nanoseconds);
+  const seconds = Number((elapsed < 0n ? -elapsed : elapsed) / 1_000_000_000n);
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
@@ -50,8 +39,8 @@ function execute(input: Input): Output {
   const years = Math.round((days / 365.25) * 100) / 100;
 
   const lines: string[] = [];
-  lines.push(`From: ${date1.toISOString()}`);
-  lines.push(`To:   ${date2.toISOString()}`);
+  lines.push(`From: ${first.iso}`);
+  lines.push(`To:   ${second.iso}`);
   lines.push("");
   lines.push(`Difference:`);
   lines.push(`  ${years} years`);
@@ -64,8 +53,8 @@ function execute(input: Input): Output {
 
   return {
     output: lines.join("\n"),
-    original: date1.toISOString(),
-    modified: date2.toISOString(),
+    original: first.iso,
+    modified: second.iso,
     days,
     weeks,
     months,

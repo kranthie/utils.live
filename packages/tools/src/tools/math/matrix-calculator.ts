@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decimalList, displayDecimal, Quantity } from "./decimal-input";
+import type { Decimal } from "decimal.js";
 
 const inputSchema = z.object({
   input: z
@@ -25,20 +27,18 @@ const outputSchema = z.object({
   output: z.string().describe("Matrix operation result"),
 });
 
-type Matrix = number[][];
+type Matrix = Decimal[][];
+
+// Products span twice the exponent and significant-digit ranges of an input.
+// Accumulate before formatting to keep e.g. a dot product of 1e200, 1, -1e200.
+const MatrixNumber = Quantity.clone({ precision: 1472 });
 
 function parseMatrix(s: string): Matrix {
-  const rows = s
-    .trim()
-    .split(";")
-    .map((r) =>
-      r
-        .trim()
-        .split(/[\s,]+/)
-        .map(Number)
-    );
-  if (rows.some((r) => r.some(isNaN))) throw new Error("Invalid matrix values");
-  if (rows.length === 0) throw new Error("Empty matrix");
+  const text = s.trim();
+  if (!text) throw new Error("A matrix cannot be empty.");
+  const rows = text
+    .split(/[ \t]*;[ \t]*(?:\r?\n)?|\r?\n/)
+    .map((row) => decimalList(row).map((value) => new MatrixNumber(value)));
   const cols = rows[0]!.length;
   if (rows.some((r) => r.length !== cols))
     throw new Error("All rows must have the same number of columns");
@@ -46,7 +46,7 @@ function parseMatrix(s: string): Matrix {
 }
 
 function formatMatrix(m: Matrix): string {
-  return m.map((r) => r.map((v) => v.toString()).join("\t")).join("\n");
+  return m.map((r) => r.map(displayDecimal).join("\t")).join("\n");
 }
 
 function transpose(m: Matrix): Matrix {
@@ -54,7 +54,7 @@ function transpose(m: Matrix): Matrix {
   const rows = m.length;
   const cols = m[0]!.length;
   for (let j = 0; j < cols; j++) {
-    const row: number[] = [];
+    const row: Decimal[] = [];
     for (let i = 0; i < rows; i++) {
       row.push(m[i]![j]!);
     }
@@ -63,18 +63,36 @@ function transpose(m: Matrix): Matrix {
   return result;
 }
 
-function determinant(m: Matrix): number {
+function determinant(m: Matrix): Decimal {
   const n = m.length;
-  if (m.some((r) => r.length !== n))
+  if (m.some((row) => row.length !== n))
     throw new Error("Determinant requires a square matrix");
-  if (n === 1) return m[0]![0]!;
-  if (n === 2) return m[0]![0]! * m[1]![1]! - m[0]![1]! * m[1]![0]!;
-  let det = 0;
-  for (let j = 0; j < n; j++) {
-    const minor = m.slice(1).map((r) => [...r.slice(0, j), ...r.slice(j + 1)]);
-    det += (j % 2 === 0 ? 1 : -1) * m[0]![j]! * determinant(minor);
+  if (n > 64) throw new Error("Use up to 64 rows for a determinant.");
+  // Eliminate one column per pass instead of recursively expanding minors.
+  // Division by the previous pivot keeps small integer matrices exact.
+  let previous = new MatrixNumber(1);
+  let sign = 1;
+  for (let col = 0; col < n - 1; col++) {
+    let pivotRow = col;
+    while (pivotRow < n && m[pivotRow]![col]!.isZero()) pivotRow++;
+    if (pivotRow === n) return new MatrixNumber(0);
+    if (pivotRow !== col) {
+      [m[col], m[pivotRow]] = [m[pivotRow]!, m[col]!];
+      sign = -sign;
+    }
+    const top = m[col]!;
+    const pivot = top[col]!;
+    for (let i = col + 1; i < n; i++) {
+      const row = m[i]!;
+      for (let j = col + 1; j < n; j++) {
+        row[j] = row[j]!.times(pivot)
+          .minus(row[col]!.times(top[j]!))
+          .div(previous);
+      }
+    }
+    previous = pivot;
   }
-  return det;
+  return m[n - 1]![n - 1]!.times(sign);
 }
 
 export const matrixCalculator = defineTool({
@@ -109,6 +127,14 @@ export const matrixCalculator = defineTool({
   execute: (input, options) => {
     const op = options?.operation ?? "transpose";
     const parts = input.input.split("|");
+    const single =
+      op === "transpose" || op === "determinant" || op === "scalar";
+    if (parts.length !== (single ? 1 : 2))
+      throw new Error(
+        single
+          ? "Provide exactly one matrix."
+          : "Provide exactly two matrices separated by |."
+      );
 
     if (op === "transpose") {
       const m = parseMatrix(parts[0] ?? "");
@@ -117,17 +143,15 @@ export const matrixCalculator = defineTool({
 
     if (op === "determinant") {
       const m = parseMatrix(parts[0] ?? "");
-      return { output: `${determinant(m)}` };
+      return { output: displayDecimal(determinant(m)) };
     }
 
     if (op === "scalar") {
       const m = parseMatrix(parts[0] ?? "");
       const s = options?.scalar ?? 1;
-      return { output: formatMatrix(m.map((r) => r.map((v) => v * s))) };
+      return { output: formatMatrix(m.map((r) => r.map((v) => v.times(s)))) };
     }
 
-    if (parts.length < 2)
-      throw new Error("Two matrices required (separate with |)");
     const a = parseMatrix(parts[0] ?? "");
     const b = parseMatrix(parts[1] ?? "");
 
@@ -138,7 +162,7 @@ export const matrixCalculator = defineTool({
         );
       }
       const result = a.map((r, i) =>
-        r.map((v, j) => (op === "add" ? v + b[i]![j]! : v - b[i]![j]!))
+        r.map((v, j) => (op === "add" ? v.plus(b[i]![j]!) : v.minus(b[i]![j]!)))
       );
       return { output: formatMatrix(result) };
     }
@@ -149,13 +173,17 @@ export const matrixCalculator = defineTool({
           "Number of columns in first matrix must equal number of rows in second"
         );
       }
+      if (a.length * a[0]!.length * b[0]!.length > 1_000_000)
+        throw new Error(
+          "Use smaller matrices. This product exceeds 1,000,000 multiplications."
+        );
       const result: Matrix = [];
       for (let i = 0; i < a.length; i++) {
-        const row: number[] = [];
+        const row: Decimal[] = [];
         for (let j = 0; j < b[0]!.length; j++) {
-          let sum = 0;
+          let sum = new MatrixNumber(0);
           for (let k = 0; k < a[0]!.length; k++) {
-            sum += a[i]![k]! * b[k]![j]!;
+            sum = sum.plus(a[i]![k]!.times(b[k]![j]!));
           }
           row.push(sum);
         }

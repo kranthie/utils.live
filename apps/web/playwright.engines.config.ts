@@ -19,6 +19,7 @@ export default defineConfig({
     "example-links",
     "quick-help",
     "value-list",
+    "arithmetic",
     "css-designer",
     "feed-workspace",
     "field-reference",

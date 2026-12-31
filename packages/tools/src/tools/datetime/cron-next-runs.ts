@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseField } from "./cron-fields";
 import { offsetAt } from "./timezone-offset";
 
 const inputSchema = z.object({
@@ -41,40 +42,6 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
-
-function parseField(field: string, min: number, max: number): Set<number> {
-  const values = new Set<number>();
-
-  for (const part of field.split(",")) {
-    const match = /^(\*|\d+)(?:-(\d+))?(?:\/(\d+))?$/.exec(part);
-    if (!match || (match[1] === "*" && match[2])) {
-      throw new Error(
-        `Invalid cron field '${field}'. Use numbers, *, lists, ranges or positive steps.`
-      );
-    }
-    const start = match[1] === "*" ? min : Number(match[1]);
-    const end = match[2]
-      ? Number(match[2])
-      : match[1] === "*" || match[3]
-        ? max
-        : start;
-    const step = Number(match[3] ?? 1);
-    if (
-      start < min ||
-      end > max ||
-      end < start ||
-      !Number.isSafeInteger(step) ||
-      step < 1
-    ) {
-      throw new Error(
-        `Invalid cron field '${field}'. Use values from ${min} to ${max}, ascending ranges and positive steps.`
-      );
-    }
-    for (let i = start; i <= end; i += step) values.add(i);
-  }
-
-  return values;
-}
 
 const dayMs = 86_400_000;
 const gregorianCycleDays = 146_097;

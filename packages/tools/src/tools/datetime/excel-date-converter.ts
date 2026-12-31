@@ -1,11 +1,20 @@
 import { z } from "zod";
 import { excelSerialAt, fromExcelSerial } from "./excel-serial";
-import { validateDatePart } from "./calendar-date";
+import { calendarNumberOrInstant, epochUnits } from "./epoch-instant";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
   input: z.string().describe("Excel serial date number or date string"),
+});
+
+const optionsSchema = z.object({
+  inputUnit: z
+    .enum([...epochUnits, "excel-serial"])
+    .default("auto")
+    .describe(
+      "Dates always work. Auto treats up to eight integer digits as Excel serials. Nine or more use Unix time by digit count. Choose seconds or milliseconds for a known UTC timestamp, especially near 1970."
+    ),
 });
 
 const outputSchema = z.object({
@@ -17,40 +26,43 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function execute(input: Input): Output {
+function displayDate(date: Date): string {
+  const iso = date.toISOString();
+  return iso.endsWith("T00:00:00.000Z") ? iso.split("T")[0]! : iso;
+}
+
+function execute(
+  input: Input,
+  options?: z.infer<typeof optionsSchema>
+): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
 
-  const num = Number(str);
-
-  // Treat numbers in the supported workbook date range as Excel serials.
-  if (!isNaN(num) && num >= 0 && num < 2958466) {
+  const parsed = calendarNumberOrInstant(str, options?.inputUnit ?? "auto");
+  if (typeof parsed === "number") {
+    const num = parsed;
+    if (num < 0 || num >= 2958466)
+      throw new Error(
+        "Use an Excel serial from 0 up to, but excluding, 2958466. Choose a Unix time unit for timestamps."
+      );
     const date = fromExcelSerial(num);
+    if (Math.floor(excelSerialAt(date.getTime())) !== Math.floor(num))
+      throw new Error(
+        "This serial rounds into a different calendar day. Use millisecond precision."
+      );
     return {
-      output: `Excel serial ${num} = ${date.toISOString().split("T")[0]}`,
+      output: `Excel serial ${num} = ${displayDate(date)}`,
       excelSerial: num,
       iso: date.toISOString(),
     };
   }
 
-  // Try parsing as date string
-  let date: Date;
-  if (!isNaN(num)) {
-    date = Math.abs(num) < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    validateDatePart(str);
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) {
-    throw new Error("Unable to parse input");
-  }
-
+  const { date } = parsed;
   const serial = excelSerialAt(date.getTime());
   return {
-    output: `${date.toISOString().split("T")[0]} = Excel serial ${serial.toFixed(6)}`,
+    output: `${displayDate(date)} = Excel serial ${serial}`,
     excelSerial: serial,
-    iso: date.toISOString(),
+    iso: parsed.iso,
   };
 }
 
@@ -74,6 +86,7 @@ export const excelDateConverter = defineTool({
     ],
   },
   inputSchema,
+  optionsSchema,
   outputSchema,
   execute,
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   principal: z.number().min(0).default(100000).describe("Loan amount"),
@@ -48,24 +49,23 @@ export const loanCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const P = input.principal ?? 100000;
-    const r = (input.annualRate ?? 5) / 100 / 12;
-    const n = (input.years ?? 30) * 12;
-
-    let monthlyPayment: number;
-    if (r === 0) {
-      monthlyPayment = P / n;
-    } else {
-      monthlyPayment =
-        (P * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1);
-    }
-    const totalPayment = monthlyPayment * n;
-    const totalInterest = totalPayment - P;
-
+    const P = new Quantity(input.principal).toDecimalPlaces(2);
+    const r = new Quantity(input.annualRate).div(1200);
+    const n = new Quantity(input.years).times(12);
+    if (!n.isInteger())
+      throw new Error("Enter a term that spans a whole number of months.");
+    const growth = r.plus(1).pow(n);
+    if (!r.isZero() && growth.eq(1))
+      throw new Error("The rate is too small for this calculation.");
+    const monthlyPayment = r.isZero()
+      ? P.div(n)
+      : P.times(r).times(growth).div(growth.minus(1));
+    const totalPayment = monthlyPayment.times(n).toDecimalPlaces(2);
+    const totalInterest = totalPayment.minus(P);
     const lines = [
       `Loan Amount: $${P.toFixed(2)}`,
       `Annual Rate: ${(input.annualRate ?? 5).toFixed(2)}%`,
-      `Term: ${input.years ?? 30} years (${n} months)`,
+      `Term: ${input.years ?? 30} years (${n.toString()} months)`,
       ``,
       `Monthly Payment: $${monthlyPayment.toFixed(2)}`,
       `Total Payment: $${totalPayment.toFixed(2)}`,

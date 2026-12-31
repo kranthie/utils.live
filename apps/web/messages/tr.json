@@ -670,6 +670,17 @@
       "copy": "{index}. değeri kopyala",
       "empty": "Eşleşen değer yok"
     },
+    "commonFactors": {
+      "view": "Adımlar",
+      "gcd": "En büyük ortak bölen",
+      "lcm": "En küçük ortak kat",
+      "copy": "{label} değerini kopyala",
+      "how": "Hesaplama adımları",
+      "hint": "Mutlak değerleri alın. Büyük sayıyı küçüğe bölün ve bölen ile kalanı kullanarak tekrarlayın. Kalan sıfır olduğunda bölen EBOB değeridir. Sonraki çiftte bu değeri kullanın.",
+      "partial": "{total} çiftin ilk {count} tanesi gösteriliyor. Her iki sonuç da tüm sayıları içerir.",
+      "zero": "Bir değer sıfırsa diğer değer EBOB olur. EKOK sıfırdır.",
+      "multiple": "EKOK için ilk değeri sonraki değerle çarpıp ikisinin EBOB değerine bölün. Kalan değerler için tekrarlayın."
+    },
     "documentation": {
       "quickHelp": "Hızlı yardım",
       "viewExample": "Örneği gör",

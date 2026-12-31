@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   amount: z.number().min(0).default(100).describe("Amount"),
@@ -40,13 +41,13 @@ export const vatCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const amount = input.amount ?? 100;
+    const amount = new Quantity(input.amount).toDecimalPlaces(2);
     const rate = input.vatRate ?? 20;
     const mode = input.mode ?? "add";
 
     if (mode === "add") {
-      const vat = amount * (rate / 100);
-      const total = amount + vat;
+      const vat = amount.times(rate).div(100).toDecimalPlaces(2);
+      const total = amount.plus(vat);
       return {
         output: [
           `Net Amount: $${amount.toFixed(2)}`,
@@ -55,8 +56,11 @@ export const vatCalculator = defineTool({
         ].join("\n"),
       };
     } else {
-      const net = amount / (1 + rate / 100);
-      const vat = amount - net;
+      const net = amount
+        .times(100)
+        .div(new Quantity(rate).plus(100))
+        .toDecimalPlaces(2);
+      const vat = amount.minus(net);
       return {
         output: [
           `Gross Amount: $${amount.toFixed(2)}`,

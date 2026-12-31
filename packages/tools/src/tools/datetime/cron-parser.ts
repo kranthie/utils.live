@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { cronErrors, describeDays, describeField } from "./cron-fields";
 
 const inputSchema = z.object({
   input: z.string().describe("Cron expression to parse (5 or 6 fields)"),
@@ -38,45 +39,16 @@ const DAYS_OF_WEEK = [
   "Thursday",
   "Friday",
   "Saturday",
+  "Sunday",
 ];
-
-function describeField(
-  value: string,
-  fieldName: string,
-  names?: string[]
-): string {
-  if (value === "*") return `every ${fieldName}`;
-  if (value.includes("/")) {
-    const [base, step] = value.split("/");
-    if (base === "*") return `every ${step} ${fieldName}(s)`;
-    return `every ${step} ${fieldName}(s) starting at ${base}`;
-  }
-  if (value.includes(",")) {
-    const parts = value
-      .split(",")
-      .map((v) => (names ? names[parseInt(v)] || v : v));
-    return `${fieldName} ${parts.join(", ")}`;
-  }
-  if (value.includes("-")) {
-    const [start, end] = value.split("-");
-    const startName = names ? names[parseInt(start!)] || start : start;
-    const endName = names ? names[parseInt(end!)] || end : end;
-    return `${fieldName} ${startName} through ${endName}`;
-  }
-  const name = names ? names[parseInt(value)] || value : value;
-  return `at ${fieldName} ${name}`;
-}
 
 function execute(input: Input): Output {
   const expr = input.input.trim();
   if (!expr) throw new Error("Cron expression cannot be empty");
 
   const fields = expr.split(/\s+/);
-  if (fields.length < 5 || fields.length > 6) {
-    throw new Error(
-      "Cron expression must have 5 or 6 fields: minute hour day-of-month month day-of-week [year]"
-    );
-  }
+  const errors = cronErrors(fields, true);
+  if (errors.length) throw new Error(errors.join(" "));
 
   const [minute, hour, dayOfMonth, month, dayOfWeek] = fields;
 
@@ -90,19 +62,11 @@ function execute(input: Input): Output {
   if (hour !== "*") parts.push(describeField(hour!, "hour"));
 
   // Day of month
-  if (dayOfMonth !== "*" && dayOfMonth !== "?") {
-    parts.push(describeField(dayOfMonth!, "day-of-month"));
-  }
-
-  // Month
-  if (month !== "*") {
-    parts.push(describeField(month!, "month", MONTHS));
-  }
-
-  // Day of week
-  if (dayOfWeek !== "*" && dayOfWeek !== "?") {
-    parts.push(describeField(dayOfWeek!, "day-of-week", DAYS_OF_WEEK));
-  }
+  const days = describeDays(dayOfMonth!, dayOfWeek!, DAYS_OF_WEEK);
+  if (days) parts.push(days);
+  if (month !== "*") parts.push(describeField(month!, "month", MONTHS));
+  if (fields[5] && fields[5] !== "*")
+    parts.push(describeField(fields[5], "year"));
 
   const lines: string[] = [];
   lines.push(`Cron: ${expr}`);
@@ -115,6 +79,8 @@ function execute(input: Input): Output {
   lines.push(`  Day of Month: ${dayOfMonth} (1-31)`);
   lines.push(`  Month:        ${month} (1-12)`);
   lines.push(`  Day of Week:  ${dayOfWeek} (0-6, Sun=0)`);
+  if (dayOfWeek!.includes("7"))
+    lines.push("  Sunday can also be written as 7.");
   if (fields.length === 6) {
     lines.push(`  Year:         ${fields[5]} (optional)`);
   }

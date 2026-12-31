@@ -25,6 +25,7 @@ const cases: [string, readonly string[]][] = [
   ["text/url-extractor", ["extraction"]],
   ["markdown/image-extractor", ["extraction"]],
   ["text/date-extractor", ["calendar"]],
+  ["math/gcd-lcm-calculator", ["commonFactors"]],
   ["math/prime-checker", ["primeWorkspace"]],
   ["json/formatter", []],
   ["json/size-analyzer", ["jsonSize"]],

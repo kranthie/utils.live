@@ -32,12 +32,13 @@ export const factorialCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const n = parseInt(input.input.trim(), 10);
-    if (isNaN(n) || n < 0)
+    const text = input.input.trim();
+    const n = Number(text);
+    if (!/^\+?\d+$/.test(text) || !Number.isSafeInteger(n))
       throw new Error("Please provide a non-negative integer");
     if (n > 170) throw new Error("Result too large (max input is 170)");
-    let result = 1;
-    for (let i = 2; i <= n; i++) result *= i;
+    let result = 1n;
+    for (let i = 2n; i <= n; i++) result *= i;
     return { output: `${n}! = ${result}` };
   },
 });

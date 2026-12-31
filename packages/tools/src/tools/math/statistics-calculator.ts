@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decimalList, displayDecimal, sumDecimals } from "./decimal-input";
 
 const inputSchema = z.object({
   input: z.string().describe("Numbers separated by commas or spaces"),
@@ -33,40 +34,38 @@ export const statisticsCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const nums = input.input
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number);
-    if (nums.length === 0 || nums.some(isNaN))
-      throw new Error("Provide valid numbers");
-    const sorted = [...nums].sort((a, b) => a - b);
-    const sum = nums.reduce((a, b) => a + b, 0);
-    const mean = sum / nums.length;
+    const nums = decimalList(input.input);
+    const sorted = [...nums].sort((a, b) => a.comparedTo(b));
+    const sum = sumDecimals(nums);
+    const mean = sum.div(nums.length);
     const mid = Math.floor(sorted.length / 2);
     const median =
-      sorted.length % 2 !== 0
+      nums.length % 2
         ? sorted[mid]!
-        : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
-    const freq: Record<number, number> = {};
+        : sumDecimals([sorted[mid - 1]!, sorted[mid]!]).div(2);
+
+    const freq = new Map<string, number>();
     let maxFreq = 0;
-    for (const n of nums) {
-      freq[n] = (freq[n] || 0) + 1;
-      if (freq[n] > maxFreq) maxFreq = freq[n];
+    for (const value of sorted) {
+      const key = value.toString();
+      const count = (freq.get(key) ?? 0) + 1;
+      freq.set(key, count);
+      maxFreq = Math.max(maxFreq, count);
     }
-    const modes = Object.entries(freq)
-      .filter(([, f]) => f === maxFreq && maxFreq > 1)
-      .map(([v]) => Number(v));
-    const range = (sorted[sorted.length - 1] ?? 0) - (sorted[0] ?? 0);
+    const modes = Array.from(freq)
+      .filter(([, count]) => count === maxFreq && count > 1)
+      .map(([v]) => v);
+    const range = sorted.at(-1)!.minus(sorted[0]!);
 
     const lines = [
       `Count: ${nums.length}`,
-      `Sum: ${sum}`,
-      `Mean: ${mean}`,
-      `Median: ${median}`,
+      `Sum: ${sum.toString()}`,
+      `Mean: ${displayDecimal(mean)}`,
+      `Median: ${median.toString()}`,
       `Mode: ${modes.length > 0 ? modes.join(", ") : "No mode (all values unique)"}`,
-      `Min: ${sorted[0]}`,
-      `Max: ${sorted[sorted.length - 1]}`,
-      `Range: ${range}`,
+      `Min: ${sorted[0]!.toString()}`,
+      `Max: ${sorted.at(-1)!.toString()}`,
+      `Range: ${range.toString()}`,
     ];
     return { output: lines.join("\n") };
   },

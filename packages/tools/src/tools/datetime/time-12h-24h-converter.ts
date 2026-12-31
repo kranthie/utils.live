@@ -23,7 +23,9 @@ function execute(input: Input): Output {
   let minutes: number;
   let seconds = 0;
 
-  const match12 = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|AM|PM)$/);
+  const match12 = str.match(
+    /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m|[ap]\.m\.)$/i
+  );
   const match24 = str.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
 
   if (match12) {
@@ -32,7 +34,7 @@ function execute(input: Input): Output {
       throw new Error("Use hours 1 through 12 with AM or PM.");
     minutes = parseInt(match12[2]!, 10);
     seconds = match12[3] ? parseInt(match12[3], 10) : 0;
-    const isPM = match12[4]!.toLowerCase() === "pm";
+    const isPM = match12[4]!.toLowerCase().startsWith("p");
     if (isPM && hours !== 12) hours += 12;
     if (!isPM && hours === 12) hours = 0;
   } else if (match24) {
@@ -56,7 +58,10 @@ function execute(input: Input): Output {
 
   const h12 = hours === 0 ? 12 : hours > 12 ? hours - 12 : hours;
   const period = hours >= 12 ? "PM" : "AM";
-  const secPart = seconds > 0 ? `:${String(seconds).padStart(2, "0")}` : "";
+  const secPart =
+    (match12 ?? match24)?.[3] !== undefined
+      ? `:${String(seconds).padStart(2, "0")}`
+      : "";
 
   const time24 = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}${secPart}`;
   const time12 = `${h12}:${String(minutes).padStart(2, "0")}${secPart} ${period}`;

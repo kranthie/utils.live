@@ -10,11 +10,10 @@ const outputSchema = z.object({
   output: z.string().describe("nPr and nCr results"),
 });
 
-function factorial(n: number): number {
-  if (n <= 1) return 1;
-  let result = 1;
-  for (let i = 2; i <= n; i++) result *= i;
-  return result;
+function factorial(n: number): bigint {
+  let product = 1n;
+  for (let i = 2n; i <= n; i++) product *= i;
+  return product;
 }
 
 export const permutationCombination = defineTool({
@@ -39,17 +38,10 @@ export const permutationCombination = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const parts = input.input
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number);
-    if (
-      parts.length < 2 ||
-      parts.some(isNaN) ||
-      parts[0] === undefined ||
-      parts[1] === undefined
-    )
-      throw new Error("Provide n and r (e.g., '10, 3')");
+    const text = input.input.trim();
+    if (!/^\+?\d+(?:\s*,\s*|\s+)\+?\d+$/.test(text))
+      throw new Error("Enter two non-negative integers, for example 10, 3.");
+    const parts = text.split(/[\s,]+/).map(Number) as [number, number];
     const n = parts[0];
     const r = parts[1];
     if (!Number.isInteger(n) || !Number.isInteger(r))
@@ -59,7 +51,7 @@ export const permutationCombination = defineTool({
     if (n > 170) throw new Error("n too large (max 170)");
 
     const nPr = factorial(n) / factorial(n - r);
-    const nCr = factorial(n) / (factorial(r) * factorial(n - r));
+    const nCr = nPr / factorial(r);
 
     const lines = [
       `n = ${n}, r = ${r}`,

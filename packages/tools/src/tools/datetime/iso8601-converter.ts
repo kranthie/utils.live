@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseEpochInstant } from "./epoch-instant";
+import { isoYear, isoWeek, utcDayOfYear } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Date string or ISO 8601 string to convert"),
@@ -18,48 +20,17 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function getISOWeek(date: Date): { year: number; week: number } {
-  const d = new Date(
-    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
-  );
-  d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(
-    ((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7
-  );
-  return { year: d.getUTCFullYear(), week };
-}
-
-function getDayOfYear(date: Date): number {
-  const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
-  return Math.floor((date.getTime() - startOfYear) / 86400000) + 1;
-}
-
 function execute(input: Input): Output {
-  const str = input.input.trim();
-  if (!str) throw new Error("Input cannot be empty");
-
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) {
-    throw new Error("Unable to parse input as a date");
-  }
+  const { date, iso: full } = parseEpochInstant(input.input);
 
   const dateOnly = date.toISOString().split("T")[0]!;
   const dateTime = date.toISOString().replace(/\.\d{3}Z$/, "");
-  const full = date.toISOString();
 
-  const { year, week } = getISOWeek(date);
-  const weekStr = `${year}-W${String(week).padStart(2, "0")}`;
+  const { year, week } = isoWeek(date);
+  const weekStr = `${isoYear(year)}-W${String(week).padStart(2, "0")}`;
 
-  const dayOfYear = getDayOfYear(date);
-  const ordinal = `${date.getUTCFullYear()}-${String(dayOfYear).padStart(3, "0")}`;
+  const dayOfYear = utcDayOfYear(date);
+  const ordinal = `${isoYear(date.getUTCFullYear())}-${String(dayOfYear).padStart(3, "0")}`;
 
   const lines: string[] = [];
   lines.push(`ISO 8601 Formats:`);
