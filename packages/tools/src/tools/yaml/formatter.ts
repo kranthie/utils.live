@@ -1,5 +1,6 @@
 import { z } from "zod";
 import yaml from "js-yaml";
+import { loadYaml } from "./parse-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -51,8 +52,8 @@ function execute(input: Input, options?: Options): Output {
   const sortKeys = options?.sortKeys ?? false;
   const flowLevel = options?.flowLevel ?? -1;
 
+  const parsed = loadYaml(input.input);
   try {
-    const parsed = yaml.load(input.input);
     const output = yaml.dump(parsed, {
       indent,
       lineWidth,

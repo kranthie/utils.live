@@ -2,8 +2,7 @@ import { z } from "zod";
 import yaml from "js-yaml";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { YAML_PARSE_ERROR } from "../../core/error-codes";
+import { loadYaml } from "./parse-values";
 
 const inputSchema = z.object({
   input: z.string().describe("YAML string to query"),
@@ -36,28 +35,39 @@ function resolvePath(
 
   const cleanPath = path.startsWith("$.")
     ? path.slice(2)
-    : path.startsWith("$")
+    : path.startsWith("$[")
       ? path.slice(1)
       : path;
-
-  if (!cleanPath) {
-    return { value: obj, found: true };
-  }
-
+  const missing = { value: undefined, found: false };
+  if (!cleanPath) return missing;
   const segments: (string | number)[] = [];
-  const regex = /([^.[\]]+)|\[(\d+|'[^']*'|"[^"]*")]/g;
-  let match;
-
-  while ((match = regex.exec(cleanPath)) !== null) {
-    if (match[1] !== undefined) {
-      segments.push(match[1]);
-    } else if (match[2] !== undefined) {
-      const idx = match[2];
-      if (/^\d+$/.test(idx)) {
-        segments.push(parseInt(idx, 10));
-      } else {
-        segments.push(idx.slice(1, -1));
+  // Consume every character. A partial match must never return the whole
+  // document, or a different key, when the query contains a stray bracket.
+  const bracket = /\[(?:(\d+)|'((?:[^']|'')*)'|("(?:[^"\\]|\\.)*"))\]/y;
+  let index = 0;
+  while (index < cleanPath.length) {
+    if (cleanPath[index] === "[") {
+      bracket.lastIndex = index;
+      const match = bracket.exec(cleanPath);
+      if (!match) return missing;
+      if (match[1] !== undefined) segments.push(Number(match[1]));
+      else if (match[2] !== undefined)
+        segments.push(match[2].replaceAll("''", "'"));
+      else {
+        try {
+          segments.push(JSON.parse(match[3]!) as string);
+        } catch {
+          return missing;
+        }
       }
+      index = bracket.lastIndex;
+    } else {
+      if (index && cleanPath[index++] !== ".") return missing;
+      const start = index;
+      while (index < cleanPath.length && !".[]".includes(cleanPath[index]!))
+        index++;
+      if (index === start) return missing;
+      segments.push(cleanPath.slice(start, index));
     }
   }
 
@@ -79,7 +89,7 @@ function resolvePath(
       if (typeof current !== "object" || current === null) {
         return { value: undefined, found: false };
       }
-      if (!(segment in current)) {
+      if (!Object.hasOwn(current, segment)) {
         return { value: undefined, found: false };
       }
       current = (current as Record<string, unknown>)[segment];
@@ -101,16 +111,7 @@ function getType(value: unknown): string {
 function execute(input: Input, options?: Options): Output {
   const query = options?.query ?? "$";
 
-  let parsed: unknown;
-  try {
-    parsed = yaml.load(input.input);
-  } catch (err) {
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
+  const parsed = loadYaml(input.input);
   const { value, found } = resolvePath(parsed, query);
 
   if (!found) {

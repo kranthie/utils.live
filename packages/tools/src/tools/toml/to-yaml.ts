@@ -39,6 +39,12 @@ function execute(input: Input, options?: Options): Output {
     const output = yaml.dump(parsed, {
       indent,
       noRefs: true,
+      replacer(_key: string, value: unknown): unknown {
+        // The TOML date and time subclasses each have a distinct ISO rendering.
+        // Preserve local values without adding a date, timezone or time of day.
+        if (value instanceof Date) return value.toJSON();
+        return typeof value === "bigint" ? value.toString() : value;
+      },
     });
 
     return { output };

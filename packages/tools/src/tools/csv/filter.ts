@@ -1,5 +1,5 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import { csvDelimiter, readCsvRows, writeCsvRows } from "./records";
 import { parseCondition } from "./preview";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -90,20 +90,15 @@ function makeFilter(
 function execute(input: Input, options?: Options): Output {
   const filter = options?.filter ?? "";
   const header = options?.header ?? true;
-  const delimiter = options?.delimiter ?? ",";
+  const delimiter = csvDelimiter(input.input, options?.delimiter ?? ",");
 
+  const rows = readCsvRows(input.input, delimiter);
   try {
-    const parsed = Papa.parse<string[]>(input.input, {
-      delimiter,
-      skipEmptyLines: true,
-    });
-    if (parsed.errors.length) throw new Error(parsed.errors[0]!.message);
-    const rows = parsed.data;
     const headers = header ? rows.shift() : undefined;
     const originalCount = rows.length;
     const filtered = rows.filter(makeFilter(filter, headers));
-    const output = Papa.unparse(headers ? [headers, ...filtered] : filtered, {
-      delimiter: parsed.meta.delimiter,
+    const output = writeCsvRows(headers ? [headers, ...filtered] : filtered, {
+      delimiter,
     });
 
     return {

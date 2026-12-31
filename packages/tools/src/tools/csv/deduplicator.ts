@@ -1,5 +1,5 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import { csvDelimiter, readCsvRows, writeCsvRows } from "./records";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -33,40 +33,14 @@ type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 /**
- * Escape a CSV field.
- */
-function escapeField(value: string, delimiter: string): string {
-  if (
-    value.includes(delimiter) ||
-    value.includes('"') ||
-    value.includes("\n")
-  ) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}
-
-/**
  * Deduplicates CSV rows.
  */
 function execute(input: Input, options?: Options): Output {
-  const delimiter = options?.delimiter ?? ",";
+  const delimiter = csvDelimiter(input.input, options?.delimiter ?? ",");
   const keyColumns = options?.keyColumns;
   const keepFirst = options?.keepFirst ?? true;
 
-  const result = Papa.parse<string[]>(input.input, {
-    delimiter,
-    skipEmptyLines: true,
-  });
-
-  if (result.errors.length > 0) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `CSV parse error: ${result.errors[0]?.message ?? "Unknown error"}`,
-    });
-  }
-
-  const rows = result.data;
+  const rows = readCsvRows(input.input, delimiter);
   if (rows.length === 0) {
     return {
       output: "",
@@ -79,60 +53,45 @@ function execute(input: Input, options?: Options): Output {
   const headers = rows[0] ?? [];
   const dataRows = rows.slice(1);
 
-  // Determine key column indices
-  let keyIndices: number[];
-  if (keyColumns && keyColumns.length > 0) {
-    keyIndices = keyColumns
-      .map((col) => {
-        const idx = headers.findIndex(
-          (h) => h.toLowerCase() === col.toLowerCase()
-        );
-        return idx;
-      })
-      .filter((idx) => idx !== -1);
-  } else {
-    keyIndices = headers.map((_, i) => i);
-  }
-
-  // Build unique set
-  const seen = new Map<string, number>();
-  const uniqueIndices: number[] = [];
-
-  dataRows.forEach((row, index) => {
-    const key = keyIndices.map((i) => row[i] ?? "").join("\0");
-
-    if (!seen.has(key)) {
-      // First encounter: always record the index
-      seen.set(key, index);
-      uniqueIndices.push(index);
-    } else if (!keepFirst) {
-      // Duplicate with keep-last strategy: replace previous index with this one
-      const prevIdx = uniqueIndices.indexOf(seen.get(key)!);
-      if (prevIdx !== -1) {
-        uniqueIndices[prevIdx] = index;
-      }
-      seen.set(key, index);
+  const folded = headers.map((name) => name.toLowerCase());
+  const indices = keyColumns?.map((column) => {
+    const name = column.toLowerCase();
+    const index = folded.indexOf(name);
+    if (index < 0 || folded.lastIndexOf(name) !== index) {
+      throw createToolError({
+        code: CSV_PARSE_ERROR,
+        message: `Key column ${JSON.stringify(column)} is ${index < 0 ? "missing" : "ambiguous"}. Choose a unique header from the first row.`,
+      });
     }
-    // keepFirst=true and key already seen: skip (original index stays)
+    return index;
   });
 
-  if (!keepFirst) {
-    uniqueIndices.sort((a, b) => a - b);
-  }
-
-  // Build output
-  const lines: string[] = [];
-  lines.push(headers.map((h) => escapeField(h, delimiter)).join(delimiter));
-
-  for (const idx of uniqueIndices) {
-    const row = dataRows[idx];
-    if (row) {
-      lines.push(row.map((v) => escapeField(v, delimiter)).join(delimiter));
+  // Encode the entire tuple so a character inside one field can never
+  // masquerade as a separator. Without keys, include even extra fields.
+  const seen = new Map<string, number>();
+  dataRows.forEach((row, index) => {
+    if (indices?.some((i) => i >= row.length)) {
+      throw createToolError({
+        code: CSV_PARSE_ERROR,
+        message: `Data row ${index + 1} is missing a key column. Check its field count.`,
+      });
     }
-  }
-
+    const key = JSON.stringify(
+      indices?.length ? indices.map((i) => row[i]) : row
+    );
+    if (!keepFirst || !seen.has(key)) seen.set(key, index);
+  });
+  const uniqueIndices = [...seen.values()];
+  if (!keepFirst) uniqueIndices.sort((a, b) => a - b);
+  const output = writeCsvRows(
+    [headers, ...uniqueIndices.map((i) => dataRows[i]!)],
+    {
+      delimiter,
+      newline: "\n",
+    }
+  );
   return {
-    output: lines.join("\n"),
+    output,
     originalCount: dataRows.length,
     uniqueCount: uniqueIndices.length,
     duplicatesRemoved: dataRows.length - uniqueIndices.length,

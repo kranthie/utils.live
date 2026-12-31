@@ -455,4 +455,39 @@ describe("jsonToXml", () => {
       });
     });
   });
+
+  it("wraps a root list once and preserves exact numeric tokens and escaped text", async () => {
+    const input = '[9007199254740993,1.00,-0,1e500,"<&"]';
+    const output =
+      "<catalog>\n  <entry>9007199254740993</entry>\n  <entry>1.00</entry>\n  <entry>-0</entry>\n  <entry>1e500</entry>\n  <entry>&lt;&amp;</entry>\n</catalog>";
+    expect(
+      await executeTool(
+        jsonToXml,
+        { input },
+        { rootName: "catalog", arrayNodeName: "entry", declaration: false }
+      )
+    ).toMatchObject({ data: { output } });
+  });
+  it("retains named empty lists, nested arrays, attributes and Unicode names", async () => {
+    const input = '{"@_code":"A&B","空":[],"pages":[[1,2]]}';
+    const output =
+      '<root code="A&amp;B">\n  <空></空>\n  <pages>\n    <item>1</item>\n    <item>2</item>\n  </pages>\n</root>';
+    expect(
+      await executeTool(jsonToXml, { input }, { declaration: false })
+    ).toMatchObject({ data: { output } });
+  });
+  it.each([
+    '{"bad key":1}',
+    '{"1item":2}',
+    '{"a":1,"a":2}',
+    '{"@_field":{"nested":true}}',
+  ])(
+    "rejects fields that could produce malformed or incomplete XML for %s",
+    async (input) => {
+      expect(await executeTool(jsonToXml, { input })).toMatchObject({
+        success: false,
+        error: { code: "INPUT_INVALID_FORMAT" },
+      });
+    }
+  );
 });

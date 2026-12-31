@@ -1,9 +1,8 @@
 import { z } from "zod";
 import yaml from "js-yaml";
+import { loadYaml } from "./parse-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { YAML_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input1: z.string().describe("Base YAML document"),
@@ -36,6 +35,16 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
+function mapping(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    !(value instanceof Date) &&
+    !(value instanceof Uint8Array)
+  );
+}
+
 function deepMerge(
   target: unknown,
   source: unknown,
@@ -56,11 +65,16 @@ function deepMerge(
       case "concat":
         return [...targetArr, ...sourceArr];
       case "unique": {
-        const seen = new Set([
-          ...targetArr.map((v) => JSON.stringify(v)),
-          ...sourceArr.map((v) => JSON.stringify(v)),
-        ]);
-        return [...seen].map((s) => JSON.parse(s) as unknown);
+        // A JSON round trip turns dates into strings, binary into objects
+        // and both infinities and NaN into null. Deduplicate by YAML value
+        // while keeping the original node and the first occurrence.
+        const seen = new Set<string>();
+        return [...targetArr, ...sourceArr].filter((value) => {
+          const signature = yaml.dump(value, { sortKeys: true });
+          if (seen.has(signature)) return false;
+          seen.add(signature);
+          return true;
+        });
       }
       case "replace":
       default:
@@ -68,19 +82,11 @@ function deepMerge(
     }
   }
 
-  if (
-    typeof target === "object" &&
-    typeof source === "object" &&
-    !Array.isArray(target) &&
-    !Array.isArray(source)
-  ) {
-    const result = { ...(target as Record<string, unknown>) };
-    for (const [key, value] of Object.entries(
-      source as Record<string, unknown>
-    )) {
-      result[key] = deepMerge(result[key], value, arrayMerge);
-    }
-    return result;
+  if (mapping(target) && mapping(source)) {
+    const entries = new Map(Object.entries(target));
+    for (const [key, value] of Object.entries(source))
+      entries.set(key, deepMerge(entries.get(key), value, arrayMerge));
+    return Object.fromEntries(entries);
   }
 
   return source;
@@ -94,35 +100,12 @@ function execute(input: Input, options?: Options): Output {
   const arrayMerge = options?.arrayMerge ?? "replace";
   const indent = options?.indent ?? 2;
 
-  let parsed1: unknown;
-  let parsed2: unknown;
-
-  try {
-    parsed1 = yaml.load(input.input1);
-  } catch (err) {
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML in first input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  try {
-    parsed2 = yaml.load(input.input2);
-  } catch (err) {
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML in second input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  const parsed1 = loadYaml(input.input1, "first");
+  const parsed2 = loadYaml(input.input2, "second");
 
   let merged: unknown;
   if (strategy === "shallow") {
-    if (
-      typeof parsed1 === "object" &&
-      parsed1 !== null &&
-      typeof parsed2 === "object" &&
-      parsed2 !== null
-    ) {
+    if (mapping(parsed1) && mapping(parsed2)) {
       merged = { ...parsed1, ...parsed2 };
     } else {
       merged = parsed2;

@@ -1,11 +1,11 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import { readCsvRows } from "./records";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
 import { CSV_COLUMN_MISMATCH, CSV_PARSE_ERROR } from "../../core/error-codes";
 import { ToolExecutionError } from "../../types/error";
-import { sameDecimal } from "../json/decimal";
+import { inferCell } from "./value-records";
 
 const columnType = z.enum(["auto", "text", "number", "boolean"]);
 export type CsvColumnType = z.infer<typeof columnType>;
@@ -67,27 +67,6 @@ const optionsSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
-
-// Papa's built-in dynamic typing strips leading zeros and rewrites timestamps.
-// Only infer numbers when JSON serialization retains their decimal value.
-function inferCell(value: string): string | number | boolean | null {
-  if (value === "true" || value === "TRUE") return true;
-  if (value === "false" || value === "FALSE") return false;
-  if (value === "") return null;
-  if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) {
-    return value;
-  }
-
-  const number = Number(value);
-  if (
-    !Number.isFinite(number) ||
-    Object.is(number, -0) ||
-    (Number.isInteger(number) && !Number.isSafeInteger(number))
-  ) {
-    return value;
-  }
-  return sameDecimal(value, String(number)) ? number : value;
-}
 
 type Cell = ReturnType<typeof inferCell>;
 
@@ -155,19 +134,14 @@ function execute(input: Input, options?: Options): Output {
   try {
     // Parse as rows to preserve positional column identities, including integer
     // header names and special object keys such as "__proto__".
-    const { data: rows, errors } = Papa.parse<string[]>(input.input, {
-      ...(delimiter && { delimiter }),
-      skipEmptyLines,
-      ...(trimValues && { transform: (value: string) => value.trim() }),
-    });
+    const rows = readCsvRows(input.input, delimiter, "CSV", skipEmptyLines);
+    if (trimValues)
+      for (const row of rows)
+        for (let i = 0; i < row.length; i++) row[i] = row[i]!.trim();
     const headers = header ? rows.shift() : undefined;
     const columnCount =
       headers?.length ??
       rows.reduce((width, row) => Math.max(width, row.length), 0);
-    const error = errors.find(
-      (issue) => !(issue.code === "UndetectableDelimiter" && columnCount === 1)
-    );
-    if (error) throw new Error(error.message);
     if (headers && new Set(headers).size !== headers.length) {
       throw new Error(
         "Duplicate headers. Give each column a unique name or turn off Header."

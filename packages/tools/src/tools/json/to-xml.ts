@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { XMLBuilder } from "fast-xml-parser";
+import type { Node } from "jsonc-parser";
+import { parseSourceTree } from "./parse-source-tree";
+import { xmlDocument } from "../xml/data-document";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR } from "../../core/error-codes";
+import { INPUT_INVALID_FORMAT } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("JSON string to convert to XML"),
@@ -28,36 +30,35 @@ type Options = z.infer<typeof optionsSchema>;
  * Converts JSON to XML format.
  */
 function execute(input: Input, options?: Options): Output {
-  const rootName = options?.rootName ?? "root";
-  const arrayNodeName = options?.arrayNodeName ?? "item";
-  const indent = options?.indent ?? "  ";
-  const declaration = options?.declaration ?? true;
-
-  try {
-    const parsed: unknown = JSON.parse(input.input);
-
-    const builder = new XMLBuilder({
-      format: true,
-      indentBy: indent,
-      arrayNodeName,
-      suppressEmptyNode: false,
-      ignoreAttributes: false,
-    });
-
-    const wrapped = { [rootName]: parsed };
-    let output = builder.build(wrapped);
-
-    if (declaration) {
-      output = `<?xml version="1.0" encoding="UTF-8"?>\n${output}`;
+  const root = parseSourceTree(input.input, 100_000);
+  // XML stores text. Keep the original spelling of numbers, including
+  // large IDs, trailing decimal zeros, signed zero and exponent notation.
+  function read(node: Node): unknown {
+    if (node.type === "array") return (node.children ?? []).map(read);
+    if (node.type === "object") {
+      const names = new Set<string>();
+      return Object.fromEntries(
+        (node.children ?? []).map((member) => {
+          const [name, value] = member.children!;
+          const key = name!.value as string;
+          if (names.has(key))
+            throw createToolError({
+              code: INPUT_INVALID_FORMAT,
+              message:
+                "Rename duplicate member " +
+                JSON.stringify(key) +
+                " before exporting XML.",
+            });
+          names.add(key);
+          return [key, read(value!)];
+        })
+      );
     }
-
-    return { output: String(output).trim() };
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
+    if (node.type === "number")
+      return input.input.slice(node.offset, node.offset + node.length);
+    return node.value as unknown;
   }
+  return { output: xmlDocument(read(root), options) };
 }
 
 /**

@@ -533,6 +533,7 @@
       "metadataRemoved": "{bytes, number} Byte entfernt · {sections}",
       "noRemovableMetadata": "Keine entfernbaren Metadaten gefunden.",
       "checkDigit": "Prüfziffer",
+      "restoreJson": "Verschachteltes JSON wiederherstellen",
       "exploreJson": "Dieses JSON erkunden",
       "queryJson": "Dieses JSON abfragen",
       "validateExample": "Dieses Schema mit meinen Daten testen",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "Verwandte Tools"
+    },
+    "jsonSize": {
+      "view": "Größen",
+      "original": "Original (UTF-8)",
+      "compact": "Kompakt",
+      "saved": "Entfernte Leerzeichen",
+      "largest": "Größte Felder",
+      "overlap": "Die Balken zeigen den Anteil am kompakten JSON. Übergeordnete Werte schließen ihre Unterwerte ein.",
+      "minify": "JSON minimieren"
     },
     "documentation": {
       "quickHelp": "Kurzhilfe",

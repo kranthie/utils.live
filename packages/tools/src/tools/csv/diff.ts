@@ -1,9 +1,7 @@
 import { z } from "zod";
-import Papa from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
+import { readCsvTable, indexByKey } from "./records";
 
 const inputSchema = z.object({
   input1: z.string().describe("First CSV string"),
@@ -69,41 +67,10 @@ function execute(input: Input, options?: Options): Output {
   const keyColumn = options?.keyColumn;
   const maxDetails = options?.maxDetails ?? 100;
 
-  const parseConfig: Papa.ParseConfig = {
-    header,
-    skipEmptyLines: true,
-  };
-
-  if (delimiter) {
-    parseConfig.delimiter = delimiter;
-  }
-
-  let data1: Record<string, unknown>[];
-  let data2: Record<string, unknown>[];
-
-  try {
-    const result1 = Papa.parse(input.input1, parseConfig);
-    data1 = result1.data as Record<string, unknown>[];
-  } catch (err) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `Invalid CSV in first input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  try {
-    const result2 = Papa.parse(input.input2, parseConfig);
-    data2 = result2.data as Record<string, unknown>[];
-  } catch (err) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `Invalid CSV in second input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  // Compare headers
-  const headers1 = data1.length > 0 && data1[0] ? Object.keys(data1[0]) : [];
-  const headers2 = data2.length > 0 && data2[0] ? Object.keys(data2[0]) : [];
+  const first = readCsvTable(input.input1, delimiter, header, "First CSV");
+  const second = readCsvTable(input.input2, delimiter, header, "Second CSV");
+  const { rows: data1, columns: headers1 } = first;
+  const { rows: data2, columns: headers2 } = second;
   const headerSet1 = new Set(headers1);
   const headerSet2 = new Set(headers2);
 
@@ -120,14 +87,16 @@ function execute(input: Input, options?: Options): Output {
   let modified = 0;
   let unchanged = 0;
 
-  if (keyColumn && headerSet1.has(keyColumn) && headerSet2.has(keyColumn)) {
+  if (keyColumn) {
     // Key-based comparison
-    const map1 = new Map(data1.map((row) => [String(row[keyColumn]), row]));
-    const map2 = new Map(data2.map((row) => [String(row[keyColumn]), row]));
+    const map1 = indexByKey(first, keyColumn);
+    const map2 = indexByKey(second, keyColumn);
 
     // Find removed and modified
-    for (const [key, row1] of map1) {
-      const row2 = map2.get(key);
+    for (const [key, index] of map1) {
+      const row1 = data1[index]!;
+      const match = map2.get(key);
+      const row2 = match === undefined ? undefined : data2[match];
       if (!row2) {
         removed++;
         if (details.length < maxDetails) {
@@ -136,7 +105,7 @@ function execute(input: Input, options?: Options): Output {
       } else {
         const changes: string[] = [];
         for (const col of headerDiff.common) {
-          if (JSON.stringify(row1[col]) !== JSON.stringify(row2[col])) {
+          if (row1[col] !== row2[col]) {
             changes.push(col);
           }
         }
@@ -152,7 +121,8 @@ function execute(input: Input, options?: Options): Output {
     }
 
     // Find added
-    for (const [key, row2] of map2) {
+    for (const [key, index] of map2) {
+      const row2 = data2[index]!;
       if (!map1.has(key)) {
         added++;
         if (details.length < maxDetails) {
@@ -181,7 +151,7 @@ function execute(input: Input, options?: Options): Output {
       } else {
         const changes: string[] = [];
         for (const col of headerDiff.common) {
-          if (JSON.stringify(row1[col]) !== JSON.stringify(row2[col])) {
+          if (row1[col] !== row2[col]) {
             changes.push(col);
           }
         }

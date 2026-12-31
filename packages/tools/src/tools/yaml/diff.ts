@@ -1,9 +1,8 @@
 import { z } from "zod";
-import yaml from "js-yaml";
+import { appendName } from "../json/flat-paths";
+import { loadYaml } from "./parse-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { YAML_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input1: z.string().describe("First YAML string"),
@@ -43,6 +42,8 @@ interface Difference {
 function getType(value: unknown): string {
   if (value === null) return "null";
   if (Array.isArray(value)) return "array";
+  if (value instanceof Date) return "date";
+  if (value instanceof Uint8Array) return "binary";
   return typeof value;
 }
 
@@ -65,15 +66,19 @@ function compareObjects(
     return differences;
   }
 
-  if (type1 === "object" && obj1 !== null && obj2 !== null) {
+  if (
+    (type1 === "object" || type1 === "binary") &&
+    obj1 !== null &&
+    obj2 !== null
+  ) {
     const record1 = obj1 as Record<string, unknown>;
     const record2 = obj2 as Record<string, unknown>;
     const allKeys = new Set([...Object.keys(record1), ...Object.keys(record2)]);
 
     for (const key of allKeys) {
-      const newPath = `${path}.${key}`;
-      const hasKey1 = key in record1;
-      const hasKey2 = key in record2;
+      const newPath = appendName(path, key, ".");
+      const hasKey1 = Object.hasOwn(record1, key);
+      const hasKey2 = Object.hasOwn(record2, key);
 
       if (!hasKey1) {
         differences.push({
@@ -106,7 +111,11 @@ function compareObjects(
         compareObjects(arr1[i], arr2[i], newPath, differences);
       }
     }
-  } else if (obj1 !== obj2) {
+  } else if (
+    obj1 instanceof Date && obj2 instanceof Date
+      ? obj1.getTime() !== obj2.getTime()
+      : !Object.is(obj1, obj2)
+  ) {
     differences.push({
       path,
       type: "changed",
@@ -122,26 +131,8 @@ function compareObjects(
  * Compares two YAML documents and returns differences.
  */
 function execute(input: Input): Output {
-  let parsed1: unknown;
-  let parsed2: unknown;
-
-  try {
-    parsed1 = yaml.load(input.input1);
-  } catch (err) {
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML in first input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  try {
-    parsed2 = yaml.load(input.input2);
-  } catch (err) {
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML in second input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  const parsed1 = loadYaml(input.input1, "first");
+  const parsed2 = loadYaml(input.input2, "second");
 
   const differences = compareObjects(parsed1, parsed2);
   const summary = {

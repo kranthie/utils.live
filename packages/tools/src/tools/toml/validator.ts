@@ -31,8 +31,9 @@ function execute(input: Input): Output {
     return {
       valid: false,
       error: message,
-      line: tomlError.line,
-      column: tomlError.col,
+      // Parser offsets are zero-based, unlike its printed diagnostics and the editor.
+      line: tomlError.line === undefined ? undefined : tomlError.line + 1,
+      column: tomlError.col === undefined ? undefined : tomlError.col + 1,
     };
   }
 }
@@ -73,7 +74,7 @@ export const tomlValidator = defineTool({
           "Detect a missing closing bracket in a table header — reports the exact error position",
         input: '[package\nname = "my-app"',
         output:
-          '{\n  "valid": false,\n  "error": "Unexpected character, expected whitespace, . or ] at row 1, col 10, pos 9:\\n1> [package\\n            ^\\n2: name = \\"my-app\\"\\n\\n",\n  "line": 0,\n  "column": 9\n}',
+          '{\n  "valid": false,\n  "error": "Unexpected character, expected whitespace, . or ] at row 1, col 10, pos 9:\\n1> [package\\n            ^\\n2: name = \\"my-app\\"\\n\\n",\n  "line": 1,\n  "column": 10\n}',
       },
     ],
   },

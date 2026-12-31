@@ -1,10 +1,8 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import { valueRecords } from "./value-records";
 import yaml from "js-yaml";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to convert to YAML"),
@@ -44,44 +42,9 @@ function execute(input: Input, options?: Options): Output {
   const indent = options?.indent ?? 2;
   const dynamicTyping = options?.dynamicTyping ?? true;
 
-  try {
-    const parseConfig: Papa.ParseConfig = {
-      header,
-      dynamicTyping,
-      skipEmptyLines: true,
-      transformHeader: (h: string) => h.trim(),
-      transform: (v: string) => v.trim(),
-    };
-
-    if (delimiter) {
-      parseConfig.delimiter = delimiter;
-    }
-
-    const parseResult = Papa.parse(input.input, parseConfig);
-
-    if (parseResult.errors.length > 0) {
-      const firstError = parseResult.errors[0];
-      if (firstError && firstError.type !== "FieldMismatch") {
-        throw new Error(firstError.message);
-      }
-    }
-
-    const data = parseResult.data as Record<string, unknown>[];
-    const output = yaml.dump(data, {
-      indent,
-      noRefs: true,
-    });
-
-    return {
-      output,
-      rowCount: data.length,
-    };
-  } catch (err) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `Invalid CSV: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  const data = valueRecords(input.input, { header, delimiter, dynamicTyping });
+  const output = yaml.dump(data, { indent, noRefs: true });
+  return { output, rowCount: data.length };
 }
 
 /**

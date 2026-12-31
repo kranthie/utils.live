@@ -533,6 +533,7 @@
       "metadataRemoved": "{bytes, number} bayt kaldırıldı · {sections}",
       "noRemovableMetadata": "Kaldırılabilecek üst veri bulunamadı.",
       "checkDigit": "Kontrol basamağı",
+      "restoreJson": "İç içe JSON yapısını geri yükle",
       "exploreJson": "Bu JSON’u incele",
       "queryJson": "Bu JSON’u sorgula",
       "validateExample": "Bu şemayı kendi verilerimle test et",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "İlgili Araçlar"
+    },
+    "jsonSize": {
+      "view": "Boyutlar",
+      "original": "Özgün UTF-8",
+      "compact": "Küçültülmüş",
+      "saved": "Kaldırılan boşluklar",
+      "largest": "En büyük alanlar",
+      "overlap": "Çubuklar küçültülmüş JSON içinde değerin payını gösterir. Üst alan alt alanları da içerir.",
+      "minify": "JSON’u küçült"
     },
     "documentation": {
       "quickHelp": "Hızlı yardım",

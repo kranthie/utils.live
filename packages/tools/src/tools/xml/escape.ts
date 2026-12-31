@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { createToolError } from "../../core/errors";
+import { INPUT_INVALID_FORMAT } from "../../core/error-codes";
+import { invalidXmlCharacter } from "./source-layout";
 
 const inputSchema = z.object({
   input: z.string().describe("Text to escape for XML"),
@@ -31,6 +34,10 @@ type Output = z.infer<typeof outputSchema>;
 function execute(input: Input, options?: Options): Output {
   const escapeQuotes = options?.escapeQuotes ?? true;
   const escapeNewlines = options?.escapeNewlines ?? false;
+
+  const character = invalidXmlCharacter(input.input);
+  if (character)
+    throw createToolError({ code: INPUT_INVALID_FORMAT, ...character });
 
   let output = input.input
     .replace(/&/g, "&amp;")

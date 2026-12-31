@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkXml, xmlTagValue } from "./source-layout";
 import { XMLParser } from "fast-xml-parser";
 import yaml from "js-yaml";
 import { defineTool } from "../../core/define-tool";
@@ -44,11 +45,14 @@ function execute(input: Input, options?: Options): Output {
   const ignoreAttributes = options?.ignoreAttributes ?? false;
   const attributeNamePrefix = options?.attributeNamePrefix ?? "@_";
 
+  checkXml(input.input);
   try {
     const parser = new XMLParser({
       ignoreAttributes,
       attributeNamePrefix,
       trimValues: true,
+      parseTagValue: false,
+      tagValueProcessor: xmlTagValue,
     });
 
     const parsed: unknown = parser.parse(input.input);

@@ -533,6 +533,7 @@
       "metadataRemoved": "{bytes, number} bytes eliminados · {sections}",
       "noRemovableMetadata": "No se encontraron metadatos que eliminar.",
       "checkDigit": "Dígito de control",
+      "restoreJson": "Restaurar JSON anidado",
       "exploreJson": "Explorar este JSON",
       "queryJson": "Consultar este JSON",
       "validateExample": "Probar este esquema con mis datos",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "Herramientas relacionadas"
+    },
+    "jsonSize": {
+      "view": "Tamaños",
+      "original": "Original UTF-8",
+      "compact": "Minificado",
+      "saved": "Ahorro por espacios",
+      "largest": "Campos más grandes",
+      "overlap": "Las barras muestran el porcentaje de cada valor en el JSON minificado. Cada valor incluye sus campos anidados.",
+      "minify": "Minificar este JSON"
     },
     "documentation": {
       "quickHelp": "Ayuda rápida",

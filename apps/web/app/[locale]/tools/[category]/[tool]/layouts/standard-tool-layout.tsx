@@ -33,6 +33,7 @@ import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
 import { codeLanguage, resultFormat } from "@/lib/tools/result-format";
+import type { JsonSizeSummary } from "@/components/tools/json-size-report";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { ArrowRight } from "lucide-react";
 import {
@@ -84,6 +85,10 @@ const CurlRequestPreview = dynamic(() =>
   import("@/components/tools/curl-request-preview").then(
     (m) => m.CurlRequestPreview
   )
+);
+
+const JsonSizeReport = dynamic(() =>
+  import("@/components/tools/json-size-report").then((m) => m.JsonSizeReport)
 );
 
 const JsonExplorer = dynamic(() =>
@@ -234,7 +239,8 @@ export function StandardToolLayout({
   const [single, setSingle] = useState(false);
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
-  const liveFirst = clockOutput || regex || viewer || primeCheck;
+  const sizeView = tool.id === "json/size-analyzer";
+  const liveFirst = clockOutput || regex || viewer || primeCheck || sizeView;
   const hasViews = liveFirst || tool.id === "json/formatter";
   const [interactive, setInteractive] = useState(
     step?.interactive ?? liveFirst
@@ -318,6 +324,10 @@ export function StandardToolLayout({
         ...presentStandardResult(data, tool.id),
         detectedFormat: data.detectedFormat,
         analysis: analysisFor(tool.id, data),
+        sizeSummary:
+          tool.id === "json/size-analyzer"
+            ? (data as unknown as JsonSizeSummary)
+            : undefined,
         grid:
           tool.id === "csv/viewer"
             ? {
@@ -491,6 +501,8 @@ export function StandardToolLayout({
     "csv/filter": t("filterRows"),
     "csv/to-json": t("convertRows"),
     "json/tree-viewer": t("exploreJson"),
+    "json/unflatten": t("restoreJson"),
+    "json/minify": sizeView ? toolsText("jsonSize.minify") : "",
     "json/path-query": t("queryJson"),
     "json/json-schema-validator-tool": t("validateExample"),
   };
@@ -512,7 +524,29 @@ export function StandardToolLayout({
     if (tool.id === "feeds/rss-validator" && result.validation?.valid) {
       return { destination: "feeds/rss-parser", input, options: {} };
     }
-    if (tool.id === "csv/to-json" || hasFeedPreview(tool.id)) {
+    if (tool.id === "json/size-analyzer") {
+      return { destination: "json/minify", input, options: {} };
+    }
+    if (tool.id === "json/flatten") {
+      return {
+        destination: "json/unflatten",
+        input: result.data,
+        options: { delimiter: options.delimiter ?? "." },
+      };
+    }
+    if (
+      [
+        "csv/to-json",
+        "toml/to-json",
+        "xml/to-json",
+        "yaml/to-json",
+        "json/unflatten",
+        "json/remove-nulls",
+        "json/minify",
+        "json/sort-keys",
+      ].includes(tool.id) ||
+      hasFeedPreview(tool.id)
+    ) {
       return {
         destination: "json/tree-viewer",
         input: result.data,
@@ -558,7 +592,10 @@ export function StandardToolLayout({
           },
         ]
       : undefined);
-  const retain = tool.category === "json" || tool.category === "csv";
+  const retain =
+    tool.category === "json" ||
+    tool.category === "csv" ||
+    ["toml/to-json", "xml/to-json", "yaml/to-json"].includes(tool.id);
   const snapshot = (): WorkflowInput => ({
     destination: tool.id,
     input,
@@ -598,18 +635,20 @@ export function StandardToolLayout({
     );
   }
   const textView =
-    regex || clockOutput
+    regex || clockOutput || sizeView
       ? t("reportView")
       : viewer || primeCheck
         ? t("textView")
         : t("formattedView");
-  const liveView = primeCheck
-    ? toolsText("primeWorkspace.why")
-    : clockOutput
-      ? clock("values")
-      : regex
-        ? t("matchesView")
-        : t("treeView");
+  const liveView = sizeView
+    ? toolsText("jsonSize.view")
+    : primeCheck
+      ? toolsText("primeWorkspace.why")
+      : clockOutput
+        ? clock("values")
+        : regex
+          ? t("matchesView")
+          : t("treeView");
   // View state belongs to the tool, not a particular execution. Keep the
   // switch mounted while the input changes, including during validation errors.
   const viewSwitcher =
@@ -634,7 +673,9 @@ export function StandardToolLayout({
     hasViews &&
     interactive &&
     current?.success &&
-    (run?.data?.primeCheck ? (
+    (run?.data?.sizeSummary ? (
+      <JsonSizeReport {...run.data.sizeSummary} />
+    ) : run?.data?.primeCheck ? (
       <PrimeCheck {...run.data.primeCheck} />
     ) : dateExtraction && run?.data?.timeData ? (
       <CalendarList

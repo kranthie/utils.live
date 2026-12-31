@@ -1,9 +1,7 @@
 import { z } from "zod";
-import Papa from "papaparse";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
+import { readCsvRows, writeCsvRows } from "./records";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to format"),
@@ -41,52 +39,15 @@ function execute(input: Input, options?: Options): Output {
   const header = options?.header ?? true;
   const trimValues = options?.trimValues ?? true;
 
-  try {
-    const parseConfig: Papa.ParseConfig = {
-      header,
-      skipEmptyLines: true,
-    };
-
-    if (inputDelimiter) {
-      parseConfig.delimiter = inputDelimiter;
-    }
-
-    if (trimValues) {
-      parseConfig.transformHeader = (h: string) => h.trim();
-      parseConfig.transform = (v: string) => v.trim();
-    }
-
-    const parseResult = Papa.parse(input.input, parseConfig);
-
-    if (
-      parseResult.errors.length > 0 &&
-      parseResult.errors[0]?.type === "Delimiter"
-    ) {
-      throw new Error(parseResult.errors[0].message);
-    }
-
-    const data = parseResult.data as Record<string, string>[];
-
-    const output = Papa.unparse(data, {
-      delimiter,
-      quotes,
-      header,
-    });
-
-    const columnCount =
-      header && data.length > 0 ? Object.keys(data[0] ?? {}).length : 0;
-
-    return {
-      output,
-      rowCount: data.length,
-      columnCount,
-    };
-  } catch (err) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `Invalid CSV: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  const rows = readCsvRows(input.input, inputDelimiter);
+  const data = trimValues
+    ? rows.map((row) => row.map((cell) => cell.trim()))
+    : rows;
+  return {
+    output: writeCsvRows(data, { delimiter, quotes }),
+    rowCount: Math.max(0, data.length - (header ? 1 : 0)),
+    columnCount: data.reduce((width, row) => Math.max(width, row.length), 0),
+  };
 }
 
 /**

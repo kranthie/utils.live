@@ -1,10 +1,8 @@
 import { z } from "zod";
-import Papa from "papaparse";
-import { XMLBuilder } from "fast-xml-parser";
+import { valueRecords } from "./value-records";
+import { xmlDocument } from "../xml/data-document";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to convert to XML"),
@@ -39,54 +37,19 @@ function execute(input: Input, options?: Options): Output {
   const indent = options?.indent ?? "  ";
   const declaration = options?.declaration ?? true;
 
-  try {
-    const parseConfig: Papa.ParseConfig = {
-      header,
-      dynamicTyping: true,
-      skipEmptyLines: true,
-      transformHeader: (h: string) => h.trim().replace(/\s+/g, "_"),
-      transform: (v: string) => v.trim(),
-    };
-
-    if (delimiter) {
-      parseConfig.delimiter = delimiter;
-    }
-
-    const parseResult = Papa.parse(input.input, parseConfig);
-
-    if (parseResult.errors.length > 0) {
-      const firstError = parseResult.errors[0];
-      if (firstError && firstError.type !== "FieldMismatch") {
-        throw new Error(firstError.message);
-      }
-    }
-
-    const data = parseResult.data as Record<string, unknown>[];
-
-    const builder = new XMLBuilder({
-      format: true,
-      indentBy: indent,
-      arrayNodeName: rowName,
-      suppressEmptyNode: false,
-    });
-
-    const xmlData = { [rootName]: { [rowName]: data } };
-    let output = builder.build(xmlData);
-
-    if (declaration) {
-      output = `<?xml version="1.0" encoding="UTF-8"?>\n${output}`;
-    }
-
-    return {
-      output: String(output).trim(),
-      rowCount: data.length,
-    };
-  } catch (err) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `Invalid CSV: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  const data = valueRecords(input.input, {
+    header,
+    delimiter,
+    dynamicTyping: true,
+    xml: true,
+  });
+  const output = xmlDocument(data, {
+    rootName,
+    arrayNodeName: rowName,
+    indent,
+    declaration,
+  });
+  return { output, rowCount: data.length };
 }
 
 /**

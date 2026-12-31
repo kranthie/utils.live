@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR } from "../../core/error-codes";
+import type { Node } from "jsonc-parser";
+import { parseSourceTree } from "./parse-source-tree";
+import { formatJsonSource } from "./format-source";
 
 const inputSchema = z.object({
   input: z.string().describe("JSON string to process"),
@@ -23,6 +24,7 @@ const optionsSchema = z.object({
     .describe("Also remove empty objects"),
   indent: z
     .number()
+    .int()
     .min(0)
     .max(8)
     .default(2)
@@ -31,88 +33,61 @@ const optionsSchema = z.object({
 
 const outputSchema = z.object({
   output: z.string().describe("JSON with nulls removed"),
-  removedCount: z.number().describe("Number of null values removed"),
+  removedCount: z
+    .number()
+    .describe("Number of null and selected empty values removed"),
 });
 
 type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-/**
- * Recursively removes null values from an object or array.
- */
-function removeNulls(
-  value: unknown,
-  options: Options,
-  removedRef: { count: number }
-): unknown {
-  if (value === null) {
-    removedRef.count++;
-    return undefined;
-  }
+function execute({ input }: Input, options?: Options): Output {
+  const root = parseSourceTree(input, 100_000);
+  const raw = (node: Node): string =>
+    input.slice(node.offset, node.offset + node.length);
+  let removedCount = 0;
 
-  if (Array.isArray(value)) {
-    const filtered = value
-      .map((item) => removeNulls(item, options, removedRef))
-      .filter((item) => item !== undefined);
-
-    if (options.removeEmptyArrays && filtered.length === 0) {
-      removedRef.count++;
-      return undefined;
-    }
-    return filtered;
-  }
-
-  if (typeof value === "object" && value !== null) {
-    const result: Record<string, unknown> = {};
-    for (const [key, val] of Object.entries(value)) {
-      const cleaned = removeNulls(val, options, removedRef);
-      if (cleaned !== undefined) {
-        result[key] = cleaned;
+  function clean(node: Node): string | undefined {
+    if (node.type === "object" || node.type === "array") {
+      const kept: string[] = [];
+      for (const child of node.children ?? []) {
+        if (child.type === "property") {
+          const [name, value] = child.children!;
+          const cleaned = clean(value!);
+          if (cleaned !== undefined) kept.push(raw(name!) + ":" + cleaned);
+        } else {
+          const cleaned = clean(child);
+          if (cleaned !== undefined) kept.push(cleaned);
+        }
       }
+      const array = node.type === "array";
+      const prune = array
+        ? options?.removeEmptyArrays
+        : options?.removeEmptyObjects;
+      if (kept.length || !prune || node === root) {
+        return array ? "[" + kept.join(",") + "]" : "{" + kept.join(",") + "}";
+      }
+    } else if (
+      node.type !== "null" &&
+      !(
+        options?.removeEmptyStrings &&
+        node.type === "string" &&
+        node.value === ""
+      )
+    ) {
+      return raw(node);
     }
-
-    if (options.removeEmptyObjects && Object.keys(result).length === 0) {
-      removedRef.count++;
-      return undefined;
-    }
-    return result;
-  }
-
-  if (options.removeEmptyStrings && value === "") {
-    removedRef.count++;
+    // The root has no parent to remove it from. Always return a JSON value.
+    if (node === root) return raw(node);
+    removedCount++;
     return undefined;
   }
 
-  return value;
-}
-
-/**
- * Removes null values from JSON.
- */
-function execute(input: Input, options?: Options): Output {
-  const opts = {
-    removeEmptyStrings: options?.removeEmptyStrings ?? false,
-    removeEmptyArrays: options?.removeEmptyArrays ?? false,
-    removeEmptyObjects: options?.removeEmptyObjects ?? false,
-    indent: options?.indent ?? 2,
+  return {
+    output: formatJsonSource(clean(root)!, options?.indent ?? 2),
+    removedCount,
   };
-  try {
-    const parsed: unknown = JSON.parse(input.input);
-    const removedRef = { count: 0 };
-    const cleaned = removeNulls(parsed, opts, removedRef);
-    const output = JSON.stringify(cleaned, null, opts.indent);
-
-    return {
-      output,
-      removedCount: removedRef.count,
-    };
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
 }
 
 /**

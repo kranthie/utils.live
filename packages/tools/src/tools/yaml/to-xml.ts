@@ -1,10 +1,8 @@
 import { z } from "zod";
-import yaml from "js-yaml";
-import { XMLBuilder } from "fast-xml-parser";
+import { loadYaml } from "./parse-values";
+import { xmlDocument } from "../xml/data-document";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { YAML_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("YAML string to convert to XML"),
@@ -29,37 +27,7 @@ type Options = z.infer<typeof optionsSchema>;
  * Converts YAML to XML format.
  */
 function execute(input: Input, options?: Options): Output {
-  const rootName = options?.rootName ?? "root";
-  const arrayNodeName = options?.arrayNodeName ?? "item";
-  const indent = options?.indent ?? "  ";
-  const declaration = options?.declaration ?? true;
-
-  try {
-    const parsed: unknown = yaml.load(input.input);
-
-    const builder = new XMLBuilder({
-      format: true,
-      indentBy: indent,
-      arrayNodeName,
-      suppressEmptyNode: false,
-      ignoreAttributes: false,
-    });
-
-    const wrapped = { [rootName]: parsed };
-    let output = String(builder.build(wrapped));
-
-    if (declaration) {
-      output = `<?xml version="1.0" encoding="UTF-8"?>\n${output}`;
-    }
-
-    return { output: output.trim() };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Invalid YAML format";
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML: ${message}`,
-    });
-  }
+  return { output: xmlDocument(loadYaml(input.input), options) };
 }
 
 /**

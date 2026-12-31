@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { XMLParser, XMLValidator as FastXMLValidator } from "fast-xml-parser";
+import { ToolExecutionError } from "../../types/error";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { checkXml } from "./source-layout";
 
 const inputSchema = z.object({
   input: z.string().describe("XML string to validate"),
@@ -21,33 +22,22 @@ type Output = z.infer<typeof outputSchema>;
  * Validates an XML string.
  */
 function execute(input: Input): Output {
-  const result = FastXMLValidator.validate(input.input, {
-    allowBooleanAttributes: true,
-  });
-
-  if (result === true) {
-    // Try parsing to catch additional errors
-    try {
-      const parser = new XMLParser();
-      parser.parse(input.input);
-      return { valid: true };
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Invalid XML";
+  try {
+    checkXml(input.input);
+    return { valid: true };
+  } catch (err) {
+    if (err instanceof ToolExecutionError)
       return {
         valid: false,
-        error: message,
+        error: err.message.replace(/^Invalid XML: /, ""),
+        line: err.line,
+        column: err.column,
       };
-    }
+    return {
+      valid: false,
+      error: err instanceof Error ? err.message : "Invalid XML",
+    };
   }
-
-  // result is an error object
-  const error = result as { err: { msg: string; line?: number; col?: number } };
-  return {
-    valid: false,
-    error: error.err.msg,
-    line: error.err.line,
-    column: error.err.col,
-  };
 }
 
 /**

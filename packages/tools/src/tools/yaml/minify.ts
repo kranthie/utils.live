@@ -1,5 +1,6 @@
 import { z } from "zod";
 import yaml from "js-yaml";
+import { loadYaml } from "./parse-values";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -25,8 +26,8 @@ type Output = z.infer<typeof outputSchema>;
 function execute(input: Input): Output {
   const originalSize = new TextEncoder().encode(input.input).length;
 
+  const parsed = loadYaml(input.input);
   try {
-    const parsed = yaml.load(input.input);
     // Use flow style for minimal output
     const output = yaml
       .dump(parsed, {

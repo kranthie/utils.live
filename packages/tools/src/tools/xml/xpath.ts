@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkXml, xmlTagValue } from "./source-layout";
 import { XMLParser, XMLBuilder } from "fast-xml-parser";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -133,11 +134,14 @@ function execute(input: Input, options?: Options): Output {
 
   let parsed: unknown;
 
+  checkXml(input.input);
   try {
     const parser = new XMLParser({
       ignoreAttributes: false,
       attributeNamePrefix: "@_",
       trimValues: true,
+      parseTagValue: false,
+      tagValueProcessor: xmlTagValue,
     });
     parsed = parser.parse(input.input);
   } catch (err) {

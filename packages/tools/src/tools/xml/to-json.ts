@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkXml, xmlTagValue } from "./source-layout";
 import { XMLParser } from "fast-xml-parser";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -50,6 +51,7 @@ function execute(input: Input, options?: Options): Output {
   const textNodeName = options?.textNodeName ?? "#text";
   const removeNSPrefix = options?.removeNSPrefix ?? false;
 
+  checkXml(input.input);
   try {
     const parser = new XMLParser({
       ignoreAttributes,
@@ -57,6 +59,8 @@ function execute(input: Input, options?: Options): Output {
       textNodeName,
       removeNSPrefix,
       trimValues: true,
+      parseTagValue: false,
+      tagValueProcessor: xmlTagValue,
     });
 
     const parsed: unknown = parser.parse(input.input);

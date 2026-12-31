@@ -25,6 +25,7 @@ const cases: [string, readonly string[]][] = [
   ["text/date-extractor", ["calendar"]],
   ["math/prime-checker", ["primeWorkspace"]],
   ["json/formatter", []],
+  ["json/size-analyzer", ["jsonSize"]],
 ];
 
 describe("workspace messages", () => {
