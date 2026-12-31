@@ -670,6 +670,17 @@
       "copy": "Copiar valor {index}",
       "empty": "Nenhum valor correspondente"
     },
+    "commonFactors": {
+      "view": "Etapas",
+      "gcd": "Máximo divisor comum",
+      "lcm": "Mínimo múltiplo comum",
+      "copy": "Copiar {label}",
+      "how": "Como calcular",
+      "hint": "Use os valores absolutos. Divida o maior pelo menor e repita com o divisor e o resto. Quando o resto é zero, o divisor é o MDC. Use-o no próximo par.",
+      "partial": "Mostrando os primeiros {count} de {total} pares. Os resultados incluem todos os números.",
+      "zero": "Se um valor é zero, o outro é o MDC. O MMC é zero.",
+      "multiple": "Para o MMC, multiplique o primeiro valor pelo próximo e divida pelo MDC dos dois. Repita com os valores restantes."
+    },
     "documentation": {
       "quickHelp": "Ajuda rápida",
       "viewExample": "Ver exemplo",

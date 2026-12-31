@@ -1,3 +1,4 @@
+import { Decimal } from "decimal.js";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -24,8 +25,18 @@ type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
   const intervalMs = input.intervalMs;
-  const durationMs = input.duration * 1000;
-  const executions = Math.floor(durationMs / intervalMs);
+  const durationMs = new Decimal(input.duration).times(1000);
+  const executions = durationMs.dividedToIntegerBy(intervalMs).toNumber();
+  if (!Number.isSafeInteger(executions) || intervalMs > Number.MAX_SAFE_INTEGER)
+    throw new Error(
+      "Shorten the duration or use a smaller interval. The result exceeds the safe integer range."
+    );
+
+  function frequency(period: number, places: number): string {
+    const rate = period / intervalMs;
+    const display = rate.toFixed(places);
+    return Number(display) === 0 ? rate.toPrecision(4) : display;
+  }
 
   const lines: string[] = [];
   lines.push("=== Interval Calculator ===");
@@ -35,13 +46,13 @@ function execute(input: Input): Output {
   lines.push("");
   lines.push("Results:");
   lines.push(`  Executions: ${executions}`);
-  lines.push(`  Frequency: ${(1000 / intervalMs).toFixed(4)} Hz`);
+  lines.push(`  Frequency: ${frequency(1000, 4)} Hz`);
   lines.push("");
   lines.push("Conversions:");
-  lines.push(`  Per second: ${(1000 / intervalMs).toFixed(2)}`);
-  lines.push(`  Per minute: ${(60000 / intervalMs).toFixed(2)}`);
-  lines.push(`  Per hour: ${(3600000 / intervalMs).toFixed(2)}`);
-  lines.push(`  Per day: ${(86400000 / intervalMs).toFixed(0)}`);
+  lines.push(`  Per second: ${frequency(1000, 2)}`);
+  lines.push(`  Per minute: ${frequency(60000, 2)}`);
+  lines.push(`  Per hour: ${frequency(3600000, 2)}`);
+  lines.push(`  Per day: ${frequency(86400000, 0)}`);
   lines.push("");
   lines.push("Interval as:");
   lines.push(`  Milliseconds: ${intervalMs}`);

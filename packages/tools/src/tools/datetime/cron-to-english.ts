@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { cronErrors, describeDays, describeField } from "./cron-fields";
 
 const inputSchema = z.object({
   input: z.string().describe("Cron expression to translate"),
@@ -21,6 +22,7 @@ const DOW_NAMES = [
   "Thursday",
   "Friday",
   "Saturday",
+  "Sunday",
 ];
 const MONTH_NAMES = [
   "",
@@ -38,39 +40,11 @@ const MONTH_NAMES = [
   "December",
 ];
 
-function fieldToEnglish(field: string, unit: string, names?: string[]): string {
-  if (field === "*" || field === "?") return "";
-
-  if (field.includes("/")) {
-    const [base, step] = field.split("/");
-    if (base === "*" || base === "0") return `every ${step} ${unit}s`;
-    return `every ${step} ${unit}s starting at ${unit} ${names ? names[parseInt(base!)] || base : base}`;
-  }
-
-  if (field.includes(",")) {
-    const vals = field
-      .split(",")
-      .map((v) => (names ? names[parseInt(v)] || v : v));
-    return `on ${unit}s ${vals.join(", ")}`;
-  }
-
-  if (field.includes("-")) {
-    const [start, end] = field.split("-");
-    const s = names ? names[parseInt(start!)] || start : start;
-    const e = names ? names[parseInt(end!)] || end : end;
-    return `${unit}s ${s} through ${e}`;
-  }
-
-  return `at ${unit} ${names ? names[parseInt(field)] || field : field}`;
-}
-
 function execute(input: Input): Output {
-  const expr = input.input.trim();
-  const fields = expr.split(/\s+/);
-
-  if (fields.length < 5) {
-    throw new Error("Cron expression must have at least 5 fields");
-  }
+  const fields = input.input.trim().split(/\s+/);
+  const errors = cronErrors(fields, false);
+  if (errors.length) throw new Error(errors.join(" "));
+  const expr = fields.join(" ");
 
   const [minute, hour, dom, month, dow] = fields;
 
@@ -82,40 +56,32 @@ function execute(input: Input): Output {
   if (expr === "0 12 * * *") return { output: "Every day at noon" };
   if (/^\*\/(\d+) \* \* \* \*$/.test(expr)) {
     const m = expr.match(/^\*\/(\d+)/);
-    return { output: `Every ${m![1]} minutes` };
+    if (60 % Number(m![1]) === 0) return { output: `Every ${m![1]} minutes` };
   }
   if (/^0 \*\/(\d+) \* \* \*$/.test(expr)) {
     const m = expr.match(/\*\/(\d+)/);
-    return { output: `Every ${m![1]} hours` };
+    if (24 % Number(m![1]) === 0) return { output: `Every ${m![1]} hours` };
   }
 
   const parts: string[] = [];
-
-  const minuteDesc = fieldToEnglish(minute!, "minute");
-  const hourDesc = fieldToEnglish(hour!, "hour");
-  const domDesc = fieldToEnglish(dom!, "day");
-  const monthDesc = fieldToEnglish(month!, "month", MONTH_NAMES);
-  const dowDesc = fieldToEnglish(dow!, "day", DOW_NAMES);
-
-  if (minute === "*") {
-    parts.push("Every minute");
-  } else if (minute === "0") {
-    // Will be part of "at HH:00"
+  if (/^\d+$/.test(minute!) && /^\d+$/.test(hour!)) {
+    parts.push(
+      "At " +
+        String(Number(hour)).padStart(2, "0") +
+        ":" +
+        String(Number(minute)).padStart(2, "0")
+    );
   } else {
-    parts.push(minuteDesc);
+    const minutes = describeField(minute!, "minute");
+    parts.push(minutes.charAt(0).toUpperCase() + minutes.slice(1));
+    if (hour !== "*") parts.push(describeField(hour!, "hour"));
+    if (minute!.includes("/")) parts.push("minute steps restart each hour");
+    if (hour!.includes("/")) parts.push("hour steps restart each day");
   }
-
-  if (hourDesc) parts.push(hourDesc);
-  if (minute !== "*" && hour !== "*") {
-    parts.length = 0;
-    parts.push(`At ${hour!.padStart(2, "0")}:${minute!.padStart(2, "0")}`);
-  }
-
-  if (domDesc) parts.push(domDesc);
-  if (monthDesc) parts.push(monthDesc);
-  if (dowDesc) parts.push(dowDesc);
-
-  return { output: parts.join(", ") || "Every minute" };
+  const days = describeDays(dom!, dow!, DOW_NAMES);
+  if (days) parts.push(days);
+  if (month !== "*") parts.push(describeField(month!, "month", MONTH_NAMES));
+  return { output: parts.join(", ") };
 }
 
 export const cronToEnglish = defineTool({

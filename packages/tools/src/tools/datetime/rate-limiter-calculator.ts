@@ -5,6 +5,7 @@ import { ToolTier } from "../../types";
 const inputSchema = z.object({
   requests: z
     .number()
+    .int()
     .min(1)
     .max(1000000)
     .default(100)
@@ -17,6 +18,7 @@ const inputSchema = z.object({
     .describe("Time window in seconds"),
   burstSize: z
     .number()
+    .int()
     .min(1)
     .max(10000)
     .default(10)
@@ -29,6 +31,11 @@ const outputSchema = z.object({
 
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
+
+function showRate(value: number, digits: number): string {
+  const fixed = value.toFixed(digits);
+  return Number(fixed) === 0 && value > 0 ? value.toPrecision(4) : fixed;
+}
 
 function execute(input: Input): Output {
   const rps = input.requests / input.windowSeconds;
@@ -49,22 +56,22 @@ function execute(input: Input): Output {
   lines.push(`  Burst: ${input.burstSize}`);
   lines.push("");
   lines.push("Rates:");
-  lines.push(`  ${rps.toFixed(2)} requests/second`);
-  lines.push(`  ${rpm.toFixed(2)} requests/minute`);
-  lines.push(`  ${rph.toFixed(2)} requests/hour`);
+  lines.push(`  ${showRate(rps, 2)} requests/second`);
+  lines.push(`  ${showRate(rpm, 2)} requests/minute`);
+  lines.push(`  ${showRate(rph, 2)} requests/hour`);
   lines.push(`  ${rpd.toFixed(0)} requests/day`);
   lines.push("");
   lines.push("Intervals:");
-  lines.push(`  Min interval between requests: ${intervalMs.toFixed(2)}ms`);
+  lines.push(`  Min interval between requests: ${showRate(intervalMs, 2)}ms`);
   lines.push("");
   lines.push("Token Bucket:");
   lines.push(`  Bucket size: ${input.burstSize}`);
-  lines.push(`  Refill rate: ${tokenRefillRate.toFixed(4)} tokens/second`);
+  lines.push(`  Refill rate: ${showRate(tokenRefillRate, 4)} tokens/second`);
   lines.push(
-    `  Refill interval: ${(tokenRefillInterval * 1000).toFixed(2)}ms per token`
+    `  Refill interval: ${showRate(tokenRefillInterval * 1000, 2)}ms per token`
   );
   lines.push(
-    `  Time to refill bucket: ${(input.burstSize * tokenRefillInterval).toFixed(2)}s`
+    `  Time to refill bucket: ${showRate(input.burstSize * tokenRefillInterval, 2)}s`
   );
   lines.push("");
   lines.push("Sliding Window:");

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseZonedTime } from "./zoned-time";
+import { parseEpochInstant } from "./epoch-instant";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -39,11 +39,10 @@ function execute(input: Input, options?: Options): Output {
 
   const tz = options?.timezone ?? "America/New_York";
 
-  const date = parseZonedTime(
-    str,
-    options?.direction === "from-utc" ? "UTC" : tz,
-    options?.repeatedTime ?? "ask"
-  );
+  const { date, iso } = parseEpochInstant(str, "auto", {
+    zone: options?.direction === "from-utc" ? "UTC" : tz,
+    occurrence: options?.repeatedTime ?? "ask",
+  });
 
   if (isNaN(date.getTime())) {
     throw new Error("Unable to parse input as a date");
@@ -70,10 +69,10 @@ function execute(input: Input, options?: Options): Output {
   const lines: string[] = [];
   lines.push(`UTC:                   ${utcStr}`);
   lines.push(`Local (${tz}): ${localStr}`);
-  lines.push(`ISO:                   ${date.toISOString()}`);
+  lines.push(`ISO:                   ${iso}`);
 
   return {
-    iso: date.toISOString(),
+    iso,
     output: lines.join("\n"),
     utc: utcStr,
     local: localStr,

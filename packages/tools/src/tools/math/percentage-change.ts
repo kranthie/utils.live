@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decimalList } from "./decimal-input";
 
 const inputSchema = z.object({
   input: z
@@ -34,17 +35,22 @@ export const percentageChange = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const parts = input.input.split(/[\s,]+/).filter(Boolean);
-    if (parts.length < 2 || !parts[0] || !parts[1])
-      throw new Error("Provide two numbers: old value and new value");
-    const oldVal = parseFloat(parts[0]);
-    const newVal = parseFloat(parts[1]);
-    if (isNaN(oldVal) || isNaN(newVal)) throw new Error("Invalid numbers");
-    if (oldVal === 0) throw new Error("Old value cannot be zero");
-    const change = ((newVal - oldVal) / Math.abs(oldVal)) * 100;
-    const direction = change >= 0 ? "increase" : "decrease";
+    const values = decimalList(input.input);
+    if (values.length !== 2)
+      throw new Error(
+        "Enter exactly two numbers, the original and the new value."
+      );
+    const oldVal = values[0]!;
+    const newVal = values[1]!;
+    if (oldVal.isZero()) throw new Error("Old value cannot be zero");
+    const change = newVal.minus(oldVal).times(100).div(oldVal.abs());
+    const direction = change.isZero()
+      ? "no change"
+      : change.isPositive()
+        ? "increase"
+        : "decrease";
     return {
-      output: `${change.toFixed(2)}% ${direction} (from ${oldVal} to ${newVal})`,
+      output: `${change.abs().toFixed(2)}% ${direction} (from ${oldVal.toString()} to ${newVal.toString()})`,
     };
   },
 });

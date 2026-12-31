@@ -32,7 +32,7 @@ function execute(input: Input): Output {
 
   // Try 12-hour format: 2:30 PM, 2:30:00 PM
   const match12 = str.match(
-    /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|AM|PM|a\.m\.|p\.m\.)$/
+    /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m|[ap]\.m\.)$/i
   );
   if (match12) {
     hours = parseInt(match12[1]!, 10);

@@ -39,6 +39,7 @@ import { CopyButton } from "@/components/shared/copy-button";
 import { Button } from "@/components/ui/button";
 import { getCsvHandoff } from "@/lib/tools/csv-handoff";
 import { codeLanguage, resultFormat } from "@/lib/tools/result-format";
+import type { CommonFactors } from "@/components/tools/gcd-steps";
 import type { JsonSizeSummary } from "@/components/tools/json-size-report";
 import { presentStandardResult } from "@/lib/tools/standard-result";
 import { ArrowRight } from "lucide-react";
@@ -95,6 +96,10 @@ const CurlRequestPreview = dynamic(() =>
 
 const ValueList = dynamic(() =>
   import("@/components/tools/value-list").then((m) => m.ValueList)
+);
+
+const GcdSteps = dynamic(() =>
+  import("@/components/tools/gcd-steps").then((m) => m.GcdSteps)
 );
 
 const JsonSizeReport = dynamic(() =>
@@ -250,10 +255,17 @@ export function StandardToolLayout({
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
   const sizeView = tool.id === "json/size-analyzer";
+  const arithmetic = tool.id === "math/gcd-lcm-calculator";
   const listView = extractionTools.includes(tool.id);
   const [valueFilter, setValueFilter] = useState(unfiltered);
   const liveFirst =
-    listView || clockOutput || regex || viewer || primeCheck || sizeView;
+    arithmetic ||
+    listView ||
+    clockOutput ||
+    regex ||
+    viewer ||
+    primeCheck ||
+    sizeView;
   const hasViews = liveFirst || tool.id === "json/formatter";
   const [interactive, setInteractive] = useState(
     step?.interactive ?? liveFirst
@@ -339,6 +351,10 @@ export function StandardToolLayout({
         detectedFormat: data.detectedFormat,
         analysis: analysisFor(tool.id, data),
         values: extractedValues(tool.id, data),
+        commonFactors:
+          tool.id === "math/gcd-lcm-calculator"
+            ? (data as unknown as CommonFactors)
+            : undefined,
         sizeSummary:
           tool.id === "json/size-analyzer"
             ? (data as unknown as JsonSizeSummary)
@@ -667,22 +683,24 @@ export function StandardToolLayout({
     );
   }
   const textView =
-    regex || clockOutput || sizeView || listView
+    regex || clockOutput || sizeView || listView || arithmetic
       ? t("reportView")
       : viewer || primeCheck
         ? t("textView")
         : t("formattedView");
-  const liveView = listView
-    ? toolsText("extraction.view")
-    : sizeView
-      ? toolsText("jsonSize.view")
-      : primeCheck
-        ? toolsText("primeWorkspace.why")
-        : clockOutput
-          ? clock("values")
-          : regex
-            ? t("matchesView")
-            : t("treeView");
+  const liveView = arithmetic
+    ? toolsText("commonFactors.view")
+    : listView
+      ? toolsText("extraction.view")
+      : sizeView
+        ? toolsText("jsonSize.view")
+        : primeCheck
+          ? toolsText("primeWorkspace.why")
+          : clockOutput
+            ? clock("values")
+            : regex
+              ? t("matchesView")
+              : t("treeView");
   // View state belongs to the tool, not a particular execution. Keep the
   // switch mounted while the input changes, including during validation errors.
   const viewSwitcher =
@@ -718,6 +736,8 @@ export function StandardToolLayout({
         onFilter={setValueFilter}
         onCopy={onCopy}
       />
+    ) : run?.data?.commonFactors ? (
+      <GcdSteps values={run.data.commonFactors} onCopy={onCopy} />
     ) : run?.data?.sizeSummary ? (
       <JsonSizeReport {...run.data.sizeSummary} />
     ) : run?.data?.primeCheck ? (

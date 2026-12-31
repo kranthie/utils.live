@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { cronErrors } from "./cron-fields";
 
 const inputSchema = z.object({
   preset: z
@@ -56,13 +57,27 @@ function execute(input: Input): Output {
   if (input.preset !== "custom" && PRESETS[input.preset]) {
     expression = PRESETS[input.preset]!;
   } else {
-    expression = `${input.minute} ${input.hour} ${input.dayOfMonth} ${input.month} ${input.dayOfWeek}`;
+    const parts = [
+      input.minute,
+      input.hour,
+      input.dayOfMonth,
+      input.month,
+      input.dayOfWeek,
+    ].map((value) => value.trim());
+    const errors = cronErrors(parts, false, false);
+    if (errors.length) throw new Error(errors.join(" "));
+    expression = parts.join(" ");
   }
 
-  // Validate by checking each field
   const fields = expression.split(/\s+/);
-  if (fields.length !== 5) {
-    throw new Error("Cron expression must have exactly 5 fields");
+  if (input.preset === "last-day-of-month") {
+    return {
+      output: [
+        "Five-field cron cannot select only the last day of every month.",
+        "Candidate schedule: " + expression,
+        "This can run on four dates. Run the task only if tomorrow is the first day of the month in the scheduler's time zone.",
+      ].join("\n"),
+    };
   }
 
   const lines: string[] = [];

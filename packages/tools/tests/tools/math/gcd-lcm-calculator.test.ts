@@ -13,8 +13,8 @@ describe("GCD & LCM Calculator", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       const data = result.data as Record<string, unknown>;
-      expect((data.output as string)).toContain("GCD(12, 8) = 4");
-      expect((data.output as string)).toContain("LCM(12, 8) = 24");
+      expect(data.output as string).toContain("GCD(12, 8) = 4");
+      expect(data.output as string).toContain("LCM(12, 8) = 24");
     }
   });
 
@@ -23,8 +23,8 @@ describe("GCD & LCM Calculator", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       const data = result.data as Record<string, unknown>;
-      expect((data.output as string)).toContain("GCD(7, 13) = 1");
-      expect((data.output as string)).toContain("LCM(7, 13) = 91");
+      expect(data.output as string).toContain("GCD(7, 13) = 1");
+      expect(data.output as string).toContain("LCM(7, 13) = 91");
     }
   });
 
@@ -35,8 +35,8 @@ describe("GCD & LCM Calculator", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       const data = result.data as Record<string, unknown>;
-      expect((data.output as string)).toContain("GCD(12, 18, 24) = 6");
-      expect((data.output as string)).toContain("LCM(12, 18, 24) = 72");
+      expect(data.output as string).toContain("GCD(12, 18, 24) = 6");
+      expect(data.output as string).toContain("LCM(12, 18, 24) = 72");
     }
   });
 
@@ -45,8 +45,8 @@ describe("GCD & LCM Calculator", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       const data = result.data as Record<string, unknown>;
-      expect((data.output as string)).toContain("GCD(5, 5) = 5");
-      expect((data.output as string)).toContain("LCM(5, 5) = 5");
+      expect(data.output as string).toContain("GCD(5, 5) = 5");
+      expect(data.output as string).toContain("LCM(5, 5) = 5");
     }
   });
 
@@ -65,7 +65,51 @@ describe("GCD & LCM Calculator", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       const data = result.data as Record<string, unknown>;
-      expect((data.output as string)).toContain("= 4");
+      expect(data.output as string).toContain("= 4");
     }
+  });
+});
+
+it("explains successive pairs, taking absolute values and preserving the two-line report", async () => {
+  const result = await executeTool(gcdLcmCalculator, { input: "12,-18,20" });
+  expect(result).toMatchObject({
+    success: true,
+    data: {
+      output: "GCD(12, -18, 20) = 2\nLCM(12, -18, 20) = 180",
+      gcdValue: "2",
+      lcmValue: "180",
+      count: 3,
+      pairs: [
+        {
+          left: "12",
+          right: "18",
+          result: "6",
+          divisions: ["18 = 1 × 12 + 6", "12 = 2 × 6 + 0"],
+        },
+        {
+          left: "6",
+          right: "20",
+          result: "2",
+          divisions: ["20 = 3 × 6 + 2", "6 = 3 × 2 + 0"],
+        },
+      ],
+    },
+  });
+});
+it("bounds the walkthrough, includes late operands and never divides by zero", async () => {
+  const result = await executeTool<{
+    pairs: unknown[];
+    gcdValue: string;
+    lcmValue: string;
+  }>(gcdLcmCalculator, {
+    input: [...Array<string>(22).fill("18"), "5", "0"].join(","),
+  });
+  if (!result.success) throw Error(result.error.message);
+  expect(result.data.pairs).toHaveLength(8);
+  expect(result.data.gcdValue).toBe("1");
+  expect(result.data.lcmValue).toBe("0");
+  expect(await executeTool(gcdLcmCalculator, { input: "0,0" })).toMatchObject({
+    success: true,
+    data: { gcdValue: "0", lcmValue: "0", pairs: [{ divisions: [] }] },
   });
 });

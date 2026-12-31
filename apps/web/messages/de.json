@@ -670,6 +670,17 @@
       "copy": "Wert {index} kopieren",
       "empty": "Keine passenden Werte"
     },
+    "commonFactors": {
+      "view": "Schritte",
+      "gcd": "Größter gemeinsamer Teiler",
+      "lcm": "Kleinstes gemeinsames Vielfaches",
+      "copy": "{label} kopieren",
+      "how": "So funktioniert die Berechnung",
+      "hint": "Verwende die Beträge. Teile die größere Zahl durch die kleinere und fahre mit Teiler und Rest fort. Bei Rest null ist der Teiler der ggT. Verwende ihn für das nächste Paar.",
+      "partial": "Die ersten {count} von {total} Paaren. Beide Ergebnisse berücksichtigen alle Zahlen.",
+      "zero": "Bei einer Null ist der andere Wert der ggT. Das kgV ist null.",
+      "multiple": "Für das kgV mit dem ersten Wert beginnen, mit dem nächsten multiplizieren und durch den gemeinsamen ggT teilen. Für alle weiteren Werte wiederholen."
+    },
     "documentation": {
       "quickHelp": "Kurzhilfe",
       "viewExample": "Beispiel ansehen",

@@ -7,6 +7,7 @@ const inputSchema = z.object({
   max: z.number().default(100).describe("Maximum value"),
   count: z
     .number()
+    .int()
     .min(1)
     .max(1000)
     .default(1)
@@ -58,6 +59,16 @@ export const randomNumberGenerator = defineTool({
       const range = hi - lo + 1;
       if (range <= 0) throw new Error("No integers in the given range");
       // Rejection sampling over a uint32 window to avoid modulo bias.
+      // One draw has 2^32 outcomes. A wider range would reject every draw.
+      if (
+        !Number.isSafeInteger(lo) ||
+        !Number.isSafeInteger(hi) ||
+        range > 0x1_0000_0000
+      ) {
+        throw new Error(
+          "Use safe integer bounds spanning at most 4,294,967,296 whole numbers."
+        );
+      }
       const maxUnbiased = Math.floor(0x1_0000_0000 / range) * range;
       const buf = new Uint32Array(1);
       for (let i = 0; i < count; i++) {
@@ -73,7 +84,9 @@ export const randomNumberGenerator = defineTool({
       for (let i = 0; i < count; i++) {
         crypto.getRandomValues(buf);
         const frac = buf[0]! / 0x1_0000_0000;
-        nums.push(parseFloat((frac * (max - min) + min).toFixed(6)));
+        const value = frac * max + (1 - frac) * min;
+        const rounded = Number(value.toFixed(6));
+        nums.push(rounded < min || rounded > max ? value : rounded);
       }
     }
     return { output: nums.join(", ") };

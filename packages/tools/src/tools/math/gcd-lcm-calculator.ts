@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { gcd, absolute } from "./integer-arithmetic";
 
 const inputSchema = z.object({
   input: z
@@ -10,20 +11,18 @@ const inputSchema = z.object({
 
 const outputSchema = z.object({
   output: z.string().describe("GCD and LCM results"),
+  gcdValue: z.string(),
+  lcmValue: z.string(),
+  count: z.number(),
+  pairs: z.array(
+    z.object({
+      left: z.string(),
+      right: z.string(),
+      result: z.string(),
+      divisions: z.array(z.string()),
+    })
+  ),
 });
-
-function gcd(a: number, b: number): number {
-  a = Math.abs(a);
-  b = Math.abs(b);
-  while (b) {
-    [a, b] = [b, a % b];
-  }
-  return a;
-}
-
-function lcm(a: number, b: number): number {
-  return Math.abs(a * b) / gcd(a, b);
-}
 
 export const gcdLcmCalculator = defineTool({
   meta: {
@@ -47,21 +46,67 @@ export const gcdLcmCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const nums = input.input
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map(Number);
-    if (nums.length < 2 || nums.some(isNaN))
-      throw new Error("Provide at least two valid integers");
-    const ints = nums.map((n) => Math.round(n));
-    if (ints[0] === undefined) throw new Error("No numbers provided");
-    let g = ints[0];
-    let l = ints[0];
+    const text = input.input.trim();
+    if (/^,|,$|,\s*,/.test(text)) throw new Error("A list value is missing.");
+    const tokens = text.split(/[\s,]+/);
+    if (
+      tokens.length < 2 ||
+      tokens.some(
+        (n) => !/^[-+]?\d{1,16}$/.test(n) || !Number.isSafeInteger(Number(n))
+      )
+    )
+      throw new Error(
+        "Provide at least two whole numbers within the safe integer range."
+      );
+    const ints = tokens.map((n) => BigInt(n));
+    const pairs: z.infer<typeof outputSchema>["pairs"] = [];
+    let g = absolute(ints[0]!);
     for (let i = 1; i < ints.length; i++) {
-      g = gcd(g, ints[i]!);
-      l = lcm(l, ints[i]!);
+      const n = absolute(ints[i]!);
+      if (pairs.length === 8) {
+        g = gcd(g, n);
+        if (g === 1n) break;
+        continue;
+      }
+      let [a, b] = g >= n ? [g, n] : [n, g];
+      const divisions: string[] = [];
+      while (b) {
+        const r = a % b;
+        divisions.push(
+          String(a) +
+            " = " +
+            String(a / b) +
+            " × " +
+            String(b) +
+            " + " +
+            String(r)
+        );
+        a = b;
+        b = r;
+      }
+      pairs.push({
+        left: String(g),
+        right: String(n),
+        result: String(a),
+        divisions,
+      });
+      g = a;
     }
+    // A zero anywhere determines the final LCM, even after a long prefix.
+    let l = ints.includes(0n) ? 0n : 1n;
+    if (l)
+      for (const n of ints) {
+        l = absolute(l * n) / gcd(l, n);
+        if (l.toString().length > 4096)
+          throw new Error(
+            "The least common multiple exceeds 4,096 digits. Shorten the list."
+          );
+      }
     return {
+      count: ints.length,
+      gcdValue: String(g),
+      lcmValue: String(l),
+      pairs,
       output: `GCD(${ints.join(", ")}) = ${g}\nLCM(${ints.join(", ")}) = ${l}`,
     };
   },

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   cost: z.number().min(0).default(50).describe("Cost price"),
@@ -34,16 +35,18 @@ export const markupCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const cost = input.cost ?? 50;
-    const markup = input.markupPercent ?? 30;
-    const markupAmount = cost * (markup / 100);
-    const sellingPrice = cost + markupAmount;
-    const margin = (markupAmount / sellingPrice) * 100;
+    const cost = new Quantity(input.cost).toDecimalPlaces(2);
+    const markup = input.markupPercent;
+    const markupAmount = cost.times(markup).div(100).toDecimalPlaces(2);
+    const sellingPrice = cost.plus(markupAmount);
+    const margin = sellingPrice.isZero()
+      ? "undefined (zero selling price)"
+      : markupAmount.times(100).div(sellingPrice).toFixed(2) + "%";
     const lines = [
       `Cost: $${cost.toFixed(2)}`,
       `Markup: ${markup}% (+$${markupAmount.toFixed(2)})`,
       `Selling Price: $${sellingPrice.toFixed(2)}`,
-      `Profit Margin: ${margin.toFixed(2)}%`,
+      `Profit Margin: ${margin}`,
     ];
     return { output: lines.join("\n") };
   },

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { parseZonedTime } from "./zoned-time";
+import { parseEpochInstant } from "./epoch-instant";
 
 const inputSchema = z.object({
   input: z
@@ -56,7 +56,10 @@ function execute(input: Input, options?: Options): Output {
   const fromTz = options?.fromTimezone ?? "UTC";
   const toTz = options?.toTimezone ?? "America/New_York";
 
-  const date = parseZonedTime(str, fromTz, options?.repeatedTime ?? "ask");
+  const { date, iso } = parseEpochInstant(str, "auto", {
+    zone: fromTz,
+    occurrence: options?.repeatedTime ?? "ask",
+  });
 
   if (isNaN(date.getTime())) {
     throw new Error("Unable to parse input as a date");
@@ -70,7 +73,7 @@ function execute(input: Input, options?: Options): Output {
   lines.push(`To (${toTz}):     ${toStr}`);
 
   return {
-    iso: date.toISOString(),
+    iso,
     output: lines.join("\n"),
     from: fromStr,
     to: toStr,

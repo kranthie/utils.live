@@ -670,6 +670,17 @@
       "copy": "Copier la valeur {index}",
       "empty": "Aucune valeur correspondante"
     },
+    "commonFactors": {
+      "view": "Étapes",
+      "gcd": "Plus grand commun diviseur",
+      "lcm": "Plus petit commun multiple",
+      "copy": "Copier {label}",
+      "how": "Détail du calcul",
+      "hint": "Utilisez les valeurs absolues. Divisez la plus grande par la plus petite et continuez avec le diviseur et le reste. Lorsque le reste est nul, le diviseur est le PGCD. Utilisez-le pour la paire suivante.",
+      "partial": "Affichage des {count} premières paires sur {total}. Les résultats incluent tous les nombres.",
+      "zero": "Avec un zéro, le PGCD est l’autre valeur. Le PPCM vaut zéro.",
+      "multiple": "Pour le PPCM, multipliez la première valeur par la suivante et divisez par leur PGCD. Répétez pour les valeurs restantes."
+    },
     "documentation": {
       "quickHelp": "Aide rapide",
       "viewExample": "Voir l’exemple",

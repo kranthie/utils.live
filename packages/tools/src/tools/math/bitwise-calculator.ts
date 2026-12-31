@@ -13,6 +13,7 @@ const optionsSchema = z.object({
     .describe("Bitwise operation"),
   shiftAmount: z
     .number()
+    .int()
     .min(0)
     .max(31)
     .default(1)
@@ -48,33 +49,38 @@ export const bitwiseCalculator = defineTool({
   optionsSchema,
   execute: (input, options) => {
     const op = options?.operation ?? "AND";
-    const parts = input.input
-      .split(/[\s,]+/)
-      .filter(Boolean)
-      .map((n) => parseInt(n.trim(), 10));
-    if (parts.some(isNaN)) throw new Error("Invalid integer(s)");
+    const operands = input.input.trim().split(/\s*,\s*|\s+/);
+    const unary = op === "NOT" || op === "LSHIFT" || op === "RSHIFT";
+    if (operands.length !== (unary ? 1 : 2))
+      throw new Error(
+        unary ? "Enter one 32-bit integer." : "Enter two 32-bit integers."
+      );
+    const parts = operands.map((token) => {
+      if (!/^(?:[+-]?\d+|0x[\da-f]+|0b[01]+|0o[0-7]+)$/i.test(token))
+        throw new Error(
+          "Enter a decimal, hexadecimal, octal or binary integer."
+        );
+      const value = Number(token);
+      if (value < -2147483648 || value > 4294967295)
+        throw new Error("Use signed or unsigned 32-bit values.");
+      return value;
+    });
 
     let result: number;
     let desc: string;
 
     if (op === "NOT") {
-      if (parts.length < 1 || parts[0] === undefined)
-        throw new Error("Provide at least one number");
-      const a = parts[0];
+      const a = parts[0]!;
       result = ~a;
       desc = `NOT ${a}`;
     } else if (op === "LSHIFT" || op === "RSHIFT") {
-      if (parts.length < 1 || parts[0] === undefined)
-        throw new Error("Provide at least one number");
-      const a = parts[0];
+      const a = parts[0]!;
       const shift = options?.shiftAmount ?? 1;
       result = op === "LSHIFT" ? a << shift : a >> shift;
       desc = `${a} ${op === "LSHIFT" ? "<<" : ">>"} ${shift}`;
     } else {
-      if (parts.length < 2 || parts[0] === undefined || parts[1] === undefined)
-        throw new Error("Provide two numbers for binary operations");
-      const a = parts[0];
-      const b = parts[1];
+      const a = parts[0]!;
+      const b = parts[1]!;
       switch (op) {
         case "AND":
           result = a & b;

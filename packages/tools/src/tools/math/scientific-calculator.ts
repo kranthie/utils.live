@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { evaluateExpression } from "./math-expression";
+import { displayDecimal, Quantity } from "./decimal-input";
 
 const inputSchema = z.object({
   input: z.string().describe("Value or expression"),
@@ -46,12 +48,11 @@ const outputSchema = z.object({
   output: z.string().describe("Calculation result"),
 });
 
-function factorial(n: number): number {
-  if (n < 0 || !Number.isInteger(n))
-    throw new Error("Factorial requires a non-negative integer");
-  if (n > 170) throw new Error("Factorial too large (max 170)");
-  let result = 1;
-  for (let i = 2; i <= n; i++) result *= i;
+function factorial(n: number): bigint {
+  if (!Number.isInteger(n) || n < 0 || n > 170)
+    throw new Error("Use a whole number from 0 to 170 for factorial.");
+  let result = 1n;
+  for (let i = 2n; i <= n; i++) result *= i;
   return result;
 }
 
@@ -78,9 +79,29 @@ export const scientificCalculator = defineTool({
   outputSchema,
   optionsSchema,
   execute: (input, options) => {
-    const value = parseFloat(input.input.trim());
-    if (isNaN(value)) throw new Error("Invalid number");
+    const argument = evaluateExpression(input.input);
     const op = options?.operation ?? "sqrt";
+    // Rounding and absolute value operate directly on decimal digits. A
+    // binary conversion here changes even the displayed argument above 2^53.
+    if (op === "abs" || op === "floor" || op === "ceil" || op === "round") {
+      const rounded =
+        op === "round"
+          ? argument.toDecimalPlaces(0, Quantity.ROUND_HALF_CEIL)
+          : argument[op]();
+      return {
+        output: `${op}(${argument.toString()}) = ${rounded.toString()}`,
+      };
+    }
+    if (op === "sqrt" || op === "cbrt") {
+      if (op === "sqrt" && argument.isNegative() && !argument.isZero())
+        throw new Error("Use a non-negative value for a real square root.");
+      return {
+        output: `${op}(${argument.toString()}) = ${displayDecimal(argument[op]())}`,
+      };
+    }
+    const value = argument.toNumber();
+    if (!Number.isFinite(value) || (value === 0 && !argument.isZero()))
+      throw new Error("The input is outside the supported range.");
     const unit = options?.angleUnit ?? "rad";
 
     const toRad = (v: number): number =>
@@ -88,6 +109,37 @@ export const scientificCalculator = defineTool({
     const fromRad = (v: number): number =>
       unit === "deg" ? (v * 180) / Math.PI : v;
 
+    if (op === "factorial") {
+      if (!argument.isInteger())
+        throw new Error("Factorial requires a whole number.");
+      return { output: "factorial(" + value + ") = " + factorial(value) };
+    }
+    if (op === "reciprocal") {
+      if (argument.isZero()) throw new Error("Cannot take reciprocal of zero.");
+      return {
+        output:
+          "reciprocal(" +
+          argument.toString() +
+          ") = " +
+          displayDecimal(argument.pow(-1)),
+      };
+    }
+    if (
+      (op === "log" || op === "log10" || op === "log2" || op === "ln") &&
+      value <= 0
+    )
+      throw new Error("Use a positive value for a real logarithm.");
+    if ((op === "asin" || op === "acos") && argument.abs().gt(1))
+      throw new Error(
+        "Use a value between −1 and 1 for inverse sine or cosine."
+      );
+    if (
+      op === "tan" &&
+      (unit === "deg"
+        ? argument.abs().mod(180).eq(90)
+        : Math.abs(value % Math.PI) === Math.PI / 2)
+    )
+      throw new Error("Tangent is undefined at this angle.");
     let result: number;
     switch (op) {
       case "sin":
@@ -127,24 +179,6 @@ export const scientificCalculator = defineTool({
       case "ln":
         result = Math.log(value);
         break;
-      case "sqrt":
-        result = Math.sqrt(value);
-        break;
-      case "cbrt":
-        result = Math.cbrt(value);
-        break;
-      case "abs":
-        result = Math.abs(value);
-        break;
-      case "ceil":
-        result = Math.ceil(value);
-        break;
-      case "floor":
-        result = Math.floor(value);
-        break;
-      case "round":
-        result = Math.round(value);
-        break;
       case "exp":
         result = Math.exp(value);
         break;
@@ -154,16 +188,13 @@ export const scientificCalculator = defineTool({
       case "pow10":
         result = Math.pow(10, value);
         break;
-      case "factorial":
-        result = factorial(value);
-        break;
-      case "reciprocal":
-        if (value === 0) throw new Error("Cannot take reciprocal of zero");
-        result = 1 / value;
-        break;
       default:
         throw new Error(`Unknown operation: ${op as string}`);
     }
-    return { output: `${op}(${value}) = ${result}` };
+    if (!Number.isFinite(result))
+      throw new Error(
+        "The operation has no finite real result in the supported range."
+      );
+    return { output: `${op}(${displayDecimal(argument)}) = ${result}` };
   },
 });

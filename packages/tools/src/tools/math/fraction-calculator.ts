@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { gcd } from "./integer-arithmetic";
+import { Quantity, displayDecimal } from "./decimal-input";
 
 const inputSchema = z.object({
   input: z.string().describe("Two fractions with operator (e.g., '1/2 + 3/4')"),
@@ -10,43 +12,17 @@ const outputSchema = z.object({
   output: z.string().describe("Result as simplified fraction"),
 });
 
-function gcd(a: number, b: number): number {
-  a = Math.abs(a);
-  b = Math.abs(b);
-  while (b) {
-    [a, b] = [b, a % b];
-  }
-  return a;
-}
-
-function parseFraction(s: string): [number, number] {
-  s = s.trim();
-  if (s.includes("/")) {
-    const parts = s.split("/").map((p) => parseInt(p.trim(), 10));
-    const num = parts[0];
-    const den = parts[1];
-    if (
-      num === undefined ||
-      den === undefined ||
-      isNaN(num) ||
-      isNaN(den) ||
-      den === 0
-    )
-      throw new Error(`Invalid fraction: ${s}`);
-    return [num, den];
-  }
-  const n = parseInt(s, 10);
-  if (isNaN(n)) throw new Error(`Invalid number: ${s}`);
-  return [n, 1];
-}
-
-function simplify(num: number, den: number): [number, number] {
-  if (den < 0) {
-    num = -num;
-    den = -den;
-  }
-  const g = gcd(Math.abs(num), den);
-  return [num / g, den / g];
+function fraction(token: string): [bigint, bigint] {
+  const match = /^([+-]?\d{1,96})(?:\s*\/\s*([+-]?\d{1,96}))?$/.exec(
+    token.trim()
+  );
+  if (!match)
+    throw new Error(
+      "Use integer numerators and denominators of up to 96 digits."
+    );
+  const denominator = BigInt(match[2] ?? "1");
+  if (!denominator) throw new Error("A denominator cannot be zero.");
+  return [BigInt(match[1]!), denominator];
 }
 
 export const fractionCalculator = defineTool({
@@ -71,17 +47,27 @@ export const fractionCalculator = defineTool({
   inputSchema,
   outputSchema,
   execute: (input) => {
-    const match = input.input.trim().match(/^(.+?)\s+([+\-*x×÷])\s+(.+)$/);
-    if (!match || !match[1] || !match[2] || !match[3])
-      throw new Error("Format: fraction operator fraction (e.g., '1/2 + 3/4')");
-    const [n1, d1] = parseFraction(match[1]);
-    let op = match[2];
-    const [n2, d2] = parseFraction(match[3]);
+    const text = input.input.trim();
+    if (text.length > 512)
+      throw new Error("Use a shorter fraction expression.");
+    // A spaced slash can separate two fractions. A slash inside a fraction
+    // stays attached to its numerator and denominator.
+    const match =
+      /^([+-]?\d+(?:\s*\/\s*[+-]?\d+)?)\s*([+\-*x×÷])\s*([+-]?\d+(?:\s*\/\s*[+-]?\d+)?)$/i.exec(
+        text
+      ) ?? /^(.+?)\s+(\/)\s+(.+)$/.exec(text);
+    if (!match)
+      throw new Error(
+        "Enter two fractions with an operator, for example 1/2 + 3/4 or 1/2 ÷ 3/4."
+      );
+    const [n1, d1] = fraction(match[1]!);
+    let op = match[2]!.toLowerCase();
+    const [n2, d2] = fraction(match[3]!);
 
     if (op === "x" || op === "×") op = "*";
     if (op === "÷") op = "/";
 
-    let rn: number, rd: number;
+    let rn: bigint, rd: bigint;
     switch (op) {
       case "+":
         rn = n1 * d2 + n2 * d1;
@@ -96,7 +82,7 @@ export const fractionCalculator = defineTool({
         rd = d1 * d2;
         break;
       case "/":
-        if (n2 === 0) throw new Error("Division by zero");
+        if (n2 === 0n) throw new Error("Division by zero");
         rn = n1 * d2;
         rd = d1 * n2;
         break;
@@ -104,9 +90,13 @@ export const fractionCalculator = defineTool({
         throw new Error(`Unknown operator: ${op}`);
     }
 
-    const [sn, sd] = simplify(rn, rd);
-    const result = sd === 1 ? `${sn}` : `${sn}/${sd}`;
-    const decimal = sn / sd;
+    const divisor = gcd(rn, rd) * (rd < 0n ? -1n : 1n);
+    const sn = rn / divisor;
+    const sd = rd / divisor;
+    const result = sd === 1n ? String(sn) : sn + "/" + sd;
+    const decimal = displayDecimal(
+      new Quantity(sn.toString()).div(sd.toString())
+    );
     return { output: `${result} (${decimal})` };
   },
 });

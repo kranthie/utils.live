@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseEpochInstant } from "./epoch-instant";
+import { addUTCMonths } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Base date string"),
@@ -11,8 +13,8 @@ const optionsSchema = z.object({
     .enum(["add", "subtract"])
     .default("add")
     .describe("Add or subtract"),
-  years: z.number().default(0).describe("Years to add/subtract"),
-  months: z.number().default(0).describe("Months to add/subtract"),
+  years: z.number().int().default(0).describe("Years to add/subtract"),
+  months: z.number().int().default(0).describe("Months to add/subtract"),
   weeks: z.number().default(0).describe("Weeks to add/subtract"),
   days: z.number().default(0).describe("Days to add/subtract"),
   hours: z.number().default(0).describe("Hours to add/subtract"),
@@ -31,47 +33,43 @@ type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input, options?: Options): Output {
-  const str = input.input.trim();
-  if (!str) throw new Error("Input cannot be empty");
+  const original = parseEpochInstant(input.input);
+  const { date } = original;
+  const direction = options?.operation === "subtract" ? -1 : 1;
+  const months = (options?.years ?? 0) * 12 + (options?.months ?? 0);
+  const result = addUTCMonths(date, direction * months);
+  const elapsed =
+    (options?.weeks ?? 0) * 604800000 +
+    (options?.days ?? 0) * 86400000 +
+    (options?.hours ?? 0) * 3600000 +
+    (options?.minutes ?? 0) * 60000 +
+    (options?.seconds ?? 0) * 1000;
+  const ms = Math.round(elapsed);
+  if (
+    !Number.isSafeInteger(ms) ||
+    Math.abs(ms - elapsed) > Number.EPSILON * Math.abs(elapsed) * 2
+  )
+    throw new Error("Use a duration that fits in whole milliseconds.");
+  result.setTime(result.getTime() + direction * ms);
+  if (!Number.isFinite(result.getTime()))
+    throw new Error("Result is outside the supported date range.");
 
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) {
-    throw new Error("Unable to parse input as a date");
-  }
-
-  const multiplier = (options?.operation ?? "add") === "subtract" ? -1 : 1;
-  const result = new Date(date);
-
-  if (options?.years)
-    result.setFullYear(result.getFullYear() + options.years * multiplier);
-  if (options?.months)
-    result.setMonth(result.getMonth() + options.months * multiplier);
-  if (options?.weeks)
-    result.setDate(result.getDate() + options.weeks * 7 * multiplier);
-  if (options?.days)
-    result.setDate(result.getDate() + options.days * multiplier);
-  if (options?.hours)
-    result.setHours(result.getHours() + options.hours * multiplier);
-  if (options?.minutes)
-    result.setMinutes(result.getMinutes() + options.minutes * multiplier);
-  if (options?.seconds)
-    result.setSeconds(result.getSeconds() + options.seconds * multiplier);
-
+  // Calendar clamping and whole-millisecond increments leave smaller units
+  // untouched, including a fractional instant just before the Unix epoch.
+  const subMs =
+    BigInt(original.nanoseconds) - BigInt(date.getTime()) * 1_000_000n;
+  const changed = parseEpochInstant(
+    String(BigInt(result.getTime()) * 1_000_000n + subMs),
+    "nanoseconds"
+  );
   const lines: string[] = [];
-  lines.push(`Original: ${date.toISOString()}`);
-  lines.push(`Result:   ${result.toISOString()}`);
+  lines.push(`Original: ${original.iso}`);
+  lines.push(`Result:   ${changed.iso}`);
 
   return {
     output: lines.join("\n"),
-    original: date.toISOString(),
-    result: result.toISOString(),
+    original: original.iso,
+    result: changed.iso,
   };
 }
 

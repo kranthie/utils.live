@@ -1,13 +1,20 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseEpochInstant } from "./epoch-instant";
+import { isoYear } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("Date string to format"),
 });
 
 const optionsSchema = z.object({
-  format: z.string().default("YYYY-MM-DD HH:mm:ss").describe("Format pattern"),
+  format: z
+    .string()
+    .default("YYYY-MM-DD HH:mm:ss")
+    .describe(
+      "UTC pattern. Use [brackets] around literal text, MM for month and mm for minutes."
+    ),
 });
 
 const outputSchema = z.object({
@@ -59,8 +66,8 @@ const MONTHS_SHORT = [
 
 function formatDate(date: Date, fmt: string): string {
   const tokens: Record<string, string> = {
-    YYYY: String(date.getUTCFullYear()),
-    YY: String(date.getUTCFullYear()).slice(-2),
+    YYYY: isoYear(date.getUTCFullYear()),
+    YY: isoYear(date.getUTCFullYear()).slice(-2),
     MMMM: MONTHS[date.getUTCMonth()]!,
     MMM: MONTHS_SHORT[date.getUTCMonth()]!,
     MM: String(date.getUTCMonth() + 1).padStart(2, "0"),
@@ -81,20 +88,8 @@ function formatDate(date: Date, fmt: string): string {
     SSS: String(date.getUTCMilliseconds()).padStart(3, "0"),
     A: date.getUTCHours() >= 12 ? "PM" : "AM",
     a: date.getUTCHours() >= 12 ? "pm" : "am",
-    ZZ: (() => {
-      const offset = -date.getTimezoneOffset();
-      const sign = offset >= 0 ? "+" : "-";
-      const h = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
-      const m = String(Math.abs(offset) % 60).padStart(2, "0");
-      return `${sign}${h}${m}`;
-    })(),
-    Z: (() => {
-      const offset = -date.getTimezoneOffset();
-      const sign = offset >= 0 ? "+" : "-";
-      const h = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
-      const m = String(Math.abs(offset) % 60).padStart(2, "0");
-      return `${sign}${h}:${m}`;
-    })(),
+    ZZ: "+0000",
+    Z: "+00:00",
     X: String(Math.floor(date.getTime() / 1000)),
     x: String(date.getTime()),
   };
@@ -102,28 +97,15 @@ function formatDate(date: Date, fmt: string): string {
   // Single-pass replacement: build one regex with all tokens (longest first)
   // so token values never get re-scanned for further substitution.
   const sortedKeys = Object.keys(tokens).sort((a, b) => b.length - a.length);
-  const pattern = new RegExp(
-    sortedKeys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
-    "g"
+  const pattern = new RegExp("\\[([^\\[\\]]*)\\]|" + sortedKeys.join("|"), "g");
+  return fmt.replace(
+    pattern,
+    (match, literal: string | undefined) => literal ?? tokens[match] ?? match
   );
-  return fmt.replace(pattern, (match) => tokens[match] ?? match);
 }
 
 function execute(input: Input, options?: Options): Output {
-  const str = input.input.trim();
-  if (!str) throw new Error("Input cannot be empty");
-
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) {
-    throw new Error("Unable to parse input as a date");
-  }
+  const { date } = parseEpochInstant(input.input);
 
   const fmt = options?.format ?? "YYYY-MM-DD HH:mm:ss";
   return { output: formatDate(date, fmt) };

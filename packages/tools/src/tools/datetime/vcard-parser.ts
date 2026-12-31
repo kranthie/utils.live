@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decodeText, readRecords, splitComponents } from "./content-lines";
 
 const inputSchema = z.object({
   input: z.string().describe("vCard (.vcf) file content"),
@@ -28,49 +29,36 @@ function execute(input: Input): Output {
   const content = input.input.trim();
   if (!content) throw new Error("Input cannot be empty");
 
-  if (!content.includes("BEGIN:VCARD")) {
-    throw new Error("Invalid vCard format: missing BEGIN:VCARD");
-  }
-
-  const contacts: Array<{
-    name: string;
-    email: string;
-    phone: string;
-    organization: string;
-    title: string;
-  }> = [];
-
-  const cardBlocks = content.split("BEGIN:VCARD");
-  for (let i = 1; i < cardBlocks.length; i++) {
-    const block = cardBlocks[i]!.split("END:VCARD")[0] || "";
-    const lines = block.split(/\r?\n/);
-
+  const contacts = readRecords(content, "VCARD").map((fields) => {
     let name = "";
-    let email = "";
-    let phone = "";
     let organization = "";
     let title = "";
-
-    for (const line of lines) {
-      if (line.startsWith("FN:")) name = line.slice(3);
-      else if (line.startsWith("N:")) {
-        if (!name) {
-          const parts = line.slice(2).split(";");
-          name = `${parts[1] || ""} ${parts[0] || ""}`.trim();
-        }
-      } else if (line.includes("EMAIL")) {
-        email = line.split(":").slice(1).join(":");
-      } else if (line.includes("TEL")) {
-        phone = line.split(":").slice(1).join(":");
-      } else if (line.startsWith("ORG:")) {
-        organization = line.slice(4);
-      } else if (line.startsWith("TITLE:")) {
-        title = line.slice(6);
-      }
+    const emails: string[] = [];
+    const phones: string[] = [];
+    for (const field of fields) {
+      const value = decodeText(field.value);
+      if (field.name === "FN" && value) name = value;
+      else if (field.name === "N" && !name) {
+        const [family, given, middle, prefix, suffix] = splitComponents(
+          field.value
+        );
+        name = [prefix, given, middle, family, suffix]
+          .filter(Boolean)
+          .join(" ");
+      } else if (field.name === "EMAIL" && value) emails.push(value);
+      else if (field.name === "TEL" && value) phones.push(value);
+      else if (field.name === "ORG")
+        organization = splitComponents(field.value).join(" / ");
+      else if (field.name === "TITLE") title = value;
     }
-
-    contacts.push({ name, email, phone, organization, title });
-  }
+    return {
+      name,
+      email: emails.join(", "),
+      phone: phones.join(", "),
+      organization,
+      title,
+    };
+  });
 
   const outputLines: string[] = [];
   outputLines.push(`Found ${contacts.length} contact(s)`);

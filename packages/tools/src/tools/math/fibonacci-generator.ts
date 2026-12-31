@@ -5,6 +5,7 @@ import { ToolTier } from "../../types";
 const inputSchema = z.object({
   count: z
     .number()
+    .int()
     .min(1)
     .max(100)
     .default(10)
@@ -38,9 +39,9 @@ export const fibonacciGenerator = defineTool({
   outputSchema,
   execute: (input) => {
     const count = input.count ?? 10;
-    const seq: number[] = [];
-    let a = 0,
-      b = 1;
+    const seq: bigint[] = [];
+    let a = 0n,
+      b = 1n;
     for (let i = 0; i < count; i++) {
       seq.push(a);
       [a, b] = [b, a + b];

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { decodeText, readRecords } from "./content-lines";
+import { validateCivilDate } from "./calendar-date";
 
 const inputSchema = z.object({
   input: z.string().describe("iCalendar (.ics) file content"),
@@ -24,62 +26,76 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-function parseICalDate(dateStr: string): string {
-  // Format: 20240115T143000Z or 20240115
-  const clean = dateStr.replace(/[;:].*$/, "").trim();
-  if (clean.length === 8) {
-    return `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}`;
-  }
-  if (clean.length >= 15) {
-    return `${clean.slice(0, 4)}-${clean.slice(4, 6)}-${clean.slice(6, 8)}T${clean.slice(9, 11)}:${clean.slice(11, 13)}:${clean.slice(13, 15)}Z`;
-  }
-  return dateStr;
+function parseICalDate(value: string, params: string): string {
+  const parts = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/i.exec(
+    value.trim()
+  );
+  if (!parts)
+    throw new Error(
+      "Invalid calendar date. Use YYYYMMDD or YYYYMMDDTHHMMSS with an optional Z."
+    );
+  const [, year, month, day, hour, minute, second, utc] = parts;
+  validateCivilDate(Number(year), Number(month), Number(day));
+  const calendar = [year, month, day].join("-");
+  const kind = /;VALUE=(?:"([^"]+)"|([^;]+))/i.exec(params);
+  const type = (kind?.[1] ?? kind?.[2])?.toUpperCase();
+  if (type && type !== (hour ? "DATE-TIME" : "DATE"))
+    throw new Error(
+      "The event value does not match its declared date or date-time type."
+    );
+  const match = /;TZID=(?:"([^"]+)"|([^;]+))/i.exec(params);
+  const zone = match?.[1] ?? match?.[2];
+  if (zone && (!hour || utc))
+    throw new Error("A TZID needs a local date-time without a trailing Z.");
+  if (!hour) return calendar;
+  if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 60)
+    throw new Error("Invalid calendar time.");
+  const time = [hour, minute, second].join(":");
+  return calendar + "T" + time + (utc ? "Z" : zone ? " [" + zone + "]" : "");
 }
 
 function execute(input: Input): Output {
   const content = input.input.trim();
   if (!content) throw new Error("Input cannot be empty");
-
-  if (!content.includes("BEGIN:VCALENDAR")) {
-    throw new Error("Invalid iCalendar format: missing BEGIN:VCALENDAR");
-  }
-
-  const events: Array<{
-    summary: string;
-    start: string;
-    end: string;
-    description: string;
-    location: string;
-  }> = [];
-
-  const eventBlocks = content.split("BEGIN:VEVENT");
-  for (let i = 1; i < eventBlocks.length; i++) {
-    const block = eventBlocks[i]!.split("END:VEVENT")[0] || "";
-    const lines = block.split(/\r?\n/);
-
-    let summary = "";
-    let start = "";
-    let end = "";
-    let description = "";
-    let location = "";
-
-    for (const line of lines) {
-      if (line.startsWith("SUMMARY:")) summary = line.slice(8);
-      else if (line.startsWith("DTSTART")) {
-        const val = line.split(":").slice(1).join(":");
-        start = parseICalDate(val);
-      } else if (line.startsWith("DTEND")) {
-        const val = line.split(":").slice(1).join(":");
-        end = parseICalDate(val);
-      } else if (line.startsWith("DESCRIPTION:")) {
-        description = line.slice(12).replace(/\\n/g, "\n");
-      } else if (line.startsWith("LOCATION:")) {
-        location = line.slice(9);
-      }
+  const events = readRecords(content, "VEVENT").map((fields) => {
+    const event = {
+      summary: "",
+      start: "",
+      end: "",
+      description: "",
+      location: "",
+    };
+    for (const { name, value, params } of fields) {
+      if (
+        (name === "DTSTART" && event.start) ||
+        (name === "DTEND" && event.end)
+      )
+        throw new Error(
+          "An event has more than one " + name + ". Use one value per event."
+        );
+      if (name === "SUMMARY") event.summary = decodeText(value);
+      else if (name === "DTSTART") event.start = parseICalDate(value, params);
+      else if (name === "DTEND") event.end = parseICalDate(value, params);
+      else if (name === "DESCRIPTION") event.description = decodeText(value);
+      else if (name === "LOCATION") event.location = decodeText(value);
     }
-
-    events.push({ summary, start, end, description, location });
-  }
+    const { start, end } = event;
+    if (start && end) {
+      const allDay = start.length === 10;
+      if (allDay !== (end.length === 10))
+        throw new Error("Use matching date types for DTSTART and DTEND.");
+      // The parser preserves named and floating times without inventing an
+      // offset. Compare only unambiguous UTC pairs or whole calendar dates.
+      if (
+        (allDay || (start.endsWith("Z") && end.endsWith("Z"))) &&
+        end <= start
+      )
+        throw new Error(
+          "DTEND must be later than DTSTART. The end of an all-day event is exclusive."
+        );
+    }
+    return event;
+  });
 
   const lines: string[] = [];
   lines.push(`Found ${events.length} event(s)`);

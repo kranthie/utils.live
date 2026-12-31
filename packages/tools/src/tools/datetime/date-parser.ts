@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseEpochInstant } from "./epoch-instant";
+import { LocalTimeError } from "./zoned-time";
 
 const inputSchema = z.object({
   input: z.string().describe("Date string to parse"),
@@ -37,23 +39,21 @@ function execute(input: Input): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
 
-  const num = Number(str);
-  let date: Date;
-  if (!isNaN(num)) {
-    date = num < 4102444800 ? new Date(num * 1000) : new Date(num);
-  } else {
-    date = new Date(str);
-  }
-
-  if (isNaN(date.getTime())) {
+  let instant: ReturnType<typeof parseEpochInstant>;
+  try {
+    instant = parseEpochInstant(str);
+  } catch (error) {
+    if (error instanceof LocalTimeError)
+      return { output: error.message, valid: false };
     return {
       output: `Unable to parse "${str}" as a date`,
       valid: false,
     };
   }
 
+  const { date, iso } = instant;
   const lines: string[] = [];
-  lines.push(`Parsed Date: ${date.toISOString()}`);
+  lines.push(`Parsed Date: ${iso}`);
   lines.push(`Year:        ${date.getUTCFullYear()}`);
   lines.push(`Month:       ${date.getUTCMonth() + 1}`);
   lines.push(`Day:         ${date.getUTCDate()}`);
@@ -66,7 +66,7 @@ function execute(input: Input): Output {
   return {
     output: lines.join("\n"),
     valid: true,
-    iso: date.toISOString(),
+    iso,
     timestamp: Math.floor(date.getTime() / 1000),
     year: date.getUTCFullYear(),
     month: date.getUTCMonth() + 1,

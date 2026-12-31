@@ -16,31 +16,12 @@ type Output = z.infer<typeof outputSchema>;
 
 const PATTERNS: Array<{
   regex: RegExp;
-  cron: string | ((m: RegExpMatchArray) => string);
+  cron: string;
 }> = [
   { regex: /^every\s+minute$/i, cron: "* * * * *" },
-  { regex: /^every\s+(\d+)\s+minutes?$/i, cron: (m) => `*/${m[1]} * * * *` },
-  { regex: /^every\s+5\s+minutes?$/i, cron: "*/5 * * * *" },
-  { regex: /^every\s+10\s+minutes?$/i, cron: "*/10 * * * *" },
-  { regex: /^every\s+15\s+minutes?$/i, cron: "*/15 * * * *" },
-  { regex: /^every\s+30\s+minutes?$/i, cron: "*/30 * * * *" },
   { regex: /^every\s+hour$/i, cron: "0 * * * *" },
-  { regex: /^every\s+(\d+)\s+hours?$/i, cron: (m) => `0 */${m[1]} * * *` },
   { regex: /^every\s+day\s+at\s+midnight$/i, cron: "0 0 * * *" },
   { regex: /^every\s+day\s+at\s+noon$/i, cron: "0 12 * * *" },
-  {
-    regex: /^every\s+day\s+at\s+(\d{1,2}):(\d{2})$/i,
-    cron: (m) => `${parseInt(m[2]!)} ${parseInt(m[1]!)} * * *`,
-  },
-  {
-    regex: /^every\s+day\s+at\s+(\d{1,2})\s*(am|pm)$/i,
-    cron: (m) => {
-      let h = parseInt(m[1]!);
-      if (m[2]!.toLowerCase() === "pm" && h !== 12) h += 12;
-      if (m[2]!.toLowerCase() === "am" && h === 12) h = 0;
-      return `0 ${h} * * *`;
-    },
-  },
   { regex: /^every\s+monday$/i, cron: "0 9 * * 1" },
   { regex: /^every\s+tuesday$/i, cron: "0 9 * * 2" },
   { regex: /^every\s+wednesday$/i, cron: "0 9 * * 3" },
@@ -63,13 +44,61 @@ function execute(input: Input): Output {
   const str = input.input.trim();
   if (!str) throw new Error("Input cannot be empty");
 
+  const interval = /^every\s+(\d+)\s+(minute|hour)s?$/i.exec(str);
+  if (interval) {
+    const step = Number(interval[1]);
+    const minutes = interval[2]!.toLowerCase() === "minute";
+    const period = minutes ? 60 : 24;
+    if (step < 1 || period % step !== 0)
+      return {
+        output: minutes
+          ? "Choose a positive interval that divides 60. Cron minute steps restart each hour."
+          : "Choose a positive interval that divides 24. Cron hour steps restart each day.",
+        confidence: "none",
+      };
+    const field = step === period ? "0" : "*/" + step;
+    return {
+      output: minutes ? field + " * * * *" : "0 " + field + " * * *",
+      confidence: "high",
+    };
+  }
+
+  const clock =
+    /^every\s+(day|weekday|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i.exec(
+      str
+    );
+  if (clock) {
+    const day = clock[1]!.toLowerCase();
+    const hour = Number(clock[2]);
+    const minute = Number(clock[3] ?? 0);
+    const period = clock[4]?.toLowerCase();
+    if (minute > 59 || (period ? hour < 1 || hour > 12 : hour > 23))
+      return {
+        output: "Use a valid time such as 09:30 or 3:15 pm.",
+        confidence: "none",
+      };
+    const hour24 = period ? (hour % 12) + (period === "pm" ? 12 : 0) : hour;
+    const days: Record<string, string> = {
+      day: "*",
+      weekday: "1-5",
+      weekend: "0,6",
+      sunday: "0",
+      monday: "1",
+      tuesday: "2",
+      wednesday: "3",
+      thursday: "4",
+      friday: "5",
+      saturday: "6",
+    };
+    return {
+      output: [minute, hour24, "*", "*", days[day]].join(" "),
+      confidence: "high",
+    };
+  }
+
   for (const pattern of PATTERNS) {
-    const match = str.match(pattern.regex);
-    if (match) {
-      const cron =
-        typeof pattern.cron === "function" ? pattern.cron(match) : pattern.cron;
-      return { output: cron, confidence: "high" };
-    }
+    if (pattern.regex.test(str))
+      return { output: pattern.cron, confidence: "high" };
   }
 
   return {

@@ -97,13 +97,13 @@ export function fromRoman(str: string): number {
   }
 
   // Validate by converting back
-  if (result > 0 && result <= 3999) {
-    const roundTrip = toRoman(result);
-    if (roundTrip !== upper) {
-      throw new Error(
-        `Invalid Roman numeral: '${str}' (did you mean ${roundTrip} = ${result}?)`
-      );
-    }
+  if (result < 1 || result > 3999)
+    throw new Error("Roman numerals must represent 1 through 3999.");
+  const roundTrip = toRoman(result);
+  if (roundTrip !== upper) {
+    throw new Error(
+      `Invalid Roman numeral: '${str}' (did you mean ${roundTrip} = ${result}?)`
+    );
   }
 
   return result;
@@ -129,8 +129,8 @@ function execute(input: Input, options?: Options): Output {
     }
 
     if (actualMode === "to-roman") {
-      const num = parseInt(trimmed, 10);
-      if (isNaN(num)) {
+      const num = Number(trimmed);
+      if (!/^\+?\d+$/.test(trimmed)) {
         throw new Error("Invalid number");
       }
       return { output: toRoman(num) };
