@@ -533,6 +533,7 @@
       "metadataRemoved": "{bytes, number} octets supprimés · {sections}",
       "noRemovableMetadata": "Aucune métadonnée à supprimer.",
       "checkDigit": "Chiffre de contrôle",
+      "restoreJson": "Restaurer le JSON imbriqué",
       "exploreJson": "Explorer ce JSON",
       "queryJson": "Interroger ce JSON",
       "validateExample": "Tester ce schéma avec mes données",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "Outils connexes"
+    },
+    "jsonSize": {
+      "view": "Tailles",
+      "original": "Original UTF-8",
+      "compact": "Minifié",
+      "saved": "Gain sur les espaces",
+      "largest": "Champs les plus grands",
+      "overlap": "Chaque barre indique la part de la valeur dans le JSON minifié. Le parent inclut ses enfants.",
+      "minify": "Minifier ce JSON"
     },
     "documentation": {
       "quickHelp": "Aide rapide",

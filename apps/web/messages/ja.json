@@ -533,6 +533,7 @@
       "metadataRemoved": "{bytes, number} バイトを削除 · {sections}",
       "noRemovableMetadata": "削除対象のメタデータはありません。",
       "checkDigit": "チェックディジット",
+      "restoreJson": "JSON の入れ子を復元",
       "exploreJson": "この JSON を探索",
       "queryJson": "この JSON を検索",
       "validateExample": "自分のデータでこのスキーマをテスト",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "関連ツール"
+    },
+    "jsonSize": {
+      "view": "サイズ",
+      "original": "元の UTF-8",
+      "compact": "圧縮後",
+      "saved": "空白の削減量",
+      "largest": "大きいフィールド",
+      "overlap": "各バーは圧縮した JSON 全体に対する値の割合です。親のサイズには子も含みます。",
+      "minify": "JSON を圧縮"
     },
     "documentation": {
       "quickHelp": "クイックヘルプ",

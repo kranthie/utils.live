@@ -97,14 +97,14 @@ describe("xmlValidator", () => {
       }
     });
 
-    it("should validate XML with boolean attributes", async () => {
+    it("rejects bare attributes without an XML value", async () => {
       const result = await executeTool(xmlValidator, {
         input: "<root><item disabled/></root>",
       });
 
       expect(result.success).toBe(true);
       if (result.success) {
-        expect(result.data.valid).toBe(true);
+        expect(result.data.valid).toBe(false);
       }
     });
 
@@ -257,7 +257,7 @@ describe("xmlValidator", () => {
       });
 
       expect(result.success).toBe(true);
-      // Multiple roots might be valid depending on parser
+      expect(result).toMatchObject({ data: { valid: false } });
     });
 
     it("should validate processing instructions", async () => {

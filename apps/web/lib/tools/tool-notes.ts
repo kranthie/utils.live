@@ -1,3 +1,5 @@
+import { chapters } from "./field-notes";
+
 export interface ToolNote {
   heading: string;
   text: string;
@@ -61,5 +63,19 @@ const english: Record<string, Notes> = {
 };
 
 export function toolNotes(locale: string, id: string): Notes | undefined {
-  return locale === "en" ? english[id] : undefined;
+  if (locale !== "en") return;
+  const guide = Object.hasOwn(english, id) ? english[id] : undefined;
+  const category = id.split("/")[0]!;
+  const chapter = Object.hasOwn(chapters, category)
+    ? chapters[category]
+    : undefined;
+  const entry = chapter?.entries[id];
+  if (!chapter || !entry) return guide;
+  return {
+    updated:
+      guide && guide.updated > chapter.updated
+        ? guide.updated
+        : chapter.updated,
+    sections: [entry, ...(guide?.sections ?? [])],
+  };
 }

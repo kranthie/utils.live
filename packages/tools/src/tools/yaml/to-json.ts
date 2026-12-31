@@ -1,6 +1,8 @@
 import { z } from "zod";
-import yaml from "js-yaml";
+import { loadYaml } from "./parse-values";
 import { formatJsonSource } from "../json/format-source";
+import { yamlJson } from "./yaml-json";
+import { ToolExecutionError } from "../../types/error";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -36,17 +38,17 @@ function execute(input: Input, options?: Options): Output {
   const indent = options?.indent ?? 2;
   const shouldSortKeys = options?.sortKeys ?? false;
 
+  const parsed = loadYaml(input.input);
   try {
-    const parsed = yaml.load(input.input);
     // Serialize first so YAML dates retain their ISO representation when sorted.
-    const json = JSON.stringify(parsed, null, shouldSortKeys ? 0 : indent);
-    const output =
-      shouldSortKeys && json !== undefined
-        ? formatJsonSource(json, indent, (a, b) => (a < b ? -1 : a > b ? 1 : 0))
-        : json;
+    const json = yamlJson(parsed, shouldSortKeys ? 0 : indent);
+    const output = shouldSortKeys
+      ? formatJsonSource(json, indent, (a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      : json;
 
     return { output };
   } catch (err) {
+    if (err instanceof ToolExecutionError) throw err;
     const message = err instanceof Error ? err.message : "Invalid YAML format";
     throw createToolError({
       code: YAML_PARSE_ERROR,

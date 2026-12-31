@@ -39,7 +39,7 @@ interface LintIssue {
  */
 function lintYaml(input: string): LintIssue[] {
   const issues: LintIssue[] = [];
-  const lines = input.split("\n");
+  const lines = input.split(/\r\n?|\n/);
 
   // Check for tabs (YAML should use spaces)
   lines.forEach((line, index) => {
@@ -86,24 +86,8 @@ function lintYaml(input: string): LintIssue[] {
     }
   });
 
-  // Check for duplicate keys at root level
-  const rootKeys = new Set<string>();
-  lines.forEach((line, index) => {
-    const match = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*):/);
-    if (match && match[1]) {
-      const key = match[1];
-      if (rootKeys.has(key)) {
-        issues.push({
-          line: index + 1,
-          severity: "error",
-          message: `Duplicate key: ${key}`,
-          rule: "no-duplicate-keys",
-        });
-      }
-      rootKeys.add(key);
-    }
-  });
-
+  // loadAll already checks duplicate keys within each mapping. The same name
+  // may legitimately appear at the root of multiple documents in one stream.
   // Check for empty document
   if (input.trim().length === 0) {
     issues.push({
@@ -152,18 +136,14 @@ function execute(input: Input): Output {
   } catch (err) {
     valid = false;
     const message = err instanceof Error ? err.message : "Parse error";
-    const lineMatch = message.match(/line (\d+)/i);
-    const colMatch = message.match(/column (\d+)/i);
-
+    const mark = err instanceof yaml.YAMLException ? err.mark : undefined;
     const issue: LintIssue = {
-      line: lineMatch && lineMatch[1] ? parseInt(lineMatch[1], 10) : 1,
+      line: (mark?.line ?? 0) + 1,
+      ...(mark && { column: mark.column + 1 }),
       severity: "error",
       message: `Syntax error: ${message}`,
       rule: "syntax",
     };
-    if (colMatch && colMatch[1]) {
-      issue.column = parseInt(colMatch[1], 10);
-    }
     issues.push(issue);
   }
 

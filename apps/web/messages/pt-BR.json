@@ -533,6 +533,7 @@
       "metadataRemoved": "{bytes, number} bytes removidos · {sections}",
       "noRemovableMetadata": "Nenhum metadado removível encontrado.",
       "checkDigit": "Dígito verificador",
+      "restoreJson": "Restaurar JSON aninhado",
       "exploreJson": "Explorar este JSON",
       "queryJson": "Consultar este JSON",
       "validateExample": "Testar este esquema com meus dados",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "Ferramentas Relacionadas"
+    },
+    "jsonSize": {
+      "view": "Tamanhos",
+      "original": "Original UTF-8",
+      "compact": "Minificado",
+      "saved": "Economia de espaços",
+      "largest": "Maiores campos",
+      "overlap": "Cada barra indica a parte do valor no JSON minificado. O campo pai inclui seus filhos.",
+      "minify": "Minificar este JSON"
     },
     "documentation": {
       "quickHelp": "Ajuda rápida",

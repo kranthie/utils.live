@@ -533,6 +533,7 @@
       "metadataRemoved": "Удалено байт: {bytes, number} · {sections}",
       "noRemovableMetadata": "Метаданные для удаления не найдены.",
       "checkDigit": "Контрольная цифра",
+      "restoreJson": "Восстановить вложенность JSON",
       "exploreJson": "Изучить этот JSON",
       "queryJson": "Выполнить запрос к этому JSON",
       "validateExample": "Проверить эту схему на моих данных",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "Связанные инструменты"
+    },
+    "jsonSize": {
+      "view": "Размеры",
+      "original": "Исходный UTF-8",
+      "compact": "Без пробелов",
+      "saved": "Экономия на пробелах",
+      "largest": "Крупные поля",
+      "overlap": "Полосы показывают долю значения в минифицированном JSON. Родительское поле включает дочерние.",
+      "minify": "Минифицировать JSON"
     },
     "documentation": {
       "quickHelp": "Справка",

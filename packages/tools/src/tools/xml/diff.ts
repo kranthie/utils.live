@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkXml, xmlTagValue } from "./source-layout";
 import { XMLParser } from "fast-xml-parser";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -72,8 +73,8 @@ function compareObjects(
 
     for (const key of allKeys) {
       const newPath = `${path}/${key}`;
-      const hasKey1 = key in record1;
-      const hasKey2 = key in record2;
+      const hasKey1 = Object.hasOwn(record1, key);
+      const hasKey2 = Object.hasOwn(record2, key);
 
       if (!hasKey1) {
         differences.push({
@@ -126,12 +127,15 @@ function execute(input: Input): Output {
     ignoreAttributes: false,
     attributeNamePrefix: "@_",
     trimValues: true,
+    parseTagValue: false,
+    tagValueProcessor: xmlTagValue,
   });
 
   let parsed1: unknown;
   let parsed2: unknown;
 
   try {
+    checkXml(input.input1);
     parsed1 = parser.parse(input.input1);
   } catch (err) {
     throw createToolError({
@@ -141,6 +145,7 @@ function execute(input: Input): Output {
   }
 
   try {
+    checkXml(input.input2);
     parsed2 = parser.parse(input.input2);
   } catch (err) {
     throw createToolError({

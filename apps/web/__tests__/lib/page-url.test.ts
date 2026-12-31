@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { chapters } from "@/lib/tools/field-notes";
 import { defaultLocale, locales } from "@/i18n/config";
 import { buildAlternates } from "@/lib/alternates";
 import { allPosts } from "@/lib/blog";
@@ -83,6 +84,11 @@ describe("public page URLs", () => {
         if (updatedContent) expectedDate = "2026-12-29";
         if (locale === "en" && revisedTools.has(path))
           expectedDate = "2026-12-30";
+        const [, group, category, tool] = path.split("/");
+        if (locale === "en" && group === "tools" && category && tool) {
+          const date = chapters[category]?.updated;
+          if (date && date > (expectedDate ?? "")) expectedDate = date;
+        }
         expect(entry?.lastModified, url).toBe(expectedDate);
       }
     }

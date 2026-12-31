@@ -1,5 +1,6 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import Decimal from "decimal.js";
+import { csvDelimiter, readCsvRows, writeCsvRows } from "./records";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -15,7 +16,10 @@ const outputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  column: z.string().default("name").describe("Column to sort by"),
+  column: z
+    .string()
+    .default("name")
+    .describe("Column heading or zero-based index without headers"),
   order: z.enum(["asc", "desc"]).default("asc").describe("Sort order"),
   numeric: z.boolean().default(false).describe("Sort as numbers"),
   header: z.boolean().default(true).describe("First row is header"),
@@ -35,7 +39,7 @@ function execute(input: Input, options?: Options): Output {
   const order = options?.order ?? "asc";
   const numeric = options?.numeric ?? false;
   const header = options?.header ?? true;
-  const delimiter = options?.delimiter ?? ",";
+  const delimiter = csvDelimiter(input.input, options?.delimiter ?? ",");
   const caseInsensitive = options?.caseInsensitive ?? false;
 
   if (!column) {
@@ -45,61 +49,59 @@ function execute(input: Input, options?: Options): Output {
     });
   }
 
-  try {
-    const parseResult = Papa.parse<Record<string, unknown>>(input.input, {
-      header,
-      delimiter,
-      dynamicTyping: true,
-      skipEmptyLines: true,
-    });
-
-    const sorted = [...parseResult.data].sort((a, b) => {
-      let valA = a[column];
-      let valB = b[column];
-
-      // Handle undefined/null
-      if (valA === undefined || valA === null) valA = "";
-      if (valB === undefined || valB === null) valB = "";
-
-      let result: number;
-
-      if (numeric) {
-        const numA = Number(valA);
-        const numB = Number(valB);
-        if (isNaN(numA) && isNaN(numB)) result = 0;
-        else if (isNaN(numA)) result = 1;
-        else if (isNaN(numB)) result = -1;
-        else result = numA - numB;
-      } else {
-        let strA = String(valA);
-        let strB = String(valB);
-
-        if (caseInsensitive) {
-          strA = strA.toLowerCase();
-          strB = strB.toLowerCase();
-        }
-
-        result = strA.localeCompare(strB);
-      }
-
-      return order === "desc" ? -result : result;
-    });
-
-    const output = Papa.unparse(sorted, {
-      delimiter,
-      header,
-    });
-
-    return {
-      output,
-      rowCount: sorted.length,
-    };
-  } catch (err) {
+  const rows = readCsvRows(input.input, delimiter);
+  const headers = header ? rows.shift() : undefined;
+  const index = headers
+    ? headers.indexOf(column)
+    : /^(0|[1-9]\d*)$/.test(column)
+      ? Number(column)
+      : -1;
+  if (
+    (headers || rows.length) &&
+    (index < 0 ||
+      (headers
+        ? headers.lastIndexOf(column) !== index
+        : !rows.some((row) => index < row.length)))
+  ) {
     throw createToolError({
       code: CSV_PARSE_ERROR,
-      message: `Invalid CSV: ${err instanceof Error ? err.message : "Parse error"}`,
+      message: headers
+        ? `Choose a unique column heading. Could not resolve ${JSON.stringify(column)}.`
+        : "Choose a zero-based column index present in the CSV.",
     });
   }
+
+  // Only the sort key is interpreted. Keep original values, including dates,
+  // leading zeros and the spelling of decimals, in the exported rows.
+  const keyed = rows.map((row) => {
+    const value = row[index] ?? "";
+    const trimmed = value.trim();
+    const number =
+      numeric && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?$/.test(trimmed)
+        ? new Decimal(trimmed)
+        : undefined;
+    return {
+      row,
+      value: caseInsensitive ? value.toLowerCase() : value,
+      number,
+    };
+  });
+  keyed.sort((a, b) => {
+    // Blanks and non-numeric values stay last in both numeric sort directions.
+    if (numeric && (!a.number || !b.number))
+      return Number(!!b.number) - Number(!!a.number);
+    const comparison = numeric
+      ? a.number!.cmp(b.number!)
+      : a.value.localeCompare(b.value);
+    return order === "desc" ? -comparison : comparison;
+  });
+  const sorted = keyed.map(({ row }) => row);
+  return {
+    output: writeCsvRows(headers ? [headers, ...sorted] : sorted, {
+      delimiter,
+    }),
+    rowCount: sorted.length,
+  };
 }
 
 /**

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { XMLParser, XMLBuilder } from "fast-xml-parser";
+import { layoutXml, checkXml } from "./source-layout";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -14,8 +15,13 @@ const outputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  indent: z.string().default("  ").describe("Indentation string"),
-  preserveOrder: z.boolean().default(false).describe("Preserve element order"),
+  indent: z
+    .string()
+    .max(16)
+    .regex(/^[ \t]*$/)
+    .default("  ")
+    .describe("Indentation string"),
+  preserveOrder: z.boolean().default(true).describe("Preserve element order"),
   ignoreAttributes: z.boolean().default(false).describe("Ignore attributes"),
 });
 
@@ -28,14 +34,19 @@ type Options = z.infer<typeof optionsSchema>;
  */
 function execute(input: Input, options?: Options): Output {
   const indent = options?.indent ?? "  ";
-  const preserveOrder = options?.preserveOrder ?? false;
+  const preserveOrder = options?.preserveOrder ?? true;
   const ignoreAttributes = options?.ignoreAttributes ?? false;
 
+  if (preserveOrder && !ignoreAttributes) {
+    return { output: layoutXml(input.input, { indent }) };
+  }
+  checkXml(input.input);
   try {
     const parser = new XMLParser({
       ignoreAttributes,
       preserveOrder,
       trimValues: true,
+      parseTagValue: false,
     });
 
     const parsed: unknown = parser.parse(input.input);

@@ -35,7 +35,19 @@ function execute(input: Input, options?: Options): Output {
 
   try {
     const parsed = TOML.parse(input.input);
-    const output = JSON.stringify(parsed, null, indent);
+    const output = JSON.stringify(
+      parsed,
+      (_key, value: unknown) => {
+        // JSON consumers cannot safely round-trip 64-bit integers or represent
+        // non-finite numbers. Keep their values as explicit strings.
+        if (typeof value === "bigint") return value.toString();
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          return Number.isNaN(value) ? "nan" : value < 0 ? "-inf" : "inf";
+        }
+        return value;
+      },
+      indent
+    );
 
     return { output };
   } catch (err) {

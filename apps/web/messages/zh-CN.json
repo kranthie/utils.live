@@ -533,6 +533,7 @@
       "metadataRemoved": "已移除 {bytes, number} 字节 · {sections}",
       "noRemovableMetadata": "未发现可移除的元数据。",
       "checkDigit": "校验位",
+      "restoreJson": "还原嵌套 JSON",
       "exploreJson": "浏览此 JSON",
       "queryJson": "查询此 JSON",
       "validateExample": "用我的数据测试此架构",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "相关工具"
+    },
+    "jsonSize": {
+      "view": "大小",
+      "original": "原始 UTF-8",
+      "compact": "精简后",
+      "saved": "移除的空白",
+      "largest": "最大字段",
+      "overlap": "每条横线表示该值占精简后 JSON 的比例。父级值包含子级值。",
+      "minify": "精简此 JSON"
     },
     "documentation": {
       "quickHelp": "快速帮助",

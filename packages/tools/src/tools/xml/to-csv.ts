@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { layoutXml } from "./source-layout";
 import { XMLParser } from "fast-xml-parser";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { XML_PARSE_ERROR } from "../../core/error-codes";
+import { XML_PARSE_ERROR, LIMIT_SIZE } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("XML string to convert to CSV"),
@@ -37,7 +38,8 @@ function getAtPath(obj: unknown, path: string): unknown {
 
   for (const part of parts) {
     if (current === null || current === undefined) return undefined;
-    if (typeof current !== "object") return undefined;
+    if (typeof current !== "object" || !Object.hasOwn(current, part))
+      return undefined;
     current = (current as Record<string, unknown>)[part];
   }
 
@@ -74,7 +76,12 @@ function escapeField(value: unknown, delimiter: string): string {
     typeof value === "object"
       ? JSON.stringify(value)
       : String(value as string | number | boolean);
-  if (str.includes(delimiter) || str.includes('"') || str.includes("\n")) {
+  if (
+    /^\s|\s$/u.test(str) ||
+    str.includes(delimiter) ||
+    str.includes('"') ||
+    /[\r\n]/.test(str)
+  ) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -88,14 +95,19 @@ function execute(input: Input, options?: Options): Output {
   const rowPath = options?.rowPath;
   const includeHeader = options?.includeHeader ?? true;
 
+  // Strip only structural indentation before reading text values. Trimming
+  // parser values also strips meaningful spaces from attributes and leaves.
+  const source = layoutXml(input.input, {});
   const parser = new XMLParser({
+    trimValues: false,
     ignoreAttributes: false,
+    parseTagValue: false,
     attributeNamePrefix: "@_",
   });
 
   let parsed: unknown;
   try {
-    parsed = parser.parse(input.input);
+    parsed = parser.parse(source);
   } catch (err) {
     throw createToolError({
       code: XML_PARSE_ERROR,
@@ -131,12 +143,23 @@ function execute(input: Input, options?: Options): Output {
     return { output: "", rowCount: 0, columnCount: 0 };
   }
 
-  // Extract all unique keys from all rows
+  // A repeated leaf can be plain text, or text plus attributes. Keep its
+  // value under the same key the parser uses for mixed rows.
+  const records = rows.map(
+    (row): Record<string, unknown> =>
+      typeof row === "object" && row !== null
+        ? (row as Record<string, unknown>)
+        : { "#text": row }
+  );
   const allKeys = new Set<string>();
-  for (const row of rows) {
-    if (typeof row === "object" && row !== null) {
-      Object.keys(row).forEach((key) => allKeys.add(key));
-    }
+  for (const row of records)
+    Object.keys(row).forEach((key) => allKeys.add(key));
+  if (records.length * allKeys.size > 5_000_000) {
+    throw createToolError({
+      code: LIMIT_SIZE,
+      message:
+        "This XML expands to more than 5 million CSV cells. Choose a narrower row path.",
+    });
   }
 
   const columns = Array.from(allKeys);
@@ -150,13 +173,13 @@ function execute(input: Input, options?: Options): Output {
   }
 
   // Data rows
-  for (const row of rows) {
-    if (typeof row === "object" && row !== null) {
-      const values = columns.map((col) =>
-        escapeField((row as Record<string, unknown>)[col], delimiter)
-      );
-      csvLines.push(values.join(delimiter));
-    }
+  for (const row of records) {
+    const values = columns.map((col) =>
+      escapeField(Object.hasOwn(row, col) ? row[col] : undefined, delimiter)
+    );
+    csvLines.push(
+      values.length === 1 && values[0] === "" ? '""' : values.join(delimiter)
+    );
   }
 
   return {

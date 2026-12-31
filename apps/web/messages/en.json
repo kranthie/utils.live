@@ -533,6 +533,7 @@
       "metadataRemoved": "Removed {bytes, number} bytes · {sections}",
       "noRemovableMetadata": "No removable metadata found.",
       "checkDigit": "Check digit",
+      "restoreJson": "Restore nested JSON",
       "exploreJson": "Explore this JSON",
       "queryJson": "Query this JSON",
       "validateExample": "Test this schema with my data",
@@ -647,6 +648,15 @@
     },
     "relatedTools": {
       "title": "Related Tools"
+    },
+    "jsonSize": {
+      "view": "Sizes",
+      "original": "Original UTF-8",
+      "compact": "Minified",
+      "saved": "Whitespace saved",
+      "largest": "Largest fields",
+      "overlap": "Each bar shows a value’s share of the minified JSON. A parent includes its children.",
+      "minify": "Minify this JSON"
     },
     "documentation": {
       "quickHelp": "Quick help",

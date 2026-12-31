@@ -1,9 +1,7 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import { readCsvRows } from "./records";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to convert to TSV"),
@@ -14,7 +12,9 @@ const optionsSchema = z.object({
   escapeMode: z
     .enum(["escape", "remove", "space"])
     .default("escape")
-    .describe("How to handle tabs in values"),
+    .describe(
+      "How to handle tabs and line breaks. Escape also doubles literal backslashes."
+    ),
 });
 
 const outputSchema = z.object({
@@ -26,20 +26,18 @@ type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-/**
- * Handle tab characters in value.
+/** Keep one physical line per record. Escape literal backslashes first so
+ * original escape-like strings are distinct from actual control characters.
  */
-function handleTabs(value: string, mode: string): string {
-  switch (mode) {
-    case "escape":
-      return value.replace(/\t/g, "\\t");
-    case "remove":
-      return value.replace(/\t/g, "");
-    case "space":
-      return value.replace(/\t/g, " ");
-    default:
-      return value;
+function encodeCell(value: string, mode: Options["escapeMode"]): string {
+  if (mode === "escape") {
+    return value
+      .replace(/\\/g, "\\\\")
+      .replace(/\t/g, "\\t")
+      .replace(/\r/g, "\\r")
+      .replace(/\n/g, "\\n");
   }
+  return value.replace(/\r\n|[\t\r\n]/g, mode === "space" ? " " : "");
 }
 
 /**
@@ -49,25 +47,13 @@ function execute(input: Input, options?: Options): Output {
   const inputDelimiter = options?.inputDelimiter ?? ",";
   const escapeMode = options?.escapeMode ?? "escape";
 
-  const result = Papa.parse<string[]>(input.input, {
-    delimiter: inputDelimiter,
-    skipEmptyLines: true,
-  });
-
-  if (result.errors.length > 0) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `CSV parse error: ${result.errors[0]?.message ?? "Unknown error"}`,
-    });
-  }
-
-  const rows = result.data;
+  const rows = readCsvRows(input.input, inputDelimiter);
   if (rows.length === 0) {
     return { output: "", rowCount: 0 };
   }
 
   const lines = rows.map((row) =>
-    row.map((cell) => handleTabs(cell, escapeMode)).join("\t")
+    row.map((cell) => encodeCell(cell, escapeMode)).join("\t")
   );
 
   return {

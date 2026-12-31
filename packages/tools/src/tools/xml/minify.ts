@@ -1,9 +1,7 @@
 import { z } from "zod";
-import { XMLParser, XMLBuilder } from "fast-xml-parser";
+import { layoutXml } from "./source-layout";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { XML_PARSE_ERROR } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("XML string to minify"),
@@ -37,57 +35,16 @@ function execute(input: Input, options?: Options): Output {
 
   const originalSize = new TextEncoder().encode(input.input).length;
 
-  try {
-    // Pre-process to remove comments if needed
-    let processedInput = input.input;
-    if (removeComments) {
-      processedInput = processedInput.replace(/<!--[\s\S]*?-->/g, "");
-    }
-
-    const parser = new XMLParser({
-      ignoreAttributes: false,
-      preserveOrder: true,
-      trimValues: true,
-    });
-
-    const parsed: unknown = parser.parse(processedInput);
-
-    const builder = new XMLBuilder({
-      format: false,
-      ignoreAttributes: false,
-      preserveOrder: true,
-      suppressEmptyNode: false,
-    });
-
-    let output = String(builder.build(parsed));
-
-    // Handle XML declaration
-    const hasDeclaration = input.input.trim().startsWith("<?xml");
-    if (hasDeclaration && preserveDeclaration) {
-      const declarationMatch = input.input.match(/<\?xml[^?]*\?>/);
-      if (declarationMatch && !output.startsWith("<?xml")) {
-        output = declarationMatch[0] + output;
-      }
-    }
-
-    const minifiedSize = new TextEncoder().encode(output).length;
-    const reduction =
-      originalSize > 0
-        ? Math.round(((originalSize - minifiedSize) / originalSize) * 100)
-        : 0;
-
-    return {
-      output,
-      originalSize,
-      minifiedSize,
-      reduction,
-    };
-  } catch (err) {
-    throw createToolError({
-      code: XML_PARSE_ERROR,
-      message: `Invalid XML: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  const output = layoutXml(input.input, {
+    removeComments,
+    preserveDeclaration,
+  });
+  const minifiedSize = new TextEncoder().encode(output).length;
+  const reduction =
+    originalSize > 0
+      ? Math.round(((originalSize - minifiedSize) / originalSize) * 100)
+      : 0;
+  return { output, originalSize, minifiedSize, reduction };
 }
 
 /**

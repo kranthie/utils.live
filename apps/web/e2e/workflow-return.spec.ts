@@ -145,3 +145,95 @@ test("the schema workflow restores both documents on Forward", async ({
   await checkLocal(page, "824206");
   expect(errors).toEqual([]);
 });
+
+test("a flat result restores literal keys and exact integers, then opens in the tree", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/en/tools/json/flatten");
+  const editor = inputEditor(page).locator(".view-lines");
+  await editor.click();
+  await page.keyboard.insertText(
+    '{"a.b":"literal","a":{"b":[9007199254740993]}}'
+  );
+  const restore = page.getByRole("button", { name: "Restore nested JSON" });
+  await restore.click();
+  await expect(page).toHaveURL(/json\/unflatten$/);
+  const output = page.locator("#panel-output .view-lines");
+  await expect(output).toContainText("9007199254740993");
+  await expect(output).toContainText('"a.b"');
+  await page.getByRole("button", { name: "Explore this JSON" }).click();
+  await expect(
+    page.getByRole("tree", { name: "JSON structure" })
+  ).toContainText("literal");
+  await checkLocal(page, "9007199254740993");
+  await page.goBack();
+  await expect(output).toContainText("9007199254740993");
+  await page.goBack();
+  await expect(restore).toBeEnabled();
+  await expect(editor).toContainText("literal");
+});
+
+test("a YAML conversion can be inspected and reopened with its original text in this tab", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/yaml/to-json");
+  const editor = inputEditor(page).locator(".view-lines");
+  await editor.click();
+  const original = 'code: "00125" # local_sample_824206';
+  await page.keyboard.insertText(original);
+  await page.getByRole("button", { name: "Explore this JSON" }).click();
+  await expect(
+    page.getByRole("tree", { name: "JSON structure" })
+  ).toContainText("00125");
+  await checkLocal(page, "local_sample_824206");
+  await page.goBack();
+  await expect(editor).toContainText("local_sample_824206");
+  await checkLocal(page, "local_sample_824206");
+});
+
+test("the XML handoff blocks discarded text and keeps padded identifiers after correction", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/xml/to-json");
+  const editor = inputEditor(page).locator(".view-lines");
+  const output = page.locator("#panel-output");
+  const explore = page.getByRole("button", { name: "Explore this JSON" });
+  await editor.click();
+  await page.keyboard.insertText("<invoice/> trailing");
+  await expect(output).toContainText(/outside the root/i);
+  await expect(explore).toHaveCount(0);
+  await editor.click();
+  await selectEditorText(page);
+  await page.keyboard.insertText("<invoice><code>00001</code></invoice>");
+  await expect(output).toContainText('"00001"');
+  await explore.click();
+  await expect(
+    page.getByRole("tree", { name: "JSON structure" })
+  ).toContainText("00001");
+  await page.goBack();
+  await expect(editor).toContainText("00001");
+});
+
+test("YAML refuses to round a numeric identifier before exporting JSON", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/yaml/to-json");
+  const editor = inputEditor(page).locator(".view-lines");
+  const output = page.locator("#panel-output");
+  await editor.click();
+  await page.keyboard.insertText("id: 9007199254740993");
+  await expect(output).toContainText("Quote the number");
+  await expect(
+    output.getByRole("button", { name: "Download", exact: true })
+  ).toHaveCount(0);
+  await editor.click();
+  await selectEditorText(page);
+  await page.keyboard.insertText('id: "9007199254740993"');
+  await expect(output).toContainText('"9007199254740993"');
+  await page.getByRole("button", { name: "Explore this JSON" }).click();
+  await expect(
+    page.getByRole("tree", { name: "JSON structure" })
+  ).toContainText("9007199254740993");
+  await checkLocal(page, "9007199254740993");
+});

@@ -1,9 +1,9 @@
 import { z } from "zod";
 import yaml from "js-yaml";
+import { yamlJson } from "./yaml-json";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
-import { YAML_PARSE_ERROR } from "../../core/error-codes";
+import { loadDocuments } from "./parse-values";
 
 const inputSchema = z.object({
   input: z.string().describe("Multi-document YAML string to split"),
@@ -16,6 +16,7 @@ const optionsSchema = z.object({
     .describe("Output format for each document"),
   indent: z
     .number()
+    .int()
     .min(1)
     .max(8)
     .default(2)
@@ -38,22 +39,10 @@ function execute(input: Input, options?: Options): Output {
   const outputFormat = options?.outputFormat ?? "yaml";
   const indent = options?.indent ?? 2;
 
-  const documents: unknown[] = [];
-
-  try {
-    yaml.loadAll(input.input, (doc) => {
-      documents.push(doc);
-    });
-  } catch (err) {
-    throw createToolError({
-      code: YAML_PARSE_ERROR,
-      message: `Invalid YAML: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
+  const documents = loadDocuments(input.input);
   const formattedDocuments = documents.map((doc) => {
     if (outputFormat === "json") {
-      return JSON.stringify(doc, null, indent);
+      return yamlJson(doc, indent);
     }
     return yaml.dump(doc, { indent });
   });

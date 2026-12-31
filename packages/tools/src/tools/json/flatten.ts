@@ -2,7 +2,11 @@ import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR } from "../../core/error-codes";
+import type { Node } from "jsonc-parser";
+import { INPUT_INVALID_FORMAT, LIMIT_SIZE } from "../../core/error-codes";
+import { appendName, delimiterSchema } from "./flat-paths";
+import { formatJsonSource } from "./format-source";
+import { parseSourceTree } from "./parse-source-tree";
 
 const inputSchema = z.object({
   input: z.string().describe("JSON string to flatten"),
@@ -14,7 +18,7 @@ const outputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  delimiter: z.string().default(".").describe("Delimiter for nested keys"),
+  delimiter: delimiterSchema,
   maxDepth: z
     .number()
     .int()
@@ -32,93 +36,59 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-function flattenObject(
-  obj: unknown,
-  delimiter: string,
-  maxDepth: number | undefined,
-  flattenArrays: boolean,
-  prefix: string = "",
-  depth: number = 0,
-  result: Record<string, unknown> = {}
-): Record<string, unknown> {
-  if (maxDepth !== undefined && depth >= maxDepth) {
-    result[prefix] = obj;
-    return result;
-  }
+function execute({ input }: Input, options?: Options): Output {
+  const delimiter = delimiterSchema.parse(options?.delimiter);
+  const root = parseSourceTree(input, 100_000);
+  const entries: string[] = [];
+  let length = 0;
 
-  if (obj === null || typeof obj !== "object") {
-    result[prefix] = obj;
-    return result;
-  }
-
-  if (Array.isArray(obj)) {
-    if (!flattenArrays) {
-      result[prefix] = obj;
-      return result;
+  function visit(node: Node, prefix: string, depth: number): void {
+    if (node.children?.length && depth < (options?.maxDepth ?? Infinity)) {
+      if (node.type === "array" && (options?.flattenArrays ?? true)) {
+        node.children.forEach((value, i) =>
+          visit(value, `${prefix}[${i}]`, depth + 1)
+        );
+        return;
+      }
+      if (node.type === "object") {
+        const names = new Set<string>();
+        for (const member of node.children) {
+          const [name, value] = member.children!;
+          const key = name!.value as string;
+          if (names.has(key)) {
+            throw createToolError({
+              code: INPUT_INVALID_FORMAT,
+              message: `Duplicate member ${JSON.stringify(key)}. Rename or remove one before flattening.`,
+            });
+          }
+          names.add(key);
+          visit(value!, appendName(prefix, key, delimiter), depth + 1);
+        }
+        return;
+      }
     }
-    for (let i = 0; i < obj.length; i++) {
-      const newKey = prefix ? `${prefix}[${i}]` : `[${i}]`;
-      flattenObject(
-        obj[i],
-        delimiter,
-        maxDepth,
-        flattenArrays,
-        newKey,
-        depth + 1,
-        result
-      );
+    // The source is strict JSON. Splicing its exact value tokens avoids
+    // rounding large IDs and also preserves subtrees at the depth limit.
+    const entry =
+      JSON.stringify(prefix) +
+      ":" +
+      input.slice(node.offset, node.offset + node.length);
+    length += entry.length;
+    if (length > 10 * 1024 * 1024) {
+      throw createToolError({
+        code: LIMIT_SIZE,
+        message:
+          "These paths expand beyond 10 million characters. Reduce the maximum depth or keep arrays together.",
+      });
     }
-    if (obj.length === 0) {
-      result[prefix] = [];
-    }
-    return result;
+    entries.push(entry);
   }
 
-  const entries = Object.entries(obj);
-  if (entries.length === 0) {
-    result[prefix] = {};
-    return result;
-  }
-
-  for (const [key, value] of entries) {
-    const newKey = prefix ? `${prefix}${delimiter}${key}` : key;
-    flattenObject(
-      value,
-      delimiter,
-      maxDepth,
-      flattenArrays,
-      newKey,
-      depth + 1,
-      result
-    );
-  }
-
-  return result;
-}
-
-/**
- * Flattens nested JSON into a single-level object.
- */
-function execute(input: Input, options?: Options): Output {
-  const delimiter = options?.delimiter ?? ".";
-  const maxDepth = options?.maxDepth;
-  const flattenArrays = options?.flattenArrays ?? true;
-
-  try {
-    const parsed: unknown = JSON.parse(input.input);
-    const flattened = flattenObject(parsed, delimiter, maxDepth, flattenArrays);
-    const output = JSON.stringify(flattened, null, 2);
-
-    return {
-      output,
-      keyCount: Object.keys(flattened).length,
-    };
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
+  visit(root, "", 0);
+  return {
+    output: formatJsonSource("{" + entries.join(",") + "}", 2),
+    keyCount: entries.length,
+  };
 }
 
 /**

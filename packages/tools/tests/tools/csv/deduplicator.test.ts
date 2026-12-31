@@ -232,7 +232,7 @@ Jane,25`;
       }
     });
 
-    it("should ignore non-existent key columns", async () => {
+    it("rejects unknown key columns before collapsing every row into one", async () => {
       const csvData = `name,age
 John,30
 Jane,25`;
@@ -243,12 +243,14 @@ Jane,25`;
         { keyColumns: ["nonexistent"] }
       );
 
-      expect(result.success).toBe(true);
-      if (result.success) {
-        // When no key columns match, all rows may appear as duplicates of empty key
-        // Behavior depends on implementation - verify it doesn't crash
-        expect((result.data as Record<string, unknown>).originalCount).toBe(2);
-      }
+      expect(result).toMatchObject({
+        success: false,
+        error: {
+          code: "CSV_PARSE_ERROR",
+        },
+      });
+      if (!result.success)
+        expect(result.error.message).toContain("nonexistent");
     });
   });
 

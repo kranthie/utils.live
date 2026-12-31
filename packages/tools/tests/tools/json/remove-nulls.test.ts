@@ -349,7 +349,9 @@ describe("jsonRemoveNulls", () => {
         });
 
         expect(result.success).toBe(true);
-        // The root itself becomes undefined, which stringifies as undefined
+        expect(result).toMatchObject({
+          data: { output: "null", removedCount: 0 },
+        });
       });
     });
 

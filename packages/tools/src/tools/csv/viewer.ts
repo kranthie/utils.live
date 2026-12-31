@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { gridFromRows } from "./preview";
-import Papa from "papaparse";
+import { readCsvRows } from "./records";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR, INPUT_TOO_LARGE } from "../../core/error-codes";
+import { INPUT_TOO_LARGE } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input: z.string().describe("CSV string to view"),
@@ -44,19 +44,7 @@ function execute(input: Input, options?: Options): Output {
   const limit = options?.limit ?? 100;
   const showLineNumbers = options?.showLineNumbers ?? true;
 
-  const result = Papa.parse<string[]>(input.input, {
-    delimiter,
-    skipEmptyLines: true,
-  });
-
-  if (result.errors.length > 0) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `CSV parse error: ${result.errors[0]?.message ?? "Unknown error"}`,
-    });
-  }
-
-  const rows = result.data;
+  const rows = readCsvRows(input.input, delimiter);
   if (rows.length === 0) {
     return {
       output: "(empty)",

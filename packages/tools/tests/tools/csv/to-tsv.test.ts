@@ -321,7 +321,7 @@ John|30|New York`;
       }
     });
 
-    it("should preserve line breaks within quoted fields", async () => {
+    it("escapes line breaks without creating a second TSV record", async () => {
       const multilineCsv = `name,note
 John,"Line1
 Line2"`;
@@ -332,9 +332,8 @@ Line2"`;
 
       expect(result.success).toBe(true);
       if (result.success) {
-        // The newline within the field should be preserved
-        expect((result.data as Record<string, unknown>).output).toContain(
-          "Line1\nLine2"
+        expect((result.data as Record<string, unknown>).output).toBe(
+          "name\tnote\nJohn\tLine1\\nLine2"
         );
       }
     });

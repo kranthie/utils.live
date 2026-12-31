@@ -2,7 +2,14 @@ import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR } from "../../core/error-codes";
+import {
+  JSON_PARSE_ERROR,
+  JSON_INVALID_PATH,
+  LIMIT_SIZE,
+} from "../../core/error-codes";
+import { parseFlatPath, delimiterSchema } from "./flat-paths";
+import { formatJsonSource } from "./format-source";
+import { parseSourceTree } from "./parse-source-tree";
 
 const inputSchema = z.object({
   input: z.string().describe("Flattened JSON string to unflatten"),
@@ -13,10 +20,7 @@ const outputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  delimiter: z
-    .string()
-    .default(".")
-    .describe("Delimiter used in flattened keys"),
+  delimiter: delimiterSchema,
   indent: z
     .number()
     .int()
@@ -30,138 +34,91 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-function unflattenObject(
-  obj: Record<string, unknown>,
-  delimiter: string
-): unknown {
-  const result: Record<string, unknown> = {};
-
-  for (const [flatKey, value] of Object.entries(obj)) {
-    const keys = parseKey(flatKey, delimiter);
-    setNestedValue(result, keys, value);
-  }
-
-  return result;
+interface Branch {
+  array: boolean;
+  children: Map<string | number, Branch | string>;
 }
 
-function parseKey(flatKey: string, delimiter: string): (string | number)[] {
-  const keys: (string | number)[] = [];
-  let current = "";
-  let i = 0;
-
-  while (i < flatKey.length) {
-    if (flatKey[i] === "[") {
-      // Handle array index
-      if (current) {
-        keys.push(current);
-        current = "";
-      }
-      const end = flatKey.indexOf("]", i);
-      if (end === -1) {
-        throw new Error(`Invalid key format: unclosed bracket in "${flatKey}"`);
-      }
-      const indexStr = flatKey.slice(i + 1, end);
-      const index = parseInt(indexStr, 10);
-      if (isNaN(index)) {
-        // It's a string key in brackets
-        keys.push(indexStr);
-      } else {
-        keys.push(index);
-      }
-      i = end + 1;
-      // Skip delimiter after bracket
-      if (flatKey[i] === delimiter) {
-        i++;
-      }
-    } else if (flatKey.slice(i, i + delimiter.length) === delimiter) {
-      if (current) {
-        keys.push(current);
-        current = "";
-      }
-      i += delimiter.length;
-    } else {
-      current += flatKey[i];
-      i++;
-    }
-  }
-
-  if (current) {
-    keys.push(current);
-  }
-
-  return keys;
-}
-
-function setNestedValue(
-  obj: Record<string, unknown>,
-  keys: (string | number)[],
-  value: unknown
-): void {
-  let current: Record<string, unknown> | unknown[] = obj;
-
-  for (let i = 0; i < keys.length - 1; i++) {
-    const key = keys[i];
-    const nextKey = keys[i + 1];
-    if (key === undefined) continue;
-    const nextIsArray = typeof nextKey === "number";
-
-    if (typeof key === "number") {
-      // Current level is array
-      const arr = current as unknown[];
-      if (arr[key] === undefined) {
-        arr[key] = nextIsArray ? [] : {};
-      }
-      current = arr[key] as Record<string, unknown> | unknown[];
-    } else {
-      // Current level is object
-      const record = current as Record<string, unknown>;
-      if (record[key] === undefined) {
-        record[key] = nextIsArray ? [] : {};
-      }
-      current = record[key] as Record<string, unknown> | unknown[];
-    }
-  }
-
-  const lastKey = keys[keys.length - 1];
-  if (lastKey === undefined) return;
-  if (typeof lastKey === "number") {
-    (current as unknown[])[lastKey] = value;
-  } else {
-    (current as Record<string, unknown>)[lastKey] = value;
-  }
-}
-
-/**
- * Unflattens a flat JSON object into nested structure.
- */
-function execute(input: Input, options?: Options): Output {
-  const delimiter = options?.delimiter ?? ".";
-  const indent = options?.indent ?? 2;
-
-  try {
-    const parsed: unknown = JSON.parse(input.input);
-
-    if (
-      typeof parsed !== "object" ||
-      parsed === null ||
-      Array.isArray(parsed)
-    ) {
-      throw new Error("Input must be a flat JSON object");
-    }
-
-    const unflattened = unflattenObject(
-      parsed as Record<string, unknown>,
-      delimiter
-    );
-    const output = JSON.stringify(unflattened, null, indent);
-
-    return { output };
-  } catch (err) {
+function execute({ input }: Input, options?: Options): Output {
+  const delimiter = delimiterSchema.parse(options?.delimiter);
+  const source = parseSourceTree(input, 100_000);
+  if (source.type !== "object") {
     throw createToolError({
       code: JSON_PARSE_ERROR,
-      message: `${err instanceof Error ? err.message : "Parse error"}`,
+      message: "Input must be a flat JSON object",
     });
   }
+
+  // Branches are Maps and leaves are validated source tokens. Literal keys
+  // such as constructor and __proto__ never refer to inherited properties.
+  let root: Branch | string | undefined;
+  for (const member of source.children ?? []) {
+    const [name, value] = member.children!;
+    const path = name!.value as string;
+    const keys = parseFlatPath(path, delimiter);
+    const raw = input.slice(value!.offset, value!.offset + value!.length);
+    function conflict(): never {
+      throw createToolError({
+        code: JSON_INVALID_PATH,
+        message: `Conflicting path ${JSON.stringify(path)}. Give each value a unique path and keep array indexes separate from object keys.`,
+      });
+    }
+    // A lone empty path is how Flatten represents the root value.
+    if (!keys.length) {
+      if (root !== undefined) conflict();
+      root = raw;
+      continue;
+    }
+    root ??= { array: typeof keys[0] === "number", children: new Map() };
+    if (typeof root === "string") conflict();
+    let branch: Branch = root;
+    for (const [index, key] of keys.entries()) {
+      if (branch.array !== (typeof key === "number")) conflict();
+      const existing = branch.children.get(key);
+      const next = keys[index + 1];
+      if (next === undefined) {
+        if (existing !== undefined) conflict();
+        branch.children.set(key, raw);
+      } else {
+        if (typeof existing === "string") conflict();
+        const child: Branch = existing ?? {
+          array: typeof next === "number",
+          children: new Map(),
+        };
+        branch.children.set(key, child);
+        branch = child;
+      }
+    }
+  }
+
+  let slots = 0;
+  function render(node: Branch | string): string {
+    if (typeof node === "string") return node;
+    if (node.array) {
+      let length = 0;
+      for (const key of node.children.keys())
+        length = Math.max(length, Number(key) + 1);
+      slots += length;
+      if (slots > 100_000) {
+        throw createToolError({
+          code: LIMIT_SIZE,
+          message:
+            "These indexes require over 100,000 array slots. Check for a large or missing index.",
+        });
+      }
+      const items = Array.from({ length }, (_, i) =>
+        render(node.children.get(i) ?? "null")
+      );
+      return "[" + items.join(",") + "]";
+    }
+    const entries = [...node.children].map(
+      ([name, child]) => JSON.stringify(name) + ":" + render(child)
+    );
+    return "{" + entries.join(",") + "}";
+  }
+  return {
+    output: formatJsonSource(render(root ?? "{}"), options?.indent ?? 2),
+  };
 }
 
 /**

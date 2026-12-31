@@ -1,9 +1,9 @@
 import { z } from "zod";
-import Papa from "papaparse";
+import { readCsvTable, indexByKey, writeCsvRows } from "./records";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { CSV_PARSE_ERROR } from "../../core/error-codes";
+import { CSV_PARSE_ERROR, LIMIT_SIZE } from "../../core/error-codes";
 
 const inputSchema = z.object({
   input1: z.string().describe("First CSV string"),
@@ -26,7 +26,9 @@ const optionsSchema = z.object({
   joinColumn: z
     .string()
     .optional()
-    .describe("Column to join on (for join strategy)"),
+    .describe(
+      "Unique column with a nonblank key in each input (for join strategy)"
+    ),
   deduplicateRows: z.boolean().default(false).describe("Remove duplicate rows"),
 });
 
@@ -44,118 +46,81 @@ function execute(input: Input, options?: Options): Output {
   const joinColumn = options?.joinColumn;
   const deduplicateRows = options?.deduplicateRows ?? false;
 
-  const parseConfig: Papa.ParseConfig = {
-    header,
-    skipEmptyLines: true,
-    delimiter,
-  };
+  const first = readCsvTable(input.input1, delimiter, header, "First CSV");
+  const second = readCsvTable(input.input2, delimiter, header, "Second CSV");
+  const columns = [...new Set([...first.columns, ...second.columns])];
+  let merged = [...first.rows, ...second.rows];
 
-  let data1: Record<string, unknown>[];
-  let data2: Record<string, unknown>[];
-
-  try {
-    const result1 = Papa.parse(input.input1, parseConfig);
-    data1 = result1.data as Record<string, unknown>[];
-  } catch (err) {
+  if (
+    strategy === "append" &&
+    first.columns.length &&
+    second.columns.length &&
+    (columns.length !== first.columns.length ||
+      columns.length !== second.columns.length)
+  ) {
     throw createToolError({
       code: CSV_PARSE_ERROR,
-      message: `Invalid CSV in first input: ${err instanceof Error ? err.message : "Parse error"}`,
+      message:
+        "Append needs matching columns. Choose Union to keep columns that occur in only one input.",
     });
   }
 
-  try {
-    const result2 = Papa.parse(input.input2, parseConfig);
-    data2 = result2.data as Record<string, unknown>[];
-  } catch (err) {
-    throw createToolError({
-      code: CSV_PARSE_ERROR,
-      message: `Invalid CSV in second input: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  let merged: Record<string, unknown>[];
-
-  switch (strategy) {
-    case "append":
-      // Simple concatenation
-      merged = [...data1, ...data2];
-      break;
-
-    case "union": {
-      // Combine columns from both CSVs
-      const cols1 = data1.length > 0 && data1[0] ? Object.keys(data1[0]) : [];
-      const cols2 = data2.length > 0 && data2[0] ? Object.keys(data2[0]) : [];
-      const allColumns = new Set([...cols1, ...cols2]);
-
-      merged = [
-        ...data1.map((row) => {
-          const newRow: Record<string, unknown> = {};
-          for (const col of allColumns) {
-            newRow[col] = row[col] ?? "";
-          }
-          return newRow;
-        }),
-        ...data2.map((row) => {
-          const newRow: Record<string, unknown> = {};
-          for (const col of allColumns) {
-            newRow[col] = row[col] ?? "";
-          }
-          return newRow;
-        }),
-      ];
-      break;
+  if (strategy === "join") {
+    if (!joinColumn) {
+      throw createToolError({
+        code: CSV_PARSE_ERROR,
+        message: "joinColumn is required for join strategy",
+      });
     }
-
-    case "join": {
-      if (!joinColumn) {
+    const left = indexByKey(first, joinColumn);
+    const right = indexByKey(second, joinColumn);
+    const rightColumns = new Set(second.columns);
+    const shared = first.columns.filter(
+      (name) => name !== joinColumn && rightColumns.has(name)
+    );
+    merged = first.rows.map((row, index) => {
+      const match = right.get(row[joinColumn]!);
+      if (match === undefined) return row;
+      const other = second.rows[match]!;
+      const conflict = shared.find((name) => row[name] !== other[name]);
+      if (conflict !== undefined) {
         throw createToolError({
           code: CSV_PARSE_ERROR,
-          message: "joinColumn is required for join strategy",
+          message: `Conflicting column ${JSON.stringify(conflict)} at first CSV data row ${index + 1} and second CSV data row ${match + 1}. Rename the column in one input to keep both values.`,
         });
       }
-
-      const map2 = new Map(data2.map((row) => [String(row[joinColumn]), row]));
-
-      merged = data1.map((row1) => {
-        const key = String(row1[joinColumn]);
-        const row2 = map2.get(key);
-        return row2 ? { ...row1, ...row2 } : row1;
-      });
-
-      // Add rows from data2 that don't exist in data1
-      const keys1 = new Set(data1.map((row) => String(row[joinColumn])));
-      for (const [key, row2] of map2) {
-        if (!keys1.has(key)) {
-          merged.push(row2);
-        }
-      }
-      break;
+      return { ...row, ...other };
+    });
+    for (const row of second.rows) {
+      if (!left.has(row[joinColumn]!)) merged.push(row);
     }
   }
 
-  // Deduplicate if requested
-  if (deduplicateRows) {
-    const seen = new Set<string>();
-    merged = merged.filter((row) => {
-      const key = JSON.stringify(row);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+  // Derive the layout from both header records, even when the first row has
+  // no match in the other input. Always serialize in that same column order.
+  if (merged.length * columns.length > 5_000_000) {
+    throw createToolError({
+      code: LIMIT_SIZE,
+      message: `This merge expands to ${merged.length} rows × ${columns.length} columns. Select fewer rows or columns to stay within 5 million cells.`,
     });
   }
-
-  const output = Papa.unparse(merged, {
-    delimiter,
-    header,
-  });
-
-  const columnCount =
-    merged.length > 0 && merged[0] ? Object.keys(merged[0]).length : 0;
-
+  const seen = new Set<string>();
+  const data: string[][] = header && columns.length ? [columns] : [];
+  for (const row of merged) {
+    const cells = columns.map((name) =>
+      Object.hasOwn(row, name) ? row[name]! : ""
+    );
+    if (deduplicateRows) {
+      const key = JSON.stringify(cells);
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
+    data.push(cells);
+  }
   return {
-    output,
-    rowCount: merged.length,
-    columnCount,
+    output: writeCsvRows(data, { delimiter }),
+    rowCount: data.length - (header && columns.length ? 1 : 0),
+    columnCount: columns.length,
   };
 }
 

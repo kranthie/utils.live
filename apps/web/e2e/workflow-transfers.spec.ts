@@ -55,3 +55,37 @@ test("schema generator carries the sample and the generated rules into validatio
   );
   await expect(page.locator(".output-status-success")).toBeVisible();
 });
+
+test("payload sizes reflect UTF-8 bytes, offer raw JSON, and minify without rounding", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/en/tools/json/size-analyzer");
+  const input = '{ "id": 9007199254740993, "label": "猫" }';
+  const minified = '{"id":9007199254740993,"label":"猫"}';
+  await inputEditor(page).locator(".view-lines").click();
+  await page.keyboard.insertText(input);
+  const sizes = page.getByRole("region", { name: "Sizes", exact: true });
+  const bytes = (text: string): number => new TextEncoder().encode(text).length;
+  await expect(sizes).toContainText(bytes(input) + " B");
+  await expect(sizes).toContainText(bytes(minified) + " B");
+  await expect(
+    sizes.getByRole("listitem").filter({ hasText: "label" })
+  ).toContainText("5 B");
+  await expect(sizes.getByRole("listitem").first()).toContainText("16 B");
+  await page.getByRole("button", { name: "Report", exact: true }).click();
+  await expect(page.locator("#panel-output .view-lines")).toContainText(
+    "minifiedSize"
+  );
+  await page.getByRole("button", { name: "Sizes", exact: true }).click();
+  await expect(sizes).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+  await page.getByRole("button", { name: "Minify this JSON" }).click();
+  await expect(page).toHaveURL(/json\/minify$/);
+  await expect(page.locator("#panel-output .view-lines")).toContainText(
+    "9007199254740993"
+  );
+  await expect(page.locator("#panel-output .view-lines")).toContainText("猫");
+});
