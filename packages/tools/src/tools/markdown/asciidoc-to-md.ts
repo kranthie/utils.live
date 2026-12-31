@@ -57,8 +57,8 @@ function asciidocToMarkdown(asciidoc: string): string {
   // Links: link:url[text] -> [text](url)
   result = result.replace(/link:([^[]+)\[([^\]]*)\]/g, "[$2]($1)");
 
-  // Bare links without text
-  result = result.replace(/(https?:\/\/[^[\s]+)(?!\[)/g, "<$1>");
+  // Only wrap standalone links, leaving the generated destinations alone.
+  result = result.replace(/(^|\s)(https?:\/\/[^\s<>[\]]+)/g, "$1<$2>");
 
   // Images: image:path[alt] -> ![alt](path)
   result = result.replace(/image::?([^[]+)\[([^\]]*)\]/g, "![$2]($1)");
@@ -189,7 +189,7 @@ export const asciidocToMd = defineTool({
         input:
           "== Introduction\n\nThis is *bold* and _italic_ text.\n\n=== Details\n\nSee https://example.com[our docs].",
         output:
-          "## Introduction\n\nThis is **bold** and *italic* text.\n\n### Details\n\nSee [our docs](<https://example.com).>",
+          "## Introduction\n\nThis is **bold** and *italic* text.\n\n### Details\n\nSee [our docs](https://example.com).",
       },
     ],
   },

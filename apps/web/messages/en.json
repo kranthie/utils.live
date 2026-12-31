@@ -658,6 +658,16 @@
       "overlap": "Each bar shows a value’s share of the minified JSON. A parent includes its children.",
       "minify": "Minify this JSON"
     },
+    "extraction": {
+      "view": "List",
+      "title": "Extracted values",
+      "search": "Filter values",
+      "unique": "Unique only",
+      "count": "{count} of {total}",
+      "hint": "Copy or download all filtered values, one per line.",
+      "copy": "Copy value {index}",
+      "empty": "No matching values"
+    },
     "documentation": {
       "quickHelp": "Quick help",
       "viewExample": "View example",

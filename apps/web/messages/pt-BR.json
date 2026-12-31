@@ -658,6 +658,16 @@
       "overlap": "Cada barra indica a parte do valor no JSON minificado. O campo pai inclui seus filhos.",
       "minify": "Minificar este JSON"
     },
+    "extraction": {
+      "view": "Lista",
+      "title": "Valores extraídos",
+      "search": "Filtrar valores",
+      "unique": "Sem duplicatas",
+      "count": "{count} de {total}",
+      "hint": "Copiar e baixar inclui todos os valores filtrados, um por linha. O relatório mantém todos os detalhes, inclusive as entradas vazias.",
+      "copy": "Copiar valor {index}",
+      "empty": "Nenhum valor correspondente"
+    },
     "documentation": {
       "quickHelp": "Ajuda rápida",
       "viewExample": "Ver exemplo",

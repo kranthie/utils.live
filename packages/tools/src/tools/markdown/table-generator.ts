@@ -55,7 +55,10 @@ function createSeparator(columnCount: number, alignment?: Alignment[]): string {
  * Escapes pipe characters in cell content.
  */
 function escapeCell(content: string): string {
-  return content.replace(/\|/g, "\\|");
+  return content
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\r\n?|\n/g, "<br>");
 }
 
 /**
@@ -76,7 +79,11 @@ function createRow(cells: string[], columnCount: number): string {
  */
 function execute(input: Input, options?: Options): Output {
   const { headers, rows } = input;
-  const columnCount = headers.length;
+  // Keep every value even when a pasted row is wider than its header.
+  const columnCount = rows.reduce(
+    (max, row) => Math.max(max, row.length),
+    headers.length
+  );
 
   const lines: string[] = [];
 

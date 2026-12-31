@@ -40,6 +40,7 @@ const LANGUAGE_PROFILES: Record<
       "ent",
       "for",
       "tha",
+      "thi",
       "her",
       "ere",
     ]),
@@ -181,61 +182,53 @@ const LANGUAGE_PROFILES: Record<
   },
 };
 
-/**
- * Extract trigrams from text.
- */
-function extractTrigrams(text: string): Map<string, number> {
-  const trigrams = new Map<string, number>();
-  const cleaned = text.toLowerCase().replace(/\s+/g, " ");
-
-  for (let i = 0; i <= cleaned.length - 3; i++) {
-    const trigram = cleaned.substring(i, i + 3);
-    if (!/^\s|\s$/.test(trigram)) {
-      trigrams.set(trigram, (trigrams.get(trigram) || 0) + 1);
-    }
-  }
-
-  return trigrams;
-}
-
-/**
- * Detects the language of text.
- */
+/** Chinese and Japanese profiles contain two-character sequences. */
 function execute(input: Input): Output {
-  const textTrigrams = extractTrigrams(input.input);
-  const scores: Array<{ code: string; language: string; score: number }> = [];
+  const text = input.input.toLowerCase().normalize("NFC").replace(/\s+/g, " ");
+  const scores = Object.entries(LANGUAGE_PROFILES).map(([code, profile]) => ({
+    code,
+    language: profile.name,
+    hits: 0,
+    score: 0,
+    profile,
+  }));
 
-  for (const [code, profile] of Object.entries(LANGUAGE_PROFILES)) {
-    let matchCount = 0;
-    let totalCount = 0;
-
-    for (const [trigram, count] of textTrigrams) {
-      if (profile.trigrams.has(trigram)) {
-        matchCount += count;
+  for (const width of [2, 3]) {
+    const profiles = scores.filter(
+      ({ code }) => (code === "ja" || code === "zh") === (width === 2)
+    );
+    let total = 0;
+    for (let i = 0; i <= text.length - width; i++) {
+      if (text[i] === " " || text[i + width - 1] === " ") continue;
+      total++;
+      const fragment = text.slice(i, i + width);
+      for (const candidate of profiles) {
+        if (candidate.profile.trigrams.has(fragment)) candidate.hits++;
       }
-      totalCount += count;
     }
-
-    const score = totalCount > 0 ? (matchCount / totalCount) * 100 : 0;
-    scores.push({
-      code,
-      language: profile.name,
-      score: Math.round(score * 10) / 10,
-    });
+    for (const candidate of profiles) {
+      candidate.score = total
+        ? Math.round((candidate.hits / total) * 1000) / 10
+        : 0;
+    }
   }
 
   scores.sort((a, b) => b.score - a.score);
-
-  const best = scores[0] ?? { code: "unknown", language: "Unknown", score: 0 };
-
+  const best = scores[0]!;
+  const uncertain = best.hits < 2 || best.score === scores[1]?.score;
+  const confidence = (score: number): number =>
+    Math.min(Math.round(score * 5), 100);
+  const alternatives = uncertain
+    ? scores.filter((candidate) => candidate.hits)
+    : scores.slice(1);
   return {
-    detected: best.code,
-    language: best.language,
-    confidence: Math.min(Math.round(best.score * 5), 100), // Scale up for display
-    alternatives: scores.slice(1, 4).map((s) => ({
+    detected: uncertain ? "unknown" : best.code,
+    language: uncertain ? "Unknown" : best.language,
+    confidence: uncertain ? 0 : confidence(best.score),
+    alternatives: alternatives.slice(0, 3).map((s) => ({
       code: s.code,
       language: s.language,
-      confidence: Math.min(Math.round(s.score * 5), 100),
+      confidence: confidence(s.score),
     })),
   };
 }

@@ -658,6 +658,16 @@
       "overlap": "Die Balken zeigen den Anteil am kompakten JSON. Übergeordnete Werte schließen ihre Unterwerte ein.",
       "minify": "JSON minimieren"
     },
+    "extraction": {
+      "view": "Liste",
+      "title": "Extrahierte Werte",
+      "search": "Werte filtern",
+      "unique": "Ohne Duplikate",
+      "count": "{count} von {total}",
+      "hint": "Kopiert oder heruntergeladen werden alle gefilterten Werte, einer pro Zeile. Der Bericht enthält alle Details einschließlich leerer Einträge.",
+      "copy": "Wert {index} kopieren",
+      "empty": "Keine passenden Werte"
+    },
     "documentation": {
       "quickHelp": "Kurzhilfe",
       "viewExample": "Beispiel ansehen",

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { parseTable, protectBoundary } from "./table-lines";
+import { fenceLines, markdownContent } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -31,28 +33,6 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Alignment = z.infer<typeof alignmentEnum>;
-
-interface ParsedTable {
-  startIndex: number;
-  endIndex: number;
-  headers: string[];
-  separators: string[];
-  rows: string[][];
-  alignments: Alignment[];
-}
-
-/**
- * Parses alignment from separator cell.
- */
-function parseAlignment(separator: string): Alignment {
-  const trimmed = separator.trim();
-  const hasLeft = trimmed.startsWith(":");
-  const hasRight = trimmed.endsWith(":");
-
-  if (hasLeft && hasRight) return "center";
-  if (hasRight) return "right";
-  return "left";
-}
 
 /**
  * Creates separator string based on alignment and width.
@@ -112,90 +92,25 @@ function padCell(
 }
 
 /**
- * Parses a markdown table from lines.
- */
-function parseTable(lines: string[], startLine: number): ParsedTable | null {
-  // Need at least 2 lines for a valid table (header + separator)
-  if (startLine + 1 >= lines.length) return null;
-
-  const headerLine = lines[startLine];
-  const separatorLine = lines[startLine + 1];
-
-  // Check if this looks like a table
-  if (!headerLine?.includes("|") || !separatorLine?.includes("|")) {
-    return null;
-  }
-
-  // Check separator line has proper format (dashes with optional colons)
-  const separatorPattern = /^\|?[\s:|-]+\|?$/;
-  if (!separatorPattern.test(separatorLine)) {
-    return null;
-  }
-
-  // Parse header cells
-  const headers = headerLine
-    .split("|")
-    .map((cell) => cell.trim())
-    .filter(
-      (_, i, arr) =>
-        (i > 0 && i < arr.length - 1) || (arr.length === 1 && _ !== "")
-    );
-
-  if (headers.length === 0) return null;
-
-  // Parse separator and alignment
-  const separators = separatorLine
-    .split("|")
-    .map((cell) => cell.trim())
-    .filter((cell) => cell.match(/^:?-+:?$/));
-
-  if (separators.length === 0) return null;
-
-  const alignments = separators.map(parseAlignment);
-
-  // Parse data rows
-  const rows: string[][] = [];
-  let endIndex = startLine + 2;
-
-  while (endIndex < lines.length) {
-    const line = lines[endIndex];
-    if (!line?.includes("|")) break;
-
-    const cells = line
-      .split("|")
-      .map((cell) => cell.trim())
-      .filter(
-        (_, i, arr) =>
-          (i > 0 && i < arr.length - 1) || (arr.length === 1 && _ !== "")
-      );
-
-    if (cells.length === 0) break;
-
-    rows.push(cells);
-    endIndex++;
-  }
-
-  return {
-    startIndex: startLine,
-    endIndex: endIndex - 1,
-    headers,
-    separators,
-    rows,
-    alignments,
-  };
-}
-
-/**
  * Formats a parsed table with proper alignment and padding.
  */
-function formatTable(table: ParsedTable, options: Options): string[] {
-  const { headers, rows, alignments } = table;
+function formatTable(
+  table: NonNullable<ReturnType<typeof parseTable>>,
+  options: Options
+): string[] {
+  const { alignments } = table;
   const padding = options.padding ?? 1;
+  // With zero padding, a trailing unpaired backslash would escape the
+  // separator inserted after the cell. Include its protective space in width.
+  const headers = padding ? table.headers : table.headers.map(protectBoundary);
+  const rows = padding
+    ? table.rows
+    : table.rows.map((row) => row.map(protectBoundary));
 
   // Determine column count
-  const columnCount = Math.max(
-    headers.length,
-    ...rows.map((row) => row.length)
+  const columnCount = rows.reduce(
+    (max, row) => Math.max(max, row.length),
+    headers.length
   );
 
   // Apply custom alignments if provided
@@ -208,9 +123,9 @@ function formatTable(table: ParsedTable, options: Options): string[] {
   const widths: number[] = [];
   for (let i = 0; i < columnCount; i++) {
     const headerWidth = (headers[i] ?? "").length;
-    const maxRowWidth = Math.max(
-      0,
-      ...rows.map((row) => (row[i] ?? "").length)
+    const maxRowWidth = rows.reduce(
+      (max, row) => Math.max(max, row[i]?.length ?? 0),
+      0
     );
     widths.push(Math.max(3, headerWidth, maxRowWidth));
   }
@@ -251,7 +166,11 @@ function formatTable(table: ParsedTable, options: Options): string[] {
  * Formats markdown tables in the input string.
  */
 function execute(input: Input, options?: Options): Output {
-  const lines = input.input.split("\n");
+  const body = markdownContent(input.input);
+  const prefix = input.input.slice(0, input.input.length - body.length);
+  const endings = body.match(/\r\n|\n/g) ?? [];
+  const lines = body.split(/\r?\n/);
+  const fences = fenceLines(lines);
   const opts: Options = {
     padding: options?.padding ?? 1,
     alignment: options?.alignment,
@@ -262,11 +181,11 @@ function execute(input: Input, options?: Options): Output {
   let i = 0;
 
   while (i < lines.length) {
-    const table = parseTable(lines, i);
+    const table = parseTable(lines, i, fences);
 
     if (table) {
       const formatted = formatTable(table, opts);
-      result.push(...formatted);
+      for (const line of formatted) result.push(line);
       tablesFormatted++;
       i = table.endIndex + 1;
     } else {
@@ -276,7 +195,9 @@ function execute(input: Input, options?: Options): Output {
   }
 
   return {
-    output: result.join("\n"),
+    output:
+      prefix +
+      result.map((line, index) => line + (endings[index] ?? "")).join(""),
     tablesFormatted,
   };
 }

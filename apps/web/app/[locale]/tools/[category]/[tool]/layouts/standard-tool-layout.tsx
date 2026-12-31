@@ -2,6 +2,12 @@
 
 import type { CalendarEntry } from "@/components/tools/calendar-list";
 
+import {
+  extractedValues,
+  extractionTools,
+  selectValues,
+  unfiltered,
+} from "@/lib/tools/extracted-values";
 import { artworkTools } from "@/lib/tools/artwork";
 
 import { hasFeedPreview } from "@/lib/tools/feed";
@@ -85,6 +91,10 @@ const CurlRequestPreview = dynamic(() =>
   import("@/components/tools/curl-request-preview").then(
     (m) => m.CurlRequestPreview
   )
+);
+
+const ValueList = dynamic(() =>
+  import("@/components/tools/value-list").then((m) => m.ValueList)
 );
 
 const JsonSizeReport = dynamic(() =>
@@ -240,7 +250,10 @@ export function StandardToolLayout({
   const regex = tool.id === "regex/regex-tester";
   const viewer = tool.id === "json/tree-viewer";
   const sizeView = tool.id === "json/size-analyzer";
-  const liveFirst = clockOutput || regex || viewer || primeCheck || sizeView;
+  const listView = extractionTools.includes(tool.id);
+  const [valueFilter, setValueFilter] = useState(unfiltered);
+  const liveFirst =
+    listView || clockOutput || regex || viewer || primeCheck || sizeView;
   const hasViews = liveFirst || tool.id === "json/formatter";
   const [interactive, setInteractive] = useState(
     step?.interactive ?? liveFirst
@@ -253,6 +266,7 @@ export function StandardToolLayout({
   useEffect(() => {
     if (exampleInput !== undefined && exampleInput !== "") {
       setInput(exampleInput);
+      setValueFilter(unfiltered);
     }
   }, [exampleInput, exampleInputSeq]);
 
@@ -324,6 +338,7 @@ export function StandardToolLayout({
         ...presentStandardResult(data, tool.id),
         detectedFormat: data.detectedFormat,
         analysis: analysisFor(tool.id, data),
+        values: extractedValues(tool.id, data),
         sizeSummary:
           tool.id === "json/size-analyzer"
             ? (data as unknown as JsonSizeSummary)
@@ -377,6 +392,13 @@ export function StandardToolLayout({
     execute,
     reset,
   } = useToolExecution(tool.id, executeClientTool, { getOutputText });
+  const selectedValues = useMemo(
+    () =>
+      interactive && run?.data?.values
+        ? selectValues(run.data.values, valueFilter)
+        : undefined,
+    [interactive, run, valueFilter]
+  );
   const result = useMemo(
     () =>
       run && {
@@ -390,10 +412,12 @@ export function StandardToolLayout({
               },
             }
           : {}),
-        data: (single && run.data?.commandOneLine) || run.data?.output,
+        data: selectedValues
+          ? selectedValues.map((item) => item.value).join("\n")
+          : (single && run.data?.commandOneLine) || run.data?.output,
         validation: run.data?.validation,
       },
-    [run, single]
+    [run, single, selectedValues]
   );
 
   // Pattern edits can arrive on every keystroke. Start a worker only for
@@ -429,6 +453,7 @@ export function StandardToolLayout({
 
   const stableReset = useCallback(() => {
     setInput("");
+    setValueFilter(unfiltered);
     setFileRevision((n) => n + 1);
     resetRef.current();
   }, []);
@@ -477,9 +502,16 @@ export function StandardToolLayout({
     result?.data,
     run?.data?.detectedFormat
   );
-  const outputLanguage =
-    artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage;
-  const extension = artifact?.extension ?? ui.downloadFormat;
+  const outputLanguage = listView
+    ? interactive
+      ? "plaintext"
+      : "json"
+    : (artifact?.language ?? ui.outputLanguage ?? ui.inputLanguage);
+  const extension = listView
+    ? interactive
+      ? "txt"
+      : "json"
+    : (artifact?.extension ?? ui.downloadFormat);
 
   // Compute the download filename once per result so the timestamp reflects
   // when the output was produced, not when the component last rendered.
@@ -635,20 +667,22 @@ export function StandardToolLayout({
     );
   }
   const textView =
-    regex || clockOutput || sizeView
+    regex || clockOutput || sizeView || listView
       ? t("reportView")
       : viewer || primeCheck
         ? t("textView")
         : t("formattedView");
-  const liveView = sizeView
-    ? toolsText("jsonSize.view")
-    : primeCheck
-      ? toolsText("primeWorkspace.why")
-      : clockOutput
-        ? clock("values")
-        : regex
-          ? t("matchesView")
-          : t("treeView");
+  const liveView = listView
+    ? toolsText("extraction.view")
+    : sizeView
+      ? toolsText("jsonSize.view")
+      : primeCheck
+        ? toolsText("primeWorkspace.why")
+        : clockOutput
+          ? clock("values")
+          : regex
+            ? t("matchesView")
+            : t("treeView");
   // View state belongs to the tool, not a particular execution. Keep the
   // switch mounted while the input changes, including during validation errors.
   const viewSwitcher =
@@ -673,7 +707,18 @@ export function StandardToolLayout({
     hasViews &&
     interactive &&
     current?.success &&
-    (run?.data?.sizeSummary ? (
+    (selectedValues && run?.data?.values ? (
+      <ValueList
+        values={selectedValues}
+        canDeduplicate={
+          tool.id.startsWith("markdown/") || tool.id === "text/number-extractor"
+        }
+        total={run.data.values.length}
+        filter={valueFilter}
+        onFilter={setValueFilter}
+        onCopy={onCopy}
+      />
+    ) : run?.data?.sizeSummary ? (
       <JsonSizeReport {...run.data.sizeSummary} />
     ) : run?.data?.primeCheck ? (
       <PrimeCheck {...run.data.primeCheck} />

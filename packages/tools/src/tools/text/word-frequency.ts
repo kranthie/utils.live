@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemeCount } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -119,10 +120,12 @@ function execute(input: Input, options?: Options): Output {
   const excludeCommon = options?.excludeCommon ?? false;
 
   // Extract words
-  const words = input.input
-    .replace(/[^\w\s'-]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= minLength)
+  const tokens =
+    input.input
+      .normalize("NFC")
+      .match(/[\p{L}\p{M}\p{N}_]+(?:['’-][\p{L}\p{M}\p{N}_]+)*/gu) ?? [];
+  const words = tokens
+    .filter((w) => minLength === 1 || graphemeCount(w) >= minLength)
     .map((w) => (caseSensitive ? w : w.toLowerCase()));
 
   // Count frequencies

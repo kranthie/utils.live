@@ -68,7 +68,18 @@ describe("markdownFormatter", () => {
       }
     });
 
-    it("should trim trailing whitespace", async () => {
+    it("removes a stray trailing space", async () => {
+      expect(
+        await executeTool(markdownFormatter, {
+          input: "Line with trailing space \nAnother line",
+        })
+      ).toMatchObject({
+        success: true,
+        data: { formatted: "Line with trailing space\nAnother line\n" },
+      });
+    });
+
+    it("reduces excess trailing spaces to the two required for a hard break", async () => {
       const result = await executeTool(markdownFormatter, {
         input: "Line with trailing space   \nAnother line",
       });
@@ -76,7 +87,7 @@ describe("markdownFormatter", () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect((result.data as Record<string, unknown>).formatted).toBe(
-          "Line with trailing space\nAnother line\n"
+          "Line with trailing space  \nAnother line\n"
         );
       }
     });

@@ -658,6 +658,16 @@
       "overlap": "每條橫線表示該值佔精簡後 JSON 的比例。父層值包含子層值。",
       "minify": "精簡這份 JSON"
     },
+    "extraction": {
+      "view": "清單",
+      "title": "擷取的值",
+      "search": "篩選值",
+      "unique": "移除重複項目",
+      "count": "共 {total} 項，已選 {count} 項",
+      "hint": "複製和下載會包含篩選後的所有值，每行一個。報告會保留所有詳細資料，包括空白項目。",
+      "copy": "複製第 {index} 個值",
+      "empty": "沒有相符的值"
+    },
     "documentation": {
       "quickHelp": "快速說明",
       "viewExample": "查看範例",

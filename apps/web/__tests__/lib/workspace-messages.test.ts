@@ -22,6 +22,8 @@ const cases: [string, readonly string[]][] = [
   ["feeds/rss-generator", ["feed"]],
   ["feeds/rss-validator", ["feed"]],
   ["datetime/holiday-lookup", ["calendar"]],
+  ["text/url-extractor", ["extraction"]],
+  ["markdown/image-extractor", ["extraction"]],
   ["text/date-extractor", ["calendar"]],
   ["math/prime-checker", ["primeWorkspace"]],
   ["json/formatter", []],

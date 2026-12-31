@@ -49,51 +49,42 @@ function execute(input: Input, options?: Options): Output {
   const integers: number[] = [];
   const floats: number[] = [];
 
-  // Build regex based on options
-  let pattern: string;
-  if (includeNegative && includeDecimals) {
-    pattern = "-?\\d+(?:\\.\\d+)?";
-  } else if (includeNegative) {
-    pattern = "-?\\d+";
-  } else if (includeDecimals) {
-    pattern = "\\d+(?:\\.\\d+)?";
-  } else {
-    pattern = "\\d+";
-  }
-
-  const regex = new RegExp(pattern, "g");
-  const matches = text.match(regex) || [];
-
-  for (const match of matches) {
-    const num = parseFloat(match);
-    if (!isNaN(num)) {
-      numbers.push(num);
-      if (Number.isInteger(num)) {
-        integers.push(num);
-      } else {
-        floats.push(num);
-      }
-    }
-  }
-
-  // Handle percentages
-  if (includePercentages) {
-    const percentRegex = /(\d+(?:\.\d+)?)\s*%/g;
-    let percentMatch: RegExpExecArray | null;
-    while ((percentMatch = percentRegex.exec(text)) !== null) {
-      const matched = percentMatch[1];
-      if (matched) {
-        const num = parseFloat(matched) / 100;
-        if (!isNaN(num) && !numbers.includes(parseFloat(matched))) {
-          numbers.push(num);
-          floats.push(num);
-        }
-      }
-    }
+  // Parse one token at a time. Optional filters must not turn -5 into 5
+  // or introduce a second value when converting a percentage.
+  const pattern = /-?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?:[ \t]*%)?/g;
+  let min: number | undefined,
+    max: number | undefined,
+    sum = 0;
+  for (const match of text.matchAll(pattern)) {
+    const token = match[0];
+    if (!includeNegative && token.startsWith("-")) continue;
+    const numeric = token.replace(/[ \t]*%$/, "");
+    const [coefficient = "", exponent = "0"] = numeric.split(/[eE]/);
+    // Shift the decimal point before converting to a number. An extra floating
+    // point division can make e.g. 9.95% appear as 0.09949999999999999.
+    const value = Number(
+      includePercentages && token.endsWith("%")
+        ? coefficient + "e" + (Number(exponent) - 2)
+        : numeric
+    );
+    if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(coefficient)))
+      throw new Error("A number is outside the supported range.");
+    if (Number.isInteger(value) && !Number.isSafeInteger(value))
+      throw new Error(
+        "An integer exceeds the safe range. Keep long identifiers as text."
+      );
+    if (!includeDecimals && !Number.isInteger(value)) continue;
+    numbers.push(value);
+    if (Number.isInteger(value)) integers.push(value);
+    else floats.push(value);
+    min = min === undefined ? value : Math.min(min, value);
+    max = max === undefined ? value : Math.max(max, value);
+    sum += value;
+    if (Math.abs(sum) > Number.MAX_SAFE_INTEGER)
+      throw new Error("The running sum exceeds the safe integer range.");
   }
 
   const count = numbers.length;
-  const sum = numbers.reduce((a, b) => a + b, 0);
   const average = count > 0 ? sum / count : 0;
 
   return {
@@ -101,10 +92,10 @@ function execute(input: Input, options?: Options): Output {
     integers,
     floats,
     count,
-    sum: Math.round(sum * 1000) / 1000,
-    average: Math.round(average * 1000) / 1000,
-    min: count > 0 ? Math.min(...numbers) : undefined,
-    max: count > 0 ? Math.max(...numbers) : undefined,
+    sum: Number(sum.toFixed(3)),
+    average: Number(average.toFixed(3)),
+    min,
+    max,
   };
 }
 

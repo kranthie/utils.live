@@ -1,5 +1,6 @@
 import { z } from "zod";
-import yaml from "js-yaml";
+import { isMap, parseDocument, type ScalarTag, type Tags } from "yaml";
+import { splitFrontmatter } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -33,145 +34,105 @@ type Input = z.infer<typeof inputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-/**
- * Regex to match YAML frontmatter at the beginning of a document.
- * Matches content between --- markers.
- */
-const FRONTMATTER_REGEX = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
-
-/**
- * Parses YAML frontmatter from markdown content.
- */
-function parseFrontmatter(markdown: string): {
-  frontmatter: Record<string, unknown>;
-  content: string;
-  hasFrontmatter: boolean;
-} {
-  const match = markdown.match(FRONTMATTER_REGEX);
-
-  if (!match) {
-    return {
-      frontmatter: {},
-      content: markdown,
-      hasFrontmatter: false,
+/** Reuse unchanged numeric spellings when adding or removing another key.
+ * The YAML serializer otherwise rewrites 0012 as 12 and 1.00e3 as 1000. */
+function retainNumberSources(tags: Tags): Tags {
+  return tags.map((tag) => {
+    if (
+      typeof tag === "string" ||
+      !tag.stringify ||
+      !/:(?:int|float)$/.test(tag.tag)
+    )
+      return tag;
+    const stringify = tag.stringify;
+    const numeric: ScalarTag = {
+      ...tag,
+      stringify(node, ...args) {
+        const { value, source } = node;
+        if (
+          source &&
+          tag.test?.test(source) &&
+          (typeof value === "bigint"
+            ? BigInt(source) === value
+            : Object.is(Number(source), value))
+        )
+          return source;
+        return stringify(node, ...args);
+      },
     };
-  }
+    return numeric;
+  });
+}
 
-  const frontmatterYaml = match[1];
-  const content = markdown.slice(match[0].length);
+function reportValue(value: unknown): unknown {
+  if (typeof value !== "bigint") return value;
+  return Number.isSafeInteger(Number(value)) ? Number(value) : value.toString();
+}
+
+function execute(input: Input, options?: Options): Output {
+  const source = input.input;
+  const block = splitFrontmatter(source);
+  const content = block?.content ?? source;
 
   try {
-    const parsed = yaml.load(frontmatterYaml ?? "");
-
-    // Handle empty frontmatter or non-object types
-    if (parsed === null || parsed === undefined) {
-      return {
-        frontmatter: {},
-        content,
-        hasFrontmatter: true,
-      };
-    }
-
-    if (typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw createToolError({
-        code: MARKDOWN_INVALID_FRONTMATTER,
-        message: "Frontmatter must be a YAML object/dictionary",
-      });
-    }
-
-    return {
-      frontmatter: parsed as Record<string, unknown>,
-      content,
-      hasFrontmatter: true,
-    };
-  } catch (err) {
-    if (err && typeof err === "object" && "code" in err) {
-      throw err; // Re-throw our own errors
-    }
-    const message =
-      err instanceof Error ? err.message : "Invalid YAML frontmatter";
-    throw createToolError({
-      code: MARKDOWN_INVALID_FRONTMATTER,
-      message: `Invalid frontmatter: ${message}`,
+    // The document API retains comments and scalar styles. YAML 1.2 core
+    // also keeps a date-only field as written instead of making a JS Date.
+    const document = parseDocument(block?.yaml ?? "", {
+      intAsBigInt: true,
+      customTags: retainNumberSources,
     });
-  }
-}
+    if (document.errors[0]) throw document.errors[0];
+    if (document.contents !== null && !isMap(document.contents)) {
+      throw new Error("Frontmatter must be a YAML object/dictionary");
+    }
 
-/**
- * Serializes frontmatter object back to YAML.
- */
-function serializeFrontmatter(frontmatter: Record<string, unknown>): string {
-  if (Object.keys(frontmatter).length === 0) {
-    return "";
-  }
-
-  const yamlStr = yaml.dump(frontmatter, {
-    indent: 2,
-    lineWidth: 80,
-    noRefs: true,
-    sortKeys: false,
-  });
-
-  return `---\n${yamlStr}---\n`;
-}
-
-/**
- * Applies updates and removals to frontmatter.
- */
-function applyChanges(
-  frontmatter: Record<string, unknown>,
-  updates?: Record<string, unknown>,
-  remove?: string[]
-): Record<string, unknown> {
-  const result = { ...frontmatter };
-
-  // Apply updates
-  if (updates) {
-    for (const [key, value] of Object.entries(updates)) {
-      if (value === undefined) {
-        delete result[key];
-      } else {
-        result[key] = value;
+    let changed = false;
+    const remove = new Set(options?.remove);
+    for (const [key, value] of Object.entries(options?.updates ?? {})) {
+      if (value === undefined) remove.add(key);
+      else if (!remove.has(key)) {
+        const previous = document.get(key);
+        const unchanged =
+          typeof previous === "bigint" && typeof value === "number"
+            ? reportValue(previous) === value
+            : Object.is(previous, value);
+        if (!unchanged) {
+          document.set(key, value);
+          changed = true;
+        }
       }
     }
-  }
-
-  // Remove specified fields
-  if (remove) {
     for (const key of remove) {
-      delete result[key];
+      if (document.delete(key)) changed = true;
     }
+
+    const frontmatter = (document.toJS({
+      maxAliasCount: 100,
+      reviver: (_key, value: unknown) => reportValue(value),
+    }) ?? {}) as Record<string, unknown>;
+    let output = source;
+    let hasFrontmatter = Boolean(block);
+    if (changed) {
+      hasFrontmatter = Object.keys(frontmatter).length > 0;
+      const bom = source.startsWith("\uFEFF") ? "\uFEFF" : "";
+      const eol = source.includes("\r\n") ? "\r\n" : "\n";
+      const header = hasFrontmatter
+        ? [
+            "---",
+            document.toString({ lineWidth: 0 }).replace(/\n/g, eol) + "---",
+            "",
+          ].join(eol)
+        : "";
+      output = bom + header + (block ? content : source.slice(bom.length));
+    }
+    return { output, frontmatter, hasFrontmatter, content };
+  } catch (error) {
+    throw createToolError({
+      code: MARKDOWN_INVALID_FRONTMATTER,
+      message:
+        error instanceof Error ? error.message : "Invalid YAML frontmatter",
+    });
   }
-
-  return result;
-}
-
-/**
- * Parses and optionally edits YAML frontmatter in markdown.
- */
-function execute(input: Input, options?: Options): Output {
-  const { frontmatter, content, hasFrontmatter } = parseFrontmatter(
-    input.input
-  );
-
-  // Apply changes if provided
-  const updatedFrontmatter = applyChanges(
-    frontmatter,
-    options?.updates,
-    options?.remove
-  );
-
-  // Reconstruct the document
-  const frontmatterStr = serializeFrontmatter(updatedFrontmatter);
-  const output = frontmatterStr + content;
-
-  return {
-    output,
-    frontmatter: updatedFrontmatter,
-    hasFrontmatter:
-      hasFrontmatter || Object.keys(updatedFrontmatter).length > 0,
-    content,
-  };
 }
 
 /**
@@ -201,8 +162,9 @@ export const frontmatterEditor = defineTool({
         title: "Edit frontmatter fields",
         description: "Update YAML frontmatter in a Markdown document",
         input: "---\ntitle: My Post\ndate: 2024-01-01\n---\n\n# Content here",
+        options: { updates: { title: "Updated Post" } },
         output:
-          "---\ntitle: My Post\ndate: 2024-01-01T00:00:00.000Z\n---\n\n# Content here",
+          "---\ntitle: Updated Post\ndate: 2024-01-01\n---\n\n# Content here",
       },
     ],
   },

@@ -658,6 +658,16 @@
       "overlap": "各バーは圧縮した JSON 全体に対する値の割合です。親のサイズには子も含みます。",
       "minify": "JSON を圧縮"
     },
+    "extraction": {
+      "view": "リスト",
+      "title": "抽出した値",
+      "search": "値を絞り込む",
+      "unique": "重複を除く",
+      "count": "{total} 件中 {count} 件",
+      "hint": "コピーとダウンロードでは絞り込んだすべての値が 1 行に 1 件ずつ出力されます。空の項目を含むすべての詳細はレポートに残ります。",
+      "copy": "{index} 番目の値をコピー",
+      "empty": "一致する値がありません"
+    },
     "documentation": {
       "quickHelp": "クイックヘルプ",
       "viewExample": "例を見る",

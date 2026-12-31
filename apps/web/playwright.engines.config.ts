@@ -18,6 +18,7 @@ export default defineConfig({
     "editor-modes",
     "example-links",
     "quick-help",
+    "value-list",
     "css-designer",
     "feed-workspace",
     "field-reference",

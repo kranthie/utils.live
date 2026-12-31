@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemes } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -15,6 +16,10 @@ const outputSchema = z.object({
 
 const optionsSchema = z.object({
   maxLength: z.number().int().min(1).default(100).describe("Maximum length"),
+  unit: z
+    .enum(["graphemes", "utf8"])
+    .default("graphemes")
+    .describe("Count visible characters or UTF-8 bytes"),
   suffix: z.string().default("...").describe("Suffix to add when truncated"),
   preserveWords: z.boolean().default(true).describe("Preserve word boundaries"),
   position: z
@@ -27,86 +32,95 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-/**
- * Truncates text with smart options.
- */
+const utf8 = new TextEncoder();
+function byteCount(character: string): number {
+  return character.length === 1 && character.charCodeAt(0) < 128
+    ? 1
+    : utf8.encode(character).length;
+}
+
+/** Return the largest whole-character prefix or suffix that fits. */
+function fit(
+  characters: string[],
+  budget: number,
+  fromEnd: boolean,
+  bytes: boolean,
+  preserveWords: boolean
+): { text: string; used: number } {
+  let count = 0,
+    used = 0;
+  const at = (index: number): string =>
+    characters[fromEnd ? characters.length - 1 - index : index]!;
+  while (count < characters.length && used < budget) {
+    const length = bytes ? byteCount(at(count)) : 1;
+    if (used + length > budget) break;
+    used += length;
+    count++;
+  }
+  if (preserveWords && count && count < characters.length) {
+    let boundary = count;
+    while (boundary > 0 && !/^\s/u.test(at(boundary))) boundary--;
+    while (boundary > 0 && /^\s/u.test(at(boundary - 1))) boundary--;
+    // If no whole word fits, still show the available part of the word.
+    if (boundary > 0) {
+      while (count > boundary) {
+        count--;
+        used -= bytes ? byteCount(at(count)) : 1;
+      }
+    }
+  }
+  const text = fromEnd
+    ? characters.slice(characters.length - count).join("")
+    : characters.slice(0, count).join("");
+  return { text, used };
+}
+
 function execute(input: Input, options?: Options): Output {
   const maxLength = options?.maxLength ?? 100;
   const suffix = options?.suffix ?? "...";
   const preserveWords = options?.preserveWords ?? true;
   const position = options?.position ?? "end";
-
-  const text = input.input;
-  const originalLength = text.length;
-
-  if (text.length <= maxLength) {
+  const bytes = options?.unit === "utf8";
+  const characters = graphemes(input.input);
+  const originalLength = bytes
+    ? utf8.encode(input.input).length
+    : characters.length;
+  if (originalLength <= maxLength) {
     return {
-      output: text,
+      output: input.input,
       truncated: false,
       originalLength,
-      resultLength: text.length,
+      resultLength: originalLength,
     };
   }
 
+  const marker = graphemes(suffix);
+  const available =
+    maxLength - (bytes ? utf8.encode(suffix).length : marker.length);
   let output: string;
-  const availableLength = maxLength - suffix.length;
-
-  if (availableLength <= 0) {
-    output = suffix.slice(0, maxLength);
+  if (available <= 0) {
+    output = fit(marker, maxLength, false, bytes, false).text;
   } else {
-    switch (position) {
-      case "start": {
-        let result = text.slice(-availableLength);
-        if (preserveWords) {
-          const spaceIndex = result.indexOf(" ");
-          if (spaceIndex > 0 && spaceIndex < result.length / 2) {
-            result = result.slice(spaceIndex + 1);
-          }
-        }
-        output = suffix + result;
-        break;
-      }
-      case "middle": {
-        const halfLength = Math.floor(availableLength / 2);
-        const start = text.slice(0, halfLength);
-        const end = text.slice(-halfLength);
-
-        let trimmedStart = start;
-        let trimmedEnd = end;
-
-        if (preserveWords) {
-          const startSpaceIndex = start.lastIndexOf(" ");
-          if (startSpaceIndex > halfLength / 2) {
-            trimmedStart = start.slice(0, startSpaceIndex);
-          }
-          const endSpaceIndex = end.indexOf(" ");
-          if (endSpaceIndex > 0 && endSpaceIndex < halfLength / 2) {
-            trimmedEnd = end.slice(endSpaceIndex + 1);
-          }
-        }
-
-        output = trimmedStart + suffix + trimmedEnd;
-        break;
-      }
-      case "end":
-      default: {
-        let result = text.slice(0, availableLength);
-        if (preserveWords) {
-          const lastSpaceIndex = result.lastIndexOf(" ");
-          if (lastSpaceIndex > availableLength / 2) {
-            result = result.slice(0, lastSpaceIndex);
-          }
-        }
-        output = result + suffix;
-      }
-    }
+    const prefixBudget =
+      position === "middle"
+        ? Math.ceil(available / 2)
+        : position === "end"
+          ? available
+          : 0;
+    const prefix = fit(characters, prefixBudget, false, bytes, preserveWords);
+    const tail =
+      position === "end"
+        ? ""
+        : fit(characters, available - prefix.used, true, bytes, preserveWords)
+            .text;
+    output = prefix.text + suffix + tail;
   }
 
   return {
     output,
     truncated: true,
     originalLength,
-    resultLength: output.length,
+    resultLength: bytes ? utf8.encode(output).length : graphemes(output).length,
   };
 }
 
@@ -129,7 +143,8 @@ export const textTruncator = defineTool({
         title: "Truncate a long sentence",
         description: "Shorten text to a maximum length with ellipsis",
         input: "The quick brown fox jumps over the lazy dog in the garden",
-        output: "The quick brown fox jumps over the lazy dog in the garden",
+        options: { maxLength: 22 },
+        output: "The quick brown fox...",
       },
     ],
   },

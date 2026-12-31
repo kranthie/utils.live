@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemes } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -31,51 +32,24 @@ function trimString(
   mode: "both" | "start" | "end",
   chars?: string
 ): { result: string; trimmedStart: number; trimmedEnd: number } {
-  const original = str;
-  let result = str;
-  let trimmedStart = 0;
-  let trimmedEnd = 0;
+  const characters = graphemes(str);
+  const custom = chars ? new Set(graphemes(chars)) : undefined;
+  const shouldTrim = (character: string): boolean =>
+    custom ? custom.has(character) : /^\s+$/u.test(character);
 
-  if (chars) {
-    const charSet = new Set(chars);
-    const isTrimmable = (ch: string): boolean => charSet.has(ch);
-
-    if (mode === "both" || mode === "start") {
-      let i = 0;
-      while (i < result.length && isTrimmable(result[i] ?? "")) {
-        i++;
-      }
-      trimmedStart = i;
-      result = result.slice(i);
-    }
-
-    if (mode === "both" || mode === "end") {
-      let i = result.length - 1;
-      while (i >= 0 && isTrimmable(result[i] ?? "")) {
-        i--;
-      }
-      trimmedEnd = result.length - 1 - i;
-      result = result.slice(0, i + 1);
-    }
-  } else {
-    switch (mode) {
-      case "start":
-        result = str.trimStart();
-        trimmedStart = original.length - result.length;
-        break;
-      case "end":
-        result = str.trimEnd();
-        trimmedEnd = original.length - result.length;
-        break;
-      case "both":
-      default:
-        result = str.trim();
-        trimmedStart = original.length - original.trimStart().length;
-        trimmedEnd = original.length - original.trimEnd().length;
-    }
+  let start = 0;
+  let end = characters.length;
+  if (mode !== "end") {
+    while (start < end && shouldTrim(characters[start]!)) start++;
   }
-
-  return { result, trimmedStart, trimmedEnd };
+  if (mode !== "start") {
+    while (end > start && shouldTrim(characters[end - 1]!)) end--;
+  }
+  return {
+    result: characters.slice(start, end).join(""),
+    trimmedStart: start,
+    trimmedEnd: characters.length - end,
+  };
 }
 
 /**

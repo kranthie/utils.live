@@ -1,4 +1,6 @@
+import { marked, type Token, type Tokens } from "marked";
 import { z } from "zod";
+import { markdownContent } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -19,82 +21,66 @@ type Output = z.infer<typeof outputSchema>;
  * Strips markdown formatting from text to produce plain text.
  */
 function stripMarkdown(markdown: string): string {
-  let text = markdown;
+  let text = markdownContent(markdown);
 
-  // Remove frontmatter (YAML between --- markers)
-  text = text.replace(/^---[\s\S]*?---\n?/m, "");
-
-  // Remove code blocks (fenced)
-  text = text.replace(/```[\s\S]*?```/g, "");
-
-  // Remove inline code
-  text = text.replace(/`([^`]+)`/g, "$1");
-
-  // Remove images (keep alt text)
-  text = text.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
-
-  // Remove links (keep link text)
-  text = text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-
-  // Remove reference-style links
-  text = text.replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1");
-
-  // Remove link definitions
-  text = text.replace(/^\s*\[[^\]]+\]:\s+.+$/gm, "");
-
-  // Remove HTML tags
-  text = text.replace(/<[^>]+>/g, "");
-
-  // Remove headers (keep text)
-  text = text.replace(/^#{1,6}\s+(.+)$/gm, "$1");
-
-  // Remove setext-style headers (underlines)
-  text = text.replace(/^[=-]+$/gm, "");
-
-  // Remove horizontal rules
-  text = text.replace(/^[-*_]{3,}$/gm, "");
-
-  // Remove blockquotes (keep text)
-  text = text.replace(/^\s*>\s?/gm, "");
-
-  // Remove bold/italic with asterisks (order matters - do bold first)
-  text = text.replace(/\*\*\*([^*]+)\*\*\*/g, "$1");
-  text = text.replace(/\*\*([^*]+)\*\*/g, "$1");
-  text = text.replace(/\*([^*]+)\*/g, "$1");
-
-  // Remove bold/italic with underscores
-  text = text.replace(/___([^_]+)___/g, "$1");
-  text = text.replace(/__([^_]+)__/g, "$1");
-  text = text.replace(/_([^_]+)_/g, "$1");
-
-  // Remove strikethrough
-  text = text.replace(/~~([^~]+)~~/g, "$1");
-
-  // Remove list markers (unordered)
-  text = text.replace(/^\s*[-*+]\s+/gm, "");
-
-  // Remove list markers (ordered)
-  text = text.replace(/^\s*\d+\.\s+/gm, "");
-
-  // Remove task list markers
-  text = text.replace(/^\s*\[[ xX]\]\s*/gm, "");
-
-  // Remove table separators
-  text = text.replace(/^\|?[\s:|-]+\|?$/gm, "");
-
-  // Remove table pipes, keeping content
-  text = text.replace(/\|/g, " ");
-
-  // Remove footnotes
-  text = text.replace(/\[\^[^\]]+\]/g, "");
-  text = text.replace(/^\[\^[^\]]+\]:.+$/gm, "");
-
-  // Remove highlight markers
-  text = text.replace(/==([^=]+)==/g, "$1");
-
-  // Remove subscript/superscript (if using common notation)
-  text = text.replace(/~([^~]+)~/g, "$1");
-  text = text.replace(/\^([^^]+)\^/g, "$1");
+  // Use Markdown tokens to distinguish prose from markup. Global replacements
+  // would remove literal comparison signs, inline code and identifier underscores.
+  function render(token: Token): string {
+    switch (token.type) {
+      case "def":
+      case "hr":
+      case "checkbox":
+        return "";
+      case "code":
+        return (token as Tokens.Code).codeBlockStyle === "indented"
+          ? (token as Tokens.Code).text
+          : "";
+      case "space":
+        return token.raw;
+      case "br":
+        return "\n";
+      case "html":
+        if ((token as Tokens.HTML).block)
+          return marked.Lexer.lexInline(token.raw).map(render).join("");
+        return /^<br\b/i.test(token.raw) ? "\n" : "";
+      case "table": {
+        const { header, rows } = token as Tokens.Table;
+        return [header, ...rows]
+          .map((row) =>
+            row.map((cell) => cell.tokens.map(render).join("")).join(" ")
+          )
+          .join("\n");
+      }
+      case "list":
+        return (token as Tokens.List).items
+          .map((item) => item.tokens.map(render).filter(Boolean).join("\n"))
+          .join("\n");
+      case "blockquote":
+        return renderBlocks((token as Tokens.Blockquote).tokens);
+      case "escape":
+      case "codespan":
+        return (token as Tokens.Codespan | Tokens.Escape).text;
+      case "paragraph":
+        if (/^\[\^[^\]]+\]:/.test(token.raw)) return "";
+        break;
+    }
+    if ("tokens" in token && token.tokens)
+      return token.tokens.map(render).join("");
+    return token.raw
+      .replace(/\[\^[^\]\n]+\]/g, "")
+      .replace(/==([^\s=](?:[^=\n]*[^\s=])?)==/g, "$1")
+      .replace(/\^([^\s^\n]+)\^/g, "$1");
+  }
+  function renderBlocks(tokens: Token[]): string {
+    return tokens
+      .map((token) => {
+        const value = render(token);
+        if (!value || value.endsWith("\n")) return value;
+        return value + (token.raw.match(/\n+$/)?.[0] ?? "");
+      })
+      .join("");
+  }
+  text = renderBlocks(marked.lexer(text));
 
   // Normalize whitespace
   text = text.replace(/\n{3,}/g, "\n\n");

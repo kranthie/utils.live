@@ -19,14 +19,6 @@ type Output = z.infer<typeof outputSchema>;
 function textileToMarkdown(textile: string): string {
   let result = textile;
 
-  // Headers: h1. Title -> # Title
-  result = result.replace(/^h1\.\s+(.+)$/gm, "# $1");
-  result = result.replace(/^h2\.\s+(.+)$/gm, "## $1");
-  result = result.replace(/^h3\.\s+(.+)$/gm, "### $1");
-  result = result.replace(/^h4\.\s+(.+)$/gm, "#### $1");
-  result = result.replace(/^h5\.\s+(.+)$/gm, "##### $1");
-  result = result.replace(/^h6\.\s+(.+)$/gm, "###### $1");
-
   // Bold: *text* -> **text**
   result = result.replace(/\*([^*\n]+)\*/g, "**$1**");
 
@@ -67,6 +59,12 @@ function textileToMarkdown(textile: string): string {
   result = result.replace(/^###\s+(.+)$/gm, "    1. $1");
   result = result.replace(/^##\s+(.+)$/gm, "  1. $1");
   result = result.replace(/^#\s+(.+)$/gm, "1. $1");
+
+  // Numbered steps must be handled before creating Markdown headings.
+  result = result.replace(
+    /^h([1-6])\.[ \t]+/gm,
+    (_, level: string) => "#".repeat(Number(level)) + " "
+  );
 
   // Blockquotes: bq. text -> > text
   result = result.replace(/^bq\.\s+(.+)$/gm, "> $1");
@@ -197,7 +195,7 @@ export const textileToMd = defineTool({
         input:
           "h2. Features\n\n*Bold* and _italic_ text.\n\n* Item 1\n* Item 2",
         output:
-          "1. Features\n\n**Bold** and *italic* text.\n\n- Item 1\n- Item 2",
+          "## Features\n\n**Bold** and *italic* text.\n\n- Item 1\n- Item 2",
       },
     ],
   },

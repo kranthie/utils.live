@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemes } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -32,26 +33,15 @@ function execute(input: Input, options?: Options): Output {
   const ignorePunctuation = options?.ignorePunctuation ?? true;
   const ignoreNumbers = options?.ignoreNumbers ?? false;
 
-  let normalized = input.input;
-
-  if (ignoreCase) {
-    normalized = normalized.toLowerCase();
-  }
-
-  if (ignoreSpaces) {
-    normalized = normalized.replace(/\s/g, "");
-  }
-
-  if (ignorePunctuation) {
-    normalized = normalized.replace(/[^\w\s]|_/g, "");
-  }
-
-  if (ignoreNumbers) {
-    normalized = normalized.replace(/\d/g, "");
-  }
-
-  // Handle Unicode properly using spread
-  const reversed = [...normalized].reverse().join("");
+  const text = ignoreCase ? input.input.toLowerCase() : input.input;
+  const characters = graphemes(text.normalize("NFC")).filter((character) => {
+    if (ignoreSpaces && /^\s/u.test(character)) return false;
+    if (ignorePunctuation && /^\p{P}$/u.test(character)) return false;
+    if (ignoreNumbers && /^\p{N}/u.test(character)) return false;
+    return true;
+  });
+  const normalized = characters.join("");
+  const reversed = characters.reverse().join("");
 
   return {
     isPalindrome: normalized === reversed,
