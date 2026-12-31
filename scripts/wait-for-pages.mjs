@@ -40,7 +40,7 @@ export async function waitForPages(
     throw new Error("Missing or invalid Pages target or commit.");
   const expected = createHash("sha256").update(sha).digest("hex");
   let matches = 0;
-  for (let attempt = 0; attempt < 13; attempt++) {
+  attempts: for (let attempt = 0; attempt < 13; attempt++) {
     if (attempt) await pause(10_000);
     const marker = await (await read(request, base + "/release.json"))
       .json()
@@ -52,22 +52,24 @@ export async function waitForPages(
       log("Awaiting the selected release marker.");
       continue;
     }
-    const html = await (await read(request, base + "/en")).text();
-    const build = html.match(
-      /<html\b[^>]*\sdata-page-build="([a-f0-9]{64})"/
-    )?.[1];
-    if (!build || !releasePattern.test(build))
-      throw new Error("Missing build ID in the Pages homepage.");
-    if (build !== expected) {
-      matches = 0;
-      log(
-        "Release marker changed before the homepage. Waiting for matching HTML."
-      );
-      continue;
+    // Routes can propagate independently. Check one of the workspaces
+    // used by the deployed browser suite as well as the homepage.
+    for (const path of ["/en", "/en/tools/csv/to-json"]) {
+      const html = await (await read(request, base + path)).text();
+      const build = html.match(
+        /<html\b[^>]*\sdata-page-build="([a-f0-9]{64})"/
+      )?.[1];
+      if (!build || !releasePattern.test(build))
+        throw new Error("Missing build ID in the Pages HTML for " + path);
+      if (build !== expected) {
+        matches = 0;
+        log("Waiting for the selected release on " + path);
+        continue attempts;
+      }
     }
     matches++;
     if (matches === 2) {
-      log("Pages marker and homepage matched the selected commit twice.");
+      log("Pages marker, homepage and workspace matched the commit twice.");
       return;
     }
   }

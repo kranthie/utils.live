@@ -133,7 +133,7 @@ Include `[check-preview]` in a same-repository PR description before pushing to 
 
 ### Separating release checks from traffic
 
-After Cloudflare reports a successful deployment, CI waits for the release marker and homepage HTML to match the selected commit twice, ten seconds apart. A different, valid build ID can occur while the release propagates. A missing ID, redirect, HTTP failure or challenge fails this check. The browser suite then checks the deployed application independently.
+After Cloudflare reports a successful deployment, CI waits for the release marker, homepage and CSV to JSON workspace to match the selected commit twice, ten seconds apart. A different, valid build ID can occur while the release propagates. A missing ID, redirect, HTTP failure or challenge fails this check. The browser suite then checks the deployed application independently.
 
 Deployed browser checks run one at a time, with a three-second pause before each test to limit request bursts. Local exports run at full speed. If Cloudflare challenges a browser request, CI reports the time in UTC, HTTP status, attempt and type of resource. It omits the request URL and headers. Test assertions still run. Check the matching time in Security Events and repeat the deployed tests on the exact release. After confirming the cause, rerun the failed job in GitHub Actions. A successful static export alone does not verify production.
 

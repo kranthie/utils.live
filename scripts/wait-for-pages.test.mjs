@@ -39,36 +39,47 @@ function probe(base, responses, commit = sha) {
   });
   return { seen, done, waited: () => waits };
 }
-const pair = ["/release.json", "/en"];
+const routes = ["/release.json", "/en", "/en/tools/csv/to-json"];
+const fresh = () => [marker(), home(), home()];
 test("waits for both the new release marker and its actual HTML twice in a row", async () => {
   const run = probe(production, [
     marker(previous),
     marker(),
     home(previous),
-    marker(),
-    home(),
+    ...fresh(),
     marker(previous),
-    marker(),
-    home(),
-    marker(),
-    home(),
+    ...fresh(),
+    ...fresh(),
   ]);
   await run.done;
   assert.deepEqual(run.seen, [
     "/release.json",
-    ...pair,
-    ...pair,
+    ...routes.slice(0, 2),
+    ...routes,
     "/release.json",
-    ...pair,
-    ...pair,
+    ...routes,
+    ...routes,
   ]);
   assert.equal(run.waited(), 5);
 });
+test("a stale tool page resets the count even after the homepage updates", async () => {
+  const run = probe(production, [
+    ...fresh(),
+    marker(),
+    home(),
+    home(previous),
+    ...fresh(),
+    ...fresh(),
+  ]);
+  await run.done;
+  assert.equal(run.waited(), 3);
+  assert.deepEqual(run.seen, [...routes, ...routes, ...routes, ...routes]);
+});
 test("checks the immutable preview with tagged requests", async () => {
-  const run = probe(preview, [marker(), home(), marker(), home()]);
+  const run = probe(preview, [...fresh(), ...fresh()]);
   await run.done;
   assert.equal(run.waited(), 1);
-  assert.deepEqual(run.seen, [...pair, ...pair]);
+  assert.deepEqual(run.seen, [...routes, ...routes]);
 });
 test("stops on redirects, challenges, malformed metadata or failed responses", async () => {
   for (const [responses, reason] of [
@@ -84,6 +95,7 @@ test("stops on redirects, challenges, malformed metadata or failed responses", a
     ],
     [[new Response(null, { status: 403 })], /HTTP 403/],
     [[marker(), new Response(null, { status: 503 })], /HTTP 503/],
+    [[marker(), home(), new Response(null, { status: 404 })], /HTTP 404/],
     [[new Response("<html>")], /Invalid Pages release marker/],
     [[marker(sha)], /Invalid Pages release marker/],
     [
