@@ -1,3 +1,4 @@
+import { setTimeout as pause } from "node:timers/promises";
 import { test as base, type Page, type BrowserContext } from "@playwright/test";
 
 export { expect, type Locator, type Page } from "@playwright/test";
@@ -68,25 +69,39 @@ function isolateReports(observeCounters: boolean): void {
 
 // Report only a coarse response type. Never log user input, URLs or
 // request headers. A challenge must not hide a failed browser assertion.
-function reportChallenge(context: BrowserContext): void {
+async function prepareDeployment(
+  context: BrowserContext,
+  retry: number
+): Promise<void> {
   if (!process.env.PLAYWRIGHT_BASE_URL) return;
   const target = new URL(process.env.PLAYWRIGHT_BASE_URL).origin;
-  let reported = false;
+  // A fresh browser per test downloads many of the same assets. Leave a
+  // gap between deployed checks, including retries. Local exports run at full speed.
+  await pause(3000);
+  const reported = new Set<string>();
   context.on("response", (response) => {
-    if (reported || new URL(response.url()).origin !== target) return;
+    if (new URL(response.url()).origin !== target) return;
     if (response.headers()["cf-mitigated"] !== "challenge") return;
-    reported = true;
+    const type = response.request().resourceType();
+    if (reported.has(type)) return;
+    reported.add(type);
     console.warn(
       "::warning::Cloudflare challenged a " +
-        response.request().resourceType() +
-        " request in this deployment check. Verify the release and inspect Security Events."
+        type +
+        " request (HTTP " +
+        response.status() +
+        ", attempt " +
+        (retry + 1) +
+        ", " +
+        new Date().toISOString() +
+        "). Verify the release and inspect Security Events."
     );
   });
 }
 
 export const test = base.extend({
-  context: async ({ context }, provide) => {
-    reportChallenge(context);
+  context: async ({ context }, provide, info) => {
+    await prepareDeployment(context, info.retry);
     await context.addInitScript(isolateReports, false);
     await provide(context);
   },
@@ -95,8 +110,8 @@ export const test = base.extend({
 // Tests of event payloads need to see the actual requests. Their page handlers
 // run first. Catch every remaining counter request before it reaches the site.
 export const observeEvents = base.extend({
-  context: async ({ context }, provide) => {
-    reportChallenge(context);
+  context: async ({ context }, provide, info) => {
+    await prepareDeployment(context, info.retry);
     await context.addInitScript(isolateReports, true);
     await context.route(
       (url) => url.pathname === "/api/analytics",
