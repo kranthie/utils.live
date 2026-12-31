@@ -52,6 +52,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo test
       - run: node --experimental-strip-types --test functions/tests/*.test.mjs
+      - run: node --experimental-strip-types scripts/wait-for-pages.test.mjs
 
   build:
     name: Build
@@ -137,6 +138,12 @@ jobs:
           echo "::error::Timed out waiting for the Cloudflare Pages deployment"
           exit 1
       - run: pnpm --filter @utils-live/web exec playwright install --with-deps chromium
+      - name: Confirm the release marker and homepage agree
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ steps.pages.outputs.url }}
+          EXPECTED_RELEASE: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node --experimental-strip-types scripts/wait-for-pages.mjs
       - name: Exercise real editors and downloads on the Cloudflare deployment
         timeout-minutes: 6
         env:

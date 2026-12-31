@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { FreshSearchLink } from "@/components/search/fresh-search-link";
 import { DEFAULT_PINNED_IDS, usePinnedTools } from "@/hooks/use-pinned-tools";
 import { useRecentTools } from "@/hooks/use-recent-tools";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -273,6 +274,7 @@ export function HomeToolbox({
                 >
                   {actions("retry")}
                 </Button>
+                <FreshSearchLink />
               </div>
             )}
           </div>

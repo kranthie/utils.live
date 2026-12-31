@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ArrowRight, Pin, CornerDownLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ToolIcon } from "@/components/shared/tool-icon";
+import { FreshSearchLink } from "./fresh-search-link";
 import { usePinnedTools } from "@/hooks/use-pinned-tools";
 import {
   CommandDialog,
@@ -185,35 +186,41 @@ export function SearchCommand({
             ? t("resultsFound", { count: searchResults.length })
             : ""}
       </span>
-      <CommandList className="max-h-[min(28rem,calc(100dvh-10rem))] scroll-py-2 pb-1">
-        {index === "loading" && (
-          <div role="status" className="py-6 text-center text-sm">
-            {t("loadingIndex")}
-          </div>
-        )}
-        {index === "error" && (
-          <div className="space-y-2 py-6 text-center text-sm">
-            <p role="alert">{t("indexUnavailable")}</p>
-            <button
-              type="button"
-              className="text-primary min-h-11 px-3 underline"
-              onKeyDown={(event) => {
-                // Let the native button handle Enter before the palette selects a result.
-                if (event.key === "Enter") event.stopPropagation();
-              }}
-              onClick={() => {
-                input.current?.focus();
-                onRetry();
-              }}
-            >
-              {actions("retry")}
-            </button>
-          </div>
-        )}
-        {hasCurrentResults && searchResults.length === 0 && (
-          <div className="py-6 text-center text-sm">{t("noToolsFound")}</div>
-        )}
-
+      {index === "error" && (
+        <div
+          className="space-y-2 py-6 text-center text-sm"
+          onKeyDown={(event) => {
+            // Let Enter activate the focused recovery control instead of a result.
+            if (event.key === "Enter") event.stopPropagation();
+          }}
+        >
+          <p role="alert">{t("indexUnavailable")}</p>
+          <button
+            type="button"
+            className="text-primary min-h-11 px-3 underline"
+            onClick={() => {
+              input.current?.focus();
+              onRetry();
+            }}
+          >
+            {actions("retry")}
+          </button>
+          <FreshSearchLink />
+        </div>
+      )}
+      {index === "loading" && (
+        <div role="status" className="py-6 text-center text-sm">
+          {t("loadingIndex")}
+        </div>
+      )}
+      {hasCurrentResults && searchResults.length === 0 && (
+        <div className="py-6 text-center text-sm">{t("noToolsFound")}</div>
+      )}
+      {/* Keep the combobox target mounted. Only expose the list when it has options. */}
+      <CommandList
+        hidden={!ready || (!!searchTerm && searchResults.length === 0)}
+        className="max-h-[min(28rem,calc(100dvh-10rem))] scroll-py-2 pb-1"
+      >
         {/* Search Results */}
         {searchResults.length > 0 && (
           <CommandGroup heading={t("searchResults")}>
