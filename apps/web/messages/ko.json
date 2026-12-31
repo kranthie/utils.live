@@ -658,6 +658,16 @@
       "overlap": "각 막대는 축소된 JSON에서 값이 차지하는 비율입니다. 상위 값에는 하위 값이 포함됩니다.",
       "minify": "JSON 축소"
     },
+    "extraction": {
+      "view": "목록",
+      "title": "추출한 값",
+      "search": "값 필터링",
+      "unique": "중복 제거",
+      "count": "{total}개 중 {count}개",
+      "hint": "복사 및 다운로드 시 필터링된 모든 값이 한 줄에 하나씩 포함됩니다. 보고서에는 빈 항목을 포함한 모든 세부 정보가 유지됩니다.",
+      "copy": "{index}번째 값 복사",
+      "empty": "일치하는 값 없음"
+    },
     "documentation": {
       "quickHelp": "빠른 도움말",
       "viewExample": "예시 보기",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { protectCode } from "./code-fragments";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -33,31 +34,16 @@ type Output = z.infer<typeof outputSchema>;
  * - horizontal rule --- -> ----
  */
 function execute(input: Input): Output {
-  let text = input.input;
-
-  // Convert fenced code blocks with language ```lang\ncode``` -> {code:lang}...{code}
-  text = text.replace(/```(\w+)\n([\s\S]*?)```/g, "{code:$1}\n$2{code}");
-
-  // Convert fenced code blocks without language ```code``` -> {code}...{code}
-  text = text.replace(/```\n?([\s\S]*?)```/g, "{code}\n$1{code}");
-
-  // Preserve inline code by converting immediately
-  // `code` -> {{code}}
-  text = text.replace(/`([^`]+)`/g, "{{$1}}");
-
-  // Convert images ![alt](url) -> !url!
-  text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "!$2!");
-
-  // Convert links [text](url) -> [text|url]
-  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "[$1|$2]");
+  const code = protectCode(input.input, "jira");
+  let text = code.text;
 
   // Convert headers
-  text = text.replace(/^#{6}\s+(.+)$/gm, "h6. $1");
-  text = text.replace(/^#{5}\s+(.+)$/gm, "h5. $1");
-  text = text.replace(/^#{4}\s+(.+)$/gm, "h4. $1");
-  text = text.replace(/^#{3}\s+(.+)$/gm, "h3. $1");
-  text = text.replace(/^#{2}\s+(.+)$/gm, "h2. $1");
-  text = text.replace(/^#{1}\s+(.+)$/gm, "h1. $1");
+  text = text.replace(/^#{6}[ \t]+(.+)$/gm, "h6. $1");
+  text = text.replace(/^#{5}[ \t]+(.+)$/gm, "h5. $1");
+  text = text.replace(/^#{4}[ \t]+(.+)$/gm, "h4. $1");
+  text = text.replace(/^#{3}[ \t]+(.+)$/gm, "h3. $1");
+  text = text.replace(/^#{2}[ \t]+(.+)$/gm, "h2. $1");
+  text = text.replace(/^#{1}[ \t]+(.+)$/gm, "h1. $1");
 
   // Convert blockquotes > text -> {quote}text{quote}
   // Handle multiline quotes
@@ -101,33 +87,27 @@ function execute(input: Input): Output {
   text = result.join("\n");
 
   // Convert unordered lists - item -> * item
-  text = text.replace(/^(\s*)[-*+]\s+/gm, (_match: string, indent: string) => {
-    const level = Math.floor(indent.length / 2) + 1;
-    return "*".repeat(level) + " ";
-  });
+  text = text.replace(
+    /^([ \t]*)[-*+][ \t]+/gm,
+    (_match: string, indent: string) => {
+      const level = Math.floor(indent.length / 2) + 1;
+      return "*".repeat(level) + " ";
+    }
+  );
 
   // Convert ordered lists 1. item -> # item
-  text = text.replace(/^(\s*)\d+\.\s+/gm, (_match: string, indent: string) => {
-    const level = Math.floor(indent.length / 2) + 1;
-    return "#".repeat(level) + " ";
-  });
+  text = text.replace(
+    /^([ \t]*)\d+\.[ \t]+/gm,
+    (_match: string, indent: string) => {
+      const level = Math.floor(indent.length / 2) + 1;
+      return "#".repeat(level) + " ";
+    }
+  );
 
   // Convert horizontal rules --- or *** -> ----
   text = text.replace(/^[-*_]{3,}$/gm, "----");
 
-  // Convert bold **text** or __text__ -> *text*
-  text = text.replace(/\*\*([^*]+)\*\*/g, "*$1*");
-  text = text.replace(/__([^_]+)__/g, "*$1*");
-
-  // Convert strikethrough ~~text~~ -> -text-
-  text = text.replace(/~~([^~]+)~~/g, "-$1-");
-
-  // Italic *text* stays as _text_ in Jira
-  // But we need to handle single * that wasn't bold
-  // Convert markdown italic *text* to _text_
-  text = text.replace(/(?<![*])\*([^*\n]+)\*(?![*])/g, "_$1_");
-
-  return { output: text };
+  return { output: code.restore(text) };
 }
 
 /**
@@ -157,7 +137,7 @@ export const markdownToJira = defineTool({
         title: "Convert Markdown to Jira",
         description: "Transform Markdown to Jira wiki markup",
         input: "## Features\n\n**Bold** and *italic*.\n\n- Item 1\n- Item 2",
-        output: "h2. Features\n\n_Bold_ and _italic_.\n* Item 1\n* Item 2",
+        output: "h2. Features\n\n*Bold* and _italic_.\n\n* Item 1\n* Item 2",
       },
     ],
   },

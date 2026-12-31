@@ -23,13 +23,22 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-// IPv4 regex
-const IPV4_REGEX =
-  /\b(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/g;
+// Capture the entire candidate before validation so malformed or compressed
+// addresses cannot match a shorter valid prefix. Leave IPv4 ports behind.
+const candidates =
+  /(?<![\w.])(?<![a-f\d:]:)(?:[a-f\d]{0,4}:[a-f\d:.]+|(?:\d{1,3}\.){3}\d{1,3})(?!\w|\.\w)/gi;
 
-// IPv6 regex (simplified)
-const IPV6_REGEX =
-  /(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|:(?::[0-9a-fA-F]{1,4}){1,7}|::(?:[fF]{4}:)?(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)/g;
+function validIPv6(address: string): boolean {
+  if (!address.includes(":") || address.length > 45) return false;
+  if (!address.includes(".")) return z.regexes.ipv6.test(address);
+
+  // The dotted tail of an IPv4-mapped address occupies two hex groups.
+  const tail = address.lastIndexOf(":") + 1;
+  return (
+    z.regexes.ipv4.test(address.slice(tail)) &&
+    z.regexes.ipv6.test(address.slice(0, tail) + "0:0")
+  );
+}
 
 /**
  * Extracts IP addresses from text.
@@ -38,15 +47,18 @@ function execute(input: Input, options?: Options): Output {
   const uniqueOnly = options?.unique ?? true;
   const includeIPv6 = options?.includeIPv6 ?? true;
 
-  const text = input.input;
-
-  const ipv4Matches = text.match(IPV4_REGEX) || [];
-  const ipv6Matches = includeIPv6 ? text.match(IPV6_REGEX) || [] : [];
-
-  const ipv4 = [...new Set(ipv4Matches)];
-  const ipv6 = [...new Set(ipv6Matches.map((ip) => ip.toLowerCase()))];
-
-  let ips = [...ipv4Matches, ...ipv6Matches];
+  const v4 = new Set<string>(),
+    v6 = new Set<string>();
+  let ips: string[] = [];
+  for (const match of input.input.matchAll(candidates)) {
+    const ip = match[0].replace(/\.$/, "");
+    if (z.regexes.ipv4.test(ip)) v4.add(ip);
+    else if (includeIPv6 && validIPv6(ip)) v6.add(ip.toLowerCase());
+    else continue;
+    ips.push(ip);
+  }
+  const ipv4 = [...v4];
+  const ipv6 = [...v6];
   const unique = [...new Set(ips.map((ip) => ip.toLowerCase()))];
 
   if (uniqueOnly) {

@@ -23,8 +23,10 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-// Mention regex (letters, numbers, underscore, starting with @)
-const MENTION_REGEX = /@[a-zA-Z][a-zA-Z0-9_]*/g;
+// Skip email domains, while allowing adjacent handles such as @one@two.
+const MENTION_REGEX = /@\p{L}[\p{L}\p{M}\p{N}_]*/gu;
+const EMAIL_DOMAIN =
+  /(?<=[\p{L}\p{M}\p{N}_+.-])@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 
 /**
  * Extracts @mentions from text.
@@ -34,7 +36,8 @@ function execute(input: Input, options?: Options): Output {
   const lowercase = options?.lowercase ?? false;
   const includeAt = options?.includeAt ?? true;
 
-  const matches = input.input.match(MENTION_REGEX) || [];
+  const matches =
+    input.input.replace(EMAIL_DOMAIN, " ").match(MENTION_REGEX) ?? [];
 
   let mentions = lowercase ? matches.map((m) => m.toLowerCase()) : matches;
 

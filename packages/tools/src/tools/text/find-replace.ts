@@ -17,7 +17,10 @@ const outputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  useRegex: z.boolean().default(false).describe("Treat find as regex pattern"),
+  useRegex: z
+    .boolean()
+    .default(false)
+    .describe("Treat find as a Unicode regex pattern"),
   caseSensitive: z.boolean().default(true).describe("Case-sensitive search"),
   wholeWord: z.boolean().default(false).describe("Match whole words only"),
   replaceAll: z.boolean().default(true).describe("Replace all occurrences"),
@@ -39,28 +42,17 @@ function execute(input: Input, options?: Options): Output {
   let pattern: RegExp;
 
   try {
-    if (useRegex) {
-      const flags = caseSensitive ? "g" : "gi";
-      pattern = replaceAll
-        ? new RegExp(input.find, flags)
-        : new RegExp(input.find, caseSensitive ? "" : "i");
-    } else {
-      // Escape special regex characters for literal search
-      let escaped = input.find.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-      if (wholeWord) {
-        escaped = `\\b${escaped}\\b`;
-      }
-
-      const flags = replaceAll
-        ? caseSensitive
-          ? "g"
-          : "gi"
-        : caseSensitive
-          ? ""
-          : "i";
-      pattern = new RegExp(escaped, flags);
+    let source = useRegex
+      ? input.find
+      : input.find.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&");
+    if (wholeWord) {
+      const word = "[\\p{L}\\p{M}\\p{N}_]";
+      source = "(?<!" + word + ")(?:" + source + ")(?!" + word + ")";
     }
+    const flags = (replaceAll ? "g" : "") + (caseSensitive ? "" : "i");
+    // Always match complete code points. With UTF-16 matching, replacing just
+    // the first dot in a string starting with an emoji leaves a lone surrogate.
+    pattern = new RegExp(source, flags + "u");
   } catch (e) {
     const message =
       e instanceof Error ? e.message : "Invalid regular expression";
@@ -70,14 +62,12 @@ function execute(input: Input, options?: Options): Output {
     });
   }
 
-  const matches: string[] = [];
-  const matchResults = input.input.match(pattern);
-
-  if (matchResults) {
-    matches.push(...matchResults);
-  }
-
-  const output = input.input.replace(pattern, input.replace);
+  // Non-global match arrays also contain capture groups. Count only the match.
+  const found = input.input.match(pattern) ?? [];
+  const matches = replaceAll ? found : found.slice(0, 1);
+  const output = useRegex
+    ? input.input.replace(pattern, input.replace)
+    : input.input.replace(pattern, () => input.replace);
 
   return {
     output,

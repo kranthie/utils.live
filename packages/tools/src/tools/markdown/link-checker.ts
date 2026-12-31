@@ -1,4 +1,6 @@
+import { marked, type Token, type Tokens } from "marked";
 import { z } from "zod";
+import { fenceLines, markdownSource } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -77,15 +79,12 @@ function validateLink(url: string): { valid: boolean; issue?: string } {
     return { valid: false, issue: "URL contains unencoded spaces" };
   }
 
-  // Check for http:// (should prefer https://)
-  if (url.startsWith("http://") && !url.includes("localhost")) {
-    return { valid: true, issue: "Consider using HTTPS instead of HTTP" };
-  }
-
-  // Validate URL structure for external links
-  if (/^https?:\/\//.test(url)) {
+  if (/^https?:\/\//i.test(url)) {
     try {
-      new URL(url);
+      const parsed = new URL(url);
+      if (parsed.protocol === "http:" && parsed.hostname !== "localhost") {
+        return { valid: true, issue: "Consider using HTTPS instead of HTTP" };
+      }
     } catch {
       return { valid: false, issue: "Invalid URL format" };
     }
@@ -99,48 +98,74 @@ function validateLink(url: string): { valid: boolean; issue?: string } {
  */
 function checkLinks(input: string): Output {
   const links: LinkInfo[] = [];
-  const lines = input.split("\n");
-
-  // Match markdown links: [text](url) and reference links
-  const linkPattern = /\[([^\]]*)\]\(([^)]*)\)/g;
-
+  const { lines, offset } = markdownSource(input);
+  const fences = fenceLines(lines);
+  const lexer = new marked.Lexer();
+  if (/^ {0,3}\[[^\]\n]+\]:/m.test(input))
+    lexer.tokens.links = marked.lexer(lines.join("\n")).links;
   lines.forEach((line, index) => {
-    let match;
-    while ((match = linkPattern.exec(line)) !== null) {
-      const text = match[1] || "";
-      const url = match[2] || "";
-      const type = getLinkType(url);
+    if (fences[index] || /^(?: {4}|\t| {0,3}\[[^\]\n]+\]:)/.test(line)) return;
+    const add = (text: string, url: string, bare = false): void => {
       const validation = validateLink(url);
-
       links.push({
         text,
         url,
-        line: index + 1,
-        type,
+        line: offset + index + 1,
+        type: getLinkType(url),
         valid: validation.valid,
-        issue: validation.issue,
+        issue:
+          validation.issue ??
+          (bare ? "Consider wrapping in markdown link syntax" : undefined),
       });
-    }
-  });
+    };
 
-  // Also check for bare URLs
-  const bareUrlPattern = /(?<!\]\()(?<!\()(?:https?:\/\/[^\s<>[\]]+)(?!\))/g;
-  lines.forEach((line, index) => {
-    let match;
-    while ((match = bareUrlPattern.exec(line)) !== null) {
-      const url = match[0];
-      // Skip if this URL is already captured as part of a markdown link
-      if (!links.some((l) => l.line === index + 1 && l.url === url)) {
-        links.push({
-          text: "(bare URL)",
-          url,
-          line: index + 1,
-          type: "url",
-          valid: true,
-          issue: "Consider wrapping in markdown link syntax",
-        });
+    // A malformed link with spaces becomes several tokens, including a bare
+    // URL. Keep these together so the issue refers to the full destination.
+    function scan(tokens: Token[]): void {
+      let prose = "";
+      const flush = (): void => {
+        if (!prose) return;
+        const pattern =
+          /\[([^\]\n]*)\]\(((?:[^()\n]|\([^()\n]*\))*)\)|https?:\/\/[^\s<>[\]]+/gi;
+        for (const match of prose.matchAll(pattern)) {
+          if (match[2] !== undefined) {
+            add(
+              match[1]!,
+              match[2]
+                .trim()
+                .replace(/[ \t]+(?:"[^"]*"|'[^']*'|\([^()]*\))$/, "")
+            );
+          } else {
+            const first = marked.Lexer.lexInline(match[0])[0];
+            add(
+              "(bare URL)",
+              first?.type === "link" ? (first as Tokens.Link).href : match[0],
+              true
+            );
+          }
+        }
+        prose = "";
+      };
+      for (const token of tokens) {
+        if (
+          token.type === "text" ||
+          (token.type === "link" && !/^[<[]/.test(token.raw))
+        ) {
+          prose += token.raw;
+          continue;
+        }
+        flush();
+        if (token.type === "link" || token.type === "image") {
+          const link = token as Tokens.Link | Tokens.Image;
+          add(link.text, link.href);
+          // A linked image contributes both its destination and its source.
+          for (const inner of link.tokens)
+            if (inner.type === "image") scan([inner]);
+        } else if ("tokens" in token && token.tokens) scan(token.tokens);
       }
+      flush();
     }
+    scan(lexer.inlineTokens(line));
   });
 
   // Calculate summary

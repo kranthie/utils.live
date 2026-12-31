@@ -1,4 +1,6 @@
+import { marked, type Token } from "marked";
 import { z } from "zod";
+import { fenceLines, markdownContent } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -50,7 +52,8 @@ interface Heading {
 function generateSlug(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[^\w\s-]/g, "") // Remove special characters
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, "") // Remove special characters
     .replace(/\s+/g, "-") // Replace spaces with dashes
     .replace(/-+/g, "-") // Replace multiple dashes with single
     .replace(/^-|-$/g, ""); // Remove leading/trailing dashes
@@ -61,42 +64,50 @@ function generateSlug(text: string): string {
  */
 function extractHeadings(markdown: string): Heading[] {
   const headings: Heading[] = [];
-  const lines = markdown.split("\n");
-  let inCodeBlock = false;
+  const lines = markdownContent(markdown).split(/\r?\n/);
+  const fences = fenceLines(lines);
+  const used = new Set<string>();
+  const nextIndex = new Map<string, number>();
 
-  for (const line of lines) {
-    // Track code blocks
-    if (line.trim().startsWith("```")) {
-      inCodeBlock = !inCodeBlock;
-      continue;
-    }
-
-    // Skip lines inside code blocks
-    if (inCodeBlock) {
-      continue;
-    }
-
-    // Match ATX-style headings (# Heading)
-    const match = line.match(/^(#{1,6})\s+(.+?)(?:\s*#*)?$/);
+  for (const [index, line] of lines.entries()) {
+    if (fences[index]) continue;
+    const match = line
+      .trimEnd()
+      .match(/^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?$/);
     if (match) {
       const hashes = match[1];
       const headingText = match[2];
       if (hashes && headingText) {
         const level = hashes.length;
-        // Remove inline code, links, and formatting from heading text for slug
-        const text = headingText
-          .replace(/`[^`]+`/g, "") // Remove inline code
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // Replace links with text
-          .replace(/\*\*([^*]+)\*\*/g, "$1") // Remove bold
-          .replace(/\*([^*]+)\*/g, "$1") // Remove italic
-          .replace(/_([^_]+)_/g, "$1") // Remove underscore italic
-          .replace(/~~([^~]+)~~/g, "$1") // Remove strikethrough
+        // Read link labels without their destinations. A second Markdown
+        // link in a TOC label makes the outer anchor stop working.
+        const inline = marked.Lexer.lexInline(headingText);
+        const label = (token: Token, slug: boolean): string => {
+          if (token.type === "codespan") return slug ? "" : token.raw;
+          if (token.type === "html") return "";
+          if ("tokens" in token && token.tokens)
+            return token.tokens.map((t) => label(t, slug)).join("");
+          return token.raw;
+        };
+        const text = inline
+          .map((t) => label(t, true))
+          .join("")
+          .trim();
+        const caption = inline
+          .map((t) => label(t, false))
+          .join("")
           .trim();
 
+        const base = generateSlug(text || caption);
+        let slug = base;
+        let suffix = nextIndex.get(base) ?? 1;
+        while (used.has(slug)) slug = base + "-" + suffix++;
+        used.add(slug);
+        nextIndex.set(base, suffix);
         headings.push({
           level,
-          text: headingText.trim(),
-          slug: generateSlug(text),
+          text: caption,
+          slug,
         });
       }
     }

@@ -658,6 +658,16 @@
       "overlap": "Las barras muestran el porcentaje de cada valor en el JSON minificado. Cada valor incluye sus campos anidados.",
       "minify": "Minificar este JSON"
     },
+    "extraction": {
+      "view": "Lista",
+      "title": "Valores extraídos",
+      "search": "Filtrar valores",
+      "unique": "Solo únicos",
+      "count": "{count} de {total}",
+      "hint": "Al copiar o descargar se incluyen todos los valores filtrados, uno por línea. El informe conserva los detalles y las entradas vacías.",
+      "copy": "Copiar valor {index}",
+      "empty": "No hay valores coincidentes"
+    },
     "documentation": {
       "quickHelp": "Ayuda rápida",
       "viewExample": "Ver ejemplo",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemes } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -56,10 +57,10 @@ function execute(input: Input, options?: Options): Output {
     }
   } else {
     // Character n-grams
-    const chars = text.replace(/\s+/g, " ");
+    const chars = graphemes(text.replace(/\s+/g, " "));
 
     for (let i = 0; i <= chars.length - n; i++) {
-      const ngram = chars.slice(i, i + n);
+      const ngram = chars.slice(i, i + n).join("");
       counts.set(ngram, (counts.get(ngram) || 0) + 1);
     }
   }

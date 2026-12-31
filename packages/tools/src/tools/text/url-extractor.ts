@@ -26,13 +26,28 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-// URL regex patterns
-const URL_REGEX = /https?:\/\/[^\s<>[\]"']+/gi;
-const WWW_REGEX = /www\.[^\s<>[\]"']+/gi;
+const URL_REGEX = /\b(?:https?:\/\/|www\.)[^\s<>[\]"']+/gi;
+
+function cleanURL(url: string): string {
+  // Keep balanced parentheses in paths such as /wiki/Title_(film).
+  let unmatched = 0;
+  for (const c of url) {
+    if (c === ")") unmatched++;
+    if (c === "(") unmatched--;
+  }
+  let end = url.length;
+  while (end > 0) {
+    const c = url[end - 1]!;
+    if (c === ")" && unmatched > 0) unmatched--;
+    else if (!".,;:!?}".includes(c)) break;
+    end--;
+  }
+  return url.slice(0, end);
+}
 
 function extractDomain(url: string): string {
   try {
-    const normalized = url.startsWith("www.") ? `https://${url}` : url;
+    const normalized = /^www\./i.test(url) ? `https://${url}` : url;
     const parsed = new URL(normalized);
     return parsed.hostname;
   } catch {
@@ -53,21 +68,9 @@ function execute(input: Input, options?: Options): Output {
   const uniqueOnly = options?.unique ?? true;
   const includeProtocolless = options?.includeProtocolless ?? true;
 
-  const text = input.input;
-  const urlMatches = text.match(URL_REGEX) || [];
-  let wwwMatches: string[] = [];
-
-  if (includeProtocolless) {
-    wwwMatches = (text.match(WWW_REGEX) || []).filter((url) => {
-      // Only include if not already captured with protocol
-      return !urlMatches.some((u) => u.includes(url));
-    });
-  }
-
-  let urls = [...urlMatches, ...wwwMatches];
-
-  // Clean up URLs (remove trailing punctuation)
-  urls = urls.map((url) => url.replace(/[.,;:!?)\]}>]+$/, ""));
+  let urls = (input.input.match(URL_REGEX) ?? [])
+    .filter((url) => includeProtocolless || !/^www\./i.test(url))
+    .map(cleanURL);
 
   const unique = [...new Set(urls)];
   const domains = [...new Set(unique.map(extractDomain))];

@@ -24,7 +24,7 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 // Hashtag regex (letters, numbers, underscore)
-const HASHTAG_REGEX = /#[a-zA-Z][a-zA-Z0-9_]*/g;
+const HASHTAG_REGEX = /#\p{L}[\p{L}\p{M}\p{N}_]*/gu;
 
 /**
  * Extracts hashtags from text.

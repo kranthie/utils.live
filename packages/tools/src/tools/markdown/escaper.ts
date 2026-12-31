@@ -27,6 +27,9 @@ const ALL_MARKDOWN_CHARS = [
   "~", // Tilde (strikethrough)
   "^", // Caret (superscript in some flavors)
   "=", // Equals (some heading styles)
+  "&", // Entity references
+  ":", // URL schemes in automatic links
+  "@", // Automatic email links
 ] as const;
 
 const inputSchema = z.object({
@@ -58,40 +61,17 @@ function escapeCharacters(
   text: string,
   chars: string[]
 ): { escaped: string; count: number } {
-  let result = text;
+  const selected = new Set(chars);
   let count = 0;
-
-  // Sort characters to ensure backslash is processed first
-  const sortedChars = [...chars].sort((a, b) => {
-    if (a === "\\") return -1;
-    if (b === "\\") return 1;
-    return 0;
-  });
-
-  for (const char of sortedChars) {
-    // Count occurrences before escaping
-    const regex = new RegExp(escapeRegexChar(char), "g");
-    const matches = result.match(regex);
-    if (matches) {
-      count += matches.length;
+  let escaped = "";
+  for (const char of text) {
+    if (selected.has(char)) {
+      escaped += "\\";
+      count++;
     }
-
-    // Escape the character
-    result = result.replace(regex, `\\${char}`);
+    escaped += char;
   }
-
-  return { escaped: result, count };
-}
-
-/**
- * Escapes a character for use in regex.
- */
-function escapeRegexChar(char: string): string {
-  const specialRegexChars = /[.*+?^${}()|[\]\\]/;
-  if (specialRegexChars.test(char)) {
-    return `\\${char}`;
-  }
-  return char;
+  return { escaped, count };
 }
 
 /**
@@ -101,7 +81,7 @@ function execute(input: Input, options?: Options): Output {
   const charsToEscape = options?.characters ?? [...ALL_MARKDOWN_CHARS];
 
   // Filter to only valid single characters
-  const validChars = charsToEscape.filter((c) => c.length === 1);
+  const validChars = charsToEscape.filter((c) => Array.from(c).length === 1);
 
   const { escaped, count } = escapeCharacters(input.input, validChars);
 

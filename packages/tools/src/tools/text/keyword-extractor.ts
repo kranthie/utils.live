@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemeCount } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -128,10 +129,11 @@ function execute(input: Input, options?: Options): Output {
 
   // Tokenize and clean
   const words = input.input
+    .normalize("NFC")
     .toLowerCase()
-    .replace(/[^\w\s]/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}_\s]/gu, " ")
     .split(/\s+/)
-    .filter((w) => w.length >= minLength);
+    .filter((w) => graphemeCount(w) >= minLength);
 
   // Count occurrences
   const counts = new Map<string, number>();
@@ -146,7 +148,7 @@ function execute(input: Input, options?: Options): Output {
     .map(([word, count]) => ({
       word,
       count,
-      score: Math.round((count / totalWords) * word.length * 100) / 100,
+      score: Math.round((count / totalWords) * graphemeCount(word) * 100) / 100,
     }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);

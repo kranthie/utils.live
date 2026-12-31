@@ -1,4 +1,6 @@
+import { markdownContent } from "./document-lines";
 import { z } from "zod";
+import { marked, type Tokens } from "marked";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -33,80 +35,42 @@ interface Image {
 function extractImages(markdown: string): Image[] {
   const images: Image[] = [];
 
-  // Match inline images: ![alt](src) or ![alt](src "title")
-  const inlineImageRegex = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g;
-  let match;
-
-  while ((match = inlineImageRegex.exec(markdown)) !== null) {
-    images.push({
-      alt: match[1] ?? "",
-      src: match[2] ?? "",
-      title: match[3] ?? null,
-    });
-  }
-
-  // Match reference images: ![alt][ref] with [ref]: src "title"
-  const refImageRegex = /!\[([^\]]*)\]\[([^\]]*)\]/g;
-  const refDefRegex = /^\[([^\]]+)\]:\s*(\S+)(?:\s+"([^"]*)")?/gm;
-
-  // Build reference definitions map
-  const refDefs = new Map<string, { src: string; title: string | null }>();
-  while ((match = refDefRegex.exec(markdown)) !== null) {
-    const refKey = match[1];
-    const refSrc = match[2];
-    if (refKey && refSrc) {
-      refDefs.set(refKey.toLowerCase(), {
-        src: refSrc,
-        title: match[3] ?? null,
+  void marked.walkTokens(marked.lexer(markdownContent(markdown)), (token) => {
+    if (token.type === "image") {
+      const image = token as Tokens.Image;
+      images.push({
+        alt: image.text,
+        src: image.href,
+        title: image.title ?? null,
       });
-    }
-  }
-
-  // Match reference images and resolve them
-  while ((match = refImageRegex.exec(markdown)) !== null) {
-    const alt = match[1] ?? "";
-    const refText = match[2] || match[1];
-    if (refText) {
-      const ref = refText.toLowerCase();
-      const def = refDefs.get(ref);
-      if (def) {
-        images.push({
-          alt,
-          src: def.src,
-          title: def.title,
-        });
+    } else if (token.type === "html") {
+      // Read attributes by name so alt and title can appear on either side of src.
+      const visible = token.raw.replace(
+        /<!--[\s\S]*?(?:-->|$)|<(script|style|textarea)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,
+        ""
+      );
+      for (const tag of visible.matchAll(
+        /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
+      )) {
+        const attributes = new Map<string, string>();
+        for (const attr of tag[0].matchAll(
+          /\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g
+        )) {
+          attributes.set(
+            attr[1]!.toLowerCase(),
+            attr[2] ?? attr[3] ?? attr[4] ?? ""
+          );
+        }
+        const src = attributes.get("src");
+        if (src)
+          images.push({
+            src,
+            alt: attributes.get("alt") ?? "",
+            title: attributes.get("title") ?? null,
+          });
       }
     }
-  }
-
-  // Match HTML img tags
-  const htmlImgRegex =
-    /<img[^>]+src=["']([^"']+)["'][^>]*(?:alt=["']([^"']*?)["'])?[^>]*(?:title=["']([^"']*?)["'])?[^>]*>/gi;
-  while ((match = htmlImgRegex.exec(markdown)) !== null) {
-    const htmlSrc = match[1];
-    if (htmlSrc) {
-      images.push({
-        src: htmlSrc,
-        alt: match[2] ?? "",
-        title: match[3] ?? null,
-      });
-    }
-  }
-
-  // Also match img tags where alt comes before src
-  const htmlImgAltFirstRegex =
-    /<img[^>]+alt=["']([^"']*?)["'][^>]*src=["']([^"']+)["'][^>]*(?:title=["']([^"']*?)["'])?[^>]*>/gi;
-  while ((match = htmlImgAltFirstRegex.exec(markdown)) !== null) {
-    // Check if this image was already added by the previous regex
-    const src = match[2];
-    if (src && !images.some((img) => img.src === src)) {
-      images.push({
-        src,
-        alt: match[1] ?? "",
-        title: match[3] ?? null,
-      });
-    }
-  }
+  });
 
   return images;
 }

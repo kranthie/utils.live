@@ -1,4 +1,5 @@
 import type { AbstractIntlMessages } from "next-intl";
+import { extractionTools } from "@/lib/tools/extracted-values";
 import { artworkTools } from "@/lib/tools/artwork";
 import { feedPreviews } from "@/lib/tools/feed";
 import { designs } from "@/lib/tools/css-example";
@@ -14,6 +15,7 @@ const base64 = [
 ];
 const routesByGroup: Record<string, readonly string[]> = {
   artwork: artworkTools,
+  extraction: extractionTools,
   jsonSize: ["json/size-analyzer"],
   calendar: ["datetime/holiday-lookup", "text/date-extractor"],
   feed: [...feedPreviews, "feeds/rss-validator"],

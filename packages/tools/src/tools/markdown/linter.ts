@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fenceLines, markdownSource } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -35,13 +36,16 @@ interface LintIssue {
  */
 function lintMarkdown(input: string): LintIssue[] {
   const issues: LintIssue[] = [];
-  const lines = input.split("\n");
+  const { lines, offset } = markdownSource(input);
+  const fences = fenceLines(lines);
 
   lines.forEach((line, index) => {
-    const lineNum = index + 1;
+    if (fences[index]) return;
+    const lineNum = offset + index + 1;
 
     // Check for trailing whitespace
-    if (line !== line.trimEnd() && line.trim().length > 0) {
+    const hardBreak = /\S {2}$/.test(line) && lines[index + 1]?.trim();
+    if (!hardBreak && line !== line.trimEnd() && line.trim().length > 0) {
       issues.push({
         line: lineNum,
         severity: "warning",
@@ -113,7 +117,7 @@ function lintMarkdown(input: string): LintIssue[] {
   // Check for missing newline at end
   if (input.length > 0 && !input.endsWith("\n")) {
     issues.push({
-      line: lines.length,
+      line: input.split(/\r?\n/).length,
       severity: "warning",
       rule: "final-newline",
       message: "File should end with a newline",

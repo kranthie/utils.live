@@ -22,23 +22,13 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-// Various phone formats
-const PHONE_PATTERNS = [
-  /\+?1?[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/g, // US format
-  /\+?\d{1,4}[-.\s]?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}/g, // International
-  /\(\d{3}\)\s*\d{3}[-.\s]?\d{4}/g, // (XXX) XXX-XXXX
-  /\d{3}[-.\s]\d{3}[-.\s]\d{4}/g, // XXX-XXX-XXXX
-  /\d{10,15}/g, // Plain digits
-];
+// Match each source span once. Prefer complete common formats before the
+// general digit-group pattern, and never join numbers across line breaks.
+const PHONE_PATTERN =
+  /(?<!\d)(?:(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}|\+?\(?\d(?:[.) -]{0,2}\(?\d){6,14})(?!\d)/g;
 
 function normalizePhone(phone: string): string {
   return phone.replace(/\D/g, "");
-}
-
-function isValidPhone(phone: string): boolean {
-  const digits = normalizePhone(phone);
-  // Must be between 7 and 15 digits
-  return digits.length >= 7 && digits.length <= 15;
 }
 
 /**
@@ -48,36 +38,15 @@ function execute(input: Input, options?: Options): Output {
   const uniqueOnly = options?.unique ?? true;
   const normalize = options?.normalize ?? false;
 
-  const text = input.input;
-  const allMatches: string[] = [];
-
-  for (const pattern of PHONE_PATTERNS) {
-    const matches = text.match(pattern) || [];
-    allMatches.push(...matches);
+  const occurrences = input.input.match(PHONE_PATTERN) ?? [];
+  const byDigits = new Map<string, string>();
+  for (const phone of occurrences) {
+    const digits = normalizePhone(phone);
+    if (!byDigits.has(digits)) byDigits.set(digits, phone);
   }
-
-  // Filter valid phones and deduplicate by normalized form
-  const seenNormalized = new Set<string>();
-  const validPhones: string[] = [];
-
-  for (const phone of allMatches) {
-    if (!isValidPhone(phone)) continue;
-
-    const normalized = normalizePhone(phone);
-
-    if (!seenNormalized.has(normalized)) {
-      seenNormalized.add(normalized);
-      validPhones.push(phone.trim());
-    }
-  }
-
-  let phones = validPhones;
-  const unique = [...new Set(phones)];
-  const normalized = unique.map(normalizePhone);
-
-  if (uniqueOnly) {
-    phones = unique;
-  }
+  const unique = Array.from(byDigits.values());
+  const normalized = Array.from(byDigits.keys());
+  let phones = uniqueOnly ? unique : occurrences;
 
   if (normalize) {
     phones = phones.map(normalizePhone);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemes } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -21,8 +22,7 @@ type Output = z.infer<typeof outputSchema>;
 function execute(input: Input): Output {
   const text = input.input;
 
-  // Reverse characters (handle Unicode properly using spread)
-  const characters = [...text].reverse().join("");
+  const characters = graphemes(text).reverse().join("");
 
   // Reverse word order while preserving words
   const words = text.split(/(\s+)/).filter(Boolean).reverse().join("");

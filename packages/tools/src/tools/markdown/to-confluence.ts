@@ -1,4 +1,7 @@
+import { parseTable, protectBoundary } from "./table-lines";
+import { fenceLines } from "./document-lines";
 import { z } from "zod";
+import { protectCode } from "./code-fragments";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -17,7 +20,26 @@ type Output = z.infer<typeof outputSchema>;
  * Converts Markdown to Confluence wiki markup.
  */
 function convertMarkdownToConfluence(markdown: string): string {
-  let result = markdown;
+  const code = protectCode(markdown, "confluence");
+  let result = code.text;
+
+  const eol = result.includes("\r\n") ? "\r\n" : "\n";
+  const source = result.split(/\r?\n/);
+  const fences = fenceLines(source);
+  const rows: string[] = [];
+  for (let i = 0; i < source.length; i++) {
+    const table = parseTable(source, i, fences);
+    if (!table) {
+      rows.push(source[i]!);
+      continue;
+    }
+    rows.push("||" + table.headers.map(protectBoundary).join("||") + "||");
+    for (const row of table.rows)
+      rows.push("|" + row.map(protectBoundary).join("|") + "|");
+    i = table.endIndex;
+  }
+
+  result = rows.join(eol);
 
   // Headers
   result = result.replace(/^###### (.+)$/gm, "h6. $1");
@@ -26,26 +48,6 @@ function convertMarkdownToConfluence(markdown: string): string {
   result = result.replace(/^### (.+)$/gm, "h3. $1");
   result = result.replace(/^## (.+)$/gm, "h2. $1");
   result = result.replace(/^# (.+)$/gm, "h1. $1");
-
-  // Bold and italic (order matters)
-  result = result.replace(/\*\*\*(.+?)\*\*\*/g, "*_$1_*"); // Bold italic
-  result = result.replace(/\*\*(.+?)\*\*/g, "*$1*"); // Bold
-  result = result.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, "_$1_"); // Italic
-  result = result.replace(/__(.+?)__/g, "*$1*"); // Bold (alternate)
-  result = result.replace(/(?<!_)_([^_\n]+?)_(?!_)/g, "_$1_"); // Italic (alternate)
-
-  // Strikethrough
-  result = result.replace(/~~(.+?)~~/g, "-$1-");
-
-  // Inline code
-  result = result.replace(/`([^`]+)`/g, "{{$1}}");
-
-  // Code blocks
-  result = result.replace(
-    /```(\w*)\n([\s\S]*?)```/g,
-    (_match: string, lang: string, code: string) =>
-      `{code:language=${lang || "none"}}\n${code.trim()}\n{code}`
-  );
 
   // Blockquotes
   result = result.replace(/^> (.+)$/gm, "{quote}$1{quote}");
@@ -61,15 +63,14 @@ function convertMarkdownToConfluence(markdown: string): string {
       "{quote}\n"
   );
 
-  // Links
-  result = result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "[$1|$2]");
-
-  // Images
-  result = result.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "!$2|alt=$1!");
+  // Process tasks before the general list rule consumes their markers.
+  result = result
+    .replace(/^- \[[xX]\] (.+)$/gm, "(/) $1")
+    .replace(/^- \[ \] (.+)$/gm, "(x) $1");
 
   // Unordered lists
   result = result.replace(
-    /^(\s*)[-*+] (.+)$/gm,
+    /^([ \t]*)[-*+] (.+)$/gm,
     (_match: string, indent: string, content: string) => {
       const level = Math.floor(indent.length / 2) + 1;
       return "*".repeat(level) + " " + content;
@@ -78,7 +79,7 @@ function convertMarkdownToConfluence(markdown: string): string {
 
   // Ordered lists
   result = result.replace(
-    /^(\s*)\d+\. (.+)$/gm,
+    /^([ \t]*)\d+\. (.+)$/gm,
     (_match: string, indent: string, content: string) => {
       const level = Math.floor(indent.length / 2) + 1;
       return "#".repeat(level) + " " + content;
@@ -88,27 +89,7 @@ function convertMarkdownToConfluence(markdown: string): string {
   // Horizontal rules
   result = result.replace(/^(-{3,}|_{3,}|\*{3,})$/gm, "----");
 
-  // Tables - basic conversion
-  result = result.replace(/^\|(.+)\|$/gm, (match) => {
-    // Check if this is a separator row
-    if (/^\|[\s\-:]+\|$/.test(match)) {
-      return ""; // Remove separator rows
-    }
-    // Convert pipes for data/header rows
-    return match
-      .replace(/\|/g, "||")
-      .replace(/^\|\|/, "||")
-      .replace(/\|\|$/, "||");
-  });
-
-  // Clean up empty lines from table separator removal
-  result = result.replace(/\n{3,}/g, "\n\n");
-
-  // Task lists
-  result = result.replace(/^- \[x\] (.+)$/gm, "(/) $1");
-  result = result.replace(/^- \[ \] (.+)$/gm, "(x) $1");
-
-  return result.trim();
+  return code.restore(result.trim());
 }
 
 /**
@@ -139,7 +120,8 @@ export const markdownToConfluence = defineTool({
         description: "Transform Markdown to Confluence wiki markup",
         input:
           "## Features\n\n**Bold** and *italic* text.\n\n- Item 1\n- Item 2",
-        output: "h2. Features\n\n_Bold_ and _italic_ text.\n* Item 1\n* Item 2",
+        output:
+          "h2. Features\n\n*Bold* and _italic_ text.\n\n* Item 1\n* Item 2",
       },
     ],
   },

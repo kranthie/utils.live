@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { graphemes } from "./graphemes";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -9,13 +10,27 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  limit: z.number().min(1).max(100).default(20).describe("Maximum anagrams"),
-  minLength: z.number().min(1).default(2).describe("Minimum word length"),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .default(20)
+    .describe("Maximum anagrams"),
+  minLength: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .default(2)
+    .describe("Minimum word length"),
 });
 
 const outputSchema = z.object({
   anagrams: z.array(z.string()).describe("Generated anagrams"),
-  totalPossible: z.number().describe("Estimated total permutations"),
+  totalPossible: z
+    .number()
+    .describe("Distinct permutations excluding the original"),
 });
 
 type Input = z.infer<typeof inputSchema>;
@@ -34,15 +49,16 @@ function shuffle<T>(array: T[]): T[] {
   return result;
 }
 
-/**
- * Calculate factorial (with limit).
- */
-function factorial(n: number): number {
-  if (n <= 1) return 1;
-  if (n > 12) return Infinity; // Prevent overflow
-  let result = 1;
-  for (let i = 2; i <= n; i++) result *= i;
-  return result;
+/** Count distinct permutations, dividing out repeated letters. */
+function permutations(letters: string[]): number {
+  let count = 1;
+  const seen = new Map<string, number>();
+  letters.forEach((letter, i) => {
+    const repetitions = (seen.get(letter) ?? 0) + 1;
+    seen.set(letter, repetitions);
+    count = (count * (i + 1)) / repetitions;
+  });
+  return count;
 }
 
 /**
@@ -52,34 +68,31 @@ function execute(input: Input, options?: Options): Output {
   const limit = options?.limit ?? 20;
   const minLength = options?.minLength ?? 2;
 
-  const cleaned = input.input.toLowerCase().replace(/[^a-z]/g, "");
+  const letters = graphemes(input.input.toLowerCase().normalize("NFC")).filter(
+    (c) => /^\p{L}/u.test(c)
+  );
+  const cleaned = letters.join("");
 
-  if (cleaned.length < minLength) {
+  if (letters.length < minLength) {
     throw createToolError({
       code: TEXT_EMPTY_INPUT,
       message: `Input too short (min ${minLength} letters)`,
     });
   }
 
-  if (cleaned.length > 10) {
+  if (letters.length > 10) {
     throw createToolError({
       code: TEXT_EMPTY_INPUT,
       message: "Input too long (max 10 letters for performance)",
     });
   }
 
-  const letters = cleaned.split("");
-  const totalPossible = factorial(letters.length);
-
-  // Generate unique anagrams.
-  // Do NOT cap attempts to totalPossible — for inputs with repeated letters,
-  // factorial(n) underestimates the number of shuffles needed to hit all
-  // distinct permutations (e.g. "aab" has factorial(3)=6 orderings but only
-  // 3 distinct strings, so capping at 6 attempts is not enough).
+  const totalPossible = permutations(letters) - 1;
+  const target = Math.min(totalPossible, limit);
   const anagrams = new Set<string>();
-  const maxAttempts = limit * 100;
+  const maxAttempts = target * 100;
 
-  for (let i = 0; i < maxAttempts && anagrams.size < limit; i++) {
+  for (let i = 0; i < maxAttempts && anagrams.size < target; i++) {
     const shuffled = shuffle(letters).join("");
     if (shuffled !== cleaned) {
       anagrams.add(shuffled);
@@ -87,8 +100,8 @@ function execute(input: Input, options?: Options): Output {
   }
 
   return {
-    anagrams: Array.from(anagrams).slice(0, limit),
-    totalPossible: totalPossible === Infinity ? -1 : totalPossible - 1,
+    anagrams: Array.from(anagrams),
+    totalPossible,
   };
 }
 

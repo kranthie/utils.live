@@ -658,6 +658,16 @@
       "overlap": "Çubuklar küçültülmüş JSON içinde değerin payını gösterir. Üst alan alt alanları da içerir.",
       "minify": "JSON’u küçült"
     },
+    "extraction": {
+      "view": "Liste",
+      "title": "Çıkarılan değerler",
+      "search": "Değerleri filtrele",
+      "unique": "Yinelenenleri kaldır",
+      "count": "{total} değerden {count} tanesi",
+      "hint": "Kopyalama ve indirme tüm filtrelenmiş değerleri satır başına bir değer olacak şekilde içerir. Rapor boş kayıtlar dahil tüm ayrıntıları korur.",
+      "copy": "{index}. değeri kopyala",
+      "empty": "Eşleşen değer yok"
+    },
     "documentation": {
       "quickHelp": "Hızlı yardım",
       "viewExample": "Örneği gör",

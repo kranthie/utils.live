@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stashFragments } from "./code-fragments";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -36,31 +37,47 @@ type Output = z.infer<typeof outputSchema>;
 function execute(input: Input): Output {
   let text = input.input;
 
-  // Convert code blocks with language {code:lang}...{code} -> ```lang...```
-  text = text.replace(/\{code:(\w+)\}\n?([\s\S]*?)\{code\}/g, "```$1\n$2```");
+  const { save, restore } = stashFragments(text);
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  // A pasted template or Markdown example may itself contain inline markup.
+  // Save complete blocks before interpreting any of their contents.
+  text = text.replace(
+    /\{code(?::([\w.+-]+))?\}(?:\r?\n)?([\s\S]*?)\{code\}/g,
+    (_, language: string | undefined, body: string) => {
+      let width = 3;
+      for (const match of body.matchAll(/^\s*(`{3,})/gm))
+        width = Math.max(width, match[1]!.length + 1);
+      const fence = "`".repeat(width);
+      return save(
+        fence +
+          (language ?? "") +
+          eol +
+          body +
+          (body && !body.endsWith("\n") ? eol : "") +
+          fence
+      );
+    }
+  );
+  text = text.replace(/\{\{([^}\r\n]+)\}\}/g, (_, body: string) => {
+    let width = 1;
+    for (const match of body.matchAll(/`+/g))
+      width = Math.max(width, match[0].length + 1);
+    const delimiter = "`".repeat(width);
+    const space = body.startsWith("`") || body.endsWith("`") ? " " : "";
+    return save(delimiter + space + body + space + delimiter);
+  });
 
-  // Convert code blocks without language {code}...{code} -> ```...```
-  text = text.replace(/\{code\}\n?([\s\S]*?)\{code\}/g, "```\n$1```");
-
-  // Convert inline code {{code}} -> `code`
-  text = text.replace(/\{\{([^}]+)\}\}/g, "`$1`");
-
-  // Convert images !url! -> ![](url)
-  text = text.replace(/!([^!\s|]+)!/g, "![]($1)");
-
-  // Convert links with text [text|url] -> [text](url)
-  text = text.replace(/\[([^|\]]+)\|([^\]]+)\]/g, "[$1]($2)");
-
-  // Convert plain links [url] -> [url](url) (if it looks like a URL)
-  text = text.replace(/\[(https?:\/\/[^\]]+)\]/g, "[$1]($1)");
-
-  // Convert headers h1. -> #, h2. -> ##, etc.
-  text = text.replace(/^h1\.\s+(.+)$/gm, "# $1");
-  text = text.replace(/^h2\.\s+(.+)$/gm, "## $1");
-  text = text.replace(/^h3\.\s+(.+)$/gm, "### $1");
-  text = text.replace(/^h4\.\s+(.+)$/gm, "#### $1");
-  text = text.replace(/^h5\.\s+(.+)$/gm, "##### $1");
-  text = text.replace(/^h6\.\s+(.+)$/gm, "###### $1");
+  // Convert a destination only once, even when its label is the same URL.
+  text = text.replace(/!([^!\s|]+)!/g, (_, url: string) =>
+    save("![](" + url + ")")
+  );
+  text = text.replace(
+    /\[([^|\]\r\n]+)\|([^\]\r\n]+)\]/g,
+    (_, label: string, url: string) => "[" + label + "](" + save(url) + ")"
+  );
+  text = text.replace(/\[(https?:\/\/[^\]\r\n]+)\](?!\()/g, (_, url: string) =>
+    save("[" + url + "](" + url + ")")
+  );
 
   // Convert blockquotes {quote}...{quote} -> > ...
   text = text.replace(
@@ -75,23 +92,19 @@ function execute(input: Input): Output {
 
   // Convert unordered lists * item -> - item
   // Handle nested lists (**, ***, etc.)
-  text = text.replace(/^(\*+)\s+/gm, (_match: string, stars: string) => {
+  text = text.replace(/^(\*+)[ \t]+/gm, (_match: string, stars: string) => {
     const indentStr = "  ".repeat(stars.length - 1);
     return `${indentStr}- `;
   });
 
-  // Convert ordered lists # item -> 1. item
-  // Handle nested lists (##, ###, etc.)
+  // Numbered steps must be handled before creating Markdown headings.
   text = text.replace(
-    /^(#+)\s+(?!#)/gm,
-    (fullMatch: string, hashes: string) => {
-      // Make sure we're not matching markdown headers (which have space after #)
-      if (fullMatch.trim().startsWith("# ") && fullMatch.includes(". ")) {
-        return fullMatch; // This is a header, not a list
-      }
-      const indentStr = "  ".repeat(hashes.length - 1);
-      return `${indentStr}1. `;
-    }
+    /^(#+)[ \t]+/gm,
+    (_, hashes: string) => "  ".repeat(hashes.length - 1) + "1. "
+  );
+  text = text.replace(
+    /^h([1-6])\.[ \t]+/gm,
+    (_, level: string) => "#".repeat(Number(level)) + " "
   );
 
   // Convert horizontal rules ---- -> ---
@@ -113,7 +126,7 @@ function execute(input: Input): Output {
 
   // Italic _text_ stays the same in markdown
 
-  return { output: text };
+  return { output: restore(text) };
 }
 
 /**
@@ -145,7 +158,7 @@ export const jiraToMarkdown = defineTool({
         input:
           "h2. Features\n\n*Bold text* and _italic text_\n\n* Item one\n* Item two",
         output:
-          "  1. Features\n\n**Bold text** and _italic text_\n\n- Item one\n- Item two",
+          "## Features\n\n**Bold text** and _italic text_\n\n- Item one\n- Item two",
       },
     ],
   },

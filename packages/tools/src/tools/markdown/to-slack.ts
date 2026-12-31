@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { protectCode } from "./code-fragments";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -29,60 +30,19 @@ type Output = z.infer<typeof outputSchema>;
  * - ~~strikethrough~~ -> ~strikethrough~
  */
 function execute(input: Input): Output {
-  let text = input.input;
-
-  // Preserve code blocks by replacing them with placeholders
-  const codeBlocks: string[] = [];
-  text = text.replace(/```[\s\S]*?```/g, (match) => {
-    codeBlocks.push(match);
-    return `__CODE_BLOCK_${codeBlocks.length - 1}__`;
-  });
-
-  // Preserve inline code
-  const inlineCode: string[] = [];
-  text = text.replace(/`[^`]+`/g, (match) => {
-    inlineCode.push(match);
-    return `__INLINE_CODE_${inlineCode.length - 1}__`;
-  });
-
-  // Convert links [text](url) -> <url|text>
-  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, "<$2|$1>");
-
-  // Convert images ![alt](url) -> <url|alt> (treat as links in Slack)
-  text = text.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "<$2|$1>");
+  const code = protectCode(input.input, "slack");
+  let text = code.text;
 
   // Convert headers # Header -> *HEADER* (uppercase for h1)
   text = text.replace(
-    /^#{1}\s+(.+)$/gm,
+    /^#{1}[ \t]+(.+)$/gm,
     (_match: string, content: string) => `*${content.toUpperCase()}*`
   );
 
   // Convert headers ## and below -> *Header*
-  text = text.replace(/^#{2,6}\s+(.+)$/gm, "*$1*");
+  text = text.replace(/^#{2,6}[ \t]+(.+)$/gm, "*$1*");
 
-  // Convert bold **text** or __text__ -> *text*
-  text = text.replace(/\*\*([^*]+)\*\*/g, "*$1*");
-  text = text.replace(/__([^_]+)__/g, "*$1*");
-
-  // Convert strikethrough ~~text~~ -> ~text~
-  text = text.replace(/~~([^~]+)~~/g, "~$1~");
-
-  // Italic stays the same (_text_ or *text*)
-  // Note: We need to be careful not to double-convert bold that became *text*
-  // Single * for italic in markdown should stay as _ in Slack
-  // This is handled by converting ** first, then leaving single * alone
-
-  // Restore inline code
-  inlineCode.forEach((code, index) => {
-    text = text.replace(`__INLINE_CODE_${index}__`, code);
-  });
-
-  // Restore code blocks
-  codeBlocks.forEach((block, index) => {
-    text = text.replace(`__CODE_BLOCK_${index}__`, block);
-  });
-
-  return { output: text };
+  return { output: code.restore(text) };
 }
 
 /**
@@ -106,7 +66,7 @@ export const markdownToSlack = defineTool({
         input:
           "## Update\n\n**Bold** and *italic*.\n\n[Link](https://example.com)",
         output:
-          "*Update*\n\n*Bold* and *italic*.\n\n<https://example.com|Link>",
+          "*Update*\n\n*Bold* and _italic_.\n\n<https://example.com|Link>",
       },
     ],
   },

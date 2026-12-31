@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fenceLines, markdownContent } from "./document-lines";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -25,133 +26,67 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-/**
- * Normalize heading markers to proper ATX style.
- */
 function normalizeHeading(line: string): string {
-  const match = line.match(/^(#{1,6})\s*(.*?)\s*#*$/);
-  if (match) {
-    return `${match[1]} ${match[2]}`;
-  }
-  return line;
+  // Only a whitespace-separated suffix is a closing sequence. Keep C# intact.
+  return line.replace(
+    /^(#{1,6})(?!#)[ \t]*(.*)$/,
+    (_match, hashes: string, title: string) => {
+      const text = title.replace(/[ \t]+#+$/, "");
+      return text ? hashes + " " + text : hashes;
+    }
+  );
 }
 
-/**
- * Ensure blank lines around block elements.
- */
-function ensureBlankLinesAround(lines: string[]): string[] {
-  const result: string[] = [];
-  const isBlockStart = (line: string): boolean => {
-    return (
-      /^#{1,6}\s/.test(line) || // Headings
-      /^```/.test(line) || // Code blocks
-      /^>\s/.test(line) || // Blockquotes (first line)
-      /^[-*+]\s/.test(line) || // Unordered list items
-      /^\d+\.\s/.test(line) || // Ordered list items
-      /^---+$/.test(line) || // Horizontal rules
-      /^\|/.test(line) // Tables
-    );
-  };
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] ?? "";
-    const prevLine = result[result.length - 1];
-    const isCurrentBlock = isBlockStart(line);
-
-    // Add blank line before headings if previous line is not empty
-    if (/^#{1,6}\s/.test(line) && prevLine !== undefined && prevLine !== "") {
-      result.push("");
-    }
-    // Add blank line before code blocks
-    else if (/^```/.test(line) && prevLine !== undefined && prevLine !== "") {
-      result.push("");
-    }
-    // Add blank line after previous heading if current is not empty
-    else if (
-      prevLine !== undefined &&
-      /^#{1,6}\s/.test(prevLine) &&
-      line !== "" &&
-      !isCurrentBlock
-    ) {
-      result.push("");
-    }
-
-    result.push(line);
-  }
-
-  return result;
-}
-
-/**
- * Remove excessive blank lines (more than 2 consecutive).
- */
-function normalizeBlankLines(lines: string[]): string[] {
-  const result: string[] = [];
-  let blankCount = 0;
-
-  for (const line of lines) {
-    if (line.trim() === "") {
-      blankCount++;
-      if (blankCount <= 2) {
-        result.push("");
-      }
-    } else {
-      blankCount = 0;
-      result.push(line);
-    }
-  }
-
-  return result;
-}
-
-/**
- * Trim trailing whitespace from lines.
- */
-function trimTrailingWhitespace(lines: string[]): string[] {
-  return lines.map((line) => line.trimEnd());
-}
-
-/**
- * Formats and beautifies Markdown content.
- */
 function execute(input: Input, options?: Options): Output {
-  const shouldEnsureBlankLines = options?.ensureBlankLines ?? true;
-  const shouldNormalizeHeadings = options?.normalizeHeadings ?? true;
+  const ensureBlankLines = options?.ensureBlankLines ?? true;
+  const normalizeHeadings = options?.normalizeHeadings ?? true;
+  const eol = input.input.includes("\r\n") ? "\r\n" : "\n";
+  const body = markdownContent(input.input);
+  const metadata = input.input.slice(0, input.input.length - body.length);
+  const lines = body.split(/\r?\n/);
+  const fences = fenceLines(lines);
+  const result: string[] = [];
+  let blanks = 0;
+  let separateNext = false;
 
-  let lines = input.input.split("\n");
+  for (const [index, raw] of lines.entries()) {
+    const fence = fences[index];
+    if (fence === "content" || fence === "close") {
+      result.push(raw);
+      separateNext = fence === "close";
+      continue;
+    }
+    if (!raw.trim()) {
+      blanks++;
+      continue;
+    }
 
-  // Trim trailing whitespace
-  lines = trimTrailingWhitespace(lines);
-
-  // Normalize headings
-  if (shouldNormalizeHeadings) {
-    lines = lines.map((line) => {
-      if (/^#{1,6}/.test(line)) {
-        return normalizeHeading(line);
-      }
-      return line;
-    });
+    let line = raw;
+    if (!fence) {
+      line = raw.trimEnd();
+      if (normalizeHeadings) line = normalizeHeading(line);
+      // Two spaces before a continuation are an intentional hard line break.
+      if (
+        raw.endsWith("  ") &&
+        lines[index + 1]?.trim() &&
+        !/^#{1,6}\s/.test(line)
+      )
+        line += "  ";
+    }
+    const heading = /^#{1,6}\s/.test(line);
+    if (result.length) {
+      const gap =
+        ensureBlankLines && (separateNext || heading || fence === "open");
+      if (blanks || gap) result.push("");
+      if (blanks > 1) result.push("");
+    }
+    result.push(line);
+    separateNext = heading;
+    blanks = 0;
   }
 
-  // Ensure blank lines around blocks
-  if (shouldEnsureBlankLines) {
-    lines = ensureBlankLinesAround(lines);
-  }
-
-  // Normalize excessive blank lines
-  lines = normalizeBlankLines(lines);
-
-  // Remove leading/trailing blank lines
-  while (lines.length > 0 && lines[0] === "") {
-    lines.shift();
-  }
-  while (lines.length > 0 && lines[lines.length - 1] === "") {
-    lines.pop();
-  }
-
-  const formatted = lines.join("\n") + "\n";
-
-  return { formatted };
+  const formatted = metadata + result.join(eol);
+  return { formatted: formatted.endsWith(eol) ? formatted : formatted + eol };
 }
 
 /**
