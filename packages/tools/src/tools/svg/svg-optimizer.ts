@@ -1,3 +1,10 @@
+import {
+  attributes,
+  isPaint,
+  mapAttributes,
+  svgSource,
+  svgTokens,
+} from "./svg-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -11,7 +18,7 @@ const optionsSchema = z.object({
   removeMetadata: z
     .boolean()
     .default(true)
-    .describe("Remove metadata elements"),
+    .describe("Remove metadata and unreferenced titles or descriptions"),
   removeEmptyAttrs: z
     .boolean()
     .default(true)
@@ -19,7 +26,7 @@ const optionsSchema = z.object({
   removeHiddenElements: z
     .boolean()
     .default(true)
-    .describe("Remove hidden/invisible elements"),
+    .describe("Remove hidden single shapes without IDs, classes or styles"),
   collapseWhitespace: z.boolean().default(true).describe("Collapse whitespace"),
   shortenColors: z
     .boolean()
@@ -37,72 +44,72 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 function execute(input: Input, options?: Options): Output {
-  let svg = input.input.trim();
-  if (!svg) throw new Error("SVG input cannot be empty");
-  if (!svg.includes("<svg"))
-    throw new Error("Input does not appear to be valid SVG");
+  const { svg } = svgSource(input.input);
+  let output = "";
+  let skippedDepth = -1;
 
-  const opts = {
-    removeComments: options?.removeComments ?? true,
-    removeMetadata: options?.removeMetadata ?? true,
-    removeEmptyAttrs: options?.removeEmptyAttrs ?? true,
-    removeHiddenElements: options?.removeHiddenElements ?? true,
-    collapseWhitespace: options?.collapseWhitespace ?? true,
-    shortenColors: options?.shortenColors ?? true,
-    removeXmlDecl: options?.removeXmlDecl ?? true,
-  };
+  for (const { kind, depth, name, raw, preserve } of svgTokens(svg)) {
+    if (skippedDepth >= 0) {
+      if (kind === "end" && depth === skippedDepth) skippedDepth = -1;
+      continue;
+    }
+    if (preserve) {
+      output += raw;
+      continue;
+    }
+    if (kind === "comment" && options?.removeComments !== false) continue;
+    if (
+      kind === "other" &&
+      /^<\?xml\s/.test(raw) &&
+      options?.removeXmlDecl !== false
+    )
+      continue;
+    if (kind === "text" && !raw.trim() && options?.collapseWhitespace !== false)
+      continue;
+    if (kind !== "start" && kind !== "empty") {
+      output += raw;
+      continue;
+    }
+    const attrs = attributes(raw);
+    // An ID can be referenced by accessibility labels, use elements or CSS.
+    // Never consume through a following sibling when dropping an empty tag.
+    if (
+      !attrs.has("id") &&
+      options?.removeMetadata !== false &&
+      /^(metadata|title|desc)$/.test(name)
+    ) {
+      if (kind === "start") skippedDepth = depth;
+      continue;
+    }
+    if (
+      kind === "empty" &&
+      options?.removeHiddenElements !== false &&
+      /^(path|line|polyline|polygon|rect|circle|ellipse|image|use)$/.test(
+        name
+      ) &&
+      !attrs.has("id") &&
+      !attrs.has("style") &&
+      !attrs.has("class") &&
+      (attrs.get("display") === "none" || attrs.get("visibility") === "hidden")
+    )
+      continue;
 
-  // Remove XML declaration
-  if (opts.removeXmlDecl) {
-    svg = svg.replace(/<\?xml[^?]*\?>\s*/g, "");
+    const tag = mapAttributes(raw, (key, value) => {
+      if (!value && options?.removeEmptyAttrs !== false) return null;
+      if (options?.shortenColors !== false && isPaint(key)) {
+        return value.replace(
+          /^#([\da-f])\1([\da-f])\2([\da-f])\3$/i,
+          "#$1$2$3"
+        );
+      }
+      return value;
+    });
+    output +=
+      options?.collapseWhitespace === false
+        ? tag
+        : tag.replace(/\s+(\/?>)$/, "$1");
   }
-
-  // Remove comments
-  if (opts.removeComments) {
-    svg = svg.replace(/<!--[\s\S]*?-->/g, "");
-  }
-
-  // Remove metadata elements
-  if (opts.removeMetadata) {
-    svg = svg.replace(/<metadata[\s\S]*?<\/metadata>/gi, "");
-    svg = svg.replace(/<desc[\s\S]*?<\/desc>/gi, "");
-    svg = svg.replace(/<title[\s\S]*?<\/title>/gi, "");
-  }
-
-  // Remove empty attributes
-  if (opts.removeEmptyAttrs) {
-    svg = svg.replace(/\s+\w+=""/g, "");
-  }
-
-  // Remove hidden elements
-  if (opts.removeHiddenElements) {
-    svg = svg.replace(
-      /<[^>]+display\s*=\s*"none"[^>]*>[\s\S]*?<\/[^>]+>/gi,
-      ""
-    );
-    svg = svg.replace(
-      /<[^>]+visibility\s*=\s*"hidden"[^>]*>[\s\S]*?<\/[^>]+>/gi,
-      ""
-    );
-  }
-
-  // Shorten colors
-  if (opts.shortenColors) {
-    svg = svg.replace(
-      /#([0-9a-fA-F])\1([0-9a-fA-F])\2([0-9a-fA-F])\3/g,
-      "#$1$2$3"
-    );
-  }
-
-  // Collapse whitespace
-  if (opts.collapseWhitespace) {
-    svg = svg.replace(/\s+/g, " ");
-    svg = svg.replace(/>\s+</g, "><");
-    svg = svg.replace(/\s+\/>/g, "/>");
-    svg = svg.replace(/\s+>/g, ">");
-  }
-
-  return { output: svg.trim() };
+  return { output: output.trim() };
 }
 
 export const svgOptimizer = defineTool({

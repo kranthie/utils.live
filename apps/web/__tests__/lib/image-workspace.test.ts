@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
+  samplePng,
+  sampleJpeg,
+  sampleWebp,
+} from "../../../../packages/tools/src/tools/image/sample-images";
+import {
   localImage,
   imageBytes,
   fileKind,
@@ -35,6 +40,16 @@ describe("picture workspaces", () => {
       fileKind({ type: "text/html", name: "fake.jpg" }, ["image/jpeg", ".jpg"])
     ).toBeUndefined();
   });
+  it.each([samplePng, sampleJpeg, sampleWebp])(
+    "matches bare and wrapped image prefixes to the original type",
+    (source) => {
+      const raw = source.slice(source.indexOf(",") + 1);
+      expect(localImage(raw)).toBe(source);
+      const wrapped = raw.slice(0, 6) + "\r\n" + raw.slice(6);
+      expect(pictureFormat(localImage(wrapped)!)).toBe(pictureFormat(source));
+      expect(imageBytes(localImage(wrapped)!)).toBe(imageBytes(source));
+    }
+  );
   it("maps scaled coordinates and clamps the last pixel", () => {
     const display = { left: 50, top: 90, width: 90, height: 60 };
     const size = { width: 9, height: 6 };

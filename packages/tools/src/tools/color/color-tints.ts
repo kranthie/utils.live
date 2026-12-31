@@ -7,7 +7,7 @@ const inputSchema = z.object({
   input: z.string().describe("Color in any format"),
 });
 const optionsSchema = z.object({
-  count: z.number().min(2).max(20).default(5).describe("Number of tints"),
+  count: z.number().int().min(2).max(20).default(5).describe("Number of tints"),
 });
 const outputSchema = z.object({
   output: z.string().describe("Color tints (lighter variants)"),

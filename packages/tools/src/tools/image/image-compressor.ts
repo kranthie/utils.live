@@ -23,6 +23,7 @@ const optionsSchema = z.object({
     .describe("Compression quality (0.1-1)"),
   maxWidth: z
     .number()
+    .int()
     .min(1)
     .max(8192)
     .optional()
@@ -56,7 +57,7 @@ async function execute(
   if (maxWidth && width > maxWidth) {
     const ratio = maxWidth / width;
     targetW = maxWidth;
-    targetH = Math.round(height * ratio);
+    targetH = Math.max(1, Math.round(height * ratio));
   }
 
   const canvas = createCanvas(targetW, targetH);
@@ -80,7 +81,7 @@ export const imageCompressor = defineTool({
     id: "image/image-compressor",
     name: "Image Compressor",
     description:
-      "Free online image compressor — reduce JPEG file size with adjustable quality from 1 to 100 instantly in your browser. No data is stored. Outputs compressed JPEG with size comparison.",
+      "Encode an image as JPEG or WebP with a quality setting from 0.1 to 1 and an optional maximum width. Compare the resulting file size with the original.",
     category: "image",
     subgroup: "Editing",
     tier: ToolTier.CLIENT,

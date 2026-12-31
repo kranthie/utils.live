@@ -3,15 +3,17 @@ import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  width: z.number().min(1).describe("Original width in pixels"),
-  height: z.number().min(1).describe("Original height in pixels"),
+  width: z.number().int().min(1).describe("Original width in pixels"),
+  height: z.number().int().min(1).describe("Original height in pixels"),
   targetWidth: z
     .number()
+    .int()
     .min(1)
     .optional()
     .describe("Target width (calculates height)"),
   targetHeight: z
     .number()
+    .int()
     .min(1)
     .optional()
     .describe("Target height (calculates width)"),
@@ -25,8 +27,6 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function gcd(a: number, b: number): number {
-  a = Math.abs(Math.round(a));
-  b = Math.abs(Math.round(b));
   while (b) {
     [a, b] = [b, a % b];
   }
@@ -82,11 +82,11 @@ function execute(input: Input): Output {
 
   // Target calculations
   if (input.targetWidth) {
-    const newHeight = Math.round(input.targetWidth / ratio);
+    const newHeight = Math.max(1, Math.round(input.targetWidth / ratio));
     lines.push(`At width ${input.targetWidth}px: height = ${newHeight}px`);
   }
   if (input.targetHeight) {
-    const newWidth = Math.round(input.targetHeight * ratio);
+    const newWidth = Math.max(1, Math.round(input.targetHeight * ratio));
     lines.push(`At height ${input.targetHeight}px: width = ${newWidth}px`);
   }
 
@@ -95,8 +95,8 @@ function execute(input: Input): Output {
     lines.push("Common sizes maintaining this ratio:");
     const multipliers = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
     for (const m of multipliers) {
-      const w = Math.round(width * m);
-      const h = Math.round(height * m);
+      const w = Math.max(1, Math.round(width * m));
+      const h = Math.max(1, Math.round(height * m));
       lines.push(`  ${w} x ${h} (${m}x)`);
     }
   }

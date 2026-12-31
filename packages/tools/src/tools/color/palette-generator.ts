@@ -4,7 +4,13 @@ import { ToolTier } from "../../types";
 import { hslToRgb, rgbToHex } from "./color-utils";
 
 const inputSchema = z.object({
-  count: z.number().min(2).max(20).default(5).describe("Number of colors"),
+  count: z
+    .number()
+    .int()
+    .min(2)
+    .max(20)
+    .default(5)
+    .describe("Number of colors"),
   hue: z.number().min(0).max(360).default(200).describe("Base hue (0-360)"),
   saturation: z
     .number()
@@ -107,7 +113,10 @@ export const paletteGenerator = defineTool({
         break;
       case "monochromatic":
         for (let i = 0; i < count; i++) {
-          const lightness = 0.2 + (0.6 * i) / (count - 1);
+          // The midpoint tracks the selected lightness, including very
+          // dark and light bases. At 50% the original 20–80% ramp remains.
+          const offset = (i / (count - 1) - 0.5) * 1.2;
+          const lightness = l + offset * (offset < 0 ? l : 1 - l);
           colors.push(rgbToHex(hslToRgb({ h: baseHue, s, l: lightness })));
         }
         break;

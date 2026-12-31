@@ -327,6 +327,8 @@
       "full": "Full image"
     },
     "picture": {
+      "scaleOriginal": "Resize from original",
+      "centerSquare": "Center crop to 256 × 256 pixels",
       "image": "Image",
       "choose": "Choose image",
       "drop": "Drop or paste an image here",
@@ -3091,7 +3093,7 @@
       },
       "image-resizer": {
         "name": "Image Resizer",
-        "description": "Free online image resizer — resize images to exact pixel dimensions or by scale percentage instantly in your browser. No data is stored. Supports lock aspect ratio and custom width/height."
+        "description": "Resize an image to fit within a frame, crop the center to fill it, or stretch to exact dimensions. Download the result as a PNG."
       },
       "image-cropper": {
         "name": "Image Cropper",
@@ -3107,7 +3109,7 @@
       },
       "image-compressor": {
         "name": "Image Compressor",
-        "description": "Free online image compressor — reduce JPEG file size with adjustable quality from 1 to 100 instantly in your browser. No data is stored. Outputs compressed JPEG with size comparison."
+        "description": "Encode an image as JPEG or WebP with a quality setting from 0.1 to 1 and an optional maximum width. Compare the resulting file size with the original."
       },
       "aspect-ratio-calculator": {
         "name": "Aspect Ratio Calculator",
@@ -3941,7 +3943,7 @@
       },
       "svg-to-data-uri": {
         "name": "SVG to Data URI",
-        "description": "Free online SVG to data URI converter — create URL-encoded SVG data URIs that are more efficient than base64 instantly in your browser. No data is stored. Generates a ready-to-use data:image/svg+xml URI with minimal encoding."
+        "description": "Encode an SVG as a data URI for image sources or CSS. Preserve text spacing, Unicode characters, quotes and percent signs when the URI is decoded."
       },
       "svg-formatter": {
         "name": "SVG Formatter",
@@ -3949,7 +3951,7 @@
       },
       "svg-path-editor": {
         "name": "SVG Path Analyzer",
-        "description": "Free online SVG path analyzer — parse and visualize SVG path commands with detailed breakdowns instantly in your browser. No data is stored. Shows command types, statistics, and path properties like curves, arcs, and closure."
+        "description": "Read the commands in an SVG path, including repeated coordinate groups. Check for invalid parameters, curves, arcs and open subpaths."
       },
       "svg-to-css": {
         "name": "SVG to CSS",

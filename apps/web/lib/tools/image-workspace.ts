@@ -1,3 +1,5 @@
+import { rawImageUrl } from "@utils-live/tools/image-data";
+
 export interface Pixels {
   width: number;
   height: number;
@@ -23,7 +25,7 @@ export function localImage(value: string): string | undefined {
   const header = dataHeader.exec(text)?.[0];
   const body = text.slice(header?.length ?? 0);
   if (!body || /[^A-Za-z0-9+/\s=]/.test(body)) return;
-  return header ? text : "data:image/png;base64," + text;
+  return header ? text : rawImageUrl(text);
 }
 
 export function pictureFormat(src: string): string {

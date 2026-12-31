@@ -327,6 +327,8 @@
       "full": "Tüm görsel"
     },
     "picture": {
+      "scaleOriginal": "Özgün boyuttan ölçekle",
+      "centerSquare": "Ortadan 256 × 256 piksele kırp",
       "image": "Görsel",
       "choose": "Görsel seç",
       "drop": "Görseli buraya bırakın veya yapıştırın",

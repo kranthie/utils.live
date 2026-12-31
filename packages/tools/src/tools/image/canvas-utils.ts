@@ -1,3 +1,5 @@
+import { rawImageUrl } from "./image-data";
+
 /**
  * Canvas utility helpers for image processing tools.
  *
@@ -43,8 +45,9 @@ export function getContext(
   canvas: OffscreenCanvas | HTMLCanvasElement
 ): OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D {
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Failed to get 2D rendering context");
-  return ctx as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
+  if (!ctx || !("drawImage" in ctx))
+    throw new Error("Failed to get 2D rendering context");
+  return ctx;
 }
 
 /**
@@ -77,9 +80,7 @@ export function canvasToDataUrl(
  * Load an image data URL into an ImageBitmap or HTMLImageElement.
  * Returns the image and its natural dimensions.
  */
-export async function loadImage(
-  dataUrl: string
-): Promise<{
+export async function loadImage(dataUrl: string): Promise<{
   image: ImageBitmap | HTMLImageElement;
   width: number;
   height: number;
@@ -122,9 +123,7 @@ export async function loadImage(
  */
 export function ensureDataUrl(input: string): string {
   const trimmed = input.trim();
-  if (trimmed.startsWith("data:")) return trimmed;
-  // Assume PNG for raw base64
-  return `data:image/png;base64,${trimmed}`;
+  return /^data:/i.test(trimmed) ? trimmed : rawImageUrl(trimmed);
 }
 
 /**
@@ -152,15 +151,5 @@ export async function loadImageToCanvas(dataUrl: string): Promise<{
   return { canvas, ctx, width, height };
 }
 
-/**
- * Parse a hex color string to RGB values.
- */
-export function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const cleaned = hex.replace("#", "");
-  const num = parseInt(cleaned, 16);
-  return {
-    r: (num >> 16) & 255,
-    g: (num >> 8) & 255,
-    b: num & 255,
-  };
-}
+// The same short and long hex forms work in image effects and color tools.
+export { parseHex as hexToRgb } from "../color/color-utils";

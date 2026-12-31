@@ -39,7 +39,7 @@ export function ImagePreview({
     () => (before ? localImage(before) : undefined),
     [before]
   );
-  const format = pictureFormat(src);
+  const format = pictureFormat(source ?? src);
   const bytes = useMemo(() => formatBytes(imageBytes(src)), [src]);
   const [loaded, setLoaded] = useState<{ src: string; size: Pixels }>();
   const dimensions = loaded?.src === src ? loaded.size : undefined;

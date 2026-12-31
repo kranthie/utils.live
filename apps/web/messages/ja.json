@@ -327,6 +327,8 @@
       "full": "画像全体"
     },
     "picture": {
+      "scaleOriginal": "元のサイズから拡大縮小",
+      "centerSquare": "中央を 256 × 256 ピクセルに切り抜く",
       "image": "画像",
       "choose": "画像を選択",
       "drop": "ここに画像をドロップまたは貼り付け",

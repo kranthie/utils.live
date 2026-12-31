@@ -17,12 +17,14 @@ const inputSchema = z.object({
 const optionsSchema = z.object({
   width: z
     .number()
+    .int()
     .min(1)
     .max(8192)
     .default(100)
     .describe("Target width in pixels"),
   height: z
     .number()
+    .int()
     .min(1)
     .max(8192)
     .default(100)
@@ -31,6 +33,10 @@ const optionsSchema = z.object({
     .boolean()
     .default(true)
     .describe("Maintain aspect ratio"),
+  fit: z
+    .enum(["contain", "cover"])
+    .default("contain")
+    .describe("Fit when preserving proportions (cover crops the center)"),
 });
 const outputSchema = z.object({
   output: z.string().describe("Resized image as data URL"),
@@ -53,18 +59,32 @@ async function execute(
 
   const { image, width: srcW, height: srcH } = await loadImage(dataUrl);
 
-  let finalW = targetW;
-  let finalH = targetH;
-
-  if (keepAspect) {
-    const ratio = Math.min(targetW / srcW, targetH / srcH);
-    finalW = Math.round(srcW * ratio);
-    finalH = Math.round(srcH * ratio);
-  }
-
+  const cover = keepAspect && options?.fit === "cover";
+  const ratio = Math.min(targetW / srcW, targetH / srcH);
+  const fit = keepAspect && !cover;
+  const finalW = fit ? Math.max(1, Math.round(srcW * ratio)) : targetW;
+  const finalH = fit ? Math.max(1, Math.round(srcH * ratio)) : targetH;
   const canvas = createCanvas(finalW, finalH);
   const ctx = getContext(canvas);
-  ctx.drawImage(image as CanvasImageSource, 0, 0, finalW, finalH);
+
+  if (cover) {
+    const scale = Math.max(targetW / srcW, targetH / srcH);
+    const cropW = targetW / scale;
+    const cropH = targetH / scale;
+    ctx.drawImage(
+      image,
+      (srcW - cropW) / 2,
+      (srcH - cropH) / 2,
+      cropW,
+      cropH,
+      0,
+      0,
+      finalW,
+      finalH
+    );
+  } else {
+    ctx.drawImage(image, 0, 0, finalW, finalH);
+  }
 
   const output = await canvasToDataUrl(canvas, "image/png");
   return { output };
@@ -75,7 +95,7 @@ export const imageResizer = defineTool({
     id: "image/image-resizer",
     name: "Image Resizer",
     description:
-      "Free online image resizer — resize images to exact pixel dimensions or by scale percentage instantly in your browser. No data is stored. Supports lock aspect ratio and custom width/height.",
+      "Resize an image to fit within a frame, crop the center to fill it, or stretch to exact dimensions. Download the result as a PNG.",
     category: "image",
     subgroup: "Editing",
     tier: ToolTier.CLIENT,

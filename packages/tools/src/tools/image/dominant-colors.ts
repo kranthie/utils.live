@@ -14,6 +14,7 @@ const inputSchema = z.object({
 const optionsSchema = z.object({
   count: z
     .number()
+    .int()
     .min(1)
     .max(20)
     .default(5)
@@ -24,60 +25,40 @@ const outputSchema = z.object({
 });
 
 /**
- * Quantize visible pixels into color buckets.
- * Samples pixels and finds the N most dominant colors.
+ * Count the same 17 quantized levels per channel for every visible pixel.
+ * A fixed stride can miss an entire color on a striped image. This histogram
+ * fits in about 20 KiB regardless of image dimensions.
  */
 function extractDominantColors(
   data: Uint8ClampedArray,
-  pixelCount: number,
   count: number
 ): Array<{ r: number; g: number; b: number; percentage: number }> {
-  // Sample pixels (skip every N to keep it fast)
-  const sampleStep = Math.max(1, Math.floor(pixelCount / 10000));
-  const colors: Array<[number, number, number]> = [];
-
-  for (let i = 0; i < data.length; i += 4 * sampleStep) {
-    const r = data[i]!;
-    const g = data[i + 1]!;
-    const b = data[i + 2]!;
-    const a = data[i + 3]!;
-    if (a < 128) continue; // Skip transparent pixels
-    // Quantize to reduce color space (group similar colors)
-    colors.push([
-      Math.min(255, Math.round(r / 16) * 16),
-      Math.min(255, Math.round(g / 16) * 16),
-      Math.min(255, Math.round(b / 16) * 16),
-    ]);
+  const levels = 17;
+  const histogram = new Uint32Array(levels ** 3);
+  const occupied: number[] = [];
+  let total = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3]! < 128) continue;
+    const r = Math.round(data[i]! / 16);
+    const g = Math.round(data[i + 1]! / 16);
+    const b = Math.round(data[i + 2]! / 16);
+    const bucket = (r * levels + g) * levels + b;
+    if (!histogram[bucket]) occupied.push(bucket);
+    histogram[bucket] = histogram[bucket]! + 1;
+    total++;
   }
 
-  // Count occurrences
-  const colorMap = new Map<
-    string,
-    { r: number; g: number; b: number; count: number }
-  >();
-  for (const [r, g, b] of colors) {
-    const key = `${r},${g},${b}`;
-    const existing = colorMap.get(key);
-    if (existing) {
-      existing.count++;
-    } else {
-      colorMap.set(key, { r, g, b, count: 1 });
-    }
-  }
-
-  // Sort by frequency and take top N
-  const sorted = Array.from(colorMap.values()).sort(
-    (a, b) => b.count - a.count
-  );
-  const topColors = sorted.slice(0, count);
-  const totalSamples = colors.length;
-
-  return topColors.map((c) => ({
-    r: c.r,
-    g: c.g,
-    b: c.b,
-    percentage: (c.count / totalSamples) * 100,
-  }));
+  const channel = (value: number): number =>
+    Math.min(255, (Math.floor(value) % levels) * 16);
+  return occupied
+    .sort((a, b) => histogram[b]! - histogram[a]!)
+    .slice(0, count)
+    .map((bucket) => ({
+      r: channel(bucket / (levels * levels)),
+      g: channel(bucket / levels),
+      b: channel(bucket),
+      percentage: (histogram[bucket]! / total) * 100,
+    }));
 }
 
 function rgbToHex(r: number, g: number, b: number): string {
@@ -104,7 +85,7 @@ async function execute(
 
   const { ctx, width, height } = await loadImageToCanvas(dataUrl);
   const imageData = ctx.getImageData(0, 0, width, height);
-  const colors = extractDominantColors(imageData.data, width * height, count);
+  const colors = extractDominantColors(imageData.data, count);
 
   if (!colors.length)
     throw new Error(

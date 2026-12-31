@@ -6,6 +6,7 @@ import { rgbToHex, rgbToHsl } from "./color-utils";
 const inputSchema = z.object({
   count: z
     .number()
+    .int()
     .min(1)
     .max(50)
     .default(5)

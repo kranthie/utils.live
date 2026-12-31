@@ -1,3 +1,4 @@
+import { svgSource, svgTokens } from "./svg-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -7,7 +8,13 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
-  indent: z.number().min(1).max(8).default(2).describe("Indentation size"),
+  indent: z
+    .number()
+    .int()
+    .min(1)
+    .max(8)
+    .default(2)
+    .describe("Indentation size"),
   indentChar: z
     .enum(["space", "tab"])
     .default("space")
@@ -23,49 +30,25 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 function execute(input: Input, options?: Options): Output {
-  const svg = input.input.trim();
-  if (!svg) throw new Error("SVG input cannot be empty");
-
-  const indentSize = options?.indent ?? 2;
-  const indentChar =
-    options?.indentChar === "tab" ? "\t" : " ".repeat(indentSize);
-
-  // Simple XML pretty printer
-  let formatted = "";
-  let depth = 0;
-
-  // First, normalize the input
-  const normalized = svg.replace(/>\s*</g, ">\n<").replace(/\n\s*\n/g, "\n");
-
-  const lines = normalized.split("\n");
-
-  for (let line of lines) {
-    line = line.trim();
-    if (!line) continue;
-
-    // Self-closing tag or closing tag
-    if (line.startsWith("</")) {
-      depth = Math.max(0, depth - 1);
-      formatted += indentChar.repeat(depth) + line + "\n";
-    } else if (line.startsWith("<?") || line.startsWith("<!")) {
-      // Processing instruction or doctype
-      formatted += indentChar.repeat(depth) + line + "\n";
-    } else if (line.endsWith("/>")) {
-      // Self-closing element
-      formatted += indentChar.repeat(depth) + line + "\n";
-    } else if (line.startsWith("<") && !line.includes("</")) {
-      // Opening tag
-      formatted += indentChar.repeat(depth) + line + "\n";
-      depth++;
-    } else if (line.includes("</")) {
-      // Tag with content on same line
-      formatted += indentChar.repeat(depth) + line + "\n";
-    } else {
-      formatted += indentChar.repeat(depth) + line + "\n";
+  const { svg } = svgSource(input.input);
+  const indent =
+    options?.indentChar === "tab" ? "\t" : " ".repeat(options?.indent ?? 2);
+  let output = "";
+  for (const token of svgTokens(svg)) {
+    // Whitespace inside a label, its spans, CDATA and style blocks is data.
+    if (token.preserve || (token.kind === "text" && token.raw.trim())) {
+      output += token.raw;
+    } else if (token.kind !== "text") {
+      if (output.length + token.depth * indent.length > 32 * 1024 * 1024) {
+        throw new Error(
+          "The indented SVG would be too large. Reduce the nesting or indentation."
+        );
+      }
+      if (output) output += "\n";
+      output += indent.repeat(token.depth) + token.raw;
     }
   }
-
-  return { output: formatted.trimEnd() };
+  return { output };
 }
 
 export const svgFormatter = defineTool({

@@ -279,3 +279,101 @@ test("the crop selects original pixels, with exact keyboard movement and resizin
       );
     }
 });
+
+test("resize shortcuts always scale the source and square export crops the center", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/en/tools/image/image-resizer");
+  await page
+    .getByRole("button", { name: /Choose image/ })
+    .first()
+    .waitFor();
+  const body = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 96;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#ff0000";
+    ctx.fillRect(0, 0, 96, 64);
+    ctx.fillStyle = "#00ff00";
+    ctx.fillRect(16, 0, 64, 64);
+    return canvas.toDataURL().split(",")[1]!;
+  });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "stripes.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(body, "base64"),
+  });
+  const scale = page.getByRole("group", { name: "Resize from original" });
+  const download = page.getByRole("link", { name: "Download", exact: true });
+  for (const [label, width, height] of [
+    ["25%", 24, 16],
+    ["50%", 48, 32],
+    ["100%", 96, 64],
+  ] as const) {
+    await scale.getByRole("button", { name: label, exact: true }).click();
+    await expect(page.locator(".picture-actions")).toContainText(
+      width + " × " + height + " px"
+    );
+    const resized = await png(page, download);
+    expect([resized.width, resized.height]).toEqual([width, height]);
+  }
+  await scale
+    .getByRole("button", { name: "Center crop to 256 × 256 pixels" })
+    .click();
+  await expect(page.locator(".picture-actions")).toContainText("256 × 256 px");
+  const square = await png(page, download);
+  expect([square.width, square.height]).toEqual([256, 256]);
+  for (const x of [8, 128, 247]) {
+    const index = (square.width * 128 + x) * 4;
+    expect(square.pixels.slice(index, index + 4)).toEqual([0, 255, 0, 255]);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320
+  );
+});
+
+test("a downloaded JPEG composites transparent pixels on the selected background", async ({
+  page,
+}) => {
+  await page.goto("/en/tools/image/png-to-jpg");
+  await expect(
+    page.getByRole("button", { name: /Choose image/ })
+  ).toBeEnabled();
+  const color = page.locator("#option-backgroundColor");
+  if (!(await color.isVisible()))
+    await page.getByRole("button", { name: /Tool Options|^Options/i }).click();
+  await color.fill("#abc");
+  await color.press("Tab");
+  await page.keyboard.press("Escape");
+  const body = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    return canvas.toDataURL().split(",")[1]!;
+  });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "empty.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(body, "base64"),
+  });
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download", exact: true }).click();
+  const file = await pending;
+  expect(file.suggestedFilename()).toMatch(/\.jpeg$/);
+  const bytes = await readFile(await file.path());
+  expect([...bytes.subarray(0, 3)]).toEqual([255, 216, 255]);
+  const pixel = await page.evaluate(
+    async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const context = document.createElement("canvas").getContext("2d")!;
+      context.drawImage(img, 0, 0);
+      return Array.from(context.getImageData(16, 16, 1, 1).data);
+    },
+    "data:image/jpeg;base64," + bytes.toString("base64")
+  );
+  for (const [i, value] of [170, 187, 204, 255].entries())
+    expect(Math.abs(pixel[i]! - value)).toBeLessThanOrEqual(3);
+});

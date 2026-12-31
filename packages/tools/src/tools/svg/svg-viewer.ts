@@ -1,3 +1,4 @@
+import { attributes, svgSource, svgTokens } from "./svg-source";
 import DOMPurify from "isomorphic-dompurify";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
@@ -35,24 +36,24 @@ function execute(input: Input): Output {
   // Sanitize SVG to prevent XSS
   const sanitizedSvg = sanitizeSvg(svg);
 
-  // Extract dimensions
-  const widthMatch = sanitizedSvg.match(/width="([^"]+)"/);
-  const heightMatch = sanitizedSvg.match(/height="([^"]+)"/);
-  const viewBoxMatch = sanitizedSvg.match(/viewBox="([^"]+)"/);
-
+  // The viewport belongs to the root. A rectangle's width or a stroke-width
+  // below it says nothing about the dimensions of the document.
+  const { root } = svgSource(sanitizedSvg);
+  const values = attributes(root);
   const info: string[] = [];
-  if (widthMatch) info.push(`Width: ${widthMatch[1]}`);
-  if (heightMatch) info.push(`Height: ${heightMatch[1]}`);
-  if (viewBoxMatch) info.push(`ViewBox: ${viewBoxMatch[1]}`);
+  for (const [name, label] of [
+    ["width", "Width"],
+    ["height", "Height"],
+    ["viewBox", "ViewBox"],
+  ] as const) {
+    const value = values.get(name);
+    if (value) info.push(label + ": " + value);
+  }
 
-  // Count elements
-  const elementCounts: Record<string, number> = {};
-  const elementRegex = /<(\w+)[\s>]/g;
-  let match: RegExpExecArray | null;
-  while ((match = elementRegex.exec(sanitizedSvg)) !== null) {
-    const tag = match[1]!;
-    if (tag !== "svg" && tag !== "xml") {
-      elementCounts[tag] = (elementCounts[tag] || 0) + 1;
+  const elementCounts = new Map<string, number>();
+  for (const { kind, name } of svgTokens(sanitizedSvg)) {
+    if ((kind === "start" || kind === "empty") && name !== "svg") {
+      elementCounts.set(name, (elementCounts.get(name) ?? 0) + 1);
     }
   }
 
@@ -63,7 +64,7 @@ function execute(input: Input): Output {
   <div style="margin-top:10px;font-family:monospace;font-size:12px;color:#666;text-align:left;max-width:400px;margin-left:auto;margin-right:auto;">
     ${info.map((i) => `<div>${i}</div>`).join("")}
     <div>Elements: ${
-      Object.entries(elementCounts)
+      Array.from(elementCounts)
         .map(([k, v]) => `${k}(${v})`)
         .join(", ") || "none"
     }</div>

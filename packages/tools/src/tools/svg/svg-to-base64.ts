@@ -1,3 +1,5 @@
+import { svgSource } from "./svg-source";
+import { bytesToBase64 } from "../../core/base64-bytes";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -14,20 +16,12 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
-  const svg = input.input.trim();
-  if (!svg) throw new Error("SVG input cannot be empty");
-  if (!svg.includes("<svg"))
-    throw new Error("Input does not appear to be valid SVG");
-
-  // Encode SVG to base64
-  let base64: string;
-  if (typeof Buffer !== "undefined") {
-    base64 = Buffer.from(svg, "utf-8").toString("base64");
-  } else {
-    base64 = btoa(unescape(encodeURIComponent(svg)));
-  }
-
-  return { output: `data:image/svg+xml;base64,${base64}` };
+  const { svg } = svgSource(input.input);
+  return {
+    output:
+      "data:image/svg+xml;base64," +
+      bytesToBase64(new TextEncoder().encode(svg)),
+  };
 }
 
 export const svgToBase64 = defineTool({

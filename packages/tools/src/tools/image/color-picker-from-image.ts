@@ -95,15 +95,18 @@ async function execute(
   const pixelCount = sw * sh;
 
   for (let i = 0; i < data.length; i += 4) {
-    rSum += data[i]!;
-    gSum += data[i + 1]!;
-    bSum += data[i + 2]!;
-    aSum += data[i + 3]!;
+    // Average in premultiplied form. Clear pixels contribute coverage,
+    // but their stored RGB must not darken a translucent edge.
+    const alpha = data[i + 3]!;
+    rSum += data[i]! * alpha;
+    gSum += data[i + 1]! * alpha;
+    bSum += data[i + 2]! * alpha;
+    aSum += alpha;
   }
 
-  const r = Math.round(rSum / pixelCount);
-  const g = Math.round(gSum / pixelCount);
-  const b = Math.round(bSum / pixelCount);
+  const r = aSum ? Math.round(rSum / aSum) : 0;
+  const g = aSum ? Math.round(gSum / aSum) : 0;
+  const b = aSum ? Math.round(bSum / aSum) : 0;
   const a = Math.round(aSum / pixelCount);
   const hsl = rgbToHsl(r, g, b);
 
