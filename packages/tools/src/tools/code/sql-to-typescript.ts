@@ -1,3 +1,5 @@
+import { tableDefinitions } from "../sql/table-definitions";
+import { scanSql, significantSql, maskSql } from "../sql/sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -7,6 +9,10 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  preciseNumbersAsStrings: z
+    .boolean()
+    .default(false)
+    .describe("Use strings for BIGINT, BIGSERIAL, DECIMAL and NUMERIC"),
   exportTypes: z.boolean().default(true).describe("Export all types"),
   nullableOptional: z
     .boolean()
@@ -98,76 +104,111 @@ function execute(
   const useCamelCase = options?.camelCase ?? true;
   const nullableOptional = options?.nullableOptional ?? true;
 
-  // Parse CREATE TABLE statements
-  const tableRegex =
-    /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:`|")?(\w+)(?:`|")?\s*\(([\s\S]*?)\)\s*;/gi;
-  const results: string[] = [
-    "// Generated from SQL CREATE TABLE statements",
-    "",
-  ];
+  const results = ["// Generated from SQL CREATE TABLE statements", ""];
+  const interfaces = new Set<string>();
+  const identifier = (text: string): string => {
+    if (/^[\w$]+$/.test(text)) return text;
+    if (/^["\x60[]/.test(text)) {
+      const close = text.at(-1)!;
+      return text.slice(1, -1).replaceAll(close + close, close);
+    }
+    throw new Error("Expected a column identifier in the table definition.");
+  };
 
-  let match;
-  let found = false;
-
-  while ((match = tableRegex.exec(text)) !== null) {
-    found = true;
-    const tableName = match[1];
-    const body = match[2];
-    const interfaceName = toPascalCase(tableName!);
-
-    const fields: string[] = [];
-    const lines = body!
-      .split(",")
-      .map((l) => l.trim())
-      .filter(Boolean);
-
-    for (const line of lines) {
-      // Skip constraints
-      const upperLine = line.toUpperCase().trim();
-      if (
-        upperLine.startsWith("PRIMARY KEY") ||
-        upperLine.startsWith("FOREIGN KEY") ||
-        upperLine.startsWith("UNIQUE") ||
-        upperLine.startsWith("INDEX") ||
-        upperLine.startsWith("CONSTRAINT") ||
-        upperLine.startsWith("CHECK")
-      ) {
-        continue;
-      }
-
-      // Parse column: name TYPE [NOT NULL] [DEFAULT ...]
-      const colMatch = line.match(
-        /^(?:`|")?(\w+)(?:`|")?\s+(\w+(?:\([^)]*\))?)/i
+  for (const table of tableDefinitions(text)) {
+    const interfaceName = toPascalCase(table.name);
+    if (interfaces.has(interfaceName) || /^\d/.test(interfaceName))
+      throw new Error(
+        "Choose a unique table name that generates a valid interface. Check " +
+          table.name +
+          "."
       );
-      if (!colMatch) continue;
-
-      const colName = colMatch[1]!;
-      const sqlType = colMatch[2]!;
-      const isNotNull = /NOT\s+NULL/i.test(line);
-      const isPrimaryKey = /PRIMARY\s+KEY/i.test(line);
-      const hasDefault = /DEFAULT/i.test(line);
-      const isAutoIncrement = /AUTO_INCREMENT|SERIAL|GENERATED/i.test(line);
-
-      const tsType = sqlTypeToTs(sqlType);
-      const fieldName = useCamelCase ? toCamelCase(colName) : colName;
-      const nullable = !isNotNull && !isPrimaryKey;
+    interfaces.add(interfaceName);
+    results.push(exportKw + "interface " + interfaceName + " {");
+    const primary = new Set<string>();
+    const names = new Set<string>();
+    const columns = table.fields.map((line) => significantSql(scanSql(line)));
+    for (const tokens of columns) {
+      const i = tokens[0]!.text.toUpperCase() === "CONSTRAINT" ? 2 : 0;
+      if (
+        tokens[i]?.text.toUpperCase() === "PRIMARY" &&
+        tokens[i + 1]?.text.toUpperCase() === "KEY"
+      ) {
+        const start = tokens.findIndex((t) => t.text === "(");
+        if (start < 0)
+          throw new Error(
+            "List the primary key columns for " + table.name + "."
+          );
+        for (let j = start + 1; j < tokens.length; j++) {
+          if (tokens[j - 1]!.text === "(" || tokens[j - 1]!.text === ",")
+            primary.add(identifier(tokens[j]!.text));
+        }
+      }
+    }
+    for (const tokens of columns) {
+      const name = tokens[0]!.text;
+      if (
+        /^(?:PRIMARY|FOREIGN|UNIQUE|INDEX|KEY|CONSTRAINT|CHECK|EXCLUDE)$/i.test(
+          name
+        )
+      )
+        continue;
+      const col = identifier(name);
+      const type = tokens[1]?.text.toUpperCase();
+      if (!type || !/^[\w$]+$/.test(type))
+        throw new Error(
+          "Expected a SQL type for " + table.name + "." + col + "."
+        );
+      const field = useCamelCase ? toCamelCase(col) : col;
+      if (names.has(field))
+        throw new Error(
+          "Duplicate property " +
+            field +
+            " in " +
+            table.name +
+            ". Check column names or turn off camelCase."
+        );
+      names.add(field);
+      const modifiers = maskSql(
+        scanSql(
+          tokens
+            .slice(2)
+            .map((t) => t.text)
+            .join(" ")
+        )
+      );
+      const nullable = !(
+        primary.has(col) ||
+        /\b(?:NOT\s+NULL|PRIMARY\s+KEY)\b/i.test(modifiers) ||
+        /^(?:BIG)?SERIAL$/.test(type)
+      );
       const optional =
-        nullableOptional && nullable && !hasDefault && !isAutoIncrement;
-      const nullSuffix = nullable ? " | null" : "";
-
-      fields.push(
-        `  ${fieldName}${optional ? "?" : ""}: ${tsType}${nullSuffix};`
+        nullableOptional &&
+        nullable &&
+        !/\b(?:DEFAULT|AUTO_INCREMENT|GENERATED)\b/i.test(modifiers);
+      const precise =
+        options?.preciseNumbersAsStrings &&
+        /^(?:BIGINT|BIGSERIAL|DECIMAL|NUMERIC)$/.test(type);
+      const dimensions = tokens.filter((t) => t.text === "[]").length;
+      const tsType =
+        (precise ? "string" : sqlTypeToTs(type)) + "[]".repeat(dimensions);
+      const key = /^[a-z_$][\w$]*$/i.test(field)
+        ? field
+        : JSON.stringify(field);
+      results.push(
+        "  " +
+          key +
+          (optional ? "?" : "") +
+          ": " +
+          tsType +
+          (nullable ? " | null" : "") +
+          ";"
       );
     }
-
-    results.push(`${exportKw}interface ${interfaceName} {`);
-    results.push(fields.join("\n"));
-    results.push("}");
-    results.push("");
+    if (!names.size)
+      throw new Error("Expected a column in table " + table.name + ".");
+    results.push("}", "");
   }
-
-  if (!found) throw new Error("No CREATE TABLE statements found in input");
-
   return { output: results.join("\n").trimEnd() };
 }
 

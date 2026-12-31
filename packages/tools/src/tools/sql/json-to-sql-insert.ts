@@ -1,3 +1,11 @@
+import { parseSourceTree } from "../json/parse-source-tree";
+import { formatJsonSource } from "../json/format-source";
+import {
+  insertDialect,
+  insertName,
+  insertString,
+  insertTable,
+} from "./insert-values";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -7,12 +15,10 @@ const inputSchema = z.object({
 });
 const optionsSchema = z.object({
   tableName: z.string().default("my_table").describe("Table name"),
-  dialect: z
-    .enum(["standard", "mysql", "postgresql", "sqlite"])
-    .default("standard")
-    .describe("SQL dialect"),
+  dialect: insertDialect,
   batchSize: z
     .number()
+    .int()
     .min(1)
     .max(1000)
     .default(100)
@@ -22,23 +28,7 @@ const outputSchema = z.object({
   output: z.string().describe("SQL INSERT statements"),
 });
 
-function escapeValue(v: unknown, dialect: string): string {
-  if (v === null || v === undefined) return "NULL";
-  if (typeof v === "number") return String(v);
-  if (typeof v === "boolean")
-    return dialect === "postgresql" ? String(v) : v ? "1" : "0";
-  if (typeof v === "object")
-    return `'${JSON.stringify(v).replace(/'/g, "''")}'`;
-  return `'${String(v as string).replace(/'/g, "''")}'`;
-}
-
-function quoteIdentifier(name: string, dialect: string): string {
-  if (dialect === "mysql") return `\`${name}\``;
-  if (dialect === "postgresql") return `"${name}"`;
-  return name;
-}
-
-function execute(
+export function renderJsonInsert(
   input: z.infer<typeof inputSchema>,
   options?: z.infer<typeof optionsSchema>
 ): z.infer<typeof outputSchema> {
@@ -48,36 +38,66 @@ function execute(
   const dialect = options?.dialect ?? "standard";
   const batchSize = options?.batchSize ?? 100;
 
-  let data: unknown[];
-  try {
-    const parsed = JSON.parse(text) as Record<string, unknown>;
-    data = Array.isArray(parsed) ? parsed : [parsed];
-  } catch {
-    throw new Error("Input must be valid JSON");
-  }
-
-  if (data.length === 0) throw new Error("No data to convert");
-  if (typeof data[0] !== "object" || data[0] === null)
-    throw new Error("JSON must contain objects");
-
-  const allKeys = new Set<string>();
-  for (const row of data) {
-    if (row && typeof row === "object")
-      Object.keys(row).forEach((k) => allKeys.add(k));
-  }
-  const columns = [...allKeys];
-  const quotedCols = columns.map((c) => quoteIdentifier(c, dialect)).join(", ");
-
+  const root = parseSourceTree(text, 200_000);
+  const records = root.type === "array" ? (root.children ?? []) : [root];
+  if (!records.length) throw new Error("No data to convert");
+  const keys = new Set<string>();
+  const data = records.map((row, index) => {
+    if (row.type !== "object")
+      throw new Error("Row " + (index + 1) + " must be a JSON object.");
+    const values = new Map<string, string>();
+    for (const member of row.children ?? []) {
+      const [key, node] = member.children!;
+      const name = key!.value as string;
+      if (values.has(name))
+        throw new Error(
+          "Duplicate column " +
+            JSON.stringify(name) +
+            " in row " +
+            (index + 1) +
+            "."
+        );
+      keys.add(name);
+      const raw = text.slice(node!.offset, node!.offset + node!.length);
+      let literal: string;
+      switch (node!.type) {
+        case "null":
+          literal = "NULL";
+          break;
+        case "number":
+          literal = raw;
+          break;
+        case "boolean":
+          literal = dialect === "postgresql" ? raw : raw === "true" ? "1" : "0";
+          break;
+        case "string":
+          literal = insertString(node!.value as string, dialect);
+          break;
+        default:
+          literal = insertString(formatJsonSource(raw, 0), dialect);
+      }
+      values.set(name, literal);
+    }
+    return values;
+  });
+  if (!keys.size) throw new Error("Provide at least one column to insert.");
+  if (keys.size * data.length > 2_000_000)
+    throw new Error(
+      "This export exceeds two million cells. Split the input into smaller groups with similar columns."
+    );
+  const columns = [...keys];
+  const quotedCols = columns
+    .map((name) => insertName(name, dialect))
+    .join(", ");
   const statements: string[] = [];
   for (let i = 0; i < data.length; i += batchSize) {
     const batch = data.slice(i, i + batchSize);
     const values = batch.map((row) => {
-      const obj = row as Record<string, unknown>;
-      const vals = columns.map((c) => escapeValue(obj[c], dialect));
+      const vals = columns.map((c) => row.get(c) ?? "NULL");
       return `(${vals.join(", ")})`;
     });
     statements.push(
-      `INSERT INTO ${quoteIdentifier(table, dialect)} (${quotedCols})\nVALUES\n  ${values.join(",\n  ")};`
+      `INSERT INTO ${insertTable(table, dialect)} (${quotedCols})\nVALUES\n  ${values.join(",\n  ")};`
     );
   }
 
@@ -110,5 +130,5 @@ export const jsonToSqlInsert = defineTool({
   inputSchema,
   outputSchema,
   optionsSchema,
-  execute,
+  execute: renderJsonInsert,
 });

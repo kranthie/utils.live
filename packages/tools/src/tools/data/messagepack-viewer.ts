@@ -13,7 +13,11 @@ const inputSchema = z.object({
 
 const outputSchema = z.object({
   hex: z.string().describe("Hexadecimal representation of the binary data"),
-  decoded: z.unknown().describe("Decoded JSON value from MessagePack"),
+  decoded: z.unknown().describe("First decoded value from MessagePack"),
+  additionalValues: z
+    .array(z.unknown())
+    .optional()
+    .describe("Subsequent values in a MessagePack stream"),
   byteLength: z.number().describe("Length of the binary data in bytes"),
   format: z.string().describe("MessagePack format description"),
 });
@@ -161,8 +165,11 @@ function getMessagePackFormatInfo(firstByte: number): string {
  */
 function decodeMessagePack(
   buffer: Uint8Array,
-  offset = 0
+  offset = 0,
+  depth = 0
 ): { value: unknown; bytesRead: number } {
+  if (depth > 256)
+    throw new Error("More than 256 nested levels at byte " + offset);
   if (offset >= buffer.length) {
     throw new Error("Unexpected end of data");
   }
@@ -180,14 +187,22 @@ function decodeMessagePack(
   // Fixmap: 0x80 - 0x8f
   if (firstByte >= 0x80 && firstByte <= 0x8f) {
     const size = firstByte - 0x80;
-    const result: Record<string, unknown> = {};
+    const result = Object.create(null) as Record<string, unknown>;
     let bytesRead = 1;
     for (let i = 0; i < size; i++) {
-      const key = decodeMessagePack(buffer, offset + bytesRead);
+      const key = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += key.bytesRead;
-      const val = decodeMessagePack(buffer, offset + bytesRead);
+      const val = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += val.bytesRead;
-      result[String(key.value)] = val.value;
+      const name = String(key.value);
+      if (Object.hasOwn(result, name))
+        throw new Error(
+          "Multiple map keys would become " +
+            JSON.stringify(name) +
+            " at byte " +
+            offset
+        );
+      result[name] = val.value;
     }
     return { value: result, bytesRead };
   }
@@ -198,7 +213,7 @@ function decodeMessagePack(
     const result: unknown[] = [];
     let bytesRead = 1;
     for (let i = 0; i < size; i++) {
-      const item = decodeMessagePack(buffer, offset + bytesRead);
+      const item = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += item.bytesRead;
       result.push(item.value);
     }
@@ -209,7 +224,10 @@ function decodeMessagePack(
   if (firstByte >= 0xa0 && firstByte <= 0xbf) {
     const size = firstByte - 0xa0;
     const strBytes = buffer.slice(offset + 1, offset + 1 + size);
-    const value = new TextDecoder().decode(strBytes);
+    const value = new TextDecoder("utf-8", {
+      fatal: true,
+      ignoreBOM: true,
+    }).decode(strBytes);
     return { value, bytesRead: 1 + size };
   }
 
@@ -224,6 +242,38 @@ function decodeMessagePack(
   }
   if (firstByte === 0xc3) {
     return { value: true, bytesRead: 1 };
+  }
+
+  // Preserve application-specific extensions and timestamps as typed bytes.
+  if (
+    (firstByte >= 0xd4 && firstByte <= 0xd8) ||
+    (firstByte >= 0xc7 && firstByte <= 0xc9)
+  ) {
+    const view = new DataView(
+      buffer.buffer,
+      buffer.byteOffset + offset + 1,
+      buffer.length - offset - 1
+    );
+    const width = firstByte >= 0xd4 ? 0 : 1 << (firstByte - 0xc7);
+    const size =
+      width === 0
+        ? 1 << (firstByte - 0xd4)
+        : width === 1
+          ? view.getUint8(0)
+          : width === 2
+            ? view.getUint16(0)
+            : view.getUint32(0);
+    const extensionType = view.getInt8(width);
+    const start = offset + 2 + width;
+    if (start + size > buffer.length)
+      throw new Error("Truncated extension at byte " + offset);
+    return {
+      value: {
+        extensionType,
+        hex: toHex(buffer.subarray(start, start + size)),
+      },
+      bytesRead: 2 + width + size,
+    };
   }
 
   // Float32: 0xca
@@ -339,7 +389,10 @@ function decodeMessagePack(
       throw new Error("Unexpected end of data for Str8 length");
     }
     const strBytes = buffer.slice(offset + 2, offset + 2 + size);
-    const value = new TextDecoder().decode(strBytes);
+    const value = new TextDecoder("utf-8", {
+      fatal: true,
+      ignoreBOM: true,
+    }).decode(strBytes);
     return { value, bytesRead: 2 + size };
   }
 
@@ -348,7 +401,10 @@ function decodeMessagePack(
     const view = new DataView(buffer.buffer, buffer.byteOffset + offset + 1, 2);
     const size = view.getUint16(0, false);
     const strBytes = buffer.slice(offset + 3, offset + 3 + size);
-    const value = new TextDecoder().decode(strBytes);
+    const value = new TextDecoder("utf-8", {
+      fatal: true,
+      ignoreBOM: true,
+    }).decode(strBytes);
     return { value, bytesRead: 3 + size };
   }
 
@@ -357,7 +413,10 @@ function decodeMessagePack(
     const view = new DataView(buffer.buffer, buffer.byteOffset + offset + 1, 4);
     const size = view.getUint32(0, false);
     const strBytes = buffer.slice(offset + 5, offset + 5 + size);
-    const value = new TextDecoder().decode(strBytes);
+    const value = new TextDecoder("utf-8", {
+      fatal: true,
+      ignoreBOM: true,
+    }).decode(strBytes);
     return { value, bytesRead: 5 + size };
   }
 
@@ -368,7 +427,7 @@ function decodeMessagePack(
     const result: unknown[] = [];
     let bytesRead = 3;
     for (let i = 0; i < size; i++) {
-      const item = decodeMessagePack(buffer, offset + bytesRead);
+      const item = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += item.bytesRead;
       result.push(item.value);
     }
@@ -382,7 +441,7 @@ function decodeMessagePack(
     const result: unknown[] = [];
     let bytesRead = 5;
     for (let i = 0; i < size; i++) {
-      const item = decodeMessagePack(buffer, offset + bytesRead);
+      const item = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += item.bytesRead;
       result.push(item.value);
     }
@@ -393,14 +452,22 @@ function decodeMessagePack(
   if (firstByte === 0xde) {
     const view = new DataView(buffer.buffer, buffer.byteOffset + offset + 1, 2);
     const size = view.getUint16(0, false);
-    const result: Record<string, unknown> = {};
+    const result = Object.create(null) as Record<string, unknown>;
     let bytesRead = 3;
     for (let i = 0; i < size; i++) {
-      const key = decodeMessagePack(buffer, offset + bytesRead);
+      const key = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += key.bytesRead;
-      const val = decodeMessagePack(buffer, offset + bytesRead);
+      const val = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += val.bytesRead;
-      result[String(key.value)] = val.value;
+      const name = String(key.value);
+      if (Object.hasOwn(result, name))
+        throw new Error(
+          "Multiple map keys would become " +
+            JSON.stringify(name) +
+            " at byte " +
+            offset
+        );
+      result[name] = val.value;
     }
     return { value: result, bytesRead };
   }
@@ -409,14 +476,22 @@ function decodeMessagePack(
   if (firstByte === 0xdf) {
     const view = new DataView(buffer.buffer, buffer.byteOffset + offset + 1, 4);
     const size = view.getUint32(0, false);
-    const result: Record<string, unknown> = {};
+    const result = Object.create(null) as Record<string, unknown>;
     let bytesRead = 5;
     for (let i = 0; i < size; i++) {
-      const key = decodeMessagePack(buffer, offset + bytesRead);
+      const key = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += key.bytesRead;
-      const val = decodeMessagePack(buffer, offset + bytesRead);
+      const val = decodeMessagePack(buffer, offset + bytesRead, depth + 1);
       bytesRead += val.bytesRead;
-      result[String(key.value)] = val.value;
+      const name = String(key.value);
+      if (Object.hasOwn(result, name))
+        throw new Error(
+          "Multiple map keys would become " +
+            JSON.stringify(name) +
+            " at byte " +
+            offset
+        );
+      result[name] = val.value;
     }
     return { value: result, bytesRead };
   }
@@ -478,19 +553,28 @@ function execute(input: Input): Output {
 
   // Attempt to decode
   let decoded: unknown;
+  const additionalValues: unknown[] = [];
+  let offset = 0;
   try {
-    const result = decodeMessagePack(buffer);
-    decoded = result.value;
+    while (offset < buffer.length) {
+      const result = decodeMessagePack(buffer, offset);
+      if (offset + result.bytesRead > buffer.length)
+        throw new Error("Value extends past the end of the input");
+      if (offset === 0) decoded = result.value;
+      else additionalValues.push(result.value);
+      offset += result.bytesRead;
+    }
   } catch (err) {
     throw createToolError({
       code: MESSAGEPACK_DECODE_ERROR,
-      message: `Failed to decode MessagePack: ${err instanceof Error ? err.message : "Unknown error"}`,
+      message: `Failed to decode MessagePack at byte ${offset}: ${err instanceof Error ? err.message : "Unknown error"}`,
     });
   }
 
   return {
     hex: toHex(buffer),
     decoded,
+    ...(additionalValues.length ? { additionalValues } : {}),
     byteLength: buffer.length,
     format,
   };

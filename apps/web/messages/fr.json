@@ -681,6 +681,11 @@
       "zero": "Avec un zéro, le PGCD est l’autre valeur. Le PPCM vaut zéro.",
       "multiple": "Pour le PPCM, multipliez la première valeur par la suivante et divisez par leur PGCD. Répétez pour les valeurs restantes."
     },
+    "ndjson": {
+      "kept": "{count} lignes conservées",
+      "skipped": "{count} lignes non valides ignorées. Les {shown} premières sont signalées dans la saisie.",
+      "parse": "Analyser le NDJSON"
+    },
     "documentation": {
       "quickHelp": "Aide rapide",
       "viewExample": "Voir l’exemple",

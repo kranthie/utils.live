@@ -69,6 +69,13 @@ export function resultFormat(
         default:
           return { language: "javascript" };
       }
+    case "code/eslint-config-generator":
+      return { language: format === "legacy" ? "json" : "javascript" };
+    case "code/env-generator":
+      return {
+        language: "ini",
+        extension: fields.keysOnly === true ? "env.example" : "env",
+      };
     case "code/prettier-config-generator":
     case "code/babel-config-generator":
       return {
@@ -79,7 +86,7 @@ export function resultFormat(
     case "code/batch-minify": {
       const language = codeLanguage(
         id === "code/comment-stripper"
-          ? fields.language
+          ? (detectedFormat ?? fields.language)
           : (detectedFormat ?? format)
       );
       return language ? { language } : undefined;

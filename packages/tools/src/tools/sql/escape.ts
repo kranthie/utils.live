@@ -54,7 +54,7 @@ function execute(input: Input, options?: Options): Output {
   for (let i = 0; i < str.length; i++) {
     const ch = str[i]!;
 
-    if (ch === "'") {
+    if (ch === "'" && quoteChar === "'") {
       if (dialect === "mysql") {
         result += "\\'";
       } else {
@@ -65,7 +65,7 @@ function execute(input: Input, options?: Options): Output {
       continue;
     }
 
-    if (ch === '"') {
+    if (ch === '"' && quoteChar === '"') {
       if (dialect === "mysql") {
         result += '\\"';
       } else {
@@ -90,7 +90,9 @@ function execute(input: Input, options?: Options): Output {
       if (dialect === "mysql") {
         result += "\\0";
       } else {
-        result += ""; // Remove null bytes
+        throw new Error(
+          "NUL cannot be exported as a portable SQL text literal. Use a binary value or bind the parameter in your database client."
+        );
       }
       escapedCount++;
       continue;
@@ -178,7 +180,7 @@ export const sqlEscape = defineTool({
         description:
           "Escape a string containing single quotes for safe SQL insertion",
         input: "O'Brien's \"test\" value",
-        output: "O''Brien''s \"\"test\"\" value",
+        output: "O''Brien''s \"test\" value",
       },
     ],
   },

@@ -225,6 +225,7 @@ interface OutputPanelProps {
   viewSwitcher?: ReactNode;
   interactiveView?: ReactNode;
   successLabel?: string;
+  resultSummary?: ReactNode;
   /**
    * Tool execution result
    */
@@ -281,6 +282,7 @@ export function OutputPanel({
   viewSwitcher,
   interactiveView,
   successLabel,
+  resultSummary,
   result,
   rendererType = "code",
   language = "plaintext",
@@ -766,6 +768,7 @@ export function OutputPanel({
         <span className="sr-only">{statusAnnouncement}</span>
       </div>
 
+      {result?.success && !isLoading && resultSummary}
       {viewSwitcher}
       {hasPreview && (canCopyDownload || fullscreen) && (
         <OutputView

@@ -681,6 +681,11 @@
       "zero": "Bei einer Null ist der andere Wert der ggT. Das kgV ist null.",
       "multiple": "Für das kgV mit dem ersten Wert beginnen, mit dem nächsten multiplizieren und durch den gemeinsamen ggT teilen. Für alle weiteren Werte wiederholen."
     },
+    "ndjson": {
+      "kept": "{count} Zeilen übernommen",
+      "skipped": "{count} ungültige Zeilen übersprungen. Die ersten {shown} sind in der Eingabe markiert.",
+      "parse": "NDJSON analysieren"
+    },
     "documentation": {
       "quickHelp": "Kurzhilfe",
       "viewExample": "Beispiel ansehen",

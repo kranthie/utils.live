@@ -133,7 +133,9 @@ Include `[check-preview]` in a same-repository PR description before pushing to 
 
 ### Separating release checks from traffic
 
-After Cloudflare reports a successful deployment, CI waits for the release marker, homepage and CSV to JSON workspace to match the selected commit twice, ten seconds apart. A different, valid build ID can occur while the release propagates. A missing ID, redirect, HTTP failure or challenge fails this check. The browser suite then checks the deployed application independently.
+After Cloudflare reports a successful deployment, the same labeled Chromium suite reads the release marker, homepage and CSV to JSON workspace twice, ten seconds apart. The readiness test reads uncached documents with JavaScript off. Only a different, valid build ID allows another sample while the release propagates. A missing ID, redirect, HTTP failure or challenge fails this check immediately. The application tests then exercise the deployed site in fresh browser contexts.
+
+With `PLAYWRIGHT_BASE_URL` and `EXPECTED_RELEASE` set to the deployed origin and full Git commit, run `pnpm --filter @utils-live/web exec playwright test pages-readiness.spec.ts --grep @pages-ready --retries=0 --reporter=line` to reproduce the gate. For a separate HTTP diagnostic, run `node --experimental-strip-types scripts/wait-for-pages.mjs` on Node 22. Both use the same release validation.
 
 Deployed browser checks run one at a time, with a three-second pause before each test to limit request bursts. Local exports run at full speed. If Cloudflare challenges a browser request, CI reports the time in UTC, HTTP status, attempt and type of resource. It omits the request URL and headers. Test assertions still run. Check the matching time in Security Events and repeat the deployed tests on the exact release. After confirming the cause, rerun the failed job in GitHub Actions. A successful static export alone does not verify production.
 

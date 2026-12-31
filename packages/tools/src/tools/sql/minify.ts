@@ -1,3 +1,4 @@
+import { scanSql, type SqlToken } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -20,7 +21,7 @@ const optionsSchema = z.object({
   preserveStrings: z
     .boolean()
     .default(true)
-    .describe("Preserve string literal whitespace"),
+    .describe("Preserve original whitespace inside string values"),
 });
 
 type Input = z.infer<typeof inputSchema>;
@@ -42,136 +43,47 @@ function execute(input: Input, options?: Options): Output {
   const removeComments = options?.removeComments ?? true;
   const originalLength = sql.length;
 
-  // Process character by character to handle strings and comments properly
-  let result = "";
-  let i = 0;
-
-  while (i < sql.length) {
-    // Single-line comment
-    if (sql[i] === "-" && sql[i + 1] === "-") {
-      if (removeComments) {
-        while (i < sql.length && sql[i] !== "\n") {
-          i++;
-        }
-        // Replace comment with a space to avoid merging tokens
-        result += " ";
-        continue;
-      } else {
-        while (i < sql.length && sql[i] !== "\n") {
-          result += sql[i];
-          i++;
-        }
-        continue;
-      }
-    }
-
-    // Multi-line comment
-    if (sql[i] === "/" && sql[i + 1] === "*") {
-      if (removeComments) {
-        i += 2;
-        while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) {
-          i++;
-        }
-        if (i < sql.length) {
-          i += 2;
-        }
-        result += " ";
-        continue;
-      } else {
-        result += "/*";
-        i += 2;
-        while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) {
-          result += sql[i];
-          i++;
-        }
-        if (i < sql.length) {
-          result += "*/";
-          i += 2;
-        }
-        continue;
-      }
-    }
-
-    // String literal (single quotes)
-    if (sql[i] === "'") {
-      result += "'";
-      i++;
-      while (i < sql.length) {
-        if (sql[i] === "'" && sql[i + 1] === "'") {
-          result += "''";
-          i += 2;
-        } else if (sql[i] === "'") {
-          result += "'";
-          i++;
-          break;
-        } else {
-          result += sql[i];
-          i++;
-        }
-      }
+  let output = "";
+  let previous: SqlToken | undefined;
+  let space = "";
+  for (const token of scanSql(sql)) {
+    if (token.unclosed)
+      throw new Error(
+        "Unclosed quote or comment at position " + (token.offset + 1) + "."
+      );
+    if (token.kind === "space") {
+      if (/[\r\n]/.test(token.text)) space = "\n";
+      else if (!space) space = " ";
       continue;
     }
-
-    // String literal (double quotes)
-    if (sql[i] === '"') {
-      result += '"';
-      i++;
-      while (i < sql.length && sql[i] !== '"') {
-        result += sql[i];
-        i++;
-      }
-      if (i < sql.length) {
-        result += '"';
-        i++;
-      }
+    // Keep optimizer hints and executable comments, which can change the query.
+    if (
+      removeComments &&
+      (token.kind === "line" || token.kind === "block") &&
+      !/^\/\*[!+]/.test(token.text)
+    ) {
+      if (!space) space = " ";
       continue;
     }
-
-    // Backtick identifiers
-    if (sql[i] === "`") {
-      result += "`";
-      i++;
-      while (i < sql.length && sql[i] !== "`") {
-        result += sql[i];
-        i++;
-      }
-      if (i < sql.length) {
-        result += "`";
-        i++;
-      }
-      continue;
-    }
-
-    // Whitespace: collapse to single space
-    if (/\s/.test(sql[i]!)) {
-      // Only add space if the previous char isn't already a space
-      // and we're not at the start
-      if (result.length > 0 && result[result.length - 1] !== " ") {
-        result += " ";
-      }
-      i++;
-      while (i < sql.length && /\s/.test(sql[i]!)) {
-        i++;
-      }
-      continue;
-    }
-
-    result += sql[i];
-    i++;
+    if (
+      previous?.kind === "line" ||
+      (space === "\n" && previous?.kind === "string" && token.kind === "string")
+    )
+      output += "\n";
+    else if (
+      space &&
+      previous &&
+      previous.text !== "(" &&
+      ![",", ")", ";"].includes(token.text)
+    )
+      output += " ";
+    output +=
+      token.kind === "string" && options?.preserveStrings === false
+        ? token.text.replace(/\s+/g, " ")
+        : token.text;
+    previous = token;
+    space = "";
   }
-
-  // Clean up spaces around punctuation
-  let output = result.trim();
-  output = output.replace(/\s*,\s*/g, ",");
-  output = output.replace(/\s*\(\s*/g, "(");
-  output = output.replace(/\s*\)\s*/g, ")");
-  output = output.replace(/\s*;\s*/g, ";");
-  // Put space after commas and semicolons where needed for readability
-  output = output.replace(/,(?=\S)/g, ", ");
-  // Ensure space after closing paren when followed by a word
-  output = output.replace(/\)(?=[a-zA-Z])/g, ") ");
-  // Ensure space before opening paren only when preceded by a word
-  output = output.replace(/([a-zA-Z0-9_])(?=\()/g, "$1 ");
 
   const minifiedLength = output.length;
   const savingsPercent =
@@ -209,7 +121,7 @@ export const sqlMinify = defineTool({
         input:
           "SELECT\n  name,\n  email\nFROM\n  users\nWHERE\n  active = true\n  -- only active users\n  AND age > 18;",
         output:
-          "SELECT name, email FROM users WHERE active = true  AND age > 18;",
+          "SELECT name, email FROM users WHERE active = true AND age > 18;",
       },
     ],
   },

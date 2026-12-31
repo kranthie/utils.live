@@ -1,3 +1,4 @@
+import { scanSql } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -16,16 +17,18 @@ const optionsSchema = z.object({
   uppercase: z.boolean().default(true).describe("Uppercase SQL keywords"),
   indent: z
     .number()
+    .int()
     .min(1)
     .max(8)
     .default(2)
     .describe("Number of spaces for indentation"),
   linesBetweenStatements: z
     .number()
+    .int()
     .min(1)
     .max(3)
     .default(2)
-    .describe("Blank lines between statements"),
+    .describe("Line breaks between statements"),
 });
 
 type Input = z.infer<typeof inputSchema>;
@@ -169,140 +172,6 @@ const ALL_KEYWORDS = [
 ];
 
 /**
- * Tokenizes SQL input into tokens while preserving strings and comments.
- */
-function tokenize(sql: string): string[] {
-  const tokens: string[] = [];
-  let i = 0;
-
-  while (i < sql.length) {
-    // Skip whitespace, capture as a token boundary
-    if (/\s/.test(sql[i]!)) {
-      i++;
-      continue;
-    }
-
-    // Single-line comment
-    if (sql[i] === "-" && sql[i + 1] === "-") {
-      let comment = "";
-      while (i < sql.length && sql[i] !== "\n") {
-        comment += sql[i];
-        i++;
-      }
-      tokens.push(comment);
-      continue;
-    }
-
-    // Multi-line comment
-    if (sql[i] === "/" && sql[i + 1] === "*") {
-      let comment = "/*";
-      i += 2;
-      while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) {
-        comment += sql[i];
-        i++;
-      }
-      if (i < sql.length) {
-        comment += "*/";
-        i += 2;
-      }
-      tokens.push(comment);
-      continue;
-    }
-
-    // String literal (single quotes)
-    if (sql[i] === "'") {
-      let str = "'";
-      i++;
-      while (i < sql.length) {
-        if (sql[i] === "'" && sql[i + 1] === "'") {
-          str += "''";
-          i += 2;
-        } else if (sql[i] === "'") {
-          str += "'";
-          i++;
-          break;
-        } else {
-          str += sql[i];
-          i++;
-        }
-      }
-      tokens.push(str);
-      continue;
-    }
-
-    // String literal (double quotes - identifiers)
-    if (sql[i] === '"') {
-      let str = '"';
-      i++;
-      while (i < sql.length && sql[i] !== '"') {
-        str += sql[i];
-        i++;
-      }
-      if (i < sql.length) {
-        str += '"';
-        i++;
-      }
-      tokens.push(str);
-      continue;
-    }
-
-    // Backtick identifiers
-    if (sql[i] === "`") {
-      let str = "`";
-      i++;
-      while (i < sql.length && sql[i] !== "`") {
-        str += sql[i];
-        i++;
-      }
-      if (i < sql.length) {
-        str += "`";
-        i++;
-      }
-      tokens.push(str);
-      continue;
-    }
-
-    // Operators and punctuation
-    if ("(),;*".includes(sql[i]!)) {
-      tokens.push(sql[i]!);
-      i++;
-      continue;
-    }
-
-    // Comparison operators
-    if ("<>=!".includes(sql[i]!)) {
-      let op = sql[i]!;
-      i++;
-      if (i < sql.length && "=><".includes(sql[i]!)) {
-        op += sql[i];
-        i++;
-      }
-      tokens.push(op);
-      continue;
-    }
-
-    // Dot
-    if (sql[i] === ".") {
-      tokens.push(".");
-      i++;
-      continue;
-    }
-
-    // Words and numbers
-    let word = "";
-    while (i < sql.length && !/[\s(),;.*<>=!"`']/.test(sql[i]!)) {
-      word += sql[i];
-      i++;
-    }
-    if (word) {
-      tokens.push(word);
-    }
-  }
-
-  return tokens;
-}
-
-/**
  * Checks if a sequence of tokens starting at index matches a multi-word keyword.
  */
 function matchMultiWordKeyword(
@@ -383,7 +252,14 @@ function execute(input: Input, options?: Options): Output {
   const linesBetween = options?.linesBetweenStatements ?? 2;
   const indent = " ".repeat(indentSize);
 
-  const tokens = tokenize(sql);
+  const parts = scanSql(sql).filter((t) => t.kind !== "space");
+  const invalid = parts.find((t) => t.unclosed);
+  if (invalid)
+    throw new Error(
+      "Unclosed quote or comment at position " + (invalid.offset + 1) + "."
+    );
+  const tokens = parts.map((t) => t.text);
+  const singleKeywordSet = new Set(ALL_KEYWORDS);
   if (tokens.length === 0) {
     throw createToolError({
       code: EXEC_FAILED,
@@ -454,12 +330,47 @@ function execute(input: Input, options?: Options): Output {
   while (i < tokens.length) {
     const token = tokens[i]!;
 
+    const part = parts[i]!;
+    const prior = parts[i - 1];
+    if (part.kind === "line") {
+      currentLine += (currentLine ? " " : "") + token;
+      newLine();
+      i++;
+      continue;
+    }
+    // Preserve adjacent literal concatenation across a newline and names such as u.order.
+    if (
+      part.kind === "string" &&
+      prior?.kind === "string" &&
+      /[\r\n]/.test(sql.slice(prior.offset + prior.text.length, part.offset))
+    )
+      newLine();
+    if (
+      token === "." ||
+      prior?.text === "." ||
+      token === "::" ||
+      prior?.text === "::" ||
+      tokens[i + 1] === "."
+    ) {
+      if (
+        token !== "." &&
+        token !== "::" &&
+        prior?.text !== "." &&
+        prior?.text !== "::" &&
+        currentLine &&
+        !currentLine.endsWith("(")
+      )
+        currentLine += " ";
+      currentLine += token;
+      i++;
+      continue;
+    }
     // Check for semicolon (statement separator)
     if (token === ";") {
       currentLine += ";";
       newLine();
       // Add blank lines between statements
-      for (let b = 0; b < linesBetween - 1; b++) {
+      for (let b = 0; i + 1 < tokens.length && b < linesBetween - 1; b++) {
         lines.push("");
       }
       indentLevel = 0;
@@ -469,7 +380,8 @@ function execute(input: Input, options?: Options): Output {
 
     // Check for parenthesis
     if (token === "(") {
-      currentLine += " (";
+      currentLine +=
+        prior && prior.offset + prior.text.length === part.offset ? "(" : " (";
       parenDepth++;
       i++;
       continue;
@@ -508,7 +420,9 @@ function execute(input: Input, options?: Options): Output {
         newLine();
         currentLine = multiWord.keyword;
       } else {
-        currentLine += (currentLine ? " " : "") + multiWord.keyword;
+        currentLine +=
+          (currentLine && !currentLine.endsWith("(") ? " " : "") +
+          multiWord.keyword;
       }
 
       i += multiWord.consumed;
@@ -517,7 +431,6 @@ function execute(input: Input, options?: Options): Output {
 
     // Check for single keyword
     const upperToken = token.toUpperCase();
-    const singleKeywordSet = new Set(ALL_KEYWORDS.map((k) => k.toUpperCase()));
     const isKeyword = singleKeywordSet.has(upperToken);
 
     if (isKeyword && parenDepth === 0) {
@@ -532,15 +445,18 @@ function execute(input: Input, options?: Options): Output {
         currentLine = uppercase ? upperToken : token.toLowerCase();
       } else {
         const formatted = uppercase ? upperToken : token.toLowerCase();
-        currentLine += (currentLine ? " " : "") + formatted;
+        currentLine +=
+          (currentLine && !currentLine.endsWith("(") ? " " : "") + formatted;
       }
     } else if (isKeyword) {
       // Inside parentheses, just append with keyword casing
       const formatted = uppercase ? upperToken : token.toLowerCase();
-      currentLine += (currentLine ? " " : "") + formatted;
+      currentLine +=
+        (currentLine && !currentLine.endsWith("(") ? " " : "") + formatted;
     } else {
       // Regular token
-      currentLine += (currentLine ? " " : "") + token;
+      currentLine +=
+        (currentLine && !currentLine.endsWith("(") ? " " : "") + token;
     }
 
     i++;
@@ -549,7 +465,7 @@ function execute(input: Input, options?: Options): Output {
   // Flush remaining line
   newLine();
 
-  const output = lines.join("\n").replace(/\n{3,}/g, "\n\n");
+  const output = lines.join("\n");
   return { output };
 }
 
@@ -575,7 +491,7 @@ export const sqlFormatter = defineTool({
         input:
           "select u.name, o.total from users u inner join orders o on u.id = o.user_id where o.total > 100 order by o.total desc limit 10",
         output:
-          "SELECT\n  u . name,\n  o . total\nFROM\n  users u\n  INNER JOIN orders o\n  ON u . id = o . user_id\nWHERE\n  o . total > 100\nORDER BY\n  o . total DESC\nLIMIT\n  10",
+          "SELECT\n  u.name,\n  o.total\nFROM\n  users u\n  INNER JOIN orders o\n  ON u.id = o.user_id\nWHERE\n  o.total > 100\nORDER BY\n  o.total DESC\nLIMIT\n  10",
       },
     ],
   },

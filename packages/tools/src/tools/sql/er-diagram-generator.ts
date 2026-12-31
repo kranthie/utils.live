@@ -1,3 +1,4 @@
+import { tableDefinitions } from "./table-definitions";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -31,32 +32,9 @@ interface Table {
 
 function parseTables(sql: string): Table[] {
   const tables: Table[] = [];
-  const createRegex =
-    /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"']?(\w+)[`"']?\s*\(([\s\S]*?)\)\s*;/gi;
-  let match;
-
-  while ((match = createRegex.exec(sql)) !== null) {
-    const tableName = match[1]!;
-    const body = match[2]!;
+  for (const { name: tableName, fields: parts } of tableDefinitions(sql)) {
     const columns: Column[] = [];
     const constraints: string[] = [];
-
-    // Split by commas, but not commas inside parentheses
-    const parts: string[] = [];
-    let depth = 0;
-    let current = "";
-    for (const ch of body) {
-      if (ch === "(") depth++;
-      else if (ch === ")") depth--;
-      else if (ch === "," && depth === 0) {
-        parts.push(current.trim());
-        current = "";
-        continue;
-      }
-      current += ch;
-    }
-    if (current.trim()) parts.push(current.trim());
-
     for (const part of parts) {
       const trimmed = part.trim();
       const upper = trimmed.toUpperCase();

@@ -79,6 +79,7 @@ export interface ToolUIConfig {
     | "csv"
     | "yaml"
     | "env"
+    | "env.example"
     | "prisma"
     | "properties";
 

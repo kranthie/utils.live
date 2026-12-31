@@ -1,3 +1,4 @@
+import { checkJsonFields } from "../data/check-json-fields";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -6,6 +7,13 @@ const inputSchema = z.object({
   input1: z.string().describe("Base package.json"),
   input2: z.string().describe("Package.json to merge in"),
 });
+const optionsSchema = z.object({
+  conflicts: z
+    .enum(["overlay", "base", "error"])
+    .default("overlay")
+    .describe("Different values at the same key"),
+});
+type ConflictPolicy = z.infer<typeof optionsSchema>["conflicts"];
 const outputSchema = z.object({
   original: z.string().describe("Merged package.json"),
   modified: z.string().describe("Merge summary"),
@@ -13,10 +21,14 @@ const outputSchema = z.object({
 
 function deepMerge(
   base: Record<string, unknown>,
-  overlay: Record<string, unknown>
+  overlay: Record<string, unknown>,
+  policy: ConflictPolicy,
+  conflicts: string[],
+  path = ""
 ): Record<string, unknown> {
-  const result = { ...base };
+  const result: Record<string, unknown> = { __proto__: null, ...base };
   for (const [key, value] of Object.entries(overlay)) {
+    const field = path ? path + "." + key : key;
     if (
       value &&
       typeof value === "object" &&
@@ -27,13 +39,20 @@ function deepMerge(
     ) {
       result[key] = deepMerge(
         result[key] as Record<string, unknown>,
-        value as Record<string, unknown>
+        value as Record<string, unknown>,
+        policy,
+        conflicts,
+        field
       );
     } else if (Array.isArray(value) && Array.isArray(result[key])) {
       result[key] = [
         ...new Set([...(result[key] as unknown[]), ...(value as unknown[])]),
       ];
     } else {
+      if (Object.hasOwn(base, key) && base[key] !== value) {
+        conflicts.push(field);
+        if (policy === "base") continue;
+      }
       result[key] = value;
     }
   }
@@ -41,7 +60,8 @@ function deepMerge(
 }
 
 function execute(
-  input: z.infer<typeof inputSchema>
+  input: z.infer<typeof inputSchema>,
+  options?: z.infer<typeof optionsSchema>
 ): z.infer<typeof outputSchema> {
   let base: Record<string, unknown>, overlay: Record<string, unknown>;
   try {
@@ -55,14 +75,35 @@ function execute(
     throw new Error("Invalid overlay package.json");
   }
 
-  const merged = deepMerge(base, overlay);
-  const added = Object.keys(overlay).filter((k) => !(k in base));
-  const updated = Object.keys(overlay).filter((k) => k in base);
+  if (!base || typeof base !== "object" || Array.isArray(base))
+    throw new Error("Expected a base package.json object.");
+  if (!overlay || typeof overlay !== "object" || Array.isArray(overlay))
+    throw new Error("Expected an overlay package.json object.");
+  checkJsonFields(input.input1, "base package.json");
+  checkJsonFields(input.input2, "overlay package.json");
+  const policy = options?.conflicts ?? "overlay";
+  const conflicts: string[] = [];
+  const merged = deepMerge(base, overlay, policy, conflicts);
+  if (policy === "error" && conflicts.length)
+    throw new Error(
+      "Resolve conflicting fields before merging. Check " +
+        conflicts.join(", ") +
+        "."
+    );
+  const added = Object.keys(overlay).filter((k) => !Object.hasOwn(base, k));
+  const updated = Object.keys(overlay).filter(
+    (k) =>
+      Object.hasOwn(base, k) &&
+      JSON.stringify(merged[k]) !== JSON.stringify(base[k])
+  );
 
   const summary = [
     `# Merge Summary`,
     `Added keys: ${added.join(", ") || "none"}`,
     `Updated keys: ${updated.join(", ") || "none"}`,
+    ...(conflicts.length
+      ? ["Conflicts (kept " + policy + "): " + conflicts.join(", ")]
+      : []),
   ].join("\n");
 
   return { original: JSON.stringify(merged, null, 2), modified: summary };
@@ -103,5 +144,6 @@ export const packageJsonMerger = defineTool({
   },
   inputSchema,
   outputSchema,
+  optionsSchema,
   execute,
 });

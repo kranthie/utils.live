@@ -9,6 +9,72 @@ const outputSchema = z.object({
   output: z.string().describe("Parsed DSN as JSON"),
 });
 
+function readPort(port: string | undefined): number {
+  if (port === undefined) return 0;
+  if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)
+    throw new Error("Enter a port number from 1 to 65535.");
+  return Number(port);
+}
+
+// ODBC escapes a closing brace as two braces. ADO.NET uses doubled
+// quote characters. Only semicolons outside those fields separate keys.
+function readSettings(text: string, odbc: boolean): Record<string, string> {
+  const params = Object.create(null) as Record<string, string>;
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === ";" || /\s/.test(text[i]!)) {
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < text.length && text[i] !== "=" && text[i] !== ";") i++;
+    const name = text.slice(start, i).trim().toLowerCase();
+    if (!name || text[i] !== "=")
+      throw new Error("Expected a key=value setting.");
+    if (Object.hasOwn(params, name))
+      throw new Error(
+        "Duplicate connection setting. Keep only one value per key."
+      );
+    i++;
+    while (i < text.length && /\s/.test(text[i]!)) i++;
+    const opening = text[i];
+    const close =
+      odbc && opening === "{"
+        ? "}"
+        : !odbc && (opening === "'" || opening === '"')
+          ? opening
+          : undefined;
+    if (!close) {
+      const first = i;
+      while (i < text.length && text[i] !== ";") i++;
+      params[name] = text.slice(first, i).trim();
+      continue;
+    }
+    const first = ++i;
+    while (i < text.length) {
+      if (text[i] !== close) {
+        i++;
+        continue;
+      }
+      if (text[i + 1] === close) {
+        i += 2;
+        continue;
+      }
+      break;
+    }
+    if (i === text.length)
+      throw new Error(
+        "Unclosed connection setting. Check the braces or quotes."
+      );
+    params[name] = text.slice(first, i).replaceAll(close + close, close);
+    i++;
+    while (i < text.length && /\s/.test(text[i]!)) i++;
+    if (i < text.length && text[i] !== ";")
+      throw new Error("Expected a semicolon after a connection setting.");
+  }
+  return params;
+}
+
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
@@ -16,24 +82,59 @@ function execute(
   if (!text) throw new Error("Input cannot be empty");
 
   // Try PHP-style DSN: driver:host=x;port=y;dbname=z
-  const phpMatch = text.match(/^(\w+):(.+)$/);
+  // Check JDBC before the generic PDO prefix. Both start with a word and a colon.
+  if (/^jdbc:/i.test(text)) {
+    const match = text.match(/^jdbc:([a-z][a-z0-9+.-]*):\/\/(.+)$/i);
+    if (!match) throw new Error("Expected a JDBC URL with a driver and host.");
+    const url = new URL(text.slice(5));
+    if (!url.hostname) throw new Error("A JDBC host is required.");
+    const parameters = Object.create(null) as Record<string, string | string[]>;
+    url.searchParams.forEach((value, key) => {
+      const previous = parameters[key];
+      if (previous === undefined) parameters[key] = value;
+      else if (Array.isArray(previous)) previous.push(value);
+      else parameters[key] = [previous, value];
+    });
+    return {
+      output: JSON.stringify(
+        {
+          driver: match[1]!,
+          host: url.hostname.replace(/^\[|\]$/g, ""),
+          port: readPort(url.port || undefined),
+          database: decodeURIComponent(url.pathname.replace(/^\//, "")),
+          parameters,
+          format: "jdbc",
+        },
+        null,
+        2
+      ),
+    };
+  }
+
+  const phpMatch = text.match(/^(\w+):(?!\/\/)(.+)$/);
   if (phpMatch) {
     const driver = phpMatch[1]!;
     const rest = phpMatch[2]!;
-    const params: Record<string, string> = {};
-    rest.split(";").forEach((pair) => {
-      const eqIdx = pair.indexOf("=");
-      if (eqIdx > 0) {
-        params[pair.substring(0, eqIdx).trim()] = pair
-          .substring(eqIdx + 1)
-          .trim();
+    const params = Object.create(null) as Record<string, string>;
+    if (driver.toLowerCase() === "sqlite") params.dbname = rest;
+    else
+      for (const pair of rest.split(";")) {
+        if (!pair.trim()) continue;
+        const eqIdx = pair.indexOf("=");
+        const name = pair.slice(0, eqIdx).trim();
+        if (eqIdx < 0 || !name)
+          throw new Error("Use a PDO key=value pair after the driver name.");
+        if (Object.hasOwn(params, name))
+          throw new Error("Duplicate PDO field. Keep only one value per key.");
+        params[name] = pair.slice(eqIdx + 1).trim();
       }
-    });
 
+    if (!Object.keys(params).length)
+      throw new Error("Use a PDO key=value pair after the driver name.");
     const result = {
       driver,
       host: params["host"] || params["server"] || "",
-      port: params["port"] ? parseInt(params["port"], 10) : 0,
+      port: readPort(params["port"]),
       database:
         params["dbname"] || params["database"] || params["DatabaseName"] || "",
       charset: params["charset"] || "",
@@ -43,27 +144,13 @@ function execute(
     return { output: JSON.stringify(result, null, 2) };
   }
 
-  // Try ODBC-style DSN: Driver={x};Server=y;Database=z;...
-  if (
-    text.includes("=") &&
-    (text.toLowerCase().includes("driver=") ||
-      text.toLowerCase().includes("dsn="))
-  ) {
-    const params: Record<string, string> = {};
-    text.split(";").forEach((pair) => {
-      const eqIdx = pair.indexOf("=");
-      if (eqIdx > 0) {
-        params[pair.substring(0, eqIdx).trim().toLowerCase()] = pair
-          .substring(eqIdx + 1)
-          .trim()
-          .replace(/^\{|\}$/g, "");
-      }
-    });
-
+  const odbc = /(?:^|;)\s*(?:driver|dsn)\s*=/i.test(text);
+  if (odbc || /(?:^|;)\s*(?:host|server|data source)\s*=/i.test(text)) {
+    const params = readSettings(text, odbc);
     const result = {
       driver: params["driver"] || params["dsn"] || "",
       host: params["server"] || params["host"] || params["data source"] || "",
-      port: params["port"] ? parseInt(params["port"], 10) : 0,
+      port: readPort(params["port"]),
       database:
         params["database"] ||
         params["initial catalog"] ||
@@ -72,36 +159,13 @@ function execute(
       username: params["uid"] || params["user id"] || params["user"] || "",
       password: params["pwd"] || params["password"] || "",
       parameters: params,
-      format: "odbc",
-    };
-    return { output: JSON.stringify(result, null, 2) };
-  }
-
-  // Try JDBC-style: jdbc:driver://host:port/database
-  const jdbcMatch = text.match(
-    /^jdbc:(\w+):\/\/([^/:]+)(?::(\d+))?\/?([^?]*)?(?:\?(.*))?$/
-  );
-  if (jdbcMatch) {
-    const params: Record<string, string> = {};
-    if (jdbcMatch[5]) {
-      jdbcMatch[5].split("&").forEach((p) => {
-        const [k, v] = p.split("=");
-        if (k) params[k] = v ?? "";
-      });
-    }
-    const result = {
-      driver: jdbcMatch[1]!,
-      host: jdbcMatch[2]!,
-      port: jdbcMatch[3] ? parseInt(jdbcMatch[3], 10) : 0,
-      database: jdbcMatch[4] || "",
-      parameters: params,
-      format: "jdbc",
+      format: odbc ? "odbc" : "ado.net",
     };
     return { output: JSON.stringify(result, null, 2) };
   }
 
   throw new Error(
-    "Unrecognized DSN format. Supported: PHP PDO (driver:key=val;...), ODBC (Driver={x};...), JDBC (jdbc:driver://...)"
+    "Enter a PHP PDO, ODBC or ADO.NET connection string, or a JDBC URL."
   );
 }
 

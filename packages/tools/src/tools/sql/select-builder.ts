@@ -182,14 +182,21 @@ function execute(input: Input, options?: Options): Output {
       const cond = where[i]!;
       let condStr = "";
 
-      if (cond.operator === "IS NULL") {
+      if (cond.value === null && ["=", "!=", "<>"].includes(cond.operator)) {
+        condStr =
+          cond.column +
+          " " +
+          kw(cond.operator === "=" ? "IS NULL" : "IS NOT NULL");
+      } else if (cond.operator === "IS NULL") {
         condStr = `${cond.column} ${kw("IS NULL")}`;
       } else if (cond.operator === "IS NOT NULL") {
         condStr = `${cond.column} ${kw("IS NOT NULL")}`;
       } else if (cond.operator === "BETWEEN") {
-        const values = Array.isArray(cond.value)
-          ? cond.value
-          : [cond.value, cond.value];
+        if (!Array.isArray(cond.value) || cond.value.length !== 2)
+          throw new Error(
+            "BETWEEN needs exactly two values for " + cond.column + "."
+          );
+        const values = cond.value;
         const low =
           typeof values[0] === "string"
             ? `'${String(values[0]).replace(/'/g, "''")}'`
@@ -200,6 +207,24 @@ function execute(input: Input, options?: Options): Output {
             : String(values[1]);
         condStr = `${cond.column} ${kw("BETWEEN")} ${low} ${kw("AND")} ${high}`;
       } else {
+        const list = cond.operator === "IN" || cond.operator === "NOT IN";
+        if (list && (!Array.isArray(cond.value) || !cond.value.length))
+          throw new Error(
+            "Supply a nonempty list for " +
+              cond.column +
+              " " +
+              cond.operator +
+              "."
+          );
+        if (
+          !list &&
+          (cond.value === undefined ||
+            cond.value === null ||
+            Array.isArray(cond.value))
+        )
+          throw new Error(
+            "Supply one value for " + cond.column + " " + cond.operator + "."
+          );
         const val = formatWhereValue(cond.value, cond.operator);
         const op = upper ? cond.operator : cond.operator.toLowerCase();
         condStr = `${cond.column} ${op} ${val}`;

@@ -681,6 +681,11 @@
       "zero": "With a zero, the other value is the GCD. The LCM is zero.",
       "multiple": "For the LCM, start with the first value. Multiply by the next value and divide by their GCD. Repeat for the rest of the list."
     },
+    "ndjson": {
+      "kept": "{count, plural, one {# row kept} other {# rows kept}}",
+      "skipped": "{count, plural, one {Skipped one invalid row. Find it above the input.} other {Skipped # invalid rows. The first {shown} are marked above the input.}}",
+      "parse": "Parse NDJSON"
+    },
     "documentation": {
       "quickHelp": "Quick help",
       "viewExample": "View example",
@@ -2181,7 +2186,7 @@
       },
       "ts-minify": {
         "name": "TypeScript Minifier",
-        "description": "Free online TypeScript minifier — remove type annotations, interfaces, generics, and whitespace to produce minified JavaScript instantly in your browser. No data is stored. Shows original vs minified size with reduction percentage."
+        "description": "Free online TypeScript minifier — remove simple type annotations, interfaces, function type parameters, and whitespace to produce minified JavaScript instantly in your browser. No data is stored. Shows original vs minified size with reduction percentage."
       },
       "batch-minify": {
         "name": "Batch Minifier",
@@ -2209,7 +2214,7 @@
       },
       "comment-stripper": {
         "name": "Comment Stripper",
-        "description": "Free online comment stripper — remove single-line, block, and doc comments from JavaScript, CSS, HTML, Python, and SQL code instantly in your browser. No data is stored. Supports auto-detection and JSDoc preservation."
+        "description": "Free online comment stripper — remove line and block comments from JavaScript, CSS, HTML, Python, and SQL code instantly in your browser. No data is stored. Supports auto-detection and JSDoc preservation."
       },
       "dead-code-finder": {
         "name": "Dead Code Finder",

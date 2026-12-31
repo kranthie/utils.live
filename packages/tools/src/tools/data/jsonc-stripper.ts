@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { visit, printParseErrorCode } from "jsonc-parser";
+import { ToolExecutionError } from "../../types/error";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
@@ -16,100 +18,60 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
-/**
- * Strips comments from JSONC (JSON with Comments) to produce valid JSON.
- * Handles:
- * - Single-line comments (//)
- * - Multi-line comments (/* *\/)
- * - Trailing commas
- */
-function execute(input: Input): Output {
+/** Remove only parser-identified comments and trailing separators. */
+function execute({ input }: Input): Output {
+  let commentsRemoved = 0;
+  let comma: number | undefined;
+  const cuts: { start: number; length: number }[] = [];
+  function value(): void {
+    comma = undefined;
+  }
+  function close(): void {
+    if (comma !== undefined) cuts.push({ start: comma, length: 1 });
+    comma = undefined;
+  }
+
   try {
-    const result = input.input;
-    let commentsRemoved = 0;
-
-    // Track whether we're inside a string to avoid removing comment-like content in strings
-    let inString = false;
-    let stringChar = "";
-    let output = "";
-    let i = 0;
-
-    while (i < result.length) {
-      const char = result[i];
-      const nextChar = result[i + 1];
-
-      // Handle string boundaries.
-      // Count consecutive backslashes before this position to determine if
-      // the quote is escaped. An odd count means escaped; even means not escaped.
-      const isEscaped = (() => {
-        let backslashCount = 0;
-        let j = i - 1;
-        while (j >= 0 && result[j] === "\\") {
-          backslashCount++;
-          j--;
-        }
-        return backslashCount % 2 !== 0;
-      })();
-      if ((char === '"' || char === "'") && !isEscaped) {
-        if (!inString) {
-          inString = true;
-          stringChar = char;
-        } else if (char === stringChar) {
-          inString = false;
-          stringChar = "";
-        }
-        output += char;
-        i++;
-        continue;
-      }
-
-      // Skip comments only when not in a string
-      if (!inString) {
-        // Single-line comment
-        if (char === "/" && nextChar === "/") {
+    visit(
+      input,
+      {
+        onObjectBegin: value,
+        onArrayBegin: value,
+        onLiteralValue: value,
+        onObjectProperty: value,
+        onSeparator(token, offset) {
+          comma = token === "," ? offset : undefined;
+        },
+        onObjectEnd: close,
+        onArrayEnd: close,
+        onComment(start, length) {
           commentsRemoved++;
-          // Skip until end of line
-          while (i < result.length && result[i] !== "\n") {
-            i++;
-          }
-          continue;
-        }
+          cuts.push({ start, length });
+        },
+        onError(code, _offset, _length, line, column) {
+          throw createToolError({
+            code: JSONC_PARSE_ERROR,
+            message: `Invalid JSONC at line ${line + 1}, column ${column + 1}: ${printParseErrorCode(code)}.`,
+            line: line + 1,
+            column: column + 1,
+          });
+        },
+      },
+      { allowTrailingComma: true }
+    );
 
-        // Multi-line comment
-        if (char === "/" && nextChar === "*") {
-          commentsRemoved++;
-          i += 2; // Skip /*
-          // Skip until */
-          while (i < result.length - 1) {
-            if (result[i] === "*" && result[i + 1] === "/") {
-              i += 2; // Skip */
-              break;
-            }
-            i++;
-          }
-          continue;
-        }
-      }
-
-      output += char;
-      i++;
+    let position = 0;
+    const parts: string[] = [];
+    for (const cut of cuts.sort((a, b) => a.start - b.start)) {
+      parts.push(input.slice(position, cut.start));
+      position = cut.start + cut.length;
     }
-
-    // Remove trailing commas (before ] or })
-    output = output.replace(/,(\s*[}\]])/g, "$1");
-
-    // Validate that the result is valid JSON
-    try {
-      JSON.parse(output);
-    } catch {
-      throw new Error("Result is not valid JSON after stripping comments");
-    }
-
-    return {
-      output,
-      commentsRemoved,
-    };
+    parts.push(input.slice(position));
+    const output = parts.join("");
+    JSON.parse(output);
+    return { output, commentsRemoved };
   } catch (err) {
+    if (err instanceof ToolExecutionError) throw err;
     throw createToolError({
       code: JSONC_PARSE_ERROR,
       message: `Failed to strip JSONC comments: ${err instanceof Error ? err.message : "Unknown error"}`,

@@ -13,6 +13,14 @@ const outputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  showLineNumbers: z.boolean().default(true).describe("Show line numbers"),
+  firstLine: z
+    .number()
+    .int()
+    .min(1)
+    .max(999999)
+    .default(1)
+    .describe("First source line number"),
   theme: z
     .enum(["dark", "light", "monokai"])
     .default("dark")
@@ -75,10 +83,10 @@ function execute(input: Input, options?: Options): Output {
   const escapedCode = escapeHtml(input.input);
 
   const lineNumbers = input.input
-    .split("\n")
+    .split(/\r\n?|\n/)
     .map(
       (_, i) =>
-        `<span style="color:${theme === "light" ? "#aaa" : "#636d83"};user-select:none;">${String(i + 1).padStart(3)}</span>`
+        `<span style="color:${theme === "light" ? "#aaa" : "#636d83"};user-select:none;">${String(i + (options?.firstLine ?? 1)).padStart(3)}</span>`
     )
     .join("\n");
 
@@ -93,7 +101,7 @@ function execute(input: Input, options?: Options): Output {
     ${title ? `<div style="flex:1;text-align:center;color:${t.text};font-size:13px;opacity:0.6;">${escapeHtml(title)}</div>` : ""}
   </div>
   <div style="display:flex;background:${t.bg};padding:${padding}px;">
-    <pre style="margin:0;padding-right:16px;line-height:1.6;font-size:${fontSize}px;">${lineNumbers}</pre>
+    ${options?.showLineNumbers === false ? "" : `<pre style="margin:0;padding-right:16px;line-height:1.6;font-size:${fontSize}px;">${lineNumbers}</pre>`}
     <pre style="margin:0;color:${t.text};line-height:1.6;font-size:${fontSize}px;overflow-x:auto;flex:1;">${escapedCode}</pre>
   </div>
 </div>`.trim();

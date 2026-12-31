@@ -1,3 +1,5 @@
+import { tableDefinitions } from "./table-definitions";
+import { scanSql, maskSql, significantSql } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -51,6 +53,7 @@ type Options = z.infer<typeof optionsSchema>;
 
 interface ColumnInfo {
   name: string;
+  definition: string;
   type: string;
   nullable: boolean;
   defaultValue?: string | undefined;
@@ -59,6 +62,7 @@ interface ColumnInfo {
 }
 
 interface TableInfo {
+  statement: string;
   name: string;
   columns: Map<string, ColumnInfo>;
 }
@@ -69,44 +73,29 @@ interface TableInfo {
 function parseSchema(sql: string, ignoreCase: boolean): Map<string, TableInfo> {
   const tables = new Map<string, TableInfo>();
 
-  const createTableRegex =
-    /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:`|"|)?(\w+)(?:`|"|)?\s*\(([\s\S]*?)\)\s*;/gi;
-  let match: RegExpExecArray | null;
-
-  while ((match = createTableRegex.exec(sql)) !== null) {
-    const rawTableName = match[1]!;
+  for (const {
+    name: rawTableName,
+    sqlName,
+    fields: lines,
+    statement,
+  } of tableDefinitions(sql)) {
     const tableName = ignoreCase ? rawTableName.toLowerCase() : rawTableName;
-    const body = match[2]!;
+    if (tables.has(tableName))
+      throw new Error("Duplicate table " + tableName + ".");
     const columns = new Map<string, ColumnInfo>();
-
-    // Split columns, handling nested parentheses
-    const lines: string[] = [];
-    let current = "";
-    let depth = 0;
-
-    for (const ch of body) {
-      if (ch === "(") depth++;
-      if (ch === ")") depth--;
-      if (ch === "," && depth === 0) {
-        lines.push(current.trim());
-        current = "";
-      } else {
-        current += ch;
-      }
-    }
-    if (current.trim()) lines.push(current.trim());
 
     const pkColumns = new Set<string>();
 
     for (const line of lines) {
-      const upper = line.toUpperCase().trim();
+      const tokens = scanSql(line);
+      const upper = maskSql(tokens).toUpperCase().trim();
 
       // Table-level PRIMARY KEY
-      if (upper.startsWith("PRIMARY KEY")) {
+      if (/^PRIMARY\s+KEY\b/.test(upper)) {
         const pkMatch = line.match(/PRIMARY\s+KEY\s*\(([^)]+)\)/i);
         if (pkMatch) {
           const cols = pkMatch[1]!.split(",").map((c) => {
-            const cleaned = c.trim().replace(/[`"]/g, "");
+            const cleaned = c.trim().replace(/["\x60[\]]/g, "");
             return ignoreCase ? cleaned.toLowerCase() : cleaned;
           });
           cols.forEach((c) => pkColumns.add(c));
@@ -114,46 +103,59 @@ function parseSchema(sql: string, ignoreCase: boolean): Map<string, TableInfo> {
         continue;
       }
 
-      // Skip constraint lines
-      if (
-        upper.startsWith("FOREIGN KEY") ||
-        upper.startsWith("CONSTRAINT") ||
-        upper.startsWith("UNIQUE") ||
-        upper.startsWith("CHECK") ||
-        upper.startsWith("INDEX") ||
-        upper.startsWith("KEY ")
-      ) {
+      // A field such as checked_at is not a table CHECK constraint.
+      if (/^(?:FOREIGN\s+KEY|CONSTRAINT|UNIQUE|CHECK|INDEX|KEY)\b/.test(upper))
         continue;
-      }
 
-      // Column definition
-      const colMatch = line.match(
-        /^\s*(?:`|"|)?(\w+)(?:`|"|)?\s+(\w+(?:\([^)]*\))?)/i
-      );
-      if (colMatch) {
-        const rawColName = colMatch[1]!;
-        const colName = ignoreCase ? rawColName.toLowerCase() : rawColName;
-        const colType = colMatch[2]!.toUpperCase();
-        const isPK = upper.includes("PRIMARY KEY");
-        const isNullable = !upper.includes("NOT NULL") && !isPK;
-        const isUnique = upper.includes("UNIQUE");
+      const parts = significantSql(tokens);
+      const name = parts[0]!.text;
+      const firstType = parts[1];
+      const bareName = parts[0]!.kind === "quoted" ? name.slice(1, -1) : name;
+      if (!/^\w+$/.test(bareName) || !firstType || !/^\w/.test(firstType.text))
+        throw new Error("Unsupported column definition in " + tableName + ".");
+      const colName = ignoreCase ? bareName.toLowerCase() : bareName;
+      if (columns.has(colName))
+        throw new Error("Duplicate column " + tableName + "." + colName + ".");
 
-        let defaultValue: string | undefined;
-        const defaultMatch = line.match(/DEFAULT\s+(\S+)/i);
-        if (defaultMatch) {
-          defaultValue = defaultMatch[1]!;
-        }
-
-        const colInfo: ColumnInfo = {
-          name: colName,
-          type: colType,
-          nullable: isNullable,
-          primaryKey: isPK,
-          unique: isUnique,
-        };
-        if (defaultValue !== undefined) colInfo.defaultValue = defaultValue;
-        columns.set(colName, colInfo);
-      }
+      // Only top-level clauses delimit multiword types and defaults. Keep
+      // quoted values, casts, expressions and parenthesized checks intact.
+      let depth = 0;
+      const clauses = parts.filter((token, i) => {
+        if (token.text === "(") depth++;
+        if (token.text === ")") depth--;
+        if (i < 2 || depth || token.kind !== "code") return false;
+        // DEFAULT NULL is one clause. GENERATED BY DEFAULT is not a value.
+        const previous = parts[i - 1]!.text.toUpperCase();
+        if (
+          previous === "DEFAULT" ||
+          (previous === "BY" && /^DEFAULT$/i.test(token.text))
+        )
+          return false;
+        return /^(?:PRIMARY|UNIQUE|CHECK|CONSTRAINT|DEFAULT|NOT|NULL|REFERENCES|COLLATE|GENERATED|IDENTITY|AUTO_INCREMENT|ON|COMMENT|AS)$/i.test(
+          token.text
+        );
+      });
+      const keywords = clauses.map((token) => token.text.toUpperCase());
+      const primaryKey = keywords.includes("PRIMARY");
+      const index = keywords.indexOf("DEFAULT");
+      const defaultToken = clauses[index];
+      const type = line.slice(firstType.offset, clauses[0]?.offset).trimEnd();
+      columns.set(colName, {
+        name,
+        definition: line,
+        type,
+        nullable: !keywords.includes("NOT") && !primaryKey,
+        primaryKey,
+        unique: keywords.includes("UNIQUE"),
+        defaultValue: defaultToken
+          ? line
+              .slice(
+                defaultToken.offset + defaultToken.text.length,
+                clauses[index + 1]?.offset
+              )
+              .trim()
+          : undefined,
+      });
     }
 
     // Apply table-level PKs
@@ -164,10 +166,30 @@ function parseSchema(sql: string, ignoreCase: boolean): Map<string, TableInfo> {
       }
     }
 
-    tables.set(tableName, { name: tableName, columns });
+    if (!columns.size)
+      throw new Error("No columns recognized in " + tableName + ".");
+    tables.set(tableName, { name: sqlName, columns, statement });
   }
 
   return tables;
+}
+
+// Compare type keywords without changing quoted values such as MySQL ENUM labels.
+function typeSignature(type: string): string {
+  return significantSql(scanSql(type))
+    .map(({ kind, text }) => (kind === "code" ? text.toUpperCase() : text))
+    .join(" ");
+}
+
+function reviewSqliteAddition(column: ColumnInfo): boolean {
+  const value = column.defaultValue;
+  return (
+    column.primaryKey ||
+    column.unique ||
+    (!column.nullable && (!value || /^null$/i.test(value))) ||
+    (!!value && /^(?:\(|CURRENT_(?:DATE|TIME|TIMESTAMP)\b)/i.test(value)) ||
+    /\b(?:REFERENCES|GENERATED|AS)\b/i.test(maskSql(scanSql(column.definition)))
+  );
 }
 
 interface SchemaDiff {
@@ -204,16 +226,17 @@ function execute(input: Input, options?: Options): Output {
   const schema2 = parseSchema(sql2, ignoreCase);
   const differences: SchemaDiff[] = [];
   const migrationStatements: string[] = [];
+  const reviewTables = new Set<string>();
 
   // Find removed tables
-  for (const [tableName] of schema1) {
+  for (const [tableName, table] of schema1) {
     if (!schema2.has(tableName)) {
       differences.push({
         type: "table_removed",
         table: tableName,
         detail: `Table '${tableName}' was removed`,
       });
-      migrationStatements.push(`DROP TABLE IF EXISTS ${tableName};`);
+      migrationStatements.push(`DROP TABLE IF EXISTS ${table.name};`);
     }
   }
 
@@ -228,24 +251,13 @@ function execute(input: Input, options?: Options): Output {
         detail: `Table '${tableName}' was added with ${table2.columns.size} columns`,
       });
 
-      // Generate CREATE TABLE
-      const colDefs: string[] = [];
-      for (const [, col] of table2.columns) {
-        let def = `  ${col.name} ${col.type}`;
-        if (col.primaryKey) def += " PRIMARY KEY";
-        if (!col.nullable && !col.primaryKey) def += " NOT NULL";
-        if (col.defaultValue) def += ` DEFAULT ${col.defaultValue}`;
-        if (col.unique) def += " UNIQUE";
-        colDefs.push(def);
-      }
-      migrationStatements.push(
-        `CREATE TABLE ${tableName} (\n${colDefs.join(",\n")}\n);`
-      );
+      // Preserve constraints and original types for new tables.
+      migrationStatements.push(table2.statement);
       continue;
     }
 
     // Compare columns
-    for (const colName of table1.columns.keys()) {
+    for (const [colName, column] of table1.columns) {
       if (!table2.columns.has(colName)) {
         differences.push({
           type: "column_removed",
@@ -254,7 +266,7 @@ function execute(input: Input, options?: Options): Output {
           detail: `Column '${colName}' was removed from '${tableName}'`,
         });
         migrationStatements.push(
-          `ALTER TABLE ${tableName} DROP COLUMN ${colName};`
+          `ALTER TABLE ${table1.name} DROP COLUMN ${column.name};`
         );
       }
     }
@@ -263,36 +275,72 @@ function execute(input: Input, options?: Options): Output {
       const col1 = table1.columns.get(colName);
 
       if (!col1) {
+        if (dialect === "sqlite" && reviewSqliteAddition(col2))
+          reviewTables.add(table1.name);
         differences.push({
           type: "column_added",
           table: tableName,
           column: colName,
           detail: `Column '${colName}' (${col2.type}) was added to '${tableName}'`,
         });
-        let addSql = `ALTER TABLE ${tableName} ADD COLUMN ${colName} ${col2.type}`;
-        if (!col2.nullable) addSql += " NOT NULL";
-        if (col2.defaultValue) addSql += ` DEFAULT ${col2.defaultValue}`;
-        migrationStatements.push(addSql + ";");
+        migrationStatements.push(
+          `ALTER TABLE ${table1.name} ADD COLUMN ${col2.definition};`
+        );
         continue;
       }
 
       // Compare type
-      if (col1.type !== col2.type) {
+      const typeChanged = typeSignature(col1.type) !== typeSignature(col2.type);
+      // SQLite has limited ALTER COLUMN support. A partial script could
+      // drop data from the source before reaching an unsupported operation.
+      if (
+        dialect === "sqlite" &&
+        (typeChanged ||
+          col1.nullable !== col2.nullable ||
+          col1.defaultValue !== col2.defaultValue ||
+          col1.primaryKey !== col2.primaryKey ||
+          col1.unique !== col2.unique)
+      )
+        reviewTables.add(table1.name);
+      const modify =
+        dialect === "mysql" && (typeChanged || col1.nullable !== col2.nullable);
+      if (modify) {
+        migrationStatements.push(
+          `ALTER TABLE ${table1.name} MODIFY COLUMN ${col2.definition};`
+        );
+      }
+      if (typeChanged) {
         differences.push({
           type: "type_changed",
           table: tableName,
           column: colName,
           detail: `Column '${colName}' type changed from ${col1.type} to ${col2.type}`,
         });
-        if (dialect === "mysql") {
+        if (!modify) {
           migrationStatements.push(
-            `ALTER TABLE ${tableName} MODIFY COLUMN ${colName} ${col2.type};`
-          );
-        } else {
-          migrationStatements.push(
-            `ALTER TABLE ${tableName} ALTER COLUMN ${colName} TYPE ${col2.type};`
+            `ALTER TABLE ${table1.name} ALTER COLUMN ${col1.name} TYPE ${col2.type};`
           );
         }
+      }
+
+      if (col1.primaryKey !== col2.primaryKey || col1.unique !== col2.unique) {
+        differences.push({
+          type: "constraint_changed",
+          table: tableName,
+          column: colName,
+          detail:
+            "Primary key or unique constraint changed for " +
+            tableName +
+            "." +
+            colName,
+        });
+        migrationStatements.push(
+          "-- Review the primary key and unique constraints for " +
+            tableName +
+            "." +
+            colName +
+            " before applying this migration."
+        );
       }
 
       // Compare nullable
@@ -303,13 +351,13 @@ function execute(input: Input, options?: Options): Output {
           column: colName,
           detail: `Column '${colName}' nullable changed from ${col1.nullable} to ${col2.nullable}`,
         });
-        if (col2.nullable) {
+        if (!modify && col2.nullable) {
           migrationStatements.push(
-            `ALTER TABLE ${tableName} ALTER COLUMN ${colName} DROP NOT NULL;`
+            `ALTER TABLE ${table1.name} ALTER COLUMN ${col1.name} DROP NOT NULL;`
           );
-        } else {
+        } else if (!modify) {
           migrationStatements.push(
-            `ALTER TABLE ${tableName} ALTER COLUMN ${colName} SET NOT NULL;`
+            `ALTER TABLE ${table1.name} ALTER COLUMN ${col1.name} SET NOT NULL;`
           );
         }
       }
@@ -322,13 +370,13 @@ function execute(input: Input, options?: Options): Output {
           column: colName,
           detail: `Column '${colName}' default changed from ${col1.defaultValue ?? "none"} to ${col2.defaultValue ?? "none"}`,
         });
-        if (col2.defaultValue) {
+        if (!modify && col2.defaultValue) {
           migrationStatements.push(
-            `ALTER TABLE ${tableName} ALTER COLUMN ${colName} SET DEFAULT ${col2.defaultValue};`
+            `ALTER TABLE ${table1.name} ALTER COLUMN ${col1.name} SET DEFAULT ${col2.defaultValue};`
           );
-        } else {
+        } else if (!modify) {
           migrationStatements.push(
-            `ALTER TABLE ${tableName} ALTER COLUMN ${colName} DROP DEFAULT;`
+            `ALTER TABLE ${table1.name} ALTER COLUMN ${col1.name} DROP DEFAULT;`
           );
         }
       }
@@ -337,8 +385,12 @@ function execute(input: Input, options?: Options): Output {
 
   const originalSummary = `Schema 1: ${schema1.size} tables`;
   const modifiedSummary = `Schema 2: ${schema2.size} tables`;
-  const migrationSql =
-    migrationStatements.length > 0
+  // Keep all comparison details but never offer a partial migration.
+  const migrationSql = reviewTables.size
+    ? "-- SQLite changes need manual review for " +
+      Array.from(reviewTables).join(", ") +
+      ".\n-- Check the differences and plan a table rebuild where needed. No statements generated."
+    : migrationStatements.length > 0
       ? migrationStatements.join("\n\n")
       : "-- No changes needed";
 

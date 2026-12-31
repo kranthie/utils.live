@@ -23,12 +23,15 @@ type Output = z.infer<typeof outputSchema>;
  * The `ini` package is very lenient and will parse almost anything.
  * This adds checks for common INI syntax issues.
  */
-function strictValidate(input: string): string[] {
+function strictValidate(input: string): {
+  warnings: string[];
+  sectionCount: number;
+} {
   const warnings: string[] = [];
-  const lines = input.split("\n");
+  const lines = input.split(/\r\n?|\n/);
   let currentSection: string | null = null;
   const seenSections = new Set<string>();
-  const seenKeys = new Map<string, Set<string>>();
+  const seenKeys = new Map<string | null, Set<string>>();
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!.trim();
@@ -78,12 +81,12 @@ function strictValidate(input: string): string[] {
     }
 
     // Check for duplicate keys within same section
-    const sectionKey = currentSection ?? "__global__";
+    const sectionKey = currentSection;
     if (!seenKeys.has(sectionKey)) {
       seenKeys.set(sectionKey, new Set());
     }
     const sectionKeySet = seenKeys.get(sectionKey)!;
-    if (sectionKeySet.has(key)) {
+    if (sectionKeySet.has(key) && !key.endsWith("[]")) {
       const sectionLabel = currentSection
         ? `[${currentSection}]`
         : "global scope";
@@ -94,7 +97,7 @@ function strictValidate(input: string): string[] {
     sectionKeySet.add(key);
   }
 
-  return warnings;
+  return { warnings, sectionCount: seenSections.size };
 }
 
 /**
@@ -104,7 +107,7 @@ function strictValidate(input: string): string[] {
 function countLeafKeys(obj: object): number {
   let count = 0;
   for (const value of Object.values(obj)) {
-    if (typeof value === "object" && value !== null) {
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
       count += countLeafKeys(value as object);
     } else {
       count++;
@@ -120,20 +123,9 @@ function execute(input: Input): Output {
   try {
     const parsed = ini.parse(input.input);
 
-    let sectionCount = 0;
-    let keyCount = 0;
-
-    for (const value of Object.values(parsed)) {
-      if (typeof value === "object" && value !== null) {
-        sectionCount++;
-        keyCount += countLeafKeys(value as object);
-      } else {
-        keyCount++;
-      }
-    }
-
-    // Run stricter validation on top of ini.parse
-    const warnings = strictValidate(input.input);
+    const keyCount = countLeafKeys(parsed);
+    // Count declared sections. Dotted sections can share a parsed parent.
+    const { warnings, sectionCount } = strictValidate(input.input);
 
     return {
       valid: true,

@@ -1,3 +1,5 @@
+import { checkJsonFields } from "../data/check-json-fields";
+import { pythonJson } from "./python-json";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -28,8 +30,8 @@ const inputSchema = z.object({
     .string()
     .default("")
     .describe("Sort as JSON (e.g. '{\"created_at\": -1}')"),
-  limit: z.number().optional().describe("Limit results"),
-  skip: z.number().optional().describe("Skip results"),
+  limit: z.number().int().nonnegative().optional().describe("Limit results"),
+  skip: z.number().int().nonnegative().optional().describe("Skip results"),
   update: z
     .string()
     .default("")
@@ -46,6 +48,14 @@ const inputSchema = z.object({
     .describe("Output format"),
 });
 const outputSchema = z.object({ output: z.string().describe("MongoDB query") });
+
+// Python keywords and collections beginning with an underscore require
+// subscription notation. Keep attribute syntax for conventional names.
+const pythonKeywords = new Set(
+  "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(
+    " "
+  )
+);
 
 function execute(
   input: z.infer<typeof inputSchema>
@@ -65,68 +75,77 @@ function execute(
     format,
   } = input;
 
-  if (format === "shell")
-    return {
-      output: buildShell(
-        operation,
-        collection,
-        filter,
-        projection,
-        sort,
-        limit,
-        skip,
-        update,
-        document,
-        pipeline,
-        field
-      ),
-    };
-  if (format === "node")
-    return {
-      output: buildNode(
-        operation,
-        collection,
-        filter,
-        projection,
-        sort,
-        limit,
-        skip,
-        update,
-        document,
-        pipeline,
-        field
-      ),
-    };
-  if (format === "python")
-    return {
-      output: buildPython(
-        operation,
-        collection,
-        filter,
-        projection,
-        sort,
-        limit,
-        skip,
-        update,
-        document,
-        pipeline,
-        field
-      ),
-    };
-
+  function read(source: string, label: string, list = false): string {
+    if (!source.trim()) return "";
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(source);
+    } catch {
+      throw new Error("Invalid JSON in " + label + ".");
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) !== list)
+      throw new Error(
+        label + " must be a JSON " + (list ? "array." : "object.")
+      );
+    if (
+      Array.isArray(parsed) &&
+      parsed.some(
+        (item) => !item || typeof item !== "object" || Array.isArray(item)
+      )
+    )
+      throw new Error(label + " must contain an array of JSON objects.");
+    const { hasPrototypeKey } = checkJsonFields(
+      source,
+      label,
+      format === "python" ? "python" : "javascript"
+    );
+    if (format === "python") return pythonJson(source);
+    // An object literal handles __proto__ as a prototype initializer,
+    // whereas a JSON reader keeps it as a document field.
+    return hasPrototypeKey
+      ? "JSON.parse(" + JSON.stringify(source) + ")"
+      : source;
+  }
+  const render =
+    format === "python"
+      ? buildPython
+      : format === "node"
+        ? buildNode
+        : buildShell;
+  const find = operation === "find";
+  const insert = operation.startsWith("insert");
+  const aggregate = operation === "aggregate";
+  const updateOp = operation.startsWith("update");
+  const safeCollection =
+    /^[a-zA-Z_][a-zA-Z_0-9]*$/.test(collection) &&
+    !(
+      format === "python" &&
+      (collection.startsWith("_") || pythonKeywords.has(collection))
+    );
+  const escaped = JSON.stringify(collection)
+    .slice(1, -1)
+    .replaceAll("'", "\\'");
+  const col =
+    format === "node"
+      ? escaped
+      : safeCollection
+        ? "." + collection
+        : format === "shell"
+          ? ".getCollection(" + JSON.stringify(collection) + ")"
+          : "[" + JSON.stringify(collection) + "]";
   return {
-    output: buildShell(
+    output: render(
       operation,
-      collection,
-      filter,
-      projection,
-      sort,
+      col,
+      insert || aggregate ? "" : read(filter, "Filter") || "{}",
+      find ? read(projection, "Projection") : "",
+      find ? read(sort, "Sort") : "",
       limit,
       skip,
-      update,
-      document,
-      pipeline,
-      field
+      updateOp ? read(update, "Update") : "",
+      insert ? read(document, "Document", operation === "insertMany") : "",
+      aggregate ? read(pipeline, "Pipeline", true) : "",
+      JSON.stringify(field)
     ),
   };
 }
@@ -146,7 +165,7 @@ function buildShell(
 ): string {
   switch (op) {
     case "find": {
-      let q = `db.${col}.find(${filter}`;
+      let q = `db${col}.find(${filter}`;
       if (proj) q += `, ${proj}`;
       q += ")";
       if (sort) q += `.sort(${sort})`;
@@ -155,25 +174,25 @@ function buildShell(
       return q;
     }
     case "insertOne":
-      return `db.${col}.insertOne(${doc || "{}"})`;
+      return `db${col}.insertOne(${doc || "{}"})`;
     case "insertMany":
-      return `db.${col}.insertMany(${doc || "[]"})`;
+      return `db${col}.insertMany(${doc || "[]"})`;
     case "updateOne":
-      return `db.${col}.updateOne(${filter}, ${update || '{"$set": {}}'})`;
+      return `db${col}.updateOne(${filter}, ${update || '{"$set": {}}'})`;
     case "updateMany":
-      return `db.${col}.updateMany(${filter}, ${update || '{"$set": {}}'})`;
+      return `db${col}.updateMany(${filter}, ${update || '{"$set": {}}'})`;
     case "deleteOne":
-      return `db.${col}.deleteOne(${filter})`;
+      return `db${col}.deleteOne(${filter})`;
     case "deleteMany":
-      return `db.${col}.deleteMany(${filter})`;
+      return `db${col}.deleteMany(${filter})`;
     case "aggregate":
-      return `db.${col}.aggregate(${pipeline || "[]"})`;
+      return `db${col}.aggregate(${pipeline || "[]"})`;
     case "count":
-      return `db.${col}.countDocuments(${filter})`;
+      return `db${col}.countDocuments(${filter})`;
     case "distinct":
-      return `db.${col}.distinct("${field}", ${filter})`;
+      return `db${col}.distinct(${field}, ${filter})`;
     default:
-      return `db.${col}.${op}(${filter})`;
+      return `db${col}.${op}(${filter})`;
   }
 }
 
@@ -246,7 +265,7 @@ function buildNode(
       break;
     case "distinct":
       lines.push(
-        `const values = await db.collection('${col}').distinct('${field}', ${filter});`
+        `const values = await db.collection('${col}').distinct(${field}, ${filter});`
       );
       break;
   }
@@ -269,11 +288,10 @@ function buildPython(
   const lines: string[] = [];
   switch (op) {
     case "find": {
-      let q = `cursor = db.${col}.find(${filter}`;
+      let q = `cursor = db${col}.find(${filter}`;
       if (proj) q += `, ${proj}`;
       q += ")";
-      if (sort)
-        q += `\ncursor = cursor.sort(${sort.replace(/:/g, ":").replace(/"/g, "'")})`;
+      if (sort) q += "\ncursor = cursor.sort(list(" + sort + ".items()))";
       if (skip) q += `\ncursor = cursor.skip(${skip})`;
       if (limit) q += `\ncursor = cursor.limit(${limit})`;
       lines.push(q);
@@ -281,35 +299,35 @@ function buildPython(
       break;
     }
     case "insertOne":
-      lines.push(`result = db.${col}.insert_one(${doc || "{}"})`);
+      lines.push(`result = db${col}.insert_one(${doc || "{}"})`);
       break;
     case "insertMany":
-      lines.push(`result = db.${col}.insert_many(${doc || "[]"})`);
+      lines.push(`result = db${col}.insert_many(${doc || "[]"})`);
       break;
     case "updateOne":
       lines.push(
-        `result = db.${col}.update_one(${filter}, ${update || "{'$set': {}}"})`
+        `result = db${col}.update_one(${filter}, ${update || "{'$set': {}}"})`
       );
       break;
     case "updateMany":
       lines.push(
-        `result = db.${col}.update_many(${filter}, ${update || "{'$set': {}}"})`
+        `result = db${col}.update_many(${filter}, ${update || "{'$set': {}}"})`
       );
       break;
     case "deleteOne":
-      lines.push(`result = db.${col}.delete_one(${filter})`);
+      lines.push(`result = db${col}.delete_one(${filter})`);
       break;
     case "deleteMany":
-      lines.push(`result = db.${col}.delete_many(${filter})`);
+      lines.push(`result = db${col}.delete_many(${filter})`);
       break;
     case "aggregate":
-      lines.push(`results = list(db.${col}.aggregate(${pipeline || "[]"}))`);
+      lines.push(`results = list(db${col}.aggregate(${pipeline || "[]"}))`);
       break;
     case "count":
-      lines.push(`count = db.${col}.count_documents(${filter})`);
+      lines.push(`count = db${col}.count_documents(${filter})`);
       break;
     case "distinct":
-      lines.push(`values = db.${col}.distinct("${field}", ${filter})`);
+      lines.push(`values = db${col}.distinct(${field}, ${filter})`);
       break;
   }
   return lines.join("\n");

@@ -43,10 +43,14 @@ const outputSchema = z.object({
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
+  if (!input.description.trim() || /[\r\n]/.test(input.description.trim()))
+    throw new Error("Enter a one-line description and put details in Body.");
+  if (/[()\r\n]/.test(input.scope.trim()))
+    throw new Error("Enter the scope without parentheses or line breaks.");
   let header = input.type;
   if (input.scope.trim()) header += `(${input.scope.trim()})`;
   if (input.breaking) header += "!";
-  header += `: ${input.description}`;
+  header += `: ${input.description.trim()}`;
 
   const parts = [header];
   if (input.body.trim()) parts.push("", input.body.trim());
@@ -56,15 +60,15 @@ function execute(
     const refs = input.issues
       .split(/[,\s]+/)
       .filter(Boolean)
-      .map((i) => (i.startsWith("#") ? i : `#${i}`));
+      .map((i) => (/^\d+$/.test(i) ? "#" + i : i));
     parts.push("", `Refs: ${refs.join(", ")}`);
   }
-  if (input.coAuthors.trim()) {
-    for (const author of input.coAuthors.split("\n").filter(Boolean)) {
-      parts.push("", `Co-authored-by: ${author.trim()}`);
-    }
-  }
-
+  const authors = input.coAuthors
+    .split(/\r\n?|\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (authors.length)
+    parts.push("", ...authors.map((author) => "Co-authored-by: " + author));
   return { output: parts.join("\n") };
 }
 

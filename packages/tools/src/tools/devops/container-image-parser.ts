@@ -17,51 +17,54 @@ function execute(
   const text = input.input.trim();
   if (!text) throw new Error("Input cannot be empty");
 
+  if (/\s/.test(text) || text.includes("://"))
+    throw new Error("Enter an image reference without spaces or a URL scheme.");
+  const [source, digest, extra] = text.split("@");
+  if (
+    extra !== undefined ||
+    (digest !== undefined && !/^[A-Za-z][\w.+-]*:[a-zA-Z0-9=_-]+$/.test(digest))
+  )
+    throw new Error("Use one digest with an algorithm and value.");
+  let path = source!;
+  let tag = digest ? "" : "latest";
+  const colon = path.lastIndexOf(":");
+  if (colon > path.lastIndexOf("/")) {
+    tag = path.slice(colon + 1);
+    path = path.slice(0, colon);
+    if (!/^[\w][\w.-]{0,127}$/.test(tag))
+      throw new Error(
+        "Use a nonempty image tag with letters, digits, dots, underscores or hyphens."
+      );
+  }
+  const parts = path.split("/");
   let registry = "docker.io";
-  let namespace = "library";
-  let name = "";
-  let tag = "latest";
-  let digest = "";
-
-  let ref = text;
-
-  // Extract digest
-  const digestIdx = ref.indexOf("@");
-  if (digestIdx > 0) {
-    digest = ref.substring(digestIdx + 1);
-    ref = ref.substring(0, digestIdx);
-  }
-
-  // Extract tag
-  const tagIdx = ref.lastIndexOf(":");
-  if (tagIdx > 0 && !ref.substring(tagIdx).includes("/")) {
-    tag = ref.substring(tagIdx + 1);
-    ref = ref.substring(0, tagIdx);
-  }
-
-  // Parse registry/namespace/name
-  const parts = ref.split("/");
-  if (parts.length === 1) {
-    name = parts[0]!;
-  } else if (parts.length === 2) {
+  if (
+    parts.length > 1 &&
+    (/[.:]/.test(parts[0]!) || parts[0] === "localhost")
+  ) {
+    registry = parts.shift()!;
+    const registryMatch = registry.match(
+      /^(?:\[[a-fA-F0-9:]+\]|[a-zA-Z0-9.-]+)(?::(\d+))?$/
+    );
     if (
-      parts[0]!.includes(".") ||
-      parts[0]!.includes(":") ||
-      parts[0] === "localhost"
-    ) {
-      registry = parts[0]!;
-      name = parts[1]!;
-    } else {
-      namespace = parts[0]!;
-      name = parts[1]!;
-    }
-  } else {
-    registry = parts[0]!;
-    namespace = parts.slice(1, -1).join("/");
-    name = parts[parts.length - 1]!;
+      !registryMatch ||
+      (registryMatch[1] && (+registryMatch[1] < 1 || +registryMatch[1] > 65535))
+    )
+      throw new Error("Check the registry hostname and port.");
   }
-
-  const fullRef = `${registry}/${namespace}/${name}:${tag}${digest ? "@" + digest : ""}`;
+  if (
+    parts.some((part) => !/^[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*$/.test(part))
+  )
+    throw new Error(
+      "Use lowercase repository names and nonempty path segments."
+    );
+  const name = parts.pop()!;
+  const namespace =
+    parts.join("/") || (registry === "docker.io" ? "library" : "");
+  const fullRef =
+    [registry, namespace, name].filter(Boolean).join("/") +
+    (tag ? ":" + tag : "") +
+    (digest ? "@" + digest : "");
   const result = {
     registry,
     namespace,

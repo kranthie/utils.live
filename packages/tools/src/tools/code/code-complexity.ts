@@ -1,3 +1,5 @@
+import { parseJavaScript, walkJavaScript } from "./javascript-source";
+import { eraseTypes } from "./typescript-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -27,90 +29,43 @@ function execute(input: Input): Output {
   const raw = input.input;
   if (!raw.trim()) throw new Error("Input cannot be empty");
 
-  const lines = raw.split("\n");
-  const functions: {
-    name: string;
-    complexity: number;
-    line: number;
-    startLine: number;
-    endLine: number;
-  }[] = [];
-
-  // Count complexity indicators per function
-  const complexityPatterns = [
-    /\bif\s*\(/g,
-    /\belse\s+if\s*\(/g,
-    /\bfor\s*\(/g,
-    /\bwhile\s*\(/g,
-    /\bdo\s*\{/g,
-    /\bcase\s+/g,
-    /\bcatch\s*\(/g,
-    /\?\s*/g, // ternary
-    /&&/g,
-    /\|\|/g,
-    /\?\?/g, // nullish coalescing
-  ];
-
-  // Simple approach: find functions, then count decision points inside
-  let currentFunc: {
-    name: string;
-    startLine: number;
-    braceCount: number;
-  } | null = null;
-  let currentComplexity = 1; // Start at 1 for each function
-  let globalComplexity = 1;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    const lineNo = i + 1;
-
-    // Detect function declarations
-    const funcMatch = line.match(
-      /(?:function\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:function|\([^)]*\)\s*=>|\w+\s*=>))|(\w+)\s*\([^)]*\)\s*\{/
-    );
-    if (funcMatch && !currentFunc) {
-      const name = funcMatch[1] || funcMatch[2] || funcMatch[3] || "anonymous";
-      currentFunc = { name, startLine: lineNo, braceCount: 0 };
-      currentComplexity = 1;
+  const { program } = parseJavaScript(eraseTypes(raw));
+  const functions: Output["functions"] = [];
+  const global = { complexity: 1 };
+  const decisions = new Set([
+    "IfStatement",
+    "ConditionalExpression",
+    "ForStatement",
+    "ForInStatement",
+    "ForOfStatement",
+    "WhileStatement",
+    "DoWhileStatement",
+    "CatchClause",
+    "LogicalExpression",
+  ]);
+  walkJavaScript(program, global, (node, parent, scope) => {
+    if (
+      node.type === "FunctionDeclaration" ||
+      node.type === "FunctionExpression" ||
+      node.type === "ArrowFunctionExpression"
+    ) {
+      const key =
+        parent?.type === "VariableDeclarator"
+          ? parent.id
+          : parent?.type === "MethodDefinition" || parent?.type === "Property"
+            ? parent.key
+            : undefined;
+      const name =
+        node.id?.name ?? (key?.type === "Identifier" ? key.name : "anonymous");
+      const fn = { name, complexity: 1, line: node.loc?.start.line ?? 1 };
+      functions.push(fn);
+      return fn;
     }
-
-    // Track braces
-    if (currentFunc) {
-      for (const ch of line) {
-        if (ch === "{") currentFunc.braceCount++;
-        if (ch === "}") currentFunc.braceCount--;
-      }
-
-      // Count complexity
-      for (const pattern of complexityPatterns) {
-        const matches = line.match(pattern);
-        if (matches) {
-          currentComplexity += matches.length;
-        }
-      }
-
-      // Function ended
-      if (currentFunc.braceCount <= 0 && line.includes("}")) {
-        functions.push({
-          name: currentFunc.name,
-          complexity: currentComplexity,
-          line: currentFunc.startLine,
-          startLine: currentFunc.startLine,
-          endLine: lineNo,
-        });
-        currentFunc = null;
-      }
-    } else {
-      // Global scope complexity (line already declared above)
-      for (const pattern of complexityPatterns) {
-        const matches = line.match(pattern);
-        if (matches) {
-          globalComplexity += matches.length;
-        }
-      }
-    }
-  }
-
+    if (decisions.has(node.type) || (node.type === "SwitchCase" && node.test))
+      scope.complexity++;
+    return scope;
+  });
+  const globalComplexity = global.complexity;
   const totalComplexity =
     functions.reduce((sum, f) => sum + f.complexity, 0) + globalComplexity;
 
@@ -169,7 +124,7 @@ export const codeComplexity = defineTool({
         input:
           "function validate(x) {\n  if (x > 0 && x < 100) {\n    return true;\n  } else if (x === 0) {\n    return null;\n  }\n  return false;\n}",
         output:
-          "Cyclomatic Complexity Analysis\nTotal: 6\nGlobal scope: 1\nFunctions: 1\n\nPer-function breakdown:\n  validate (line 1): 5\n\nLegend: 1-5 = simple, 6-10 = moderate, 11+ = complex",
+          "Cyclomatic Complexity Analysis\nTotal: 5\nGlobal scope: 1\nFunctions: 1\n\nPer-function breakdown:\n  validate (line 1): 4\n\nLegend: 1-5 = simple, 6-10 = moderate, 11+ = complex",
       },
     ],
     ui: { inputLanguage: "javascript" },

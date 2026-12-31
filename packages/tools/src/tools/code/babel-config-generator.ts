@@ -17,7 +17,7 @@ const inputSchema = z.object({
     .string()
     .default("> 0.25%, not dead")
     .describe("Browserslist targets"),
-  decorators: z.boolean().default(false).describe("Decorator support"),
+  decorators: z.boolean().default(false).describe("Legacy decorator support"),
   format: z.enum(["json", "js"]).default("json").describe("Output format"),
 });
 
@@ -29,11 +29,13 @@ function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
   const presets: Array<unknown> = [];
-  const plugins: string[] = [];
+  const plugins: Array<[string, Record<string, boolean>]> = [];
 
   // @babel/preset-env
   const envOpts: Record<string, unknown> = {};
   if (input.env === "node") envOpts.targets = { node: "current" };
+  else if (input.env === "universal")
+    envOpts.targets = { browsers: input.targets, node: "current" };
   else envOpts.targets = input.targets;
   if (input.modules !== "auto")
     envOpts.modules = input.modules === "false" ? false : input.modules;
@@ -45,8 +47,8 @@ function execute(
   if (input.react)
     presets.push(["@babel/preset-react", { runtime: "automatic" }]);
   if (input.decorators) {
-    plugins.push("@babel/plugin-proposal-decorators");
-    plugins.push("@babel/plugin-proposal-class-properties");
+    plugins.push(["@babel/plugin-proposal-decorators", { legacy: true }]);
+    plugins.push(["@babel/plugin-proposal-class-properties", { loose: true }]);
   }
 
   const config: Record<string, unknown> = { presets };

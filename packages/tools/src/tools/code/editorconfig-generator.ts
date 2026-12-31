@@ -7,7 +7,7 @@ const inputSchema = z.object({
     .enum(["space", "tab"])
     .default("space")
     .describe("Indent style"),
-  indentSize: z.number().min(1).max(8).default(2).describe("Indent size"),
+  indentSize: z.number().int().min(1).max(8).default(2).describe("Indent size"),
   endOfLine: z.enum(["lf", "crlf", "cr"]).default("lf").describe("Line ending"),
   charset: z
     .enum(["utf-8", "utf-8-bom", "utf-16be", "utf-16le", "latin1"])
@@ -23,6 +23,7 @@ const inputSchema = z.object({
     .describe("Insert final newline"),
   maxLineLength: z
     .number()
+    .int()
     .min(0)
     .max(500)
     .default(120)
@@ -74,6 +75,7 @@ function execute(
 
   lines.push("");
   lines.push("[*.{json,yml,yaml}]");
+  if (input.indentStyle === "tab") lines.push("indent_style = space");
   lines.push("indent_size = 2");
 
   lines.push("");

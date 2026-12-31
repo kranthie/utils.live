@@ -1,3 +1,4 @@
+import { layoutGraphql } from "./graphql-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -30,33 +31,7 @@ function execute(input: Input, options?: Options): Output {
     throw new Error("Input cannot be empty");
   }
 
-  const indentSize = options?.indent ?? 2;
-  const indentStr = " ".repeat(indentSize);
-  const lines: string[] = [];
-  let level = 0;
-
-  let normalized = raw.replace(/\s+/g, " ");
-  normalized = normalized.replace(/\{/g, " {\n");
-  normalized = normalized.replace(/\}/g, "\n}\n");
-
-  const rawLines = normalized.split("\n");
-
-  for (const rawLine of rawLines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) continue;
-
-    if (trimmed === "}") {
-      level = Math.max(0, level - 1);
-    }
-
-    lines.push(indentStr.repeat(level) + trimmed);
-
-    if (trimmed.endsWith("{")) {
-      level++;
-    }
-  }
-
-  return { output: lines.join("\n") };
+  return { output: layoutGraphql(raw, options?.indent ?? 2) };
 }
 
 export const graphqlFormatter = defineTool({
@@ -75,7 +50,7 @@ export const graphqlFormatter = defineTool({
         description: "Add proper indentation to a compressed GraphQL query",
         input: "query { user(id: 1) { name email posts { title } } }",
         output:
-          "query  {\n  user(id: 1)  {\n    name email posts  {\n      title\n    }\n  }\n}",
+          "query {\n  user(id: 1) {\n    name email posts {\n      title\n    }\n  }\n}",
       },
     ],
     ui: {

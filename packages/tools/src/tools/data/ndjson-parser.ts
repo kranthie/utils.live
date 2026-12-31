@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { createToolError } from "../../core/errors";
+import { createToolError, extractJsonErrorPosition } from "../../core/errors";
+import { formatJsonSource } from "../json/format-source";
 import {
   NDJSON_PARSE_ERROR,
   NDJSON_INVALID_LINE,
@@ -55,17 +56,19 @@ function execute(input: Input, options?: Options): Output {
   const skipEmpty = options?.skipEmpty ?? true;
   const skipInvalid = options?.skipInvalid ?? false;
 
-  const lines = input.input.split("\n");
-  const result: unknown[] = [];
+  const lines = input.input.split(/\r\n?|\n/);
+  // A final newline ends the preceding record. Consecutive separators
+  // still leave real empty lines for the strict and skip-invalid options.
+  if (lines.length > 1 && lines.at(-1) === "") lines.pop();
+  const result: string[] = [];
   const errors: { line: number; error: string }[] = [];
 
   for (let i = 0; i < lines.length; i++) {
-    const rawLine = lines[i];
-    if (rawLine === undefined) continue;
-    const line = rawLine.trim();
+    const line = lines[i]!;
+    const number = i + 1;
 
     // Skip empty lines if configured
-    if (!line) {
+    if (!line.trim()) {
       if (skipEmpty) {
         continue;
       }
@@ -73,15 +76,18 @@ function execute(input: Input, options?: Options): Output {
       if (!skipInvalid) {
         throw createToolError({
           code: NDJSON_INVALID_LINE,
-          message: `Empty line at line ${i + 1}`,
+          message: `Empty line at line ${number}`,
+          line: number,
+          column: 1,
         });
       }
+      errors.push({ line: number, error: "Empty line" });
       continue;
     }
 
     try {
-      const parsed: unknown = JSON.parse(line);
-      result.push(parsed);
+      JSON.parse(line);
+      result.push(line);
     } catch (err) {
       if (skipInvalid) {
         errors.push({
@@ -90,14 +96,18 @@ function execute(input: Input, options?: Options): Output {
         });
         continue;
       }
+      const message = err instanceof Error ? err.message : "Parse error";
+      const position = extractJsonErrorPosition(message, line);
       throw createToolError({
         code: NDJSON_PARSE_ERROR,
-        message: `Invalid JSON at line ${i + 1}: ${err instanceof Error ? err.message : "Parse error"}`,
+        message: `Invalid JSON at line ${number}: ${message}`,
+        line: number,
+        column: position?.column ?? 1,
       });
     }
   }
 
-  const output = JSON.stringify(result, null, indent);
+  const output = formatJsonSource("[" + result.join(",") + "]", indent);
 
   return {
     output,

@@ -1,3 +1,4 @@
+import { scanSql, maskSql } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -63,24 +64,29 @@ function normalizeSql(
   ignoreWhitespace: boolean,
   ignoreComments: boolean
 ): string {
-  let result = sql;
-
-  if (ignoreComments) {
-    // Remove single-line comments
-    result = result.replace(/--[^\n]*/g, "");
-    // Remove multi-line comments
-    result = result.replace(/\/\*[\s\S]*?\*\//g, "");
+  let result = "";
+  let space = false;
+  for (const token of scanSql(sql)) {
+    if (
+      ignoreComments &&
+      (token.kind === "line" || token.kind === "block") &&
+      !/^\/\*[!+]/.test(token.text)
+    ) {
+      if (ignoreWhitespace) space = true;
+      else if (token.kind === "block") result += " ";
+      continue;
+    }
+    if (ignoreWhitespace && token.kind === "space") {
+      space = true;
+      continue;
+    }
+    if (space && result) result += " ";
+    space = false;
+    result +=
+      ignoreCase && token.kind === "code"
+        ? token.text.toUpperCase()
+        : token.text;
   }
-
-  if (ignoreWhitespace) {
-    // Normalize whitespace to single spaces
-    result = result.replace(/\s+/g, " ").trim();
-  }
-
-  if (ignoreCase) {
-    result = result.toUpperCase();
-  }
-
   return result;
 }
 
@@ -89,7 +95,9 @@ function normalizeSql(
  */
 function extractClauses(sql: string): Map<string, string> {
   const clauses = new Map<string, string>();
-  const upper = sql.toUpperCase();
+  const upper = maskSql(scanSql(sql)).replace(/[a-z]/g, (letter) =>
+    letter.toUpperCase()
+  );
 
   const clauseKeywords = [
     "WITH",
@@ -161,7 +169,11 @@ function extractClauses(sql: string): Map<string, string> {
     const bodyEnd =
       i + 1 < positions.length ? positions[i + 1]!.start : sql.length;
     const body = sql.substring(bodyStart, bodyEnd).trim();
-    clauses.set(current.keyword, body);
+    const previous = clauses.get(current.keyword);
+    clauses.set(
+      current.keyword,
+      previous === undefined ? body : previous + "\n" + body
+    );
   }
 
   // If no clauses found, store the whole thing

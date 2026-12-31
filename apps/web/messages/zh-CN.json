@@ -681,6 +681,11 @@
       "zero": "如果其中一个数为零，另一个数就是最大公约数。最小公倍数为零。",
       "multiple": "求最小公倍数时，先将第一个值与下一个值相乘，再除以它们的最大公约数。对剩余的值重复此过程。"
     },
+    "ndjson": {
+      "kept": "保留了 {count} 行",
+      "skipped": "跳过了 {count} 个无效行。输入区标记了前 {shown} 行。",
+      "parse": "解析 NDJSON"
+    },
     "documentation": {
       "quickHelp": "快速帮助",
       "viewExample": "查看示例",

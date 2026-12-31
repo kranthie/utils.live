@@ -1,3 +1,4 @@
+import { eraseTypes } from "./typescript-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -7,7 +8,9 @@ const inputSchema = z.object({
   input: z.string().describe("TypeScript code to minify"),
 });
 const outputSchema = z.object({
-  output: z.string().describe("Minified TypeScript"),
+  output: z
+    .string()
+    .describe("Minified JavaScript with simple type annotations removed"),
   originalSize: z.number(),
   minifiedSize: z.number(),
   reduction: z.number(),
@@ -18,27 +21,7 @@ function execute(
 ): z.infer<typeof outputSchema> {
   if (!input.input.trim()) throw new Error("Input cannot be empty");
 
-  let result = input.input;
-  // Remove type annotations (basic approach)
-  // Remove `: Type` after parameters
-  result = result.replace(
-    /:\s*(?:string|number|boolean|void|any|never|unknown|null|undefined|object)\b/g,
-    ""
-  );
-  // Remove interface/type declarations
-  result = result.replace(
-    /(?:export\s+)?(?:interface|type)\s+\w+\s*(?:<[^>]*>)?\s*(?:extends\s+\w+\s*)?{[^}]*}/g,
-    ""
-  );
-  // Remove generic type params after identifiers (e.g. Array<T>, function foo<T>)
-  // Lookbehind ensures we only match generics following a word char, not comparison operators
-  result = result.replace(
-    /(?<=[a-zA-Z_$\d])<\s*\w+(?:\[\])*(?:\s*[|&]\s*\w+(?:\[\])*)*(?:\s*,\s*\w+(?:\[\])*(?:\s*[|&]\s*\w+(?:\[\])*)*)*\s*>/g,
-    ""
-  );
-  // Remove `as Type` casts
-  result = result.replace(/\s+as\s+\w+/g, "");
-
+  const result = eraseTypes(input.input);
   const output = minifyCLikeCode(result);
   return {
     output,
@@ -53,7 +36,7 @@ export const tsMinify = defineTool({
     id: "code/ts-minify",
     name: "TypeScript Minifier",
     description:
-      "Free online TypeScript minifier — remove type annotations, interfaces, generics, and whitespace to produce minified JavaScript instantly in your browser. No data is stored. Shows original vs minified size with reduction percentage.",
+      "Free online TypeScript minifier — remove simple type annotations, interfaces, function type parameters, and whitespace to produce minified JavaScript instantly in your browser. No data is stored. Shows original vs minified size with reduction percentage.",
     category: "code",
     subgroup: "Minifiers",
     tier: ToolTier.CLIENT,

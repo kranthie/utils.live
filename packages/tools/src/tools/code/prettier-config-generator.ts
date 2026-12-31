@@ -3,8 +3,14 @@ import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  printWidth: z.number().min(40).max(200).default(80).describe("Print width"),
-  tabWidth: z.number().min(1).max(8).default(2).describe("Tab width"),
+  printWidth: z
+    .number()
+    .int()
+    .min(40)
+    .max(200)
+    .default(80)
+    .describe("Print width"),
+  tabWidth: z.number().int().min(1).max(8).default(2).describe("Tab width"),
   useTabs: z.boolean().default(false).describe("Use tabs instead of spaces"),
   semi: z.boolean().default(true).describe("Add semicolons"),
   singleQuote: z.boolean().default(false).describe("Use single quotes"),

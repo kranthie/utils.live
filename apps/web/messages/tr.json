@@ -681,6 +681,11 @@
       "zero": "Bir değer sıfırsa diğer değer EBOB olur. EKOK sıfırdır.",
       "multiple": "EKOK için ilk değeri sonraki değerle çarpıp ikisinin EBOB değerine bölün. Kalan değerler için tekrarlayın."
     },
+    "ndjson": {
+      "kept": "{count} satır korundu",
+      "skipped": "{count} geçersiz satır atlandı. İlk {shown} satır girdide işaretlendi.",
+      "parse": "NDJSON ayrıştır"
+    },
     "documentation": {
       "quickHelp": "Hızlı yardım",
       "viewExample": "Örneği gör",

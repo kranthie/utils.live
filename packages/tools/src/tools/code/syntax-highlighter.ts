@@ -1,3 +1,5 @@
+import { sourceLanguage } from "./source-language";
+import { scanSql } from "../sql/sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -39,59 +41,69 @@ function escapeHtml(str: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function highlightJS(code: string): string {
-  let result = escapeHtml(code);
-  // Keywords
-  result = result.replace(
-    /\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|class|extends|new|this|throw|try|catch|finally|import|export|from|default|async|await|yield|typeof|instanceof|void|delete|in|of)\b/g,
-    '<span class="kw">$1</span>'
-  );
-  // Strings
-  result = result.replace(
-    /(&quot;[^&]*&quot;|'[^']*'|`[^`]*`)/g,
-    '<span class="str">$1</span>'
-  );
-  // Numbers
-  result = result.replace(/\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
-  // Comments
-  result = result.replace(/(\/\/[^\n]*)/g, '<span class="cmt">$1</span>');
-  result = result.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cmt">$1</span>');
-  return result;
+function span(kind: string, text: string): string {
+  return kind
+    ? '<span class="' + kind + '">' + escapeHtml(text) + "</span>"
+    : escapeHtml(text);
 }
 
-function highlightCSS(code: string): string {
-  let result = escapeHtml(code);
-  // Selectors (before {)
-  result = result.replace(/^([^{]+?)(\{)/gm, '<span class="sel">$1</span>$2');
-  // Properties
-  result = result.replace(/([a-z-]+)\s*:/g, '<span class="prop">$1</span>:');
-  // Values
-  result = result.replace(/:\s*([^;{}]+)/g, ': <span class="val">$1</span>');
-  // Comments
-  result = result.replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="cmt">$1</span>');
-  return result;
-}
-
-function highlightHTML(code: string): string {
-  let result = escapeHtml(code);
-  // Tags
-  result = result.replace(
-    /(&lt;\/?)([\w-]+)/g,
-    '$1<span class="tag">$2</span>'
-  );
-  // Attributes
-  result = result.replace(/\s([\w-]+)=/g, ' <span class="attr">$1</span>=');
-  // Strings in attributes
-  result = result.replace(
-    /=(&quot;[^&]*&quot;)/g,
-    '=<span class="str">$1</span>'
-  );
-  // Comments
-  result = result.replace(
-    /(&lt;!--[\s\S]*?--&gt;)/g,
-    '<span class="cmt">$1</span>'
-  );
-  return result;
+/** Escape input once, before wrapping tokens. Never scan the generated markup. */
+function highlight(code: string, language: Options["language"]): string {
+  if (language === "sql") {
+    const sql =
+      /^(?:select|from|where|with|create|distinct|insert|into|delete|update|set|table|as|values|group|order|by|having|asc|desc|join|left|inner|outer|right|on|case|when|then|else|end|and|or|not|is|null|true|false|limit|offset|union|all)$/i;
+    return scanSql(code)
+      .map((t) =>
+        span(
+          t.kind === "line" || t.kind === "block"
+            ? "cmt"
+            : t.kind === "string" || t.kind === "quoted"
+              ? "str"
+              : sql.test(t.text)
+                ? "kw"
+                : /^\d/.test(t.text)
+                  ? "num"
+                  : "",
+          t.text
+        )
+      )
+      .join("");
+  }
+  const python = language === "python";
+  const pattern =
+    language === "html"
+      ? /<!--[\s\S]*?-->|<\/?[\w:-]+|[\w:-]+(?=\s*=)|"[^"]*"|'[^']*'/g
+      : language === "css"
+        ? /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[.#]?[\w-]+(?=\s*[:{])|#[\da-f]+\b|\d+\.?\d*/gi
+        : python
+          ? /#[^\r\n]*|"""[\s\S]*?"""|\x27{3}[\s\S]*?\x27{3}|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+\.?\d*|[\w$]+/g
+          : /\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\[\s\S]|[^\x60\\])*\x60|\d+\.?\d*|[\w$]+/g;
+  const keyword = python
+    ? /^(?:and|as|assert|async|await|break|class|continue|def|del|elif|else|except|False|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|try|while|with|yield)$/
+    : /^(?:const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|class|extends|new|this|throw|try|catch|finally|import|export|from|default|async|await|yield|typeof|instanceof|void|delete|in|of|null|true|false|interface|type|implements|as|enum)$/;
+  const pieces: string[] = [];
+  let offset = 0;
+  for (const match of code.matchAll(pattern)) {
+    const word = match[0];
+    pieces.push(escapeHtml(code.slice(offset, match.index)));
+    offset = match.index + word.length;
+    let kind = "";
+    if (/^(?:<!--|\/\/|\/\*)/.test(word) || (python && word.startsWith("#")))
+      kind = "cmt";
+    else if (/^["'\x60]/.test(word)) kind = "str";
+    else if (language === "html") kind = word.startsWith("<") ? "tag" : "attr";
+    else if (/^\d/.test(word)) kind = "num";
+    else if (language === "css")
+      kind = /^\s*:/.test(code.slice(offset))
+        ? "prop"
+        : word.startsWith("#")
+          ? "val"
+          : "sel";
+    else if (keyword.test(word)) kind = "kw";
+    pieces.push(span(kind, word));
+  }
+  pieces.push(escapeHtml(code.slice(offset)));
+  return pieces.join("");
 }
 
 function execute(input: Input, options?: Options): Output {
@@ -100,21 +112,10 @@ function execute(input: Input, options?: Options): Output {
   const lang = options?.language ?? "auto";
   const theme = options?.theme ?? "dark";
 
-  let highlighted: string;
-  const detectedLang = lang === "auto" ? detectLanguage(input.input) : lang;
-
-  switch (detectedLang) {
-    case "css":
-      highlighted = highlightCSS(input.input);
-      break;
-    case "html":
-      highlighted = highlightHTML(input.input);
-      break;
-    default:
-      highlighted = highlightJS(input.input);
-      break;
-  }
-
+  const highlighted = highlight(
+    input.input,
+    lang === "auto" ? sourceLanguage(input.input) : lang
+  );
   const bgColor = theme === "dark" ? "#1e1e1e" : "#ffffff";
   const textColor = theme === "dark" ? "#d4d4d4" : "#333333";
   const kwColor = theme === "dark" ? "#569cd6" : "#0000ff";
@@ -127,12 +128,6 @@ function execute(input: Input, options?: Options): Output {
   const output = `<pre style="background:${bgColor};color:${textColor};padding:16px;border-radius:8px;overflow-x:auto;font-family:'Fira Code',monospace;font-size:14px;line-height:1.5;"><style>.kw{color:${kwColor}}.str{color:${strColor}}.num{color:${numColor}}.cmt{color:${cmtColor};font-style:italic}.tag{color:${tagColor}}.attr{color:${attrColor}}.sel{color:${kwColor}}.prop{color:${attrColor}}.val{color:${strColor}}</style><code>${highlighted}</code></pre>`;
 
   return { output };
-}
-
-function detectLanguage(code: string): string {
-  if (/<[a-zA-Z]/.test(code)) return "html";
-  if (/[{}]\s*[a-z-]+\s*:/.test(code)) return "css";
-  return "javascript";
 }
 
 export const syntaxHighlighter = defineTool({

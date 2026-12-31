@@ -1,3 +1,4 @@
+import { envField } from "./database-url-converter";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -8,7 +9,13 @@ const inputSchema = z.object({
     .default("postgresql")
     .describe("Database driver"),
   host: z.string().default("localhost").describe("Database host"),
-  port: z.number().optional().describe("Port number (uses default if omitted)"),
+  port: z
+    .number()
+    .int()
+    .min(1)
+    .max(65535)
+    .optional()
+    .describe("Port number (uses default if omitted)"),
   database: z.string().default("mydb").describe("Database name"),
   username: z.string().default("").describe("Username"),
   password: z.string().default("").describe("Password"),
@@ -37,48 +44,72 @@ function execute(
   const pass = input.password;
   const ssl = input.ssl;
 
-  const extraParams: string[] = [];
-  if (input.options) {
-    input.options.split("&").forEach((o) => {
-      if (o.trim()) extraParams.push(o.trim());
-    });
-  }
+  const params = new URLSearchParams(input.options.replace(/^\?/, ""));
   if (ssl) {
-    if (driver === "postgresql") extraParams.push("sslmode=require");
-    else if (driver === "mysql") extraParams.push("ssl=true");
-    else if (driver === "mongodb") extraParams.push("ssl=true");
-    else if (driver === "redis") {
-      /* use rediss:// scheme instead */
-    } else if (driver === "mssql") extraParams.push("encrypt=true");
+    if (
+      driver === "postgresql" &&
+      !["verify-ca", "verify-full"].includes(params.get("sslmode") ?? "")
+    )
+      params.set("sslmode", "require");
+    if (driver === "mysql" || driver === "mongodb") params.set("ssl", "true");
+    if (driver === "mssql") params.set("encrypt", "true");
   }
-
-  if (input.format === "uri") {
-    const scheme = getScheme(driver, ssl);
-    const auth = user
-      ? pass
-        ? `${encodeURIComponent(user)}:${encodeURIComponent(pass)}@`
-        : `${encodeURIComponent(user)}@`
-      : "";
-    const portStr = port !== getDefaultPort(driver) ? `:${port}` : "";
-    const paramStr = extraParams.length > 0 ? `?${extraParams.join("&")}` : "";
-    if (driver === "sqlite") return { output: `sqlite:///${db}` };
-    return { output: `${scheme}://${auth}${host}${portStr}/${db}${paramStr}` };
+  function uri(withPort: boolean): string {
+    const extra = params.toString();
+    const query = extra ? "?" + extra : "";
+    if (driver === "sqlite")
+      return (
+        "sqlite:///" + db.split("/").map(encodeURIComponent).join("/") + query
+      );
+    const hostname =
+      host.includes(":") && !host.startsWith("[") ? "[" + host + "]" : host;
+    if (
+      /[\s/?#@\\]/.test(host) ||
+      (host.startsWith("[") && !host.endsWith("]")) ||
+      !URL.canParse("db://" + hostname + "/")
+    )
+      throw new Error(
+        "Enter a hostname or an IP address without a scheme, port or path."
+      );
+    const auth =
+      user || pass
+        ? encodeURIComponent(user) +
+          (pass ? ":" + encodeURIComponent(pass) : "") +
+          "@"
+        : "";
+    const portSuffix =
+      withPort || port !== getDefaultPort(driver) ? ":" + port : "";
+    return (
+      getScheme(driver, ssl) +
+      "://" +
+      auth +
+      hostname +
+      portSuffix +
+      "/" +
+      encodeURIComponent(db) +
+      query
+    );
   }
+  if (input.format === "uri") return { output: uri(false) };
 
   if (input.format === "key-value") {
     const parts: string[] = [];
+    const escape = (value: string): string =>
+      /[;"'\r\n]|^\s|\s$/.test(value)
+        ? '"' + value.replaceAll('"', '""') + '"'
+        : value;
     if (driver === "mssql") {
-      parts.push(`Server=${host},${port}`);
-      parts.push(`Database=${db}`);
-      if (user) parts.push(`User Id=${user}`);
-      if (pass) parts.push(`Password=${pass}`);
+      parts.push(`Server=${escape(host)},${port}`);
+      parts.push(`Database=${escape(db)}`);
+      if (user) parts.push(`User Id=${escape(user)}`);
+      if (pass) parts.push(`Password=${escape(pass)}`);
       if (ssl) parts.push("Encrypt=true");
     } else {
-      parts.push(`Host=${host}`);
+      parts.push(`Host=${escape(host)}`);
       parts.push(`Port=${port}`);
-      parts.push(`Database=${db}`);
-      if (user) parts.push(`User=${user}`);
-      if (pass) parts.push(`Password=${pass}`);
+      parts.push(`Database=${escape(db)}`);
+      if (user) parts.push(`User=${escape(user)}`);
+      if (pass) parts.push(`Password=${escape(pass)}`);
     }
     return { output: parts.join("; ") + ";" };
   }
@@ -90,17 +121,15 @@ function execute(
       .replace("MYSQL", "DB")
       .replace("MSSQL", "DB");
     const lines = [
-      `${prefix}_HOST=${host}`,
+      `${prefix}_HOST=${envField(host)}`,
       `${prefix}_PORT=${port}`,
-      `${prefix}_NAME=${db}`,
-      `${prefix}_USER=${user}`,
-      `${prefix}_PASSWORD=${pass}`,
+      `${prefix}_NAME=${envField(db)}`,
+      `${prefix}_USER=${envField(user)}`,
+      `${prefix}_PASSWORD=${envField(pass)}`,
     ];
     if (ssl) lines.push(`${prefix}_SSL=true`);
     // Also include full URL
-    const scheme = getScheme(driver, ssl);
-    const auth = user ? (pass ? `${user}:${pass}@` : `${user}@`) : "";
-    lines.push(`DATABASE_URL=${scheme}://${auth}${host}:${port}/${db}`);
+    lines.push("DATABASE_URL=" + envField(uri(true)));
     return { output: lines.join("\n") };
   }
 

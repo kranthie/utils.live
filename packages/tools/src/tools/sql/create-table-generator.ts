@@ -1,3 +1,4 @@
+import { insertName } from "./insert-values";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -74,7 +75,24 @@ function execute(input: Input, options?: Options): Output {
   const dialect = options?.dialect ?? "standard";
   const ifNotExists = options?.ifNotExists ?? false;
   const schema = options?.schema;
-  const compositePK = options?.primaryKeyColumns;
+  const singleKeys = columns
+    .filter((column) => column.primaryKey)
+    .map((column) => column.name);
+  const compositePK = options?.primaryKeyColumns?.length
+    ? options.primaryKeyColumns
+    : singleKeys.length > 1
+      ? singleKeys
+      : undefined;
+  const names = new Set(columns.map((column) => column.name));
+  if (names.size !== columns.length)
+    throw new Error("Column names must be unique.");
+  if (
+    compositePK?.some((name) => !names.has(name)) ||
+    options?.indices?.some((index) =>
+      index.columns.some((name) => !names.has(name))
+    )
+  )
+    throw new Error("Every key and index column must appear in the table.");
   const indices = options?.indices;
 
   if (!tableName.trim()) {
@@ -84,7 +102,10 @@ function execute(input: Input, options?: Options): Output {
     });
   }
 
-  const fullTableName = schema ? `${schema}.${tableName}` : tableName;
+  const fullTableName = [schema, tableName]
+    .filter((name): name is string => !!name)
+    .map((name) => quoteIdentifier(name, dialect))
+    .join(".");
   const lines: string[] = [];
   const constraints: string[] = [];
   let constraintCount = 0;
@@ -103,9 +124,15 @@ function execute(input: Input, options?: Options): Output {
         line += " AUTO_INCREMENT";
       } else if (dialect === "sqlite") {
         // SQLite uses AUTOINCREMENT with INTEGER PRIMARY KEY
-        if (!col.primaryKey) {
-          line += " AUTOINCREMENT";
-        }
+        if (
+          !col.primaryKey ||
+          compositePK ||
+          col.type.toUpperCase() !== "INTEGER"
+        )
+          throw new Error(
+            "SQLite AUTOINCREMENT requires one INTEGER PRIMARY KEY column."
+          );
+        line += " AUTOINCREMENT";
       }
     }
 
@@ -185,19 +212,8 @@ function execute(input: Input, options?: Options): Output {
 /**
  * Quotes an identifier based on dialect.
  */
-function quoteIdentifier(name: string, dialect: string): string {
-  // Only quote if contains special characters or is a reserved word
-  if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
-    return name;
-  }
-  switch (dialect) {
-    case "mysql":
-      return `\`${name}\``;
-    case "mssql":
-      return `[${name}]`;
-    default:
-      return `"${name}"`;
-  }
+function quoteIdentifier(name: string, dialect: Options["dialect"]): string {
+  return insertName(name, dialect);
 }
 
 /**

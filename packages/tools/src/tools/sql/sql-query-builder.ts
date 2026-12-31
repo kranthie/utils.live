@@ -1,3 +1,5 @@
+import { renderJsonInsert } from "./json-to-sql-insert";
+import { insertTable } from "./insert-values";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -12,13 +14,13 @@ const inputSchema = z.object({
   where: z
     .string()
     .default("")
-    .describe("WHERE conditions (e.g. 'id = 1 AND status = active')"),
+    .describe("WHERE conditions, such as id = 1 AND status = 'active'"),
   orderBy: z
     .string()
     .default("")
     .describe("ORDER BY columns (e.g. 'created_at DESC')"),
-  limit: z.number().optional().describe("LIMIT rows"),
-  offset: z.number().optional().describe("OFFSET rows"),
+  limit: z.number().int().nonnegative().optional().describe("LIMIT rows"),
+  offset: z.number().int().nonnegative().optional().describe("OFFSET rows"),
   groupBy: z.string().default("").describe("GROUP BY columns"),
   having: z.string().default("").describe("HAVING conditions"),
   joins: z
@@ -36,7 +38,7 @@ const inputSchema = z.object({
   setValues: z
     .string()
     .default("")
-    .describe("SET values for UPDATE (e.g. 'name = John, age = 30')"),
+    .describe("SET assignments, such as name = 'John', age = 30"),
   dialect: z
     .enum(["standard", "mysql", "postgresql", "sqlite"])
     .default("standard")
@@ -47,19 +49,12 @@ const outputSchema = z.object({
   output: z.string().describe("Generated SQL query"),
 });
 
-function quoteId(name: string, dialect: string): string {
-  const n = name.trim();
-  if (dialect === "mysql") return `\`${n}\``;
-  if (dialect === "postgresql") return `"${n}"`;
-  return n;
-}
-
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
   const table = input.table.trim() || "my_table";
   const dialect = input.dialect;
-  const qt = (n: string): string => quoteId(n, dialect);
+  const qt = (n: string): string => insertTable(n, dialect);
 
   if (input.operation === "select") {
     const cols = input.distinct ? `DISTINCT ${input.columns}` : input.columns;
@@ -70,50 +65,42 @@ function execute(
     if (input.having) sql += `\nHAVING ${input.having}`;
     if (input.orderBy) sql += `\nORDER BY ${input.orderBy}`;
     if (input.limit !== undefined) sql += `\nLIMIT ${input.limit}`;
+    if (input.offset !== undefined && input.limit === undefined) {
+      if (dialect === "sqlite") sql += "\nLIMIT -1";
+      if (dialect === "mysql") sql += "\nLIMIT 18446744073709551615";
+    }
     if (input.offset !== undefined) sql += `\nOFFSET ${input.offset}`;
     return { output: sql + ";" };
   }
 
   if (input.operation === "insert") {
-    if (!input.values)
-      return {
-        output: `INSERT INTO ${qt(table)} (${input.columns})\nVALUES ();`,
-      };
-    try {
-      const parsed = JSON.parse(input.values) as Record<string, unknown>;
-      const obj: Record<string, unknown> = Array.isArray(parsed)
-        ? (parsed[0] as Record<string, unknown>)
-        : parsed;
-      if (typeof obj !== "object" || obj === null) throw new Error("Invalid");
-      const keys = Object.keys(obj);
-      const vals = keys.map((k) => {
-        const v = obj[k];
-        if (v === null) return "NULL";
-        if (typeof v === "number") return String(v);
-        if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
-        const strVal =
-          typeof v === "object" ? JSON.stringify(v) : String(v as string);
-        return `'${strVal.replace(/'/g, "''")}'`;
-      });
-      return {
-        output: `INSERT INTO ${qt(table)} (${keys.join(", ")})\nVALUES (${vals.join(", ")});`,
-      };
-    } catch {
-      return {
-        output: `INSERT INTO ${qt(table)} (${input.columns})\nVALUES (${input.values});`,
-      };
-    }
+    if (!input.values.trim())
+      throw new Error("Provide a JSON object or array of objects for INSERT.");
+    if (/^\s*[[{]/.test(input.values))
+      return renderJsonInsert(
+        { input: input.values },
+        { tableName: table, dialect, batchSize: 100 }
+      );
+    if (input.columns.trim() === "*")
+      throw new Error(
+        "Specify columns for an SQL value list, or enter JSON with field names."
+      );
+    return {
+      output:
+        "INSERT INTO " +
+        qt(table) +
+        " (" +
+        input.columns +
+        ")\nVALUES (" +
+        input.values +
+        ");",
+    };
   }
 
   if (input.operation === "update") {
-    let sql = `UPDATE ${qt(table)}`;
-    if (input.setValues) {
-      const sets = input.setValues
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      sql += `\nSET ${sets.join(",\n    ")}`;
-    }
+    if (!input.setValues.trim())
+      throw new Error("Enter at least one assignment for SET.");
+    let sql = "UPDATE " + qt(table) + "\nSET " + input.setValues.trim();
     if (input.where) sql += `\nWHERE ${input.where}`;
     return { output: sql + ";" };
   }

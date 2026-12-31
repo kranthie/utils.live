@@ -1,13 +1,30 @@
+import { yamlText } from "./yaml-scalar";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
-  appName: z.string().default("my-app").describe("Application name"),
-  image: z.string().default("nginx").describe("Container image"),
-  tag: z.string().default("1.25").describe("Image tag"),
-  replicas: z.number().min(1).max(100).default(3).describe("Replicas"),
-  port: z.number().default(80).describe("Service port"),
+  appName: z
+    .string()
+    .max(63)
+    .regex(
+      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/,
+      "Use a lowercase DNS label for the app name."
+    )
+    .default("my-app")
+    .describe("Application name"),
+  image: z
+    .string()
+    .regex(/^\S+$/, "Enter a repository path without spaces.")
+    .default("nginx")
+    .describe("Container image"),
+  tag: z
+    .string()
+    .regex(/^\w[\w.-]{0,127}$/, "Enter a single image tag.")
+    .default("1.25")
+    .describe("Image tag"),
+  replicas: z.number().int().min(1).max(100).default(3).describe("Replicas"),
+  port: z.number().int().min(1).max(65535).default(80).describe("Service port"),
   ingress: z.boolean().default(true).describe("Include ingress"),
   autoscaling: z.boolean().default(false).describe("Include HPA"),
   persistence: z.boolean().default(false).describe("Include PVC"),
@@ -23,8 +40,8 @@ function execute(
   lines.push("replicaCount: " + input.replicas);
   lines.push("");
   lines.push("image:");
-  lines.push("  repository: " + input.image);
-  lines.push("  tag: " + input.tag);
+  lines.push("  repository: " + yamlText(input.image));
+  lines.push("  tag: " + yamlText(input.tag));
   lines.push("  pullPolicy: IfNotPresent");
   lines.push("");
   lines.push("service:");
@@ -113,7 +130,7 @@ export const helmValuesGenerator = defineTool({
           persistence: false,
         },
         output:
-          "# Default values for my-api\n\nreplicaCount: 3\n\nimage:\n  repository: nginx\n  tag: 1.25\n  pullPolicy: IfNotPresent\n\nservice:\n  type: ClusterIP\n  port: 80\n\nresources:\n  requests:\n    cpu: 100m\n    memory: 128Mi\n  limits:\n    cpu: 500m\n    memory: 256Mi\n\ningress:\n  enabled: true\n  className: nginx\n  hosts:\n    - host: my-api.example.com\n      paths:\n        - path: /\n          pathType: Prefix\n  tls: []\n\nautoscaling:\n  enabled: true\n  minReplicas: 3\n  maxReplicas: 9\n  targetCPUUtilizationPercentage: 80\n\nnodeSelector: {}\ntolerations: []\naffinity: {}",
+          '# Default values for my-api\n\nreplicaCount: 3\n\nimage:\n  repository: nginx\n  tag: "1.25"\n  pullPolicy: IfNotPresent\n\nservice:\n  type: ClusterIP\n  port: 80\n\nresources:\n  requests:\n    cpu: 100m\n    memory: 128Mi\n  limits:\n    cpu: 500m\n    memory: 256Mi\n\ningress:\n  enabled: true\n  className: nginx\n  hosts:\n    - host: my-api.example.com\n      paths:\n        - path: /\n          pathType: Prefix\n  tls: []\n\nautoscaling:\n  enabled: true\n  minReplicas: 3\n  maxReplicas: 9\n  targetCPUUtilizationPercentage: 80\n\nnodeSelector: {}\ntolerations: []\naffinity: {}',
       },
     ],
     ui: { outputLanguage: "yaml" },

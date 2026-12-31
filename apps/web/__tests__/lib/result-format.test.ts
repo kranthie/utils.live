@@ -9,6 +9,10 @@ import { getToolDownload } from "@/app/[locale]/tools/[category]/[tool]/layouts/
 
 describe("result syntax and downloads", () => {
   it.each([
+    ["code/env-generator", { keysOnly: true }, "ini", ".env.example"],
+    ["code/env-generator", { keysOnly: false }, "ini", ".env"],
+    ["code/eslint-config-generator", { format: "legacy" }, "json", ".json"],
+    ["code/eslint-config-generator", { format: "flat" }, "javascript", ".js"],
     ["code/prettier-config-generator", { format: "yaml" }, "yaml", ".yaml"],
     ["code/babel-config-generator", { format: "js" }, "javascript", ".js"],
     ["sql/elasticsearch-query-builder", { format: "curl" }, "shell", ".sh"],
@@ -73,6 +77,17 @@ describe("result syntax and downloads", () => {
       ).toBe(true);
     }
   );
+
+  it("matches automatic comment removal to the detected language", () => {
+    expect(
+      resultFormat(
+        "code/comment-stripper",
+        { language: "auto" },
+        "#main {}",
+        "css"
+      )
+    ).toEqual({ language: "css" });
+  });
 
   it("uses the detected format and distinguishes a SAML diagnostic from XML", () => {
     expect(

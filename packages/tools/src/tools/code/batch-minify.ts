@@ -1,3 +1,4 @@
+import { sourceLanguage } from "./source-language";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -49,28 +50,20 @@ function detectFormat(code: string): string {
       /* not json */
     }
   }
-  // HTML
-  if (/<(!DOCTYPE|html|head|body|div|p|span|a|img)\b/i.test(trimmed))
-    return "html";
-  // XML
+  if (trimmed.startsWith("<?xml")) return "xml";
   if (
-    trimmed.startsWith("<?xml") ||
-    (trimmed.startsWith("<") &&
-      /<\/\w+>/.test(trimmed) &&
-      !/<(!DOCTYPE|html|head|body)\b/i.test(trimmed))
+    /^<(?:!|html\b|head\b|body\b|div\b|p\b|span\b|a\b|img\b|script\b|style\b|pre\b|section\b|article\b)/i.test(
+      trimmed
+    )
+  )
+    return "html";
+  if (
+    /^<[a-z]/i.test(trimmed) &&
+    (/<\/[\w:.-]+>/.test(trimmed) || /\/>$/.test(trimmed))
   )
     return "xml";
-  // CSS
-  if (
-    /[.#@]\w+\s*\{|[a-z-]+\s*:\s*[^;]+;/i.test(trimmed) &&
-    !/function\b/.test(trimmed)
-  )
-    return "css";
-  // SQL
-  if (/^(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP)\b/i.test(trimmed))
-    return "sql";
-  // Default to JavaScript
-  return "javascript";
+  const language = sourceLanguage(trimmed);
+  return language === "python" ? "javascript" : language;
 }
 
 function execute(input: Input, options?: Options): Output {
