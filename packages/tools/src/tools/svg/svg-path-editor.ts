@@ -36,25 +36,78 @@ const COMMAND_NAMES: Record<string, string> = {
   z: "Close path",
 };
 
+const PARAMETER_COUNTS: Record<string, number> = {
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  C: 6,
+  S: 4,
+  Q: 4,
+  T: 2,
+  A: 7,
+  Z: 0,
+};
+
+function parsePath(path: string): Array<{ command: string; params: string }> {
+  const commands: Array<{ command: string; params: string }> = [];
+  const number = /[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
+  let i = 0;
+  let command = "";
+  const spaces = (): void => {
+    while (i < path.length && /[ \r\n\t]/.test(path[i]!)) i++;
+  };
+  const invalid = (message: string): never => {
+    throw new Error("Path character " + (i + 1) + ". " + message);
+  };
+  while (i < path.length) {
+    const explicit = Object.hasOwn(COMMAND_NAMES, path[i]!);
+    if (explicit) command = path[i++]!;
+    if (!commands.length && command.toUpperCase() !== "M") {
+      throw new Error("Start the path with M or m and two coordinates.");
+    }
+    if (!command) invalid("Expected a path command after closing a subpath.");
+    const upper = command.toUpperCase();
+    const args: string[] = [];
+    for (let j = 0; j < PARAMETER_COUNTS[upper]!; j++) {
+      spaces();
+      if ((j > 0 || !explicit) && path[i] === ",") {
+        i++;
+        spaces();
+      }
+      if (upper === "A" && (j === 3 || j === 4)) {
+        // SVG allows adjacent single-digit arc flags, e.g. 01.
+        if (path[i] !== "0" && path[i] !== "1")
+          invalid("Arc flags must be 0 or 1.");
+        args.push(path[i++]!);
+      } else {
+        number.lastIndex = i;
+        const value = number.exec(path)?.[0];
+        if (!value || !Number.isFinite(Number(value))) {
+          invalid("Expected parameter " + (j + 1) + " for " + command + ".");
+        }
+        if (upper === "A" && j < 2 && Number(value) < 0) {
+          invalid("Arc radii cannot be negative.");
+        }
+        args.push(value!);
+        i = number.lastIndex;
+      }
+    }
+    commands.push({ command, params: args.join(" ") });
+    if (commands.length > 100000)
+      throw new Error("Analyze a shorter path of up to 100,000 commands.");
+    // Further coordinate pairs after a move are implicit line segments.
+    if (upper === "M") command = command === "M" ? "L" : "l";
+    if (upper === "Z") command = "";
+    spaces();
+  }
+  return commands;
+}
+
 function execute(input: Input): Output {
   const pathData = input.input.trim();
   if (!pathData) throw new Error("Path data cannot be empty");
-
-  // Parse path commands
-  const commands: Array<{ command: string; params: string }> = [];
-  const regex = /([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g;
-  let match: RegExpExecArray | null;
-
-  while ((match = regex.exec(pathData)) !== null) {
-    commands.push({
-      command: match[1]!,
-      params: match[2]!.trim(),
-    });
-  }
-
-  if (commands.length === 0) {
-    throw new Error("No valid path commands found");
-  }
+  const commands = parsePath(pathData);
 
   const lines: string[] = [];
   lines.push("SVG Path Analysis");
@@ -77,8 +130,7 @@ function execute(input: Input): Output {
   // Statistics
   const commandCounts: Record<string, number> = {};
   for (const cmd of commands) {
-    const upper = cmd.command.toUpperCase();
-    commandCounts[upper] = (commandCounts[upper] || 0) + 1;
+    commandCounts[cmd.command] = (commandCounts[cmd.command] || 0) + 1;
   }
 
   lines.push("");
@@ -88,11 +140,16 @@ function execute(input: Input): Output {
     lines.push(`  ${cmd}: ${count} (${COMMAND_NAMES[cmd] || "Unknown"})`);
   }
 
-  // Determine bounding characteristics
-  const hasArcs = "A" in commandCounts;
-  const hasCurves =
-    "C" in commandCounts || "Q" in commandCounts || "S" in commandCounts;
-  const isClosed = "Z" in commandCounts;
+  const hasArcs = commands.some(({ command }) => /a/i.test(command));
+  const hasCurves = commands.some(({ command }) => /[cqst]/i.test(command));
+  const isClosed =
+    commands.at(-1)?.command.toUpperCase() === "Z" &&
+    commands.every(
+      ({ command }, index) =>
+        index === 0 ||
+        command.toUpperCase() !== "M" ||
+        commands[index - 1]!.command.toUpperCase() === "Z"
+    );
 
   lines.push("");
   lines.push("Properties:");
@@ -108,7 +165,7 @@ export const svgPathEditor = defineTool({
     id: "svg/svg-path-editor",
     name: "SVG Path Analyzer",
     description:
-      "Free online SVG path analyzer — parse and visualize SVG path commands with detailed breakdowns instantly in your browser. No data is stored. Shows command types, statistics, and path properties like curves, arcs, and closure.",
+      "Read the commands in an SVG path, including repeated coordinate groups. Check for invalid parameters, curves, arcs and open subpaths.",
     category: "svg",
     subgroup: "SVG Operations",
     tier: ToolTier.CLIENT,

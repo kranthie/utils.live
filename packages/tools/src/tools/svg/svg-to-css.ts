@@ -1,3 +1,4 @@
+import { encodedSvgUri } from "./svg-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -30,25 +31,11 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 function execute(input: Input, options?: Options): Output {
-  const svg = input.input.trim();
-  if (!svg) throw new Error("SVG input cannot be empty");
-  if (!svg.includes("<svg"))
-    throw new Error("Input does not appear to be valid SVG");
-
   const selector = options?.selector ?? ".icon";
   const method = options?.method ?? "background-image";
   const sizing = options?.sizing ?? "contain";
 
-  // Create URL-encoded data URI
-  const encoded = svg
-    .replace(/\n/g, " ")
-    .replace(/\s+/g, " ")
-    .replace(/#/g, "%23")
-    .replace(/"/g, "'")
-    .replace(/</g, "%3C")
-    .replace(/>/g, "%3E");
-
-  const dataUri = `data:image/svg+xml,${encoded}`;
+  const dataUri = encodedSvgUri(input.input);
 
   let css: string;
   switch (method) {
@@ -110,7 +97,7 @@ export const svgToCss = defineTool({
         input:
           '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#333"/></svg>',
         output:
-          ".icon {\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23333'/%3E%3C/svg%3E\");\n  background-size: contain;\n  background-repeat: no-repeat;\n  background-position: center;\n}",
+          '.icon {\n  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20fill%3D%22%23333%22%2F%3E%3C%2Fsvg%3E");\n  background-size: contain;\n  background-repeat: no-repeat;\n  background-position: center;\n}',
       },
     ],
     ui: {

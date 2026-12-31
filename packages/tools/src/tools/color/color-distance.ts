@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { parseColorInput, rgbToHex } from "./color-utils";
+import { linearChannel, parseColorInput, rgbToHex } from "./color-utils";
 
 const inputSchema = z.object({
   input1: z.string().describe("First color"),
@@ -15,12 +15,9 @@ const outputSchema = z.object({
 // Simplified CIE76 deltaE using Lab approximation
 function rgbToLab(r: number, g: number, b: number): [number, number, number] {
   // Linearize sRGB
-  let rl = r / 255,
-    gl = g / 255,
-    bl = b / 255;
-  rl = rl > 0.04045 ? Math.pow((rl + 0.055) / 1.055, 2.4) : rl / 12.92;
-  gl = gl > 0.04045 ? Math.pow((gl + 0.055) / 1.055, 2.4) : gl / 12.92;
-  bl = bl > 0.04045 ? Math.pow((bl + 0.055) / 1.055, 2.4) : bl / 12.92;
+  const rl = linearChannel(r);
+  const gl = linearChannel(g);
+  const bl = linearChannel(b);
   // To XYZ (D65)
   let x = (0.4124 * rl + 0.3576 * gl + 0.1805 * bl) / 0.95047;
   let y = (0.2126 * rl + 0.7152 * gl + 0.0722 * bl) / 1.0;
@@ -68,7 +65,7 @@ export const colorDistance = defineTool({
     else if (deltaE > 12) perception = "Noticeable";
     else if (deltaE > 5) perception = "Slightly noticeable";
     else if (deltaE > 2) perception = "Barely noticeable";
-    else if (deltaE > 1) perception = "Almost identical";
+    else if (deltaE > 0) perception = "Almost identical";
 
     return {
       original: `Color 1: ${rgbToHex(c1)}`,

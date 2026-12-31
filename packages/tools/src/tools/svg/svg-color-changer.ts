@@ -1,3 +1,10 @@
+import {
+  isPaint,
+  localName,
+  mapAttributes,
+  svgSource,
+  svgTokens,
+} from "./svg-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -23,30 +30,68 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-function execute(input: Input, options?: Options): Output {
-  const svg = input.input.trim();
-  if (!svg) throw new Error("SVG input cannot be empty");
-  if (!options?.fromColor) throw new Error("fromColor is required");
-  if (!options?.toColor) throw new Error("toColor is required");
+async function execute(input: Input, options?: Options): Promise<Output> {
+  const { svg } = svgSource(input.input);
+  const from = options?.fromColor.trim().toLowerCase();
+  const to = options?.toColor.trim();
+  if (!from || !to)
+    throw new Error("Enter both a source and a replacement color.");
+  const css = await import("css-tree");
+  for (const value of [from, to]) {
+    if (
+      /[<>&;"'\\]/.test(value) ||
+      (value.toLowerCase() !== "none" &&
+        css.lexer.matchType("color", value).error)
+    ) {
+      throw new Error("Enter a CSS color or none for each paint value.");
+    }
+  }
+  let changed = false;
+  const paint = (value: string): string => {
+    if (changed && options?.replaceAll === false) return value;
+    if (value.trim().toLowerCase() !== from) return value;
+    changed = true;
+    return value.replace(value.trim(), () => to);
+  };
+  const style = (
+    source: string,
+    context: "stylesheet" | "declarationList"
+  ): string => {
+    // Work on declaration values, never selectors, comments, IDs or strings.
+    const tree = css.parse(source, { context, positions: true });
+    let output = "";
+    let offset = 0;
+    css.walk(tree, {
+      visit: "Declaration",
+      enter(node) {
+        const loc = node.value.loc;
+        if (!loc || !isPaint(node.property)) return;
+        const start = loc.start.offset;
+        const end = loc.end.offset;
+        output += source.slice(offset, start) + paint(source.slice(start, end));
+        offset = end;
+      },
+    });
+    return output + source.slice(offset);
+  };
 
-  const from = options.fromColor;
-  const to = options.toColor;
-
-  // Replace in fill, stroke, stop-color, color attributes and style values
-  let result = svg;
-
-  // Case-insensitive replacement
-  const fromRegex = new RegExp(
-    escapeRegex(from),
-    options.replaceAll ? "gi" : "i"
-  );
-  result = result.replace(fromRegex, to);
-
-  return { output: result };
-}
-
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let output = "";
+  let inStyle = false;
+  for (const { kind, name, raw } of svgTokens(svg)) {
+    if (localName(name) === "style") inStyle = kind === "start";
+    if (inStyle && kind === "text") {
+      output += style(raw, "stylesheet");
+    } else if (inStyle && kind === "other" && raw.startsWith("<![CDATA[")) {
+      // Preserve the XML boundary. Only CSS inside the wrapper may change.
+      output += "<![CDATA[" + style(raw.slice(9, -3), "stylesheet") + "]]>";
+    } else if (kind === "start" || kind === "empty") {
+      output += mapAttributes(raw, (key, value) => {
+        if (key === "style") return style(value, "declarationList");
+        return isPaint(key) ? paint(value) : value;
+      });
+    } else output += raw;
+  }
+  return { output };
 }
 
 export const svgColorChanger = defineTool({

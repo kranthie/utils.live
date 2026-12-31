@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
-import { parseColorInput, rgbToHex } from "./color-utils";
+import { linearChannel, parseColorInput, rgbToHex } from "./color-utils";
 
 const inputSchema = z.object({
   input1: z.string().describe("First color"),
@@ -14,6 +14,10 @@ const optionsSchema = z.object({
     .max(1)
     .default(0.5)
     .describe("Mix ratio (0 = all color1, 1 = all color2)"),
+  interpolation: z
+    .enum(["srgb", "srgb-linear"])
+    .default("srgb")
+    .describe("Interpolation space"),
 });
 const outputSchema = z.object({
   original: z.string().describe("Input colors"),
@@ -47,14 +51,25 @@ export const colorMixer = defineTool({
     const c1 = parseColorInput(input.input1);
     const c2 = parseColorInput(input.input2);
     const ratio = options?.ratio ?? 0.5;
+    const linear = options?.interpolation === "srgb-linear";
+    const mix = (a: number, b: number): number => {
+      if (!linear) return Math.round(a * (1 - ratio) + b * ratio);
+      const light = linearChannel(a) * (1 - ratio) + linearChannel(b) * ratio;
+      return Math.round(
+        255 *
+          (light <= 0.0031308
+            ? 12.92 * light
+            : 1.055 * Math.pow(light, 1 / 2.4) - 0.055)
+      );
+    };
     const mixed = {
-      r: Math.round(c1.r * (1 - ratio) + c2.r * ratio),
-      g: Math.round(c1.g * (1 - ratio) + c2.g * ratio),
-      b: Math.round(c1.b * (1 - ratio) + c2.b * ratio),
+      r: mix(c1.r, c2.r),
+      g: mix(c1.g, c2.g),
+      b: mix(c1.b, c2.b),
     };
     return {
       original: `${rgbToHex(c1)} + ${rgbToHex(c2)}`,
-      modified: `Mixed (${Math.round(ratio * 100)}%): ${rgbToHex(mixed)}\nRGB: rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`,
+      modified: `Mixed (${Number((ratio * 100).toFixed(4))}%${linear ? ", srgb-linear" : ""}): ${rgbToHex(mixed)}\nRGB: rgb(${mixed.r}, ${mixed.g}, ${mixed.b})`,
     };
   },
 });

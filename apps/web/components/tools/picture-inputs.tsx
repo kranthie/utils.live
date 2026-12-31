@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { ImagePlus, Trash2, Upload } from "lucide-react";
+import { Crop, ImagePlus, Trash2, Upload } from "lucide-react";
 import { PictureCanvas } from "@/components/renderers/picture-canvas";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,8 @@ import {
 import type { Values } from "@/lib/tools/form-schema";
 import { formatBytes } from "@/lib/utils";
 
+type Resize = (size: Pixels, fit: "contain" | "cover") => void;
+
 interface FieldProps {
   label: string;
   value: string;
@@ -24,6 +26,7 @@ interface FieldProps {
   disabled: boolean;
   point?: Point;
   crop?: CropControls;
+  onResize?: Resize;
   onPick?: (next: Point) => void;
   paired: boolean;
 }
@@ -37,6 +40,7 @@ function PictureField({
   disabled,
   point,
   onPick,
+  onResize,
   crop,
   paired,
 }: FieldProps): React.ReactElement {
@@ -240,6 +244,44 @@ function PictureField({
           )}
         </div>
       )}
+      {value && dimensions && onResize && (
+        <div
+          role="group"
+          aria-label={t("scaleOriginal")}
+          className="flex flex-wrap items-center gap-1"
+        >
+          {[25, 50, 100].map((percent) => {
+            const width = Math.ceil((dimensions.width * percent) / 100);
+            const height = Math.ceil((dimensions.height * percent) / 100);
+            if (Math.max(width, height) > 8192) return null;
+            return (
+              <Button
+                key={percent}
+                variant="outline"
+                size="sm"
+                type="button"
+                className="min-h-11 min-w-11 px-2 text-xs sm:min-h-9"
+                title={t("scaleOriginal") + " · " + percent + "%"}
+                onClick={() => onResize({ width, height }, "contain")}
+              >
+                {percent}%
+              </Button>
+            );
+          })}
+          <Button
+            variant="outline"
+            type="button"
+            size="sm"
+            className="min-h-11 gap-1 px-2 text-xs sm:min-h-9"
+            aria-label={t("centerSquare")}
+            title={t("centerSquare")}
+            onClick={() => onResize({ width: 256, height: 256 }, "cover")}
+          >
+            <Crop aria-hidden="true" />
+            256 × 256
+          </Button>
+        </div>
+      )}
       {value && crop && dimensions && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="tool-field-help flex-[1_1_12rem]">
@@ -269,6 +311,7 @@ interface PictureInputsProps {
   disabled: boolean;
   point?: Point;
   crop?: CropControls;
+  onResize?: Resize;
   onPick?: (point: Point) => void;
 }
 
@@ -281,6 +324,7 @@ export function PictureInputs({
   disabled,
   point,
   onPick,
+  onResize,
   crop,
 }: PictureInputsProps): React.ReactElement {
   const t = useTranslations("tools.picture");
@@ -327,6 +371,7 @@ export function PictureInputs({
           point={point}
           crop={crop}
           onPick={onPick}
+          onResize={onResize}
         />
       )}
     </div>

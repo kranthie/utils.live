@@ -842,6 +842,17 @@ export function StandardToolLayout({
                 types={ui.acceptedFileTypes}
                 limit={ui.maxFileSize}
                 disabled={!ready}
+                onResize={
+                  tool.id === "image/image-resizer"
+                    ? (size, fit) =>
+                        onOptionsChange({
+                          ...options,
+                          ...size,
+                          maintainAspectRatio: true,
+                          fit,
+                        })
+                    : undefined
+                }
                 crop={
                   tool.id === "image/image-cropper"
                     ? {

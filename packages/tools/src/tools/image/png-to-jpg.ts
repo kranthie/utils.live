@@ -2,6 +2,7 @@ import { samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
+import { parseColorInput, rgbToHex } from "../color/color-utils";
 import {
   isCanvasAvailable,
   ensureDataUrl,
@@ -16,6 +17,10 @@ const inputSchema = z.object({
 });
 
 const optionsSchema = z.object({
+  backgroundColor: z
+    .string()
+    .default("#FFFFFF")
+    .describe("Background color behind transparent pixels"),
   quality: z
     .number()
     .min(0)
@@ -41,6 +46,9 @@ async function execute(input: Input, options?: Options): Promise<Output> {
 
   const dataUrl = ensureDataUrl(input.input);
   const quality = options?.quality ?? 0.92;
+  const background = rgbToHex(
+    parseColorInput(options?.backgroundColor ?? "#FFFFFF")
+  );
 
   if (!isCanvasAvailable()) {
     return { output: dataUrl };
@@ -50,8 +58,8 @@ async function execute(input: Input, options?: Options): Promise<Output> {
   const canvas = createCanvas(width, height);
   const ctx = getContext(canvas);
 
-  // Fill with white background since JPEG doesn't support transparency
-  ctx.fillStyle = "#ffffff";
+  // Composite transparent pixels before JPEG drops the alpha channel.
+  ctx.fillStyle = background;
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(image as CanvasImageSource, 0, 0);
 

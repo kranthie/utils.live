@@ -327,6 +327,8 @@
       "full": "整張圖片"
     },
     "picture": {
+      "scaleOriginal": "依原圖縮放",
+      "centerSquare": "從中心裁切為 256 × 256 像素",
       "image": "圖片",
       "choose": "選擇圖片",
       "drop": "在此拖放或貼上圖片",

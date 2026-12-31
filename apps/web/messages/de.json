@@ -327,6 +327,8 @@
       "full": "Ganzes Bild"
     },
     "picture": {
+      "scaleOriginal": "Originalgröße skalieren",
+      "centerSquare": "Mittig auf 256 × 256 Pixel zuschneiden",
       "image": "Bild",
       "choose": "Bild auswählen",
       "drop": "Bild ablegen oder einfügen",

@@ -18,7 +18,13 @@ const inputSchema = z.object({
     ])
     .default("to right")
     .describe("Gradient direction"),
-  steps: z.number().min(2).max(20).default(5).describe("Number of color stops"),
+  steps: z
+    .number()
+    .int()
+    .min(2)
+    .max(20)
+    .default(5)
+    .describe("Number of color stops"),
 });
 
 const outputSchema = z.object({

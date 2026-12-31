@@ -327,6 +327,8 @@
       "full": "전체 이미지"
     },
     "picture": {
+      "scaleOriginal": "원본에서 크기 조절",
+      "centerSquare": "중앙을 256 × 256픽셀로 자르기",
       "image": "이미지",
       "choose": "이미지 선택",
       "drop": "여기에 이미지를 놓거나 붙여넣기",

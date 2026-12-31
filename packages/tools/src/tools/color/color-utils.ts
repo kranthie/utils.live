@@ -28,6 +28,15 @@ export function clamp(v: number, min: number, max: number): number {
 
 export function parseHex(hex: string): RGB {
   hex = hex.trim().replace(/^#/, "");
+  if (/^(?:[\da-f]{4}|[\da-f]{8})$/i.test(hex)) {
+    const alphaLength = hex.length === 4 ? 1 : 2;
+    if (!/^f{1,2}$/i.test(hex.slice(-alphaLength))) {
+      throw new Error(
+        "Use an opaque color. Transparency needs a background to determine the displayed color."
+      );
+    }
+    hex = hex.slice(0, -alphaLength);
+  }
   if (hex.length === 3) {
     hex =
       hex.charAt(0) +
@@ -199,13 +208,16 @@ export function cmykToRgb(cmyk: CMYK): RGB {
   };
 }
 
+export function linearChannel(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
 export function relativeLuminance(rgb: RGB): number {
-  const convert = (c: number): number => {
-    c = c / 255;
-    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-  };
   return (
-    0.2126 * convert(rgb.r) + 0.7152 * convert(rgb.g) + 0.0722 * convert(rgb.b)
+    0.2126 * linearChannel(rgb.r) +
+    0.7152 * linearChannel(rgb.g) +
+    0.0722 * linearChannel(rgb.b)
   );
 }
 
@@ -221,7 +233,7 @@ export function perceivedBrightness(rgb: RGB): number {
   return (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
 }
 
-// CSS Named Colors (most common subset)
+// Keep the "gray" spellings first for stable reverse matches.
 export const CSS_COLORS: Record<string, string> = {
   aliceblue: "#F0F8FF",
   antiquewhite: "#FAEBD7",
@@ -249,6 +261,7 @@ export const CSS_COLORS: Record<string, string> = {
   darkgoldenrod: "#B8860B",
   darkgray: "#A9A9A9",
   darkgreen: "#006400",
+  darkgrey: "#A9A9A9",
   darkkhaki: "#BDB76B",
   darkmagenta: "#8B008B",
   darkolivegreen: "#556B2F",
@@ -259,11 +272,13 @@ export const CSS_COLORS: Record<string, string> = {
   darkseagreen: "#8FBC8F",
   darkslateblue: "#483D8B",
   darkslategray: "#2F4F4F",
+  darkslategrey: "#2F4F4F",
   darkturquoise: "#00CED1",
   darkviolet: "#9400D3",
   deeppink: "#FF1493",
   deepskyblue: "#00BFFF",
   dimgray: "#696969",
+  dimgrey: "#696969",
   dodgerblue: "#1E90FF",
   firebrick: "#B22222",
   floralwhite: "#FFFAF0",
@@ -276,6 +291,7 @@ export const CSS_COLORS: Record<string, string> = {
   gray: "#808080",
   green: "#008000",
   greenyellow: "#ADFF2F",
+  grey: "#808080",
   honeydew: "#F0FFF0",
   hotpink: "#FF69B4",
   indianred: "#CD5C5C",
@@ -292,11 +308,13 @@ export const CSS_COLORS: Record<string, string> = {
   lightgoldenrodyellow: "#FAFAD2",
   lightgray: "#D3D3D3",
   lightgreen: "#90EE90",
+  lightgrey: "#D3D3D3",
   lightpink: "#FFB6C1",
   lightsalmon: "#FFA07A",
   lightseagreen: "#20B2AA",
   lightskyblue: "#87CEFA",
   lightslategray: "#778899",
+  lightslategrey: "#778899",
   lightsteelblue: "#B0C4DE",
   lightyellow: "#FFFFE0",
   lime: "#00FF00",
@@ -350,6 +368,7 @@ export const CSS_COLORS: Record<string, string> = {
   skyblue: "#87CEEB",
   slateblue: "#6A5ACD",
   slategray: "#708090",
+  slategrey: "#708090",
   snow: "#FFFAFA",
   springgreen: "#00FF7F",
   steelblue: "#4682B4",
@@ -419,9 +438,20 @@ export function parseRgb(input: string): RGB {
 
 export function parseHsl(input: string): HSL {
   const [hue, s, l] = components(input, "hsl");
-  if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:deg)?$/.test(hue!))
-    throw new Error("Invalid HSL hue");
-  const h = parseFloat(hue!) % 360;
+  const angle = /^([+-]?(?:\d+(?:\.\d+)?|\.\d+))(deg|grad|rad|turn)?$/.exec(
+    hue!
+  );
+  if (!angle) throw new Error("Invalid HSL hue");
+  const unit = angle[2];
+  const degrees =
+    unit === "turn"
+      ? 360
+      : unit === "grad"
+        ? 0.9
+        : unit === "rad"
+          ? 180 / Math.PI
+          : 1;
+  const h = (Number(angle[1]) * degrees) % 360;
   return {
     h: h < 0 ? h + 360 : h,
     s: channel(s!, 100) / 100,
@@ -442,7 +472,7 @@ export function parseCmyk(input: string): CMYK {
 
 export function parseColorInput(input: string): RGB {
   const color = input.trim().toLowerCase();
-  if (color.startsWith("#") || /^[0-9a-f]{3,6}$/.test(color))
+  if (color.startsWith("#") || /^[0-9a-f]{3,8}$/.test(color))
     return parseHex(color);
   if (/^rgba?\(/.test(color)) return parseRgb(color);
   if (/^hsla?\(/.test(color)) return hslToRgb(parseHsl(color));

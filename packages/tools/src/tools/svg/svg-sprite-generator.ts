@@ -1,3 +1,6 @@
+import { attributes, svgSource, svgTokens, mapAttributes } from "./svg-source";
+import { svgViewport } from "./svg-viewport";
+import { escapeAttribute } from "../../core/svg-attribute";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -21,25 +24,95 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
+const xmlEntities = new Map([
+  ["amp", "&"],
+  ["apos", "'"],
+  ["quot", '"'],
+  ["lt", "<"],
+  ["gt", ">"],
+]);
+
+// Compare the ID that the XML reader will see. Decode references once
+// for comparison alone, leaving the original definition and its uses intact.
+function definitionId(raw: string): string {
+  return raw.replace(
+    /&(amp|apos|quot|lt|gt|#x[\da-fA-F]+|#\d+);/g,
+    (_match, ref: string) => {
+      if (ref[0] !== "#") return xmlEntities.get(ref)!;
+      const point =
+        ref[1] === "x"
+          ? Number.parseInt(ref.slice(2), 16)
+          : Number(ref.slice(1));
+      if (
+        !Number.isFinite(point) ||
+        point > 0x10ffff ||
+        (point >= 0xd800 && point <= 0xdfff) ||
+        point === 0
+      )
+        throw new Error("Invalid character reference in SVG ID.");
+      return String.fromCodePoint(point);
+    }
+  );
+}
+
 function execute(input: Input): Output {
   const symbols: string[] = [];
 
+  const ids = new Set<string>();
+  function reserve(id: string): void {
+    if (ids.has(id)) {
+      throw new Error(
+        "Duplicate SVG ID " +
+          id +
+          ". Give each symbol and nested definition a unique ID and update its references."
+      );
+    }
+    ids.add(id);
+  }
+
   for (const icon of input.icons) {
-    const svg = icon.svg.trim();
-    if (!svg.includes("<svg")) {
-      throw new Error(`Icon "${icon.id}" does not contain valid SVG`);
+    if (!icon.id || /\s/.test(icon.id)) {
+      throw new Error("Each symbol needs a nonempty ID without spaces.");
+    }
+    reserve(icon.id);
+    const { svg, root, start, end } = svgSource(icon.svg);
+    const attrs = attributes(root);
+    const { width, height } = svgViewport(root);
+    let viewBox = attrs.get("viewBox");
+    if (!viewBox) {
+      viewBox =
+        attrs.has("width") || attrs.has("height")
+          ? "0 0 " + width + " " + height
+          : "0 0 24 24";
+    }
+    const inner = svg.slice(start + root.length, end).trim();
+    for (const token of svgTokens(inner)) {
+      if (token.kind !== "empty" && token.kind !== "start") continue;
+      const id = attributes(token.raw).get("id");
+      if (id) reserve(definitionId(id));
     }
 
-    // Extract viewBox
-    const viewBoxMatch = svg.match(/viewBox="([^"]+)"/);
-    const viewBox = viewBoxMatch ? viewBoxMatch[1] : "0 0 24 24";
-
-    // Extract inner content (between <svg> and </svg>)
-    const innerMatch = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/);
-    const inner = innerMatch ? innerMatch[1]!.trim() : "";
+    // Carry inherited presentation attributes and namespace declarations
+    // through to the symbol without copying the outer viewport dimensions.
+    const retained = mapAttributes(root, (name, value) =>
+      ["xmlns", "width", "height", "viewBox", "id"].includes(name)
+        ? null
+        : value
+    )
+      .slice(4)
+      .replace(/\/?>$/, "")
+      .trim();
 
     symbols.push(
-      `  <symbol id="${escapeXml(icon.id)}" viewBox="${viewBox}">\n    ${inner}\n  </symbol>`
+      '  <symbol id="' +
+        escapeAttribute(icon.id) +
+        '" viewBox="' +
+        viewBox +
+        '"' +
+        (retained ? " " + retained : "") +
+        ">\n    " +
+        inner +
+        "\n  </symbol>"
     );
   }
 
@@ -47,21 +120,18 @@ function execute(input: Input): Output {
 ${symbols.join("\n")}
 </svg>`;
 
+  // XML comments cannot contain two consecutive hyphens. Encode the
+  // second one in the usage URL and leave the actual symbol ID intact.
   const usage = input.icons
-    .map((icon) => `<!-- <svg><use href="#${icon.id}"/></svg> -->`)
+    .map(
+      (icon) =>
+        `<!-- <svg><use href="#${encodeURIComponent(icon.id).replaceAll("--", "-%2D")}"/></svg> -->`
+    )
     .join("\n");
 
   return {
     output: `${sprite}\n\n<!-- Usage examples: -->\n${usage}`,
   };
-}
-
-function escapeXml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
 }
 
 export const svgSpriteGenerator = defineTool({

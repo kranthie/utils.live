@@ -20,6 +20,7 @@
     },
     "./csv-preview": "./src/tools/csv/preview.ts",
     "./search-metadata.json": "./dist/search-metadata.json",
+    "./image-data": "./src/tools/image/image-data.ts",
     "./css-values": "./src/tools/css/design-values.ts",
     "./color-utils": "./src/tools/color/color-utils.ts",
     "./json-source-tree": "./src/tools/json/parse-source-tree.ts",

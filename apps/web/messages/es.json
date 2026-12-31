@@ -327,6 +327,8 @@
       "full": "Imagen completa"
     },
     "picture": {
+      "scaleOriginal": "Escalar desde el original",
+      "centerSquare": "Recortar el centro a 256 × 256 píxeles",
       "image": "Imagen",
       "choose": "Elegir imagen",
       "drop": "Suelta o pega una imagen aquí",

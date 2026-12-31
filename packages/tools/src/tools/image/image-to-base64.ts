@@ -1,3 +1,4 @@
+import { readImageData } from "./image-data";
 import { samplePng, samplePngBase64 } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
@@ -17,23 +18,7 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 function execute(input: Input): Output {
-  const data = input.input.trim();
-  if (!data) throw new Error("Input cannot be empty");
-
-  // If it's a data URL, extract the base64 part
-  const dataUrlMatch = data.match(/^data:([^;]+);base64,(.+)$/);
-  if (dataUrlMatch) {
-    return { output: dataUrlMatch[2]! };
-  }
-
-  // If it already looks like base64, return as-is
-  if (/^[A-Za-z0-9+/=]+$/.test(data.replace(/\s/g, ""))) {
-    return { output: data.replace(/\s/g, "") };
-  }
-
-  throw new Error(
-    "Input must be a data URL (data:image/...;base64,...) or base64 string"
-  );
+  return { output: readImageData(input.input).base64 };
 }
 
 export const imageToBase64 = defineTool({

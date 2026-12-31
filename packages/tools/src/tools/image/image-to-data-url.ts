@@ -1,3 +1,4 @@
+import { readImageData } from "./image-data";
 import { samplePngBase64, samplePng } from "./sample-images";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
@@ -10,6 +11,7 @@ const inputSchema = z.object({
 const optionsSchema = z.object({
   mimeType: z
     .enum([
+      "auto",
       "image/png",
       "image/jpeg",
       "image/gif",
@@ -18,8 +20,8 @@ const optionsSchema = z.object({
       "image/bmp",
       "image/x-icon",
     ])
-    .default("image/png")
-    .describe("Image MIME type"),
+    .default("auto")
+    .describe("MIME type for bare Base64 (auto detects the image format)"),
 });
 
 const outputSchema = z.object({
@@ -31,22 +33,7 @@ type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
 function execute(input: Input, options?: Options): Output {
-  const data = input.input.trim();
-  if (!data) throw new Error("Input cannot be empty");
-
-  // Already a data URL
-  if (data.startsWith("data:")) {
-    return { output: data };
-  }
-
-  const mimeType = options?.mimeType ?? "image/png";
-  const cleanBase64 = data.replace(/\s/g, "");
-
-  if (!/^[A-Za-z0-9+/=]+$/.test(cleanBase64)) {
-    throw new Error("Invalid base64 string");
-  }
-
-  return { output: `data:${mimeType};base64,${cleanBase64}` };
+  return { output: readImageData(input.input, options?.mimeType).dataUrl };
 }
 
 export const imageToDataUrl = defineTool({

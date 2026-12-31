@@ -17,12 +17,14 @@ const inputSchema = z.object({
 const optionsSchema = z.object({
   maxWidth: z
     .number()
+    .int()
     .min(16)
     .max(512)
     .default(150)
     .describe("Max thumbnail width"),
   maxHeight: z
     .number()
+    .int()
     .min(16)
     .max(512)
     .default(150)
@@ -57,8 +59,8 @@ async function execute(
 
   // Scale to fit within maxW x maxH while maintaining aspect ratio
   const ratio = Math.min(maxW / width, maxH / height, 1);
-  const thumbW = Math.round(width * ratio);
-  const thumbH = Math.round(height * ratio);
+  const thumbW = Math.max(1, Math.round(width * ratio));
+  const thumbH = Math.max(1, Math.round(height * ratio));
 
   const canvas = createCanvas(thumbW, thumbH);
   const ctx = getContext(canvas);

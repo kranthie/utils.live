@@ -1,3 +1,5 @@
+import { rasterSource } from "./svg-viewport";
+import { bytesToBase64 } from "../../core/base64-bytes";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -26,41 +28,8 @@ type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
 
-/**
- * Extract width/height from SVG string.
- * Falls back to viewBox dimensions, then defaults to 300x150.
- */
-function parseSvgDimensions(svg: string): { width: number; height: number } {
-  const widthMatch = svg.match(/\bwidth=["'](\d+(?:\.\d+)?)/);
-  const heightMatch = svg.match(/\bheight=["'](\d+(?:\.\d+)?)/);
-  if (widthMatch && heightMatch) {
-    return {
-      width: parseFloat(widthMatch[1]!),
-      height: parseFloat(heightMatch[1]!),
-    };
-  }
-  const viewBoxMatch = svg.match(
-    /viewBox=["']\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/
-  );
-  if (viewBoxMatch) {
-    return {
-      width: parseFloat(viewBoxMatch[3]!),
-      height: parseFloat(viewBoxMatch[4]!),
-    };
-  }
-  return { width: 300, height: 150 };
-}
-
 async function execute(input: Input, options?: Options): Promise<Output> {
-  if (!input.input.trim()) throw new Error("Input cannot be empty");
-
-  const svgContent = input.input.trim();
-  if (!svgContent.includes("<svg")) {
-    throw new Error(
-      "Input does not appear to be valid SVG. Must contain an <svg> element."
-    );
-  }
-
+  const { svg, width, height } = rasterSource(input.input, options?.scale);
   if (!isCanvasAvailable()) {
     // Graceful fallback for SSR / Node.js environment
     return {
@@ -68,23 +37,18 @@ async function execute(input: Input, options?: Options): Promise<Output> {
         "SVG to PNG conversion requires the browser Canvas API.",
         "This tool runs in the browser (CLIENT tier).",
         "",
-        `Input SVG: ${svgContent.length} characters`,
+        `Input SVG: ${input.input.trim().length} characters`,
       ].join("\n"),
     };
   }
 
-  const scale = options?.scale ?? 1;
-  const { width, height } = parseSvgDimensions(svgContent);
-  const scaledWidth = Math.round(width * scale);
-  const scaledHeight = Math.round(height * scale);
-
-  // Convert SVG to data URL for loading as an image
-  const svgDataUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgContent)))}`;
-
+  const svgDataUrl =
+    "data:image/svg+xml;base64," + bytesToBase64(new TextEncoder().encode(svg));
   const { image } = await loadImage(svgDataUrl);
-  const canvas = createCanvas(scaledWidth, scaledHeight);
+  const canvas = createCanvas(width, height);
   const ctx = getContext(canvas);
-  ctx.drawImage(image as CanvasImageSource, 0, 0, scaledWidth, scaledHeight);
+  ctx.drawImage(image, 0, 0, width, height);
+  if ("close" in image) image.close();
 
   const output = await canvasToDataUrl(canvas, "image/png");
   return { output };
