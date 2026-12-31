@@ -1,3 +1,6 @@
+import { checkJsonFields } from "../data/check-json-fields";
+import { formatJsonSource } from "../json/format-source";
+import { pythonJson } from "./python-json";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -21,8 +24,18 @@ const inputSchema = z.object({
   index: z.string().default("my_index").describe("Index name"),
   field: z.string().default("").describe("Field name"),
   value: z.string().default("").describe("Search value"),
-  from: z.number().default(0).describe("Offset for pagination"),
-  size: z.number().default(10).describe("Number of results"),
+  from: z
+    .number()
+    .int()
+    .nonnegative()
+    .default(0)
+    .describe("Offset for pagination"),
+  size: z
+    .number()
+    .int()
+    .nonnegative()
+    .default(10)
+    .describe("Number of results"),
   sort: z.string().default("").describe("Sort field (e.g. 'timestamp:desc')"),
   must: z
     .string()
@@ -72,6 +85,7 @@ function execute(
   } = input;
 
   let query: Record<string, unknown> = {};
+  let rawQuery: string | undefined;
 
   switch (queryType) {
     case "match":
@@ -94,32 +108,40 @@ function execute(
       break;
     }
     case "bool": {
-      const boolQuery: Record<string, unknown> = {};
-      if (must)
+      const groups: string[] = [];
+      for (const [name, source] of Object.entries({
+        must,
+        should,
+        must_not: mustNot,
+        filter: filterStr,
+      })) {
+        if (!source.trim()) continue;
+        let clauses: unknown;
         try {
-          boolQuery.must = JSON.parse(must);
+          clauses = JSON.parse(source);
         } catch {
-          boolQuery.must = [];
+          throw new Error(
+            "Invalid JSON in " + name + ". Supply an array of query objects."
+          );
         }
-      if (should)
-        try {
-          boolQuery.should = JSON.parse(should);
-        } catch {
-          boolQuery.should = [];
-        }
-      if (mustNot)
-        try {
-          boolQuery.must_not = JSON.parse(mustNot);
-        } catch {
-          boolQuery.must_not = [];
-        }
-      if (filterStr)
-        try {
-          boolQuery.filter = JSON.parse(filterStr);
-        } catch {
-          boolQuery.filter = [];
-        }
-      query = { bool: boolQuery };
+        if (
+          !Array.isArray(clauses) ||
+          clauses.some(
+            (item) => !item || typeof item !== "object" || Array.isArray(item)
+          )
+        )
+          throw new Error(
+            name + " must contain a JSON array of query objects."
+          );
+        checkJsonFields(
+          source,
+          name,
+          format === "python" ? "python" : "literal"
+        );
+        // Preserve numeric tokens when copying validated clause arrays.
+        groups.push(JSON.stringify(name) + ":" + source);
+      }
+      rawQuery = '{"bool":{' + groups.join(",") + "}}";
       break;
     }
     case "wildcard":
@@ -136,22 +158,36 @@ function execute(
       break;
   }
 
-  const body: Record<string, unknown> = { query, from, size };
+  const body: Record<string, unknown> = { from, size };
   if (sort) {
-    const [sortField, sortOrder] = sort.split(":");
+    const [sortField, sortOrder, extra] = sort.split(":");
+    if (
+      !sortField?.trim() ||
+      extra !== undefined ||
+      !/^(asc|desc)$/i.test((sortOrder ?? "asc").trim())
+    )
+      throw new Error(
+        "Use a sort field followed by asc or desc, such as timestamp:desc."
+      );
     body.sort = [
-      { [sortField!.trim()]: { order: (sortOrder ?? "asc").trim() } },
+      {
+        [sortField.trim()]: {
+          order: (sortOrder ?? "asc").trim().toLowerCase(),
+        },
+      },
     ];
   }
 
-  if (format === "json") {
-    return { output: JSON.stringify(body, null, 2) };
-  }
+  const serialized =
+    '{"query":' +
+    (rawQuery ?? JSON.stringify(query)) +
+    "," +
+    JSON.stringify(body).slice(1);
 
   if (format === "curl") {
-    const jsonBody = JSON.stringify(body);
+    const jsonBody = formatJsonSource(serialized, 0).replaceAll("'", "'\\''");
     return {
-      output: `curl -X GET "http://localhost:9200/${index}/_search" \\\n  -H "Content-Type: application/json" \\\n  -d '${jsonBody}'`,
+      output: `curl -X GET "http://localhost:9200/${encodeURIComponent(index)}/_search" \\\n  -H "Content-Type: application/json" \\\n  -d '${jsonBody}'`,
     };
   }
 
@@ -159,11 +195,11 @@ function execute(
     const lines = [
       `from elasticsearch import Elasticsearch`,
       ``,
-      `es = Elasticsearch()`,
+      `es = Elasticsearch("http://localhost:9200")`,
       ``,
-      `body = ${JSON.stringify(body, null, 4)}`,
+      `body = ${pythonJson(formatJsonSource(serialized, 4))}`,
       ``,
-      `result = es.search(index="${index}", body=body)`,
+      `result = es.search(index=${JSON.stringify(index)}, body=body)`,
       `print(f"Total hits: {result['hits']['total']['value']}")`,
       `for hit in result['hits']['hits']:`,
       `    print(hit['_source'])`,
@@ -171,7 +207,7 @@ function execute(
     return { output: lines.join("\n") };
   }
 
-  return { output: JSON.stringify(body, null, 2) };
+  return { output: formatJsonSource(serialized, 2) };
 }
 
 // FIXME(category-mismatch): Tool belongs in 'database' category, not 'sql'. Tracked in DC-006.

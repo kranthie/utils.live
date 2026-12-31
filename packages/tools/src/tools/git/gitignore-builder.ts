@@ -100,11 +100,11 @@ function execute(
   }
   if (input.custom.trim()) {
     sections.push("# Custom");
-    sections.push(input.custom.trim());
+    sections.push(input.custom.replace(/^([\r\n])+|[\r\n]+$/g, ""));
     sections.push("");
   }
 
-  return { output: sections.join("\n").trimEnd() };
+  return { output: sections.join("\n").replace(/\n+$/, "") };
 }
 
 export const gitignoreBuilder = defineTool({

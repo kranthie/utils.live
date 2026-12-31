@@ -1,3 +1,10 @@
+import { readCsvRows } from "../csv/records";
+import {
+  insertDialect,
+  insertName,
+  insertString,
+  insertTable,
+} from "./insert-values";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -8,6 +15,19 @@ const inputSchema = z.object({
 const optionsSchema = z.object({
   tableName: z.string().default("my_table").describe("Table name"),
   delimiter: z.string().default(",").describe("CSV delimiter"),
+  dialect: insertDialect,
+  inferNumbers: z
+    .boolean()
+    .default(true)
+    .describe(
+      "Write decimal values as numbers. Codes with leading zeros remain text."
+    ),
+  nullValues: z
+    .enum(["empty-and-null", "empty", "none"])
+    .default("empty-and-null")
+    .describe(
+      "Convert blank fields and NULL, only blank fields, or neither to SQL NULL"
+    ),
   hasHeader: z.boolean().default(true).describe("First row is header"),
 });
 const outputSchema = z.object({
@@ -18,42 +38,52 @@ function execute(
   input: z.infer<typeof inputSchema>,
   options?: z.infer<typeof optionsSchema>
 ): z.infer<typeof outputSchema> {
-  const text = input.input.trim();
-  if (!text) throw new Error("Input cannot be empty");
-  const table = options?.tableName ?? "my_table";
-  const delim = options?.delimiter ?? ",";
-  const hasHeader = options?.hasHeader ?? true;
-
-  const lines = text.split("\n").filter((l) => l.trim());
-  if (lines.length === 0) throw new Error("No data found");
-
-  let columns: string[];
-  let dataStart: number;
-  if (hasHeader) {
-    columns = lines[0]!
-      .split(delim)
-      .map((c) => c.trim().replace(/^["']|["']$/g, ""));
-    dataStart = 1;
-  } else {
-    const numCols = lines[0]!.split(delim).length;
-    columns = Array.from({ length: numCols }, (_, i) => `col${i + 1}`);
-    dataStart = 0;
-  }
-
-  const values: string[] = [];
-  for (let i = dataStart; i < lines.length; i++) {
-    const cells = lines[i]!.split(delim).map((c) => {
-      const v = c.trim().replace(/^["']|["']$/g, "");
-      if (v === "" || v.toUpperCase() === "NULL") return "NULL";
-      if (/^-?\d+(\.\d+)?$/.test(v)) return v;
-      return `'${v.replace(/'/g, "''")}'`;
+  if (!input.input.trim()) throw new Error("Input cannot be empty");
+  const dialect = options?.dialect ?? "standard";
+  const table = insertTable(options?.tableName ?? "my_table", dialect);
+  const delimiter =
+    options?.delimiter === "\\t" ? "\t" : (options?.delimiter ?? ",");
+  if (!delimiter || /["\r\n]/.test(delimiter))
+    throw new Error(
+      "Choose a nonempty delimiter without quotes or line breaks."
+    );
+  const rows = readCsvRows(input.input, delimiter);
+  const header = options?.hasHeader ?? true;
+  const columns = header
+    ? (rows.shift() ?? []).map((c) => c.trim())
+    : (rows[0] ?? []).map((_, i) => "col" + (i + 1));
+  if (!rows.length) throw new Error("No data rows found");
+  if (new Set(columns).size !== columns.length)
+    throw new Error("Rename duplicate CSV columns before exporting.");
+  const names = columns.map((c) => insertName(c, dialect));
+  const nulls = options?.nullValues ?? "empty-and-null";
+  const values = rows.map((row, i) => {
+    if (row.length !== names.length)
+      throw new Error(
+        "CSV data row " +
+          (i + 1) +
+          " has " +
+          row.length +
+          " fields. Expected " +
+          names.length +
+          "."
+      );
+    const cells = row.map((value) => {
+      if (
+        (nulls !== "none" && value === "") ||
+        (nulls === "empty-and-null" && /^null$/i.test(value))
+      )
+        return "NULL";
+      if (
+        (options?.inferNumbers ?? true) &&
+        /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value)
+      )
+        return value;
+      return insertString(value, dialect);
     });
-    values.push(`(${cells.join(", ")})`);
-  }
-
-  if (values.length === 0) throw new Error("No data rows found");
-
-  const output = `INSERT INTO ${table} (${columns.join(", ")})\nVALUES\n  ${values.join(",\n  ")};`;
+    return "(" + cells.join(", ") + ")";
+  });
+  const output = `INSERT INTO ${table} (${names.join(", ")})\nVALUES\n  ${values.join(",\n  ")};`;
   return { output };
 }
 

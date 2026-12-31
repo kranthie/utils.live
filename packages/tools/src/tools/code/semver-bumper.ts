@@ -1,3 +1,4 @@
+import { parseVersion, validPrerelease } from "./semantic-version";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -18,7 +19,10 @@ const optionsSchema = z.object({
     ])
     .default("patch")
     .describe("Bump type"),
-  prerelease: z.string().default("beta").describe("Prerelease identifier"),
+  prerelease: z
+    .string()
+    .default("beta")
+    .describe("Label when starting a prerelease"),
 });
 const outputSchema = z.object({
   output: z.string().describe("Bumped version and info"),
@@ -31,31 +35,38 @@ function execute(
   const ver = input.input.trim().replace(/^v/, "");
   if (!ver) throw new Error("Input cannot be empty");
 
-  const match = ver.match(
-    /^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z0-9.]+))?(?:\+(.+))?$/
-  );
+  const match = parseVersion(ver);
   if (!match)
     throw new Error(
       `Invalid semver: "${ver}". Expected format: major.minor.patch[-prerelease][+build]`
     );
 
-  let major = parseInt(match[1]!, 10);
-  let minor = parseInt(match[2]!, 10);
-  let patch = parseInt(match[3]!, 10);
+  let major = BigInt(match[1]!);
+  let minor = BigInt(match[2]!);
+  let patch = BigInt(match[3]!);
   let pre = match[4] ?? "";
   const bump = options?.bump ?? "patch";
   const preId = options?.prerelease ?? "beta";
 
+  if (
+    bump.startsWith("pre") &&
+    !(bump === "prerelease" && pre) &&
+    !validPrerelease(preId)
+  )
+    throw new Error(
+      "Use a prerelease label such as beta or rc-test with no empty parts or leading zeroes in numeric parts."
+    );
+
   switch (bump) {
     case "major":
-      major++;
-      minor = 0;
-      patch = 0;
+      if (!pre || minor || patch) major++;
+      minor = 0n;
+      patch = 0n;
       pre = "";
       break;
     case "minor":
-      minor++;
-      patch = 0;
+      if (!pre || patch) minor++;
+      patch = 0n;
       pre = "";
       break;
     case "patch":
@@ -67,13 +78,13 @@ function execute(
       break;
     case "premajor":
       major++;
-      minor = 0;
-      patch = 0;
+      minor = 0n;
+      patch = 0n;
       pre = `${preId}.0`;
       break;
     case "preminor":
       minor++;
-      patch = 0;
+      patch = 0n;
       pre = `${preId}.0`;
       break;
     case "prepatch":
@@ -83,9 +94,10 @@ function execute(
     case "prerelease": {
       if (pre) {
         const parts = pre.split(".");
-        const num = parseInt(parts[parts.length - 1]!, 10);
-        if (!isNaN(num)) parts[parts.length - 1] = String(num + 1);
-        else parts.push("1");
+        const last = parts.at(-1)!;
+        if (/^\d+$/.test(last))
+          parts[parts.length - 1] = String(BigInt(last) + 1n);
+        else parts.push("0");
         pre = parts.join(".");
       } else {
         patch++;

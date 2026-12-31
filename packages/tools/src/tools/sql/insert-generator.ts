@@ -1,3 +1,4 @@
+import { insertString, insertName, insertTable } from "./insert-values";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -54,7 +55,7 @@ type Options = z.infer<typeof optionsSchema>;
  */
 function formatValue(
   value: string | number | boolean | null,
-  dialect: string
+  dialect: Options["dialect"]
 ): string {
   if (value === null) {
     return "NULL";
@@ -68,20 +69,33 @@ function formatValue(
   if (typeof value === "number") {
     return String(value);
   }
-  // String: escape single quotes
-  const escaped = value.replace(/'/g, "''");
-  return `'${escaped}'`;
+  return insertString(value, dialect);
 }
 
 /**
  * Generates INSERT statements from data.
  */
 function execute(input: Input, options?: Options): Output {
-  const { tableName, columns, rows } = input;
+  const { rows } = input;
   const dialect = options?.dialect ?? "standard";
   const batchSize = options?.batchSize ?? 100;
   const onConflict = options?.onConflict ?? "none";
-  const conflictColumns = options?.conflictColumns;
+  const tableName = insertTable(input.tableName, dialect);
+  const columns = input.columns.map((name) => insertName(name, dialect));
+  if (new Set(columns).size !== columns.length)
+    throw new Error("Use distinct column names.");
+  if (dialect === "standard" && onConflict !== "none")
+    throw new Error("Choose a database dialect for conflict handling.");
+  const conflictColumns = options?.conflictColumns?.length
+    ? options.conflictColumns.map((name) => insertName(name, dialect))
+    : [columns[0]!];
+  if (
+    onConflict !== "none" &&
+    conflictColumns.some((c) => !columns.includes(c))
+  )
+    throw new Error(
+      "Every conflict column must appear in the INSERT column list."
+    );
   const includeTransaction = options?.includeTransaction ?? false;
 
   if (!tableName.trim()) {
@@ -122,7 +136,7 @@ function execute(input: Input, options?: Options): Output {
       } else if (dialect === "sqlite") {
         stmt = `INSERT OR IGNORE INTO ${tableName} (${columnList})\nVALUES\n${valuesList};`;
       } else if (dialect === "postgresql") {
-        const conflictCols = conflictColumns?.join(", ") ?? columns[0];
+        const conflictCols = conflictColumns.join(", ");
         stmt = `INSERT INTO ${tableName} (${columnList})\nVALUES\n${valuesList}\nON CONFLICT (${conflictCols}) DO NOTHING;`;
       } else {
         stmt = `INSERT INTO ${tableName} (${columnList})\nVALUES\n${valuesList};`;
@@ -133,20 +147,24 @@ function execute(input: Input, options?: Options): Output {
           .map((c) => `  ${c} = VALUES(${c})`)
           .join(",\n");
         stmt = `INSERT INTO ${tableName} (${columnList})\nVALUES\n${valuesList}\nON DUPLICATE KEY UPDATE\n${updateCols};`;
-      } else if (dialect === "postgresql") {
-        const conflictCols = conflictColumns?.join(", ") ?? columns[0];
-        const updateCols = columns
-          .filter((c) => !conflictColumns?.includes(c))
-          .map((c) => `  ${c} = EXCLUDED.${c}`)
+      } else if (dialect === "postgresql" || dialect === "sqlite") {
+        const assignments = columns
+          .filter((c) => !conflictColumns.includes(c))
+          .map((c) => "  " + c + " = EXCLUDED." + c)
           .join(",\n");
-        stmt = `INSERT INTO ${tableName} (${columnList})\nVALUES\n${valuesList}\nON CONFLICT (${conflictCols}) DO UPDATE SET\n${updateCols};`;
-      } else if (dialect === "sqlite") {
-        const conflictCols = conflictColumns?.join(", ") ?? columns[0];
-        const updateCols = columns
-          .filter((c) => !conflictColumns?.includes(c))
-          .map((c) => `  ${c} = EXCLUDED.${c}`)
-          .join(",\n");
-        stmt = `INSERT INTO ${tableName} (${columnList})\nVALUES\n${valuesList}\nON CONFLICT (${conflictCols}) DO UPDATE SET\n${updateCols};`;
+        const action = assignments ? "UPDATE SET\n" + assignments : "NOTHING";
+        stmt =
+          "INSERT INTO " +
+          tableName +
+          " (" +
+          columnList +
+          ")\nVALUES\n" +
+          valuesList +
+          "\nON CONFLICT (" +
+          conflictColumns.join(", ") +
+          ") DO " +
+          action +
+          ";";
       } else {
         stmt = `INSERT INTO ${tableName} (${columnList})\nVALUES\n${valuesList};`;
       }

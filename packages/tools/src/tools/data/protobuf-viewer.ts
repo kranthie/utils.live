@@ -1,3 +1,4 @@
+import { decodeVarint } from "./wire-varint";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -24,6 +25,12 @@ const wireTypeSchema = z.enum([
 ]);
 
 const fieldSchema = z.object({
+  byteOffset: z
+    .number()
+    .describe("Zero-based offset of the tag in the message"),
+  byteLength: z
+    .number()
+    .describe("Total bytes including the field tag and any length prefix"),
   fieldNumber: z.number().describe("Field number from the tag"),
   wireType: wireTypeSchema.describe("Wire type of the field"),
   wireTypeName: z.string().describe("Human-readable wire type name"),
@@ -57,39 +64,6 @@ const WIRE_TYPE_NAMES: Record<number, string> = {
 };
 
 /**
- * Decode a varint from the buffer.
- */
-function decodeVarint(
-  buffer: Uint8Array,
-  offset: number
-): { value: bigint; bytesRead: number } {
-  let result = BigInt(0);
-  let shift = BigInt(0);
-  let bytesRead = 0;
-
-  while (offset + bytesRead < buffer.length) {
-    const byte = buffer[offset + bytesRead];
-    if (byte === undefined) {
-      throw new Error("Unexpected end of buffer");
-    }
-    bytesRead++;
-
-    result |= BigInt(byte & 0x7f) << shift;
-    shift += BigInt(7);
-
-    if ((byte & 0x80) === 0) {
-      break;
-    }
-
-    if (bytesRead > 10) {
-      throw new Error("Varint too long");
-    }
-  }
-
-  return { value: result, bytesRead };
-}
-
-/**
  * Decode a ZigZag-encoded signed varint.
  */
 function decodeZigZag(value: bigint): bigint {
@@ -113,13 +87,13 @@ function tryDecodeString(bytes: Uint8Array): string | null {
 }
 
 /**
- * Try to decode embedded message recursively.
+ * Inspect one level only. Guessing nested types recursively is expensive and ambiguous.
  */
 function tryDecodeEmbeddedMessage(
   bytes: Uint8Array
 ): { fields: Field[] } | null {
   try {
-    const fields = decodeProtobufFields(bytes);
+    const fields = decodeProtobufFields(bytes, false);
     if (fields.length > 0) {
       return { fields };
     }
@@ -132,18 +106,25 @@ function tryDecodeEmbeddedMessage(
 /**
  * Decode all Protobuf fields from the buffer.
  */
-function decodeProtobufFields(buffer: Uint8Array): Field[] {
+function decodeProtobufFields(
+  buffer: Uint8Array,
+  inspectChildren = true
+): Field[] {
+  const groups: number[] = [];
   const fields: Field[] = [];
   let offset = 0;
 
   while (offset < buffer.length) {
+    const byteOffset = offset;
     // Decode tag (field number + wire type)
     const tagResult = decodeVarint(buffer, offset);
     offset += tagResult.bytesRead;
 
+    if (tagResult.value > 0xffffffffn)
+      throw new Error("Invalid 32-bit field tag at byte " + byteOffset);
     const tag = Number(tagResult.value);
     const wireType = tag & 0x07;
-    const fieldNumber = tag >> 3;
+    const fieldNumber = tag >>> 3;
 
     if (fieldNumber === 0) {
       throw new Error("Invalid field number 0");
@@ -216,7 +197,9 @@ function decodeProtobufFields(buffer: Uint8Array): Field[] {
         }
 
         // Try embedded message interpretation
-        const embedded = tryDecodeEmbeddedMessage(bytes);
+        const embedded = inspectChildren
+          ? tryDecodeEmbeddedMessage(bytes)
+          : null;
         if (embedded !== null) {
           possibleInterpretations.push(
             `embedded message: ${embedded.fields.length} fields`
@@ -233,7 +216,7 @@ function decodeProtobufFields(buffer: Uint8Array): Field[] {
             let packedOffset = 0;
             while (packedOffset < bytes.length) {
               const vi = decodeVarint(bytes, packedOffset);
-              packedInts.push(vi.value);
+              if (packedInts.length < 6) packedInts.push(vi.value);
               packedOffset += vi.bytesRead;
             }
             if (packedInts.length > 1) {
@@ -250,6 +233,7 @@ function decodeProtobufFields(buffer: Uint8Array): Field[] {
 
       case 3: {
         // SGROUP (deprecated)
+        groups.push(fieldNumber);
         rawValue = "start group";
         possibleInterpretations.push("deprecated group start");
         break;
@@ -257,6 +241,8 @@ function decodeProtobufFields(buffer: Uint8Array): Field[] {
 
       case 4: {
         // EGROUP (deprecated)
+        if (groups.pop() !== fieldNumber)
+          throw new Error("Unmatched group end at byte " + byteOffset);
         rawValue = "end group";
         possibleInterpretations.push("deprecated group end");
         break;
@@ -290,6 +276,8 @@ function decodeProtobufFields(buffer: Uint8Array): Field[] {
     }
 
     fields.push({
+      byteOffset,
+      byteLength: offset - byteOffset,
       fieldNumber,
       wireType: WIRE_TYPE_NAMES[wireType]?.split(" ")[0] as Field["wireType"],
       wireTypeName,
@@ -298,6 +286,8 @@ function decodeProtobufFields(buffer: Uint8Array): Field[] {
     });
   }
 
+  if (groups.length)
+    throw new Error("Unclosed group for field " + groups.at(-1));
   return fields;
 }
 
@@ -399,7 +389,7 @@ export const protobufViewer = defineTool({
           "Decode base64-encoded Protobuf wire format data with field interpretation",
         input: "CAESBUFsaWNl",
         output:
-          '{\n  "hex": "08 01 12 05 41 6c 69 63 65",\n  "byteLength": 9,\n  "fields": [\n    {\n      "fieldNumber": 1,\n      "wireType": "VARINT",\n      "wireTypeName": "VARINT",\n      "rawValue": "1",\n      "possibleInterpretations": [\n        "uint: 1",\n        "sint (zigzag): -1",\n        "bool: true"\n      ]\n    },\n    {\n      "fieldNumber": 2,\n      "wireType": "LEN",\n      "wireTypeName": "LEN (length-delimited)",\n      "rawValue": "41 6c 69 63 65",\n      "possibleInterpretations": [\n        "string: \\"Alice\\"",\n        "bytes: 5 bytes",\n        "packed varints: [65, 108, 105, 99, 101]"\n      ]\n    }\n  ],\n  "summary": "2 fields decoded: 1 VARINT, 1 LEN (length-delimited)"\n}',
+          '{\n  "hex": "08 01 12 05 41 6c 69 63 65",\n  "byteLength": 9,\n  "fields": [\n    {\n      "byteOffset": 0,\n      "byteLength": 2,\n      "fieldNumber": 1,\n      "wireType": "VARINT",\n      "wireTypeName": "VARINT",\n      "rawValue": "1",\n      "possibleInterpretations": [\n        "uint: 1",\n        "sint (zigzag): -1",\n        "bool: true"\n      ]\n    },\n    {\n      "byteOffset": 2,\n      "byteLength": 7,\n      "fieldNumber": 2,\n      "wireType": "LEN",\n      "wireTypeName": "LEN (length-delimited)",\n      "rawValue": "41 6c 69 63 65",\n      "possibleInterpretations": [\n        "string: \\"Alice\\"",\n        "bytes: 5 bytes",\n        "packed varints: [65, 108, 105, 99, 101]"\n      ]\n    }\n  ],\n  "summary": "2 fields decoded: 1 VARINT, 1 LEN (length-delimited)"\n}',
       },
     ],
   },

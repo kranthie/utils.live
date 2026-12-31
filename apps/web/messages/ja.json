@@ -681,6 +681,11 @@
       "zero": "一方がゼロなら他方が最大公約数で、最小公倍数はゼロです。",
       "multiple": "最小公倍数は最初の値と次の値の積を両者の最大公約数で割り、残りの値で繰り返して求めます。"
     },
+    "ndjson": {
+      "kept": "{count} 行を保持",
+      "skipped": "無効な {count} 行を除外しました。最初の {shown} 行を入力欄に表示しています。",
+      "parse": "NDJSON を解析"
+    },
     "documentation": {
       "quickHelp": "クイックヘルプ",
       "viewExample": "例を見る",

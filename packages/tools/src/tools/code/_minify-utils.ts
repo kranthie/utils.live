@@ -1,3 +1,9 @@
+import { generate } from "css-tree";
+import { layoutXml } from "../xml/source-layout";
+import { scanSql } from "../sql/sql-tokens";
+import { htmlLayout, parseCss } from "./source-language";
+export { layoutGraphql as minifyGraphql } from "./graphql-source";
+export { minifyJavaScript as minifyCLikeCode } from "./javascript-source";
 import { formatJsonSource } from "../json/format-source";
 
 /**
@@ -14,62 +20,14 @@ export function calcReduction(original: string, minified: string): number {
   return origSize > 0 ? Math.round(((origSize - minSize) / origSize) * 100) : 0;
 }
 
-export function minifyCLikeCode(code: string): string {
-  let result = code;
-  // Remove single-line comments
-  result = result.replace(/\/\/[^\n]*/g, "");
-  // Remove multi-line comments
-  result = result.replace(/\/\*[\s\S]*?\*\//g, "");
-  // Collapse whitespace
-  result = result.replace(/\s+/g, " ");
-  // Remove space around operators and braces
-  result = result.replace(/\s*([{}();,=+\-*/<>!&|?:])\s*/g, "$1");
-  // Restore needed spaces (after keywords)
-  result = result.replace(
-    /(return|var|let|const|function|class|if|else|for|while|do|switch|case|break|continue|throw|new|typeof|instanceof|import|export|from|default|void|delete|yield|await|async)\b(?!\s)/g,
-    "$1 "
-  );
-  return result.trim();
-}
-
 export function minifyCss(code: string): string {
-  let result = code;
-  result = result.replace(/\/\*[\s\S]*?\*\//g, "");
-  result = result.replace(/\s*([{}:;,>~+])\s*/g, "$1");
-  result = result.replace(/\s+/g, " ");
-  result = result.replace(/;}/g, "}");
-  return result.trim();
+  return generate(parseCss(code));
 }
-
 export function minifyHtml(code: string): string {
-  let result = code;
-  result = result.replace(/<!--[\s\S]*?-->/g, "");
-  // Preserve pre/script/style content
-  const preserved: string[] = [];
-  let idx = 0;
-  result = result.replace(
-    /<(pre|script|style|textarea)\b[^>]*>[\s\S]*?<\/\1>/gi,
-    (m) => {
-      const placeholder = `__P${idx}__`;
-      preserved.push(m);
-      idx++;
-      return placeholder;
-    }
-  );
-  result = result.replace(/\s+/g, " ");
-  result = result.replace(/>\s+</g, "><");
-  for (let i = 0; i < preserved.length; i++) {
-    result = result.replace(`__P${i}__`, preserved[i]!);
-  }
-  return result.trim();
+  return htmlLayout(code, true).output;
 }
-
 export function minifyXml(code: string): string {
-  let result = code;
-  result = result.replace(/<!--[\s\S]*?-->/g, "");
-  result = result.replace(/>\s+</g, "><");
-  result = result.replace(/\s+/g, " ");
-  return result.trim();
+  return layoutXml(code, { removeComments: true, preserveDeclaration: true });
 }
 
 export function minifyJson(code: string): string {
@@ -77,17 +35,30 @@ export function minifyJson(code: string): string {
 }
 
 export function minifySql(code: string): string {
-  let result = code;
-  result = result.replace(/--[^\n]*/g, "");
-  result = result.replace(/\/\*[\s\S]*?\*\//g, "");
-  result = result.replace(/\s+/g, " ");
-  return result.trim();
-}
-
-export function minifyGraphql(code: string): string {
-  let result = code;
-  result = result.replace(/#[^\n]*/g, "");
-  result = result.replace(/\s+/g, " ");
-  result = result.replace(/\s*([{}():,])\s*/g, "$1");
-  return result.trim();
+  const result: string[] = [];
+  let gap = false,
+    newline = false,
+    quoted = false;
+  for (const t of scanSql(code)) {
+    if (t.unclosed)
+      throw new Error(
+        "Unclosed SQL " + t.kind + " near character " + (t.offset + 1) + "."
+      );
+    if (
+      t.kind === "space" ||
+      t.kind === "line" ||
+      (t.kind === "block" && !/^\/\*[!+]/.test(t.text))
+    ) {
+      gap = true;
+      newline ||= /[\r\n]/.test(t.text);
+      continue;
+    }
+    if (gap && result.length)
+      result.push(quoted && t.kind === "string" && newline ? "\n" : " ");
+    result.push(t.text);
+    gap = false;
+    newline = false;
+    quoted = t.kind === "string";
+  }
+  return result.join("");
 }

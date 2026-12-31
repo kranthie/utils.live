@@ -26,64 +26,131 @@ const outputSchema = z.object({
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
+  const rules: Record<string, unknown> = {};
+  if (input.style === "strict") {
+    rules["no-console"] = "error";
+    rules["no-unused-vars"] = "error";
+    rules["no-var"] = "error";
+    rules["prefer-const"] = "error";
+  } else if (input.style === "relaxed") {
+    rules["no-console"] = "warn";
+    rules["no-unused-vars"] = ["warn", { argsIgnorePattern: "^_" }];
+  } else {
+    rules["no-console"] = "warn";
+    rules["no-unused-vars"] = ["error", { argsIgnorePattern: "^_" }];
+    rules["prefer-const"] = "error";
+  }
+
+  const react = input.framework === "react" || input.framework === "nextjs";
+  const vue = input.framework === "vue";
+  const server = input.framework === "node" || input.framework === "nextjs";
+  const browser = react || vue;
+  const unused = rules["no-unused-vars"];
   if (input.format === "flat") {
-    const imports: string[] = ["import js from '@eslint/js';"];
-    const configs: string[] = ["js.configs.recommended"];
+    const imports = ["import js from '@eslint/js';"];
+    const configs = ["js.configs.recommended"];
     if (input.typescript) {
       imports.push("import tseslint from 'typescript-eslint';");
       configs.push("...tseslint.configs.recommended");
     }
-    if (input.framework === "react" || input.framework === "nextjs") {
-      imports.push("import react from 'eslint-plugin-react';");
-      imports.push("import reactHooks from 'eslint-plugin-react-hooks';");
+    if (server || browser) {
+      imports.push("import globals from 'globals';");
+      const globals = [
+        ...(browser ? ["...globals.browser"] : []),
+        ...(server ? ["...globals.node"] : []),
+      ];
+      configs.push(
+        "{ languageOptions: { globals: { " + globals.join(", ") + " } } }"
+      );
+    }
+    if (react) {
+      imports.push(
+        "import react from 'eslint-plugin-react';",
+        "import reactHooks from 'eslint-plugin-react-hooks';"
+      );
+      configs.push(
+        [
+          "{",
+          "  files: ['**/*.{js,jsx,ts,tsx}'],",
+          "  plugins: { react, 'react-hooks': reactHooks },",
+          "  languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },",
+          "  settings: { react: { version: 'detect' } },",
+          "  rules: { ...react.configs.recommended.rules, ...reactHooks.configs.recommended.rules, 'react/react-in-jsx-scope': 'off' },",
+          "}",
+        ].join("\n")
+      );
+    }
+    if (input.framework === "nextjs") {
+      imports.push("import next from '@next/eslint-plugin-next';");
+      configs.push(
+        "{ plugins: { '@next/next': next }, rules: { ...next.configs.recommended.rules } }"
+      );
+    }
+    if (vue) {
+      imports.push("import vue from 'eslint-plugin-vue';");
+      configs.push("...vue.configs['flat/recommended']");
+      if (input.typescript)
+        configs.push(
+          "{ files: ['**/*.vue'], languageOptions: { parserOptions: { parser: tseslint.parser } } }"
+        );
+    }
+    configs.push(JSON.stringify({ rules }, null, 2));
+    if (input.typescript) {
+      configs.push(
+        JSON.stringify(
+          {
+            files: ["**/*.{ts,tsx,mts,cts}"],
+            rules: {
+              "no-unused-vars": "off",
+              "@typescript-eslint/no-unused-vars": unused,
+            },
+          },
+          null,
+          2
+        )
+      );
     }
     if (input.prettier) {
       imports.push("import prettier from 'eslint-config-prettier';");
       configs.push("prettier");
     }
-
-    const rules: Record<string, unknown> = {};
-    if (input.style === "strict") {
-      rules["no-console"] = "error";
-      rules["no-unused-vars"] = "error";
-      rules["no-var"] = "error";
-      rules["prefer-const"] = "error";
-    } else if (input.style === "relaxed") {
-      rules["no-console"] = "warn";
-      rules["no-unused-vars"] = ["warn", { argsIgnorePattern: "^_" }];
-    } else {
-      rules["no-console"] = "warn";
-      rules["no-unused-vars"] = ["error", { argsIgnorePattern: "^_" }];
-      rules["prefer-const"] = "error";
-    }
-
-    const lines = [
-      ...imports,
-      "",
-      "export default [",
-      `  ${configs.join(",\n  ")},`,
-      "  {",
-      `    rules: ${JSON.stringify(rules, null, 6).replace(/\n/g, "\n    ")}`,
-      "  },",
-      "];",
-    ];
-    return { output: lines.join("\n") };
+    const body = configs.map((c) => "  " + c.replaceAll("\n", "\n  ") + ",");
+    return {
+      output: [...imports, "", "export default [", ...body, "];"].join("\n"),
+    };
   }
 
   // Legacy format
   const config: Record<string, unknown> = {};
   const exts: string[] = ["eslint:recommended"];
   if (input.typescript) exts.push("plugin:@typescript-eslint/recommended");
-  if (input.framework === "react" || input.framework === "nextjs")
+  if (vue) exts.push("plugin:vue/vue3-recommended");
+  if (react)
     exts.push("plugin:react/recommended", "plugin:react-hooks/recommended");
   if (input.framework === "nextjs") exts.push("next/core-web-vitals");
   if (input.prettier) exts.push("prettier");
 
   config.extends = exts;
-  config.parser = input.typescript ? "@typescript-eslint/parser" : undefined;
+  config.parser = vue
+    ? "vue-eslint-parser"
+    : input.typescript
+      ? "@typescript-eslint/parser"
+      : undefined;
+  if (vue && input.typescript)
+    config.parserOptions = { parser: "@typescript-eslint/parser" };
   config.plugins = input.typescript ? ["@typescript-eslint"] : [];
-  config.env = { browser: true, es2022: true, node: true };
-  config.rules = { "no-console": "warn", "prefer-const": "error" };
+  config.env = {
+    browser: browser || input.framework === "none",
+    es2022: true,
+    node: server || input.framework === "none",
+  };
+  config.rules = input.typescript
+    ? {
+        ...rules,
+        "no-unused-vars": "off",
+        "@typescript-eslint/no-unused-vars": unused,
+      }
+    : rules;
 
   return { output: JSON.stringify(config, null, 2) };
 }
@@ -118,7 +185,7 @@ export const eslintConfigGenerator = defineTool({
           format: "flat",
         },
         output:
-          'import js from \'@eslint/js\';\nimport tseslint from \'typescript-eslint\';\nimport prettier from \'eslint-config-prettier\';\n\nexport default [\n  js.configs.recommended,\n  ...tseslint.configs.recommended,\n  prettier,\n  {\n    rules: {\n          "no-console": "warn",\n          "no-unused-vars": [\n                "error",\n                {\n                      "argsIgnorePattern": "^_"\n                }\n          ],\n          "prefer-const": "error"\n    }\n  },\n];',
+          'import js from \'@eslint/js\';\nimport tseslint from \'typescript-eslint\';\nimport prettier from \'eslint-config-prettier\';\n\nexport default [\n  js.configs.recommended,\n  ...tseslint.configs.recommended,\n  {\n    "rules": {\n      "no-console": "warn",\n      "no-unused-vars": [\n        "error",\n        {\n          "argsIgnorePattern": "^_"\n        }\n      ],\n      "prefer-const": "error"\n    }\n  },\n  {\n    "files": [\n      "**/*.{ts,tsx,mts,cts}"\n    ],\n    "rules": {\n      "no-unused-vars": "off",\n      "@typescript-eslint/no-unused-vars": [\n        "error",\n        {\n          "argsIgnorePattern": "^_"\n        }\n      ]\n    }\n  },\n  prettier,\n];',
       },
     ],
     ui: { outputLanguage: "javascript" },

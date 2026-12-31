@@ -1,3 +1,8 @@
+import {
+  sqlStatement,
+  inspectSelect,
+  splitExpressions,
+} from "./select-clauses";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -14,65 +19,44 @@ function execute(
 ): z.infer<typeof outputSchema> {
   const text = input.input.trim();
   if (!text) throw new Error("Input cannot be empty");
-  const clean = text
-    .replace(/--.*$/gm, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const clean = sqlStatement(text);
   const upper = clean.toUpperCase();
   const parts: string[] = [];
 
   if (upper.startsWith("SELECT")) {
     parts.push("This query retrieves data:");
-    const fromMatch = clean.match(/FROM\s+(\S+)/i);
-    const colsEnd = upper.indexOf(" FROM ");
-    if (colsEnd > 0) {
-      const cols = clean.substring(7, colsEnd).trim();
-      if (cols === "*") parts.push("- Selects ALL columns");
-      else {
-        const colList = cols.split(",").map((c) => c.trim());
-        parts.push(
-          `- Selects ${colList.length} column(s): ${colList.join(", ")}`
-        );
-      }
-    }
-    if (fromMatch) parts.push(`- From the "${fromMatch[1]!}" table`);
-    const joins = [
-      ...clean.matchAll(/(LEFT|RIGHT|INNER|FULL|CROSS)?\s*JOIN\s+(\S+)/gi),
-    ];
-    for (const j of joins)
-      parts.push(`- ${(j[1] || "INNER").toUpperCase()} JOINs with "${j[2]!}"`);
-    if (upper.includes(" WHERE ")) {
-      const w = clean.match(
-        /WHERE\s+(.*?)(?:GROUP BY|ORDER BY|LIMIT|HAVING|$)/is
+    const query = inspectSelect(clean);
+    if (query.columns.length === 1 && query.columns[0] === "*")
+      parts.push("- Selects ALL columns");
+    else
+      parts.push(
+        "- Selects " +
+          query.columns.length +
+          " column(s): " +
+          query.columns.join(", ")
       );
-      if (w) parts.push(`- Filters rows where: ${w[1]!.trim()}`);
-    }
-    if (upper.includes("GROUP BY")) {
-      const g = clean.match(/GROUP BY\s+(.*?)(?:ORDER BY|LIMIT|HAVING|$)/is);
-      if (g) parts.push(`- Groups results by: ${g[1]!.trim()}`);
-    }
-    if (upper.includes("HAVING")) {
-      const h = clean.match(/HAVING\s+(.*?)(?:ORDER BY|LIMIT|$)/is);
-      if (h) parts.push(`- Filters groups where: ${h[1]!.trim()}`);
-    }
-    if (upper.includes("ORDER BY")) {
-      const o = clean.match(/ORDER BY\s+(.*?)(?:LIMIT|$)/is);
-      if (o) parts.push(`- Orders results by: ${o[1]!.trim()}`);
-    }
-    if (upper.includes("LIMIT")) {
-      const l = clean.match(/LIMIT\s+(\d+)/i);
-      if (l) parts.push(`- Limits to ${l[1]!} row(s)`);
-    }
-    if (upper.includes("DISTINCT"))
+    if (query.table) parts.push('- From the "' + query.table + '" table');
+    for (const join of query.joins ?? [])
+      parts.push("- " + join.type + ' JOINs with "' + join.table + '"');
+    if (query.where) parts.push("- Filters rows where: " + query.where);
+    if (query.groupBy)
+      parts.push("- Groups results by: " + query.groupBy.join(", "));
+    if (query.having) parts.push("- Filters groups where: " + query.having);
+    if (query.orderBy)
+      parts.push("- Orders results by: " + query.orderBy.join(", "));
+    if (query.limit !== undefined)
+      parts.push("- Limits to " + query.limit + " row(s)");
+    if (query.offset !== undefined)
+      parts.push("- Skips " + query.offset + " row(s)");
+    if (/^SELECT DISTINCT\b/i.test(clean))
       parts.push("- Returns only unique/distinct rows");
   } else if (upper.startsWith("INSERT")) {
     parts.push("This query inserts data:");
-    const t = clean.match(/INSERT\s+INTO\s+(\S+)/i);
+    const t = clean.match(/INSERT\s+INTO\s+([^\s(]+)/i);
     if (t) parts.push(`- Into the "${t[1]!}" table`);
     const vals = clean.match(/VALUES\s*\((.*)\)/is);
     if (vals) {
-      const count = vals[1]!.split("),").length;
+      const count = splitExpressions("(" + vals[1]! + ")").length;
       parts.push(`- Inserts ${count} row(s)`);
     }
   } else if (upper.startsWith("UPDATE")) {

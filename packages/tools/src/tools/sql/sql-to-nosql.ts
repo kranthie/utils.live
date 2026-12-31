@@ -1,3 +1,4 @@
+import { scanSql, significantSql } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -9,121 +10,220 @@ const outputSchema = z.object({
   output: z.string().describe("MongoDB-style query"),
 });
 
-function execute(
-  input: z.infer<typeof inputSchema>
-): z.infer<typeof outputSchema> {
-  const text = input.input.trim();
-  if (!text) throw new Error("Input cannot be empty");
-  const clean = text.replace(/--.*$/gm, "").replace(/\s+/g, " ").trim();
-  const upper = clean.toUpperCase();
-
-  if (upper.startsWith("SELECT")) {
-    const table = clean.match(/FROM\s+(\S+)/i)?.[1] ?? "collection";
-    const colsEnd = upper.indexOf(" FROM ");
-    let projection = "";
-    if (colsEnd > 0) {
-      const cols = clean.substring(7, colsEnd).trim();
-      if (cols !== "*") {
-        const fields = cols.split(",").map(
-          (c) =>
-            `"${c
-              .trim()
-              .split(/\s+AS\s+/i)[0]!
-              .trim()}": 1`
-        );
-        projection = `, { ${fields.join(", ")} }`;
-      }
-    }
-    let filter = "{}";
-    const whereMatch = clean.match(
-      /WHERE\s+(.*?)(?:GROUP BY|ORDER BY|LIMIT|$)/is
-    );
-    if (whereMatch) {
-      let where = whereMatch[1]!.trim();
-      where = where.replace(/(\w+)\s*=\s*'([^']+)'/g, '"$1": "$2"');
-      where = where.replace(/(\w+)\s*=\s*(\d+)/g, '"$1": $2');
-      where = where.replace(/(\w+)\s*>\s*(\d+)/g, '"$1": { "$gt": $2 }');
-      where = where.replace(/(\w+)\s*<\s*(\d+)/g, '"$1": { "$lt": $2 }');
-      where = where.replace(/(\w+)\s*>=\s*(\d+)/g, '"$1": { "$gte": $2 }');
-      where = where.replace(/(\w+)\s*<=\s*(\d+)/g, '"$1": { "$lte": $2 }');
-      where = where.replace(/(\w+)\s*!=\s*'([^']+)'/g, '"$1": { "$ne": "$2" }');
-      where = where.replace(
-        /(\w+)\s+LIKE\s+'%([^']+)%'/gi,
-        '"$1": { "$regex": "$2" }'
+/** Translate a deliberately small grammar. Never pass through unparsed SQL in a generated query. */
+function execute({
+  input,
+}: z.infer<typeof inputSchema>): z.infer<typeof outputSchema> {
+  const tokens = significantSql(scanSql(input));
+  if (tokens.at(-1)?.text === ";") tokens.pop();
+  let i = 0;
+  function fail(message: string): never {
+    const offset = tokens[i]?.offset ?? input.length;
+    throw new Error(message + " Check position " + (offset + 1) + ".");
+  }
+  function take(value: string): boolean {
+    if (tokens[i]?.text.toUpperCase() !== value) return false;
+    i++;
+    return true;
+  }
+  function expect(value: string): void {
+    if (!take(value)) fail("Expected " + value + ".");
+  }
+  function identifier(): string {
+    const name = tokens[i]?.text;
+    if (!name || !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name) || name === "__proto__")
+      fail("Use a simple table or field name.");
+    i++;
+    return name;
+  }
+  function number(integer = false): string {
+    const text = tokens[i]?.text;
+    if (
+      !text ||
+      !(
+        integer
+          ? /^(?:0|[1-9]\d*)$/
+          : /^(?:0|[1-9]\d*)(?:\.\d+)?(?:e[+-]?\d+)?$/i
+      ).test(text)
+    )
+      fail(
+        integer
+          ? "Expected a nonnegative integer."
+          : "Expected a number or a single-quoted value."
       );
-      where = where.replace(/(\w+)\s+IN\s*\(([^)]+)\)/gi, (_, field, vals) => {
-        return `"${field}": { "$in": [${vals}] }`;
+    if (
+      !Number.isFinite(Number(text)) ||
+      (Number.isInteger(Number(text)) && !Number.isSafeInteger(Number(text)))
+    )
+      fail("Use an explicit MongoDB numeric type for this value.");
+    i++;
+    return text;
+  }
+  function textValue(): string {
+    const token = tokens[i];
+    if (!token || !token.text.startsWith("'") || token.unclosed)
+      fail("Expected a complete single-quoted string.");
+    i++;
+    return token.text.slice(1, -1).replaceAll("''", "'");
+  }
+  function value(): string {
+    if (take("TRUE")) return "true";
+    if (take("FALSE")) return "false";
+    if (take("NULL")) return "null";
+    if (tokens[i]?.kind === "string") return JSON.stringify(textValue());
+    const sign = take("-") ? "-" : "";
+    return sign + number();
+  }
+  type Entry = [string, string];
+  function object(entries: Entry[]): string {
+    const seen = new Set<string>();
+    const parts = entries.map(([name, v]) => {
+      if (seen.has(name)) fail("The field " + name + " appears twice.");
+      seen.add(name);
+      return JSON.stringify(name) + ": " + v;
+    });
+    return "{ " + parts.join(", ") + " }";
+  }
+  function comparison(): Entry {
+    const name = identifier();
+    if (take("IS")) {
+      const negated = take("NOT");
+      expect("NULL");
+      return [name, negated ? '{ "$ne": null }' : "null"];
+    }
+    if (take("IN")) {
+      expect("(");
+      const values = [value()];
+      while (take(",")) values.push(value());
+      expect(")");
+      return [name, '{ "$in": [' + values.join(", ") + "] }"];
+    }
+    if (take("LIKE")) {
+      const pattern = textValue()
+        .replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
+        .replaceAll("%", ".*")
+        .replaceAll("_", ".");
+      return [name, object([["$regex", JSON.stringify("^" + pattern + "$")]])];
+    }
+    if (take("=")) return [name, value()];
+    for (const [op, keyword] of Object.entries({
+      ">": "$gt",
+      "<": "$lt",
+      ">=": "$gte",
+      "<=": "$lte",
+      "!=": "$ne",
+      "<>": "$ne",
+    })) {
+      if (take(op)) return [name, object([[keyword, value()]])];
+    }
+    fail("Expected a supported comparison.");
+  }
+  function andGroup(): string {
+    const conditions = [comparison()];
+    while (take("AND")) conditions.push(comparison());
+    if (new Set(conditions.map(([name]) => name)).size === conditions.length)
+      return object(conditions);
+    return object([
+      ["$and", "[" + conditions.map((pair) => object([pair])).join(", ") + "]"],
+    ]);
+  }
+  function filter(): string {
+    if (!take("WHERE")) return "{}";
+    const groups = [andGroup()];
+    while (take("OR")) groups.push(andGroup());
+    return groups.length === 1
+      ? groups[0]!
+      : object([["$or", "[" + groups.join(", ") + "]"]]);
+  }
+  function done(output: string): z.infer<typeof outputSchema> {
+    if (i !== tokens.length)
+      fail(
+        "Unsupported clause. Convert a single statement without joins, aliases or subqueries."
+      );
+    return { output };
+  }
+  if (take("SELECT")) {
+    let projection = "";
+    if (!take("*")) {
+      const fields: Entry[] = [];
+      do {
+        fields.push([identifier(), "1"]);
+      } while (take(","));
+      if (!fields.some(([name]) => name === "_id")) fields.push(["_id", "0"]);
+      projection = ", " + object(fields);
+    }
+    expect("FROM");
+    const name = identifier();
+    let result = "db." + name + ".find(" + filter() + projection + ")";
+    if (take("ORDER")) {
+      expect("BY");
+      const order: Entry[] = [];
+      do {
+        const field = identifier();
+        const descending = take("DESC");
+        if (!descending) take("ASC");
+        order.push([field, descending ? "-1" : "1"]);
+      } while (take(","));
+      result += ".sort(" + object(order) + ")";
+    }
+    const limit = take("LIMIT") ? number(true) : undefined;
+    if (limit === "0")
+      fail("MongoDB limit(0) means unlimited. Choose a positive limit.");
+    if (take("OFFSET")) result += ".skip(" + number(true) + ")";
+    if (limit) result += ".limit(" + limit + ")";
+    return done(result);
+  }
+  if (take("INSERT")) {
+    expect("INTO");
+    const name = identifier();
+    expect("(");
+    const names = [identifier()];
+    while (take(",")) names.push(identifier());
+    expect(")");
+    expect("VALUES");
+    const documents: string[] = [];
+    do {
+      expect("(");
+      const entries: Entry[] = names.map((field, index) => {
+        if (index) expect(",");
+        return [field, value()];
       });
-      where = where.replace(/\s+AND\s+/gi, ", ");
-      filter = `{ ${where} }`;
-    }
-    let sort = "";
-    const orderMatch = clean.match(/ORDER BY\s+(\w+)\s*(ASC|DESC)?/i);
-    if (orderMatch)
-      sort = `.sort({ "${orderMatch[1]!}": ${(orderMatch[2] ?? "ASC").toUpperCase() === "DESC" ? -1 : 1} })`;
-    let limit = "";
-    const limitMatch = clean.match(/LIMIT\s+(\d+)/i);
-    if (limitMatch) limit = `.limit(${limitMatch[1]!})`;
-    const offsetMatch = clean.match(/OFFSET\s+(\d+)/i);
-    const skip = offsetMatch ? `.skip(${offsetMatch[1]!})` : "";
-
-    return {
-      output: `db.${table}.find(${filter}${projection})${sort}${skip}${limit}`,
-    };
+      expect(")");
+      documents.push(object(entries));
+    } while (take(","));
+    return done(
+      "db." +
+        name +
+        (documents.length === 1
+          ? ".insertOne(" + documents[0] + ")"
+          : ".insertMany([" + documents.join(", ") + "])")
+    );
   }
-
-  if (upper.startsWith("INSERT")) {
-    const table = clean.match(/INSERT\s+INTO\s+(\S+)/i)?.[1] ?? "collection";
-    const colsMatch = clean.match(/\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/i);
-    if (colsMatch) {
-      const cols = colsMatch[1]!.split(",").map((c) => c.trim());
-      const vals = colsMatch[2]!.split(",").map((v) => v.trim());
-      const doc = cols.map((c, i) => `"${c}": ${vals[i]}`).join(", ");
-      return { output: `db.${table}.insertOne({ ${doc} })` };
-    }
-    return { output: `db.${table}.insertOne({ /* data */ })` };
+  if (take("UPDATE")) {
+    const name = identifier();
+    expect("SET");
+    const updates: Entry[] = [];
+    do {
+      const field = identifier();
+      expect("=");
+      updates.push([field, value()]);
+    } while (take(","));
+    return done(
+      "db." +
+        name +
+        ".updateMany(" +
+        filter() +
+        ", " +
+        object([["$set", object(updates)]]) +
+        ")"
+    );
   }
-
-  if (upper.startsWith("UPDATE")) {
-    const table = clean.match(/UPDATE\s+(\S+)/i)?.[1] ?? "collection";
-    const setMatch = clean.match(/SET\s+(.*?)(?:WHERE|$)/is);
-    let update = "{}";
-    if (setMatch) {
-      const sets = setMatch[1]!
-        .trim()
-        .replace(/(\w+)\s*=\s*/g, '"$1": ')
-        .replace(/,/g, ", ");
-      update = `{ "$set": { ${sets} } }`;
-    }
-    const whereMatch = clean.match(/WHERE\s+(.*)/is);
-    let filter = "{}";
-    if (whereMatch) {
-      filter = `{ ${whereMatch[1]!
-        .trim()
-        .replace(/(\w+)\s*=\s*'([^']+)'/g, '"$1": "$2"')
-        .replace(/(\w+)\s*=\s*(\d+)/g, '"$1": $2')
-        .replace(/\s+AND\s+/gi, ", ")} }`;
-    }
-    return { output: `db.${table}.updateMany(${filter}, ${update})` };
+  if (take("DELETE")) {
+    expect("FROM");
+    const name = identifier();
+    return done("db." + name + ".deleteMany(" + filter() + ")");
   }
-
-  if (upper.startsWith("DELETE")) {
-    const table = clean.match(/DELETE\s+FROM\s+(\S+)/i)?.[1] ?? "collection";
-    const whereMatch = clean.match(/WHERE\s+(.*)/is);
-    let filter = "{}";
-    if (whereMatch) {
-      filter = `{ ${whereMatch[1]!
-        .trim()
-        .replace(/(\w+)\s*=\s*'([^']+)'/g, '"$1": "$2"')
-        .replace(/(\w+)\s*=\s*(\d+)/g, '"$1": $2')
-        .replace(/\s+AND\s+/gi, ", ")} }`;
-    }
-    return { output: `db.${table}.deleteMany(${filter})` };
-  }
-
-  return {
-    output: `// Unsupported SQL statement type. Manual conversion required.\n// Original: ${clean}`,
-  };
+  fail("Expected SELECT, INSERT, UPDATE or DELETE.");
 }
 
 export const sqlToNosql = defineTool({
@@ -145,7 +245,7 @@ export const sqlToNosql = defineTool({
         input:
           "SELECT name, email FROM users WHERE age > 25 AND active = true ORDER BY name ASC LIMIT 10",
         output:
-          'db.users.find({ "age": { "$gt": 25 }, active = true }, { "name": 1, "email": 1 }).sort({ "name": 1 }).limit(10)',
+          'db.users.find({ "age": { "$gt": 25 }, "active": true }, { "name": 1, "email": 1, "_id": 0 }).sort({ "name": 1 }).limit(10)',
       },
     ],
   },

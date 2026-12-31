@@ -35,22 +35,27 @@ function execute(
   input: z.infer<typeof inputSchema>,
   options?: z.infer<typeof optionsSchema>
 ): z.infer<typeof outputSchema> {
-  const desc = input.input.trim();
+  const [first = "", ...details] = input.input.trim().split(/\r\n?|\n/);
+  const desc = first.trim();
   if (!desc) throw new Error("Description cannot be empty");
   const type = options?.type ?? "feat";
   const scope = options?.scope?.trim() ?? "";
   const breaking = options?.breaking ?? false;
-  const body = options?.body?.trim() ?? "";
+  const body = [details.join("\n").trim(), options?.body?.trim()]
+    .filter(Boolean)
+    .join("\n\n");
+  if (/[()\r\n]/.test(scope))
+    throw new Error("Enter the scope without parentheses or line breaks.");
   const footer = options?.footer?.trim() ?? "";
 
   let header = type;
   if (scope) header += `(${scope})`;
   if (breaking) header += "!";
-  header += `: ${desc.charAt(0).toLowerCase() + desc.slice(1)}`;
+  header += `: ${/^[A-Z]{2}/.test(desc) ? desc : desc.charAt(0).toLowerCase() + desc.slice(1)}`;
 
   const parts = [header];
   if (body) parts.push("", body);
-  if (breaking && !footer.includes("BREAKING CHANGE")) {
+  if (breaking && !/^BREAKING[ -]CHANGE:/m.test(footer)) {
     parts.push("", `BREAKING CHANGE: ${desc}`);
   }
   if (footer) parts.push("", footer);

@@ -27,19 +27,32 @@ function execute(
   } | null = null;
   let currentSection = "Other";
 
-  for (const line of text.split("\n")) {
+  let fence = "";
+  for (const line of text.split(/\r\n?|\n/)) {
     const trimmed = line.trim();
-
-    // Version header: ## [1.0.0] - 2024-01-01 or ## 1.0.0 (2024-01-01)
+    const marker = trimmed.match(/^(?:\x60{3,}|~{3,})/)?.[0];
+    if (fence) {
+      if (marker?.startsWith(fence) && marker === trimmed) fence = "";
+      continue;
+    }
+    if (marker) {
+      fence = marker;
+      continue;
+    }
     const versionMatch = trimmed.match(
-      /^##\s+\[?v?(\d+\.\d+\.\d+[^\]]*)]?\s*[-()]?\s*([\d-]*)/
+      /^##\s+\[?v?(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\]?(?:\([^)]+\))?(?:\s*[-–—(]?\s*(\d{4}-\d{2}-\d{2}))?/i
     );
+    if (!versionMatch && /^##\s/.test(trimmed)) {
+      if (currentRelease) releases.push(currentRelease);
+      currentRelease = null;
+      continue;
+    }
     if (versionMatch) {
       if (currentRelease) releases.push(currentRelease);
       currentRelease = {
         version: versionMatch[1]!,
         date: versionMatch[2] || "Unknown",
-        changes: {},
+        changes: Object.create(null) as Record<string, string[]>,
       };
       currentSection = "Other";
       continue;
@@ -53,7 +66,7 @@ function execute(
     }
 
     // Change item: - something or * something
-    const itemMatch = trimmed.match(/^[-*]\s+(.+)/);
+    const itemMatch = trimmed.match(/^[-*+]\s+(.+)/);
     if (itemMatch && currentRelease) {
       if (!currentRelease.changes[currentSection])
         currentRelease.changes[currentSection] = [];

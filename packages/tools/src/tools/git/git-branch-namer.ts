@@ -35,17 +35,29 @@ const outputSchema = z.object({
 
 function slugify(s: string): string {
   return s
+    .normalize("NFC")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, "-")
     .replace(/^-|-$/g, "")
-    .substring(0, 50);
+    .slice(0, 50)
+    .replace(/[\uD800-\uDBFF]$/, "")
+    .replace(/-+$/, "");
 }
 
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
   const slug = slugify(input.description);
-  const issue = input.issueNumber.trim();
+  if (!/[\p{L}\p{N}]/u.test(slug))
+    throw new Error(
+      "Include at least one letter or number in the branch description."
+    );
+  const issue = input.issueNumber
+    .trim()
+    .replace(/[^a-zA-Z0-9_#-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (input.issueNumber.trim() && !/[a-z0-9]/i.test(issue))
+    throw new Error("Enter an issue number or a ticket such as OPS-42.");
   const suggestions: string[] = [];
 
   switch (input.convention) {

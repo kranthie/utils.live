@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readConfigObject } from "./read-config-object";
 import TOML from "@iarna/toml";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -21,17 +22,9 @@ type Output = z.infer<typeof outputSchema>;
  */
 function execute(input: Input): Output {
   try {
-    const parsed: unknown = JSON.parse(input.input);
-
-    if (
-      typeof parsed !== "object" ||
-      parsed === null ||
-      Array.isArray(parsed)
-    ) {
-      throw new Error("TOML requires an object at the root level");
-    }
-
-    const output = TOML.stringify(parsed as TOML.JsonMap);
+    const output = TOML.stringify(
+      readConfigObject(input.input, "TOML") as TOML.JsonMap
+    );
 
     return { output };
   } catch (err) {

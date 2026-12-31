@@ -13,18 +13,58 @@ const outputSchema = z.object({
   output: z.string().describe("Formatted INI string"),
 });
 
+const optionsSchema = z.object({
+  normalizeValues: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Reparse values and merge repeated keys. Removes comments and empty sections."
+    ),
+  spaceAroundEquals: z
+    .boolean()
+    .default(false)
+    .describe("Pad assignment signs with a space on each side"),
+});
+
+type Options = z.infer<typeof optionsSchema>;
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
 /**
  * Formats an INI string.
  */
-function execute(input: Input): Output {
+function execute(input: Input, options?: Options): Output {
   try {
-    const parsed = ini.parse(input.input);
-    const output = ini.stringify(parsed);
+    const padded = options?.spaceAroundEquals ?? false;
+    if (options?.normalizeValues) {
+      return {
+        output: ini.stringify(ini.parse(input.input), { whitespace: padded }),
+      };
+    }
 
-    return { output };
+    // Layout-only formatting keeps each original assignment, including comments,
+    // repeated list entries, quoted strings and extra equals signs in values.
+    const lines: string[] = [];
+    for (const raw of input.input.split(/\r\n?|\n/)) {
+      const line = raw.trim();
+      if (!line) {
+        if (lines.length && lines.at(-1)) lines.push("");
+      } else if (/^\[.+?\]/.test(line)) {
+        if (lines.at(-1) && !/^[;#]/.test(lines.at(-1)!)) lines.push("");
+        lines.push(line);
+      } else if (/^[#;"]/.test(line) || !line.includes("=")) {
+        lines.push(line);
+      } else {
+        const index = line.indexOf("=");
+        lines.push(
+          line.slice(0, index).trimEnd() +
+            (padded ? " = " : "=") +
+            line.slice(index + 1).trimStart()
+        );
+      }
+    }
+    if (lines.at(-1) === "") lines.pop();
+    return { output: lines.length ? lines.join("\n") + "\n" : "" };
   } catch (err) {
     throw createToolError({
       code: INI_PARSE_ERROR,
@@ -65,5 +105,6 @@ export const iniFormatter = defineTool({
   },
   inputSchema,
   outputSchema,
+  optionsSchema,
   execute,
 });

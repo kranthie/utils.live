@@ -1,3 +1,4 @@
+import { scanSql } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -54,7 +55,13 @@ interface IndexSuggestion {
  * Extracts table names from FROM clauses and JOINs.
  */
 function extractTables(sql: string): Map<string, string> {
-  const tables = new Map<string, string>(); // alias -> tableName
+  const tables = new Map<string, string>();
+  const update = sql.match(/^UPDATE\s+([\w.]+)(?:\s+(?:AS\s+)?(\w+))?/i);
+  if (update) {
+    const name = update[1]!.toLowerCase();
+    const alias = update[2]?.toLowerCase();
+    tables.set(alias && alias !== "set" ? alias : name, name);
+  } // alias -> tableName
 
   // FROM clause tables
   const fromMatch = sql.match(/\bFROM\s+([\w.`"]+)(?:\s+(?:AS\s+)?(\w+))?/gi);
@@ -107,7 +114,7 @@ function extractWhereColumns(
 
   // Extract column = value patterns
   const condRegex =
-    /(?:(\w+)\.)?(\w+)\s*(=|<>|!=|>|<|>=|<=|LIKE|ILIKE|IN|IS|BETWEEN)/gi;
+    /(?:(\w+)\.)?(\w+)\s*(>=|<=|<>|!=|=|>|<|\b(?:LIKE|ILIKE|IN|IS|BETWEEN)\b)/gi;
   let match: RegExpExecArray | null;
 
   while ((match = condRegex.exec(wherePart)) !== null) {
@@ -243,7 +250,15 @@ function execute(input: Input, options?: Options): Output {
   const indexPrefix = options?.indexPrefix ?? "idx";
 
   // Split into statements
-  const statements = sql
+  const statements = scanSql(sql)
+    .map((token) =>
+      token.kind === "line" || token.kind === "block"
+        ? " "
+        : token.kind === "string"
+          ? "?"
+          : token.text
+    )
+    .join("")
     .split(";")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);

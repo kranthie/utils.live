@@ -19,34 +19,52 @@ function execute(input: Input): Output {
     throw new Error("Input cannot be empty");
   }
 
-  let result = raw;
-
-  // Normalize line endings
-  result = result.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-
-  // Ensure blank line before headings
-  result = result.replace(/([^\n])\n(#{1,6}\s)/g, "$1\n\n$2");
-
-  // Ensure space after # in headings
-  result = result.replace(/^(#{1,6})([^\s#])/gm, "$1 $2");
-
-  // Ensure blank line before and after code blocks
-  result = result.replace(/([^\n])\n(```)/g, "$1\n\n$2");
-  result = result.replace(/(```)\n([^\n])/g, "$1\n\n$2");
-
-  // Ensure blank line before lists
-  result = result.replace(/([^\n])\n([-*+]\s|\d+\.\s)/g, "$1\n\n$2");
-
-  // Remove trailing whitespace
-  result = result.replace(/[ \t]+$/gm, "");
-
-  // Normalize multiple blank lines to max 2
-  result = result.replace(/\n{4,}/g, "\n\n\n");
-
-  // Ensure file ends with single newline
-  result = result.trimEnd() + "\n";
-
-  return { output: result };
+  const lines: string[] = [];
+  let fence = "";
+  let afterFence = false,
+    list = false;
+  for (const line of raw.split(/\r\n?|\n/)) {
+    if (fence) {
+      lines.push(line);
+      if (line.trim().startsWith(fence) && new Set(line.trim()).size === 1) {
+        fence = "";
+        afterFence = true;
+      }
+      continue;
+    }
+    const opening = line.match(/^ {0,3}(\x60{3,}|~{3,})/)?.[1];
+    const heading = /^#{1,6}(?!#)/.test(line);
+    const item = /^(?:[-*+]|\d+[.)])\s/.test(line);
+    if (
+      (opening || heading || (item && !list) || afterFence) &&
+      line.trim() &&
+      lines.at(-1)
+    )
+      lines.push("");
+    afterFence = false;
+    if (opening) {
+      fence = opening;
+      lines.push(line);
+      list = false;
+      continue;
+    }
+    if (!/^\s/.test(line)) list = item;
+    if (!line.trim()) {
+      if (lines.length && (lines.at(-1) || lines.at(-2))) lines.push("");
+      continue;
+    }
+    if (/^(?: {4}|\t)/.test(line)) {
+      lines.push(line);
+      continue;
+    }
+    const hardBreak = line.endsWith("  ");
+    lines.push(
+      line.trimEnd().replace(/^(#{1,6})([^\s#])/, "$1 $2") +
+        (hardBreak ? "  " : "")
+    );
+  }
+  if (!fence) while (lines.at(-1) === "") lines.pop();
+  return { output: lines.join("\n") + (fence && !lines.at(-1) ? "" : "\n") };
 }
 
 export const mdFormatter = defineTool({
@@ -72,7 +90,7 @@ export const mdFormatter = defineTool({
         title: "Fix Markdown spacing",
         description: "Add proper blank lines before headings and lists",
         input: "# Title\nSome text.\n## Section\n- Item 1\n- Item 2",
-        output: "# Title\nSome text.\n\n## Section\n\n- Item 1\n\n- Item 2\n",
+        output: "# Title\nSome text.\n\n## Section\n\n- Item 1\n- Item 2\n",
       },
     ],
     ui: {

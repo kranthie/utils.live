@@ -26,32 +26,82 @@ const inputSchema = z.object({
   branch: z.string().default("").describe("Branch name"),
   message: z.string().default("").describe("Commit/tag message"),
   remote: z.string().default("origin").describe("Remote name"),
-  files: z.string().default("").describe("File paths (space-separated)"),
-  flags: z.string().default("").describe("Additional flags"),
+  files: z
+    .string()
+    .default("")
+    .describe(
+      "Space-separated paths. Wrap a path containing spaces in quotes."
+    ),
+  flags: z
+    .string()
+    .default("")
+    .describe("Additional options, one argument per word"),
 });
 const outputSchema = z.object({
   output: z.string().describe("Generated git command"),
 });
 
+/** Render text for a POSIX shell. Never evaluate the supplied words. */
+function argument(value: string, force = false): string {
+  if (value.includes("\0"))
+    throw new Error("An argument contains a NUL character.");
+  if (!force && /^[a-zA-Z0-9_.@:/+=%-]+$/.test(value)) return value;
+  if (value.includes("!")) return "'" + value.replaceAll("'", "'\\''") + "'";
+  return '"' + value.replace(/["\\$\x60]/g, "\\$&") + '"';
+}
+
+function words(source: string): string[] {
+  const parts: string[] = [];
+  let token = "";
+  let delimiter = "";
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i]!;
+    if (
+      ch === "\\" &&
+      delimiter !== "'" &&
+      /[\s"'\\]/.test(source[i + 1] ?? "")
+    )
+      token += source[++i]!;
+    else if (delimiter) {
+      if (ch === delimiter) delimiter = "";
+      else token += ch;
+    } else if (ch === "'" || ch === '"') delimiter = ch;
+    else if (/\s/.test(ch)) {
+      if (token) parts.push(argument(token));
+      token = "";
+    } else token += ch;
+  }
+  if (delimiter) throw new Error("Close the quoted path or option.");
+  if (token) parts.push(argument(token));
+  return parts;
+}
+
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
   const parts: string[] = ["git"];
-  const branch = input.branch.trim();
+  const branch = input.branch.trim() ? argument(input.branch.trim()) : "";
   const msg = input.message.trim();
-  const remote = input.remote.trim() || "origin";
-  const files = input.files.trim();
-  const flags = input.flags.trim();
+  const remote = argument(input.remote.trim() || "origin");
+  const files = words(input.files);
+  const flags = words(input.flags);
 
   switch (input.action) {
     case "clone":
-      parts.push("clone", input.repository.trim() || "<repository-url>");
+      parts.push(
+        "clone",
+        argument(input.repository.trim() || "<repository-url>")
+      );
       if (branch) parts.push("-b", branch);
       break;
     case "commit":
-      if (files) parts.push("add", files, "&&", "git");
+      if (files.length) {
+        parts.push("add");
+        if (files.some((file) => file.startsWith("-"))) parts.push("--");
+        parts.push(...files, "&&", "git");
+      }
       parts.push("commit");
-      if (msg) parts.push("-m", `"${msg}"`);
+      if (msg) parts.push("-m", argument(msg, true));
       break;
     case "push":
       parts.push("push", remote);
@@ -75,7 +125,7 @@ function execute(
       break;
     case "stash":
       parts.push("stash");
-      if (msg) parts.push("push", "-m", `"${msg}"`);
+      if (msg) parts.push("push", "-m", argument(msg, true));
       break;
     case "reset":
       parts.push("reset");
@@ -88,12 +138,13 @@ function execute(
     case "diff":
       parts.push("diff");
       if (branch) parts.push(branch);
-      if (files) parts.push("--", files);
+      parts.push(...flags);
+      if (files.length) parts.push("--", ...files);
       break;
     case "tag":
       parts.push("tag");
       if (branch) parts.push(branch);
-      if (msg) parts.push("-m", `"${msg}"`);
+      if (msg) parts.push("-m", argument(msg, true));
       break;
     case "cherry-pick":
       parts.push("cherry-pick");
@@ -104,7 +155,7 @@ function execute(
       break;
   }
 
-  if (flags) parts.push(flags);
+  if (input.action !== "diff") parts.push(...flags);
 
   return { output: parts.join(" ") };
 }

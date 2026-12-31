@@ -1,3 +1,4 @@
+import { inspectYaml, mapping } from "./inspect-yaml";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -12,85 +13,127 @@ const outputSchema = z.object({
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  const text = input.input.trim();
-  if (!text) throw new Error("Input cannot be empty");
-  const errors: string[] = [];
+  if (!input.input.trim()) throw new Error("Input cannot be empty");
+  const docs = inspectYaml(input.input);
+  const { data, line } = docs[0]!;
+  const errors = docs.flatMap((doc) => doc.errors);
+  if (docs.length > 1) errors.push("Validate one Compose document at a time.");
   const warnings: string[] = [];
   const info: string[] = [];
-
-  // Basic YAML structure validation
-  if (!text.includes("services:") && !text.includes("version:")) {
-    errors.push("Missing 'services' key - not a valid docker-compose file");
+  const definitions = mapping(data.services) ? data.services : {};
+  const services = Object.keys(definitions);
+  if (!errors.length && !services.length)
+    errors.push("Missing 'services' key or empty services mapping.");
+  if (typeof data.version === "number" || typeof data.version === "string") {
+    const version = String(data.version);
+    if (/^2(?:\.|$)/.test(version))
+      warnings.push(
+        "Line " +
+          line("version") +
+          ": The version field is outdated. Compose V2 can omit it."
+      );
+    else
+      info.push(
+        "Line " +
+          line("version") +
+          ": The version field is optional in Compose V2."
+      );
   }
 
-  const lines = text.split("\n");
-  const services: string[] = [];
-  let inServices = false;
-  let currentService = "";
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-    const trimmed = line.trim();
-
-    if (trimmed === "services:") {
-      inServices = true;
+  for (const name of services) {
+    const service = definitions[name];
+    if (!mapping(service)) {
+      errors.push("Service '" + name + "' must be a YAML mapping.");
       continue;
     }
-    if (trimmed.startsWith("version:")) {
-      const ver = trimmed.replace("version:", "").trim().replace(/['"]/g, "");
-      if (ver === "2" || ver === "2.0" || ver === "2.1") {
-        warnings.push(
-          `Line ${i + 1}: Version "${ver}" is outdated. Consider upgrading to version 3.x or removing version (Compose V2)`
-        );
-      }
-      if (ver === "3" || ver.startsWith("3.")) {
-        info.push(
-          `Line ${i + 1}: Version ${ver} specified. Note: version is optional in Compose V2`
-        );
-      }
-    }
-
-    if (inServices && /^ {2}\w/.test(line) && trimmed.endsWith(":")) {
-      currentService = trimmed.replace(":", "");
-      services.push(currentService);
-    }
-
-    if (trimmed.startsWith("image:") && trimmed.includes(":latest")) {
+    const location = (key: string): string =>
+      "Line " + line("services", name, key) + ": ";
+    if (typeof service.image === "string" && service.image.endsWith(":latest"))
       warnings.push(
-        `Line ${i + 1}: Avoid using ':latest' tag for image in service${currentService ? ` '${currentService}'` : ""}`
+        location("image") +
+          "Avoid using ':latest' tag for image in service '" +
+          name +
+          "'"
       );
-    }
-
-    if (trimmed.startsWith("container_name:")) {
+    if (service.container_name)
       info.push(
-        `Line ${i + 1}: container_name specified for '${currentService}'. This prevents scaling.`
+        location("container_name") +
+          "container_name specified for '" +
+          name +
+          "'. This prevents scaling."
       );
-    }
-
-    if (trimmed === "privileged: true") {
+    if (service.privileged === true)
       warnings.push(
-        `Line ${i + 1}: privileged mode is enabled for '${currentService}'. This is a security risk.`
+        location("privileged") +
+          "privileged mode is enabled for '" +
+          name +
+          "'. This is a security risk."
       );
-    }
 
-    if (trimmed.startsWith("ports:")) {
-      // Check next lines for host port binding
-      for (
-        let j = i + 1;
-        j < lines.length && lines[j]!.trim().startsWith("-");
-        j++
-      ) {
-        const port = lines[j]!.trim().replace(/^-\s*/, "").replace(/['"]/g, "");
-        if (port.match(/^\d+:\d+$/) && !port.startsWith("127.0.0.1")) {
-          info.push(
-            `Line ${j + 1}: Port ${port} binds to all interfaces. Consider binding to 127.0.0.1 for local-only access.`
-          );
-        }
+    const depends = service.depends_on;
+    if (depends !== undefined && !mapping(depends) && !Array.isArray(depends))
+      errors.push(
+        location("depends_on") +
+          "Expected a list or mapping of service names for '" +
+          name +
+          "'."
+      );
+    const dependencies: unknown[] = Array.isArray(depends)
+      ? depends
+      : mapping(depends)
+        ? Object.keys(depends)
+        : [];
+    for (const dep of dependencies) {
+      if (typeof dep !== "string") {
+        errors.push(
+          location("depends_on") + "Use service names in the dependency list."
+        );
+        continue;
+      }
+      if (dep === name) {
+        errors.push(
+          location("depends_on") + "Service '" + name + "' depends on itself."
+        );
+        continue;
+      }
+      if (!Object.hasOwn(definitions, dep)) {
+        const details = mapping(depends) ? depends[dep] : undefined;
+        const list =
+          mapping(details) && details.required === false ? info : errors;
+        list.push(
+          location("depends_on") +
+            "Service '" +
+            name +
+            "' references undefined service '" +
+            dep +
+            "'."
+        );
       }
     }
-
-    if (/^\s+\t|\t\s+/.test(line)) {
-      errors.push(`Line ${i + 1}: Mixed tabs and spaces detected`);
+    if (service.ports !== undefined && !Array.isArray(service.ports))
+      errors.push(location("ports") + "Use a list for published ports.");
+    if (Array.isArray(service.ports)) {
+      for (const [i, entry] of service.ports.entries()) {
+        const port =
+          typeof entry === "string"
+            ? entry
+            : mapping(entry) &&
+                (typeof entry.published === "string" ||
+                  typeof entry.published === "number") &&
+                (typeof entry.target === "string" ||
+                  typeof entry.target === "number") &&
+                !entry.host_ip
+              ? String(entry.published) + ":" + String(entry.target)
+              : "";
+        if (/^\d+:\d+(?:\/(?:tcp|udp))?$/.test(port))
+          info.push(
+            "Line " +
+              line("services", name, "ports", i) +
+              ": Port " +
+              port +
+              " binds to all interfaces. Consider binding to 127.0.0.1 for local-only access."
+          );
+      }
     }
   }
 

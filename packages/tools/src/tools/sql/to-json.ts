@@ -1,3 +1,5 @@
+import { scanSql, significantSql } from "./sql-tokens";
+import { sameDecimal } from "../json/decimal";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -72,86 +74,16 @@ interface CreateTableStatement {
   constraints?: Array<{ type: string; columns: string[]; references?: string }>;
 }
 
-/**
- * Simple SQL tokenizer for AST parsing.
- */
 function tokenize(sql: string): string[] {
-  const tokens: string[] = [];
-  let i = 0;
-
-  while (i < sql.length) {
-    if (/\s/.test(sql[i]!)) {
-      i++;
-      continue;
-    }
-
-    // Single-line comment
-    if (sql[i] === "-" && sql[i + 1] === "-") {
-      while (i < sql.length && sql[i] !== "\n") i++;
-      continue;
-    }
-
-    // Multi-line comment
-    if (sql[i] === "/" && sql[i + 1] === "*") {
-      i += 2;
-      while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) i++;
-      if (i < sql.length) i += 2;
-      continue;
-    }
-
-    // String literal
-    if (sql[i] === "'") {
-      let str = "";
-      i++;
-      while (i < sql.length) {
-        if (sql[i] === "'" && sql[i + 1] === "'") {
-          str += "'";
-          i += 2;
-        } else if (sql[i] === "'") {
-          i++;
-          break;
-        } else {
-          str += sql[i];
-          i++;
-        }
-      }
-      tokens.push(`'${str}'`);
-      continue;
-    }
-
-    // Operators and punctuation
-    if ("(),;.*".includes(sql[i]!)) {
-      tokens.push(sql[i]!);
-      i++;
-      continue;
-    }
-
-    if ("<>=!".includes(sql[i]!)) {
-      let op = sql[i]!;
-      i++;
-      if (i < sql.length && "=><".includes(sql[i]!)) {
-        op += sql[i];
-        i++;
-      }
-      tokens.push(op);
-      continue;
-    }
-
-    // Words and numbers
-    let word = "";
-    while (i < sql.length && !/[\s(),;.*<>=!']/.test(sql[i]!)) {
-      word += sql[i];
-      i++;
-    }
-    if (word) tokens.push(word);
-  }
-
-  return tokens;
+  const tokens = scanSql(sql);
+  const invalid = tokens.find((t) => t.unclosed);
+  if (invalid)
+    throw new Error(
+      "Unclosed comment or quote at position " + (invalid.offset + 1) + "."
+    );
+  return significantSql(tokens).map((t) => t.text);
 }
 
-/**
- * Simple recursive descent parser for SQL.
- */
 class SQLParser {
   private tokens: string[];
   private pos: number;
@@ -166,7 +98,8 @@ class SQLParser {
   }
 
   private advance(): string {
-    const token = this.tokens[this.pos]!;
+    const token = this.tokens[this.pos];
+    if (token === undefined) throw new Error("Unexpected end of SQL input.");
     this.pos++;
     return token;
   }
@@ -655,13 +588,30 @@ class SQLParser {
     // String literal
     if (token.startsWith("'")) {
       this.advance();
-      return { type: "literal", value: token.slice(1, -1) };
+      return {
+        type: "literal",
+        value: token.slice(1, -1).replaceAll("''", "'"),
+      };
     }
 
-    // Number
-    if (/^-?\d+(\.\d+)?$/.test(token)) {
+    // Preserve a source literal when a JavaScript number cannot carry its digits.
+    const negative =
+      token === "-" && /^\d|^\.\d/.test(this.tokens[this.pos + 1] ?? "");
+    const raw = negative ? "-" + this.tokens[this.pos + 1] : token;
+    if (/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) {
+      if (negative) this.advance();
       this.advance();
-      return { type: "literal", value: Number(token) };
+      const number = Number(raw);
+      const normalized = raw
+        .replace(/^(-?)\./, "$10.")
+        .replace(/\.(?=[eE]|$)/, ".0");
+      if (
+        !Number.isFinite(number) ||
+        !sameDecimal(normalized, String(number)) ||
+        (Number.isInteger(number) && !Number.isSafeInteger(number))
+      )
+        return { type: "literal", value: raw, numeric: true };
+      return { type: "literal", value: number };
     }
 
     // Star
@@ -959,15 +909,12 @@ class SQLParser {
     const colConstraints: string[] = [];
 
     // Column constraints
-    while (
-      this.peek() &&
-      this.peek() !== "," &&
-      this.peek() !== ")" &&
-      !["PRIMARY", "UNIQUE", "FOREIGN", "CHECK", "CONSTRAINT"].includes(
-        this.peekUpper()
-      )
-    ) {
-      if (this.peekUpper() === "NOT") {
+    while (this.peek() && this.peek() !== "," && this.peek() !== ")") {
+      if (this.peekUpper() === "PRIMARY") {
+        this.advance();
+        this.expect("KEY");
+        colConstraints.push("PRIMARY KEY");
+      } else if (this.peekUpper() === "NOT") {
         this.advance();
         this.expect("NULL");
         colConstraints.push("NOT NULL");

@@ -2,7 +2,9 @@ import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 import { createToolError } from "../../core/errors";
-import { JSON_PARSE_ERROR, INPUT_INVALID_TYPE } from "../../core/error-codes";
+import { INPUT_INVALID_TYPE } from "../../core/error-codes";
+import { parseSourceTree } from "../json/parse-source-tree";
+import { formatJsonSource } from "../json/format-source";
 
 const inputSchema = z.object({
   input: z.string().describe("JSON array string to convert to NDJSON"),
@@ -30,55 +32,25 @@ type Options = z.infer<typeof optionsSchema>;
 function execute(input: Input, options?: Options): Output {
   const compact = options?.compact ?? true;
 
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(input.input);
-  } catch (err) {
-    throw createToolError({
-      code: JSON_PARSE_ERROR,
-      message: `Invalid JSON: ${err instanceof Error ? err.message : "Parse error"}`,
-    });
-  }
-
-  if (!Array.isArray(parsed)) {
+  const parsed = parseSourceTree(input.input, 200_000);
+  if (parsed.type !== "array") {
     throw createToolError({
       code: INPUT_INVALID_TYPE,
       message: "Input must be a JSON array",
     });
   }
 
-  const lines = parsed.map((item) => {
-    if (compact) {
-      return JSON.stringify(item);
-    }
-    // Non-compact: add spaces after structural colons and commas only,
-    // not within string values. Walk character-by-character tracking string state.
-    const raw = JSON.stringify(item);
-    let result = "";
-    let inString = false;
-    for (let i = 0; i < raw.length; i++) {
-      const ch = raw[i]!;
-      if (inString) {
-        result += ch;
-        if (ch === "\\") {
-          // skip the escaped character so it doesn't affect string state
-          i++;
-          if (i < raw.length) result += raw[i]!;
-        } else if (ch === '"') {
-          inString = false;
-        }
-      } else {
-        if (ch === '"') {
-          inString = true;
-          result += ch;
-        } else if (ch === "," || ch === ":") {
-          result += ch + " ";
-        } else {
-          result += ch;
-        }
-      }
-    }
-    return result;
+  const lines = (parsed.children ?? []).map((item) => {
+    // Slice before formatting. Parsing and serializing a record would round
+    // long IDs, normalize escapes and merge repeated members.
+    const raw = formatJsonSource(
+      input.input.slice(item.offset, item.offset + item.length),
+      0
+    );
+    if (compact) return raw;
+    return raw.replace(/"(?:[^"\\]|\\.)*"|[,:]/g, (token) =>
+      token.length === 1 ? token + " " : token
+    );
   });
 
   const output = lines.join("\n");

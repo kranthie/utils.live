@@ -8,6 +8,7 @@ import {
   selectValues,
   unfiltered,
 } from "@/lib/tools/extracted-values";
+import { ByteChange } from "@/components/tools/byte-change";
 import { artworkTools } from "@/lib/tools/artwork";
 
 import { hasFeedPreview } from "@/lib/tools/feed";
@@ -355,6 +356,20 @@ export function StandardToolLayout({
           tool.id === "math/gcd-lcm-calculator"
             ? (data as unknown as CommonFactors)
             : undefined,
+        records:
+          tool.id === "data/ndjson-parser" && Array.isArray(data.errors)
+            ? {
+                kept: Number(data.lineCount),
+                skipped: data.errors.length,
+                diagnostics: (data.errors as { line: number; error: string }[])
+                  .slice(0, 4)
+                  .map((err) => ({
+                    line: err.line,
+                    column: 1,
+                    message: err.error,
+                  })),
+              }
+            : undefined,
         sizeSummary:
           tool.id === "json/size-analyzer"
             ? (data as unknown as JsonSizeSummary)
@@ -546,6 +561,8 @@ export function StandardToolLayout({
     "math/prime-factorization": t("factorNumber"),
     "feeds/rss-parser":
       tool.id === "feeds/rss-validator" ? toolsText("feed.parse") : "",
+    "data/ndjson-parser":
+      tool.id === "data/json-to-ndjson" ? toolsText("ndjson.parse") : "",
     "csv/filter": t("filterRows"),
     "csv/to-json": t("convertRows"),
     "json/tree-viewer": t("exploreJson"),
@@ -572,6 +589,13 @@ export function StandardToolLayout({
     if (tool.id === "feeds/rss-validator" && result.validation?.valid) {
       return { destination: "feeds/rss-parser", input, options: {} };
     }
+    if (tool.id === "data/json-to-ndjson" && result.data) {
+      return {
+        destination: "data/ndjson-parser",
+        input: result.data,
+        options: {},
+      };
+    }
     if (tool.id === "json/size-analyzer") {
       return { destination: "json/minify", input, options: {} };
     }
@@ -585,6 +609,10 @@ export function StandardToolLayout({
     if (
       [
         "csv/to-json",
+        "data/ndjson-parser",
+        "data/json5-to-json",
+        "data/ini-to-json",
+        "data/hjson-to-json",
         "toml/to-json",
         "xml/to-json",
         "yaml/to-json",
@@ -625,13 +653,19 @@ export function StandardToolLayout({
     result.sourceOptions === options
       ? result
       : null;
+  const records = current?.success ? run?.data?.records : undefined;
   const location = current?.error?.details;
   const sourceDiagnostics =
     current?.validation?.sourceDiagnostics ??
-    (tool.id === "json/formatter" &&
-    current?.error?.code === "JSON_PARSE_ERROR" &&
+    records?.diagnostics ??
+    (!structuredInput &&
+    current?.error &&
     location?.line &&
-    location.column
+    location.column &&
+    Number.isSafeInteger(location.line) &&
+    Number.isSafeInteger(location.column) &&
+    location.line > 0 &&
+    location.column > 0
       ? [
           {
             message: current.error.message,
@@ -643,6 +677,7 @@ export function StandardToolLayout({
   const retain =
     tool.category === "json" ||
     tool.category === "csv" ||
+    tool.category === "data" ||
     ["toml/to-json", "xml/to-json", "yaml/to-json"].includes(tool.id);
   const snapshot = (): WorkflowInput => ({
     destination: tool.id,
@@ -1012,6 +1047,28 @@ export function StandardToolLayout({
             }
             viewSwitcher={viewSwitcher}
             interactiveView={interactiveView}
+            resultSummary={
+              records ? (
+                <div
+                  role="status"
+                  className="shrink-0 border-b px-3 py-2 text-xs leading-relaxed"
+                >
+                  <span className="font-medium">
+                    {toolsText("ndjson.kept", { count: records.kept })}
+                  </span>
+                  {records.skipped > 0 && (
+                    <span className="text-foreground ml-2 font-medium underline decoration-dotted underline-offset-4">
+                      {toolsText("ndjson.skipped", {
+                        count: records.skipped,
+                        shown: records.diagnostics.length,
+                      })}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <ByteChange id={tool.id} bytes={current?.metadata} />
+              )
+            }
             successLabel={
               tool.id === "encoding/bom-remover" &&
               current?.success &&

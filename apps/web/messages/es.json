@@ -681,6 +681,11 @@
       "zero": "Si hay un cero, el otro valor es el MCD. El MCM es cero.",
       "multiple": "Para el MCM, multiplica el primer valor por el siguiente y divide entre su MCD. Repite con los valores restantes."
     },
+    "ndjson": {
+      "kept": "{count} filas conservadas",
+      "skipped": "Se omitieron {count} filas no válidas. Las primeras {shown} se indican en la entrada.",
+      "parse": "Analizar NDJSON"
+    },
     "documentation": {
       "quickHelp": "Ayuda rápida",
       "viewExample": "Ver ejemplo",

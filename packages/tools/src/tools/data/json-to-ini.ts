@@ -1,3 +1,4 @@
+import { readConfigObject } from "./read-config-object";
 import { z } from "zod";
 import ini from "ini";
 import { defineTool } from "../../core/define-tool";
@@ -16,22 +17,73 @@ const outputSchema = z.object({
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 
+/** The INI writer omits empty tables. Restore these explicitly, then
+ * verify that parsing the export yields the intended sections and fields.
+ * Some INI spellings (e.g. '=' in a name) cannot be escaped reliably. */
+function emptySections(
+  value: Record<string, unknown>,
+  parts: string[],
+  result: string[]
+): void {
+  if (parts.length && Object.keys(value).length === 0) {
+    const name = parts.map((part) => part.replaceAll(".", "\\.")).join(".");
+    result.push("[" + ini.safe(name) + "]");
+  }
+  for (const [name, child] of Object.entries(value)) {
+    if (child && typeof child === "object" && !Array.isArray(child)) {
+      emptySections(child as Record<string, unknown>, [...parts, name], result);
+    }
+  }
+}
+function checkIni(expected: unknown, actual: unknown, path: string): void {
+  if (expected === actual) return;
+  if (
+    expected &&
+    typeof expected === "object" &&
+    actual &&
+    typeof actual === "object" &&
+    Array.isArray(expected) === Array.isArray(actual)
+  ) {
+    const fields = Object.entries(expected);
+    for (const [name, child] of fields) {
+      const next = path + "[" + JSON.stringify(name) + "]";
+      if (!Object.hasOwn(actual, name))
+        throw new Error(
+          "INI cannot preserve the field " +
+            next +
+            ". Rename it before exporting."
+        );
+      checkIni(child, (actual as Record<string, unknown>)[name], next);
+    }
+    if (fields.length === Object.keys(actual).length) return;
+  }
+  // A scalar is still written verbatim if an INI reader interprets the
+  // literal text true, false or null as a boolean or a null.
+  if (
+    typeof expected === "string" &&
+    (actual === null || typeof actual === "boolean") &&
+    String(actual) === expected
+  )
+    return;
+  throw new Error(
+    "INI cannot preserve " +
+      path +
+      ". Review the name and value before exporting."
+  );
+}
+
 /**
  * Converts JSON to INI format.
  */
 function execute(input: Input): Output {
   try {
-    const parsed: unknown = JSON.parse(input.input);
-
-    if (
-      typeof parsed !== "object" ||
-      parsed === null ||
-      Array.isArray(parsed)
-    ) {
-      throw new Error("INI requires an object at the root level");
-    }
-
-    const output = ini.stringify(parsed);
+    const data = readConfigObject(input.input, "INI");
+    let output = ini.stringify(data, { platform: "linux" });
+    const empty: string[] = [];
+    emptySections(data, [], empty);
+    if (empty.length)
+      output += (output ? "\n" : "") + empty.join("\n\n") + "\n";
+    checkIni(data, ini.parse(output), "$");
 
     return { output };
   } catch (err) {

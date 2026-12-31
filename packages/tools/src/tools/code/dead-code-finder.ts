@@ -1,3 +1,6 @@
+import type { Identifier } from "acorn";
+import { parseJavaScript, walkJavaScript } from "./javascript-source";
+import { eraseTypes } from "./typescript-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -21,81 +24,134 @@ function execute(input: Input): Output {
   const raw = input.input;
   if (!raw.trim()) throw new Error("Input cannot be empty");
 
-  // Remove comments and strings for analysis
-  let cleaned = raw;
-  cleaned = cleaned.replace(/\/\/[^\n]*/g, "");
-  cleaned = cleaned.replace(/\/\*[\s\S]*?\*\//g, "");
-  cleaned = cleaned.replace(/"[^"]*"/g, '""');
-  cleaned = cleaned.replace(/'[^']*'/g, "''");
-  cleaned = cleaned.replace(/`[^`]*`/g, "``");
-
-  // Find variable declarations
-  const varDecls = new Map<string, number>();
-  const varRegex = /(?:const|let|var)\s+(\w+)/g;
-  let match;
-  while ((match = varRegex.exec(cleaned)) !== null) {
-    const name = match[1]!;
-    const line = cleaned.substring(0, match.index).split("\n").length;
-    varDecls.set(name, line);
+  const { program } = parseJavaScript(eraseTypes(raw));
+  interface Binding {
+    name: string;
+    line: number;
+    used: boolean;
+    callable: boolean;
   }
-
-  // Find function declarations
-  const funcDecls = new Map<string, number>();
-  const funcRegex = /function\s+(\w+)/g;
-  while ((match = funcRegex.exec(cleaned)) !== null) {
-    const name = match[1]!;
-    const line = cleaned.substring(0, match.index).split("\n").length;
-    funcDecls.set(name, line);
+  interface Scope {
+    bindings: Map<string, Binding | null>;
+    parent?: Scope;
+    functionScope: boolean;
   }
-
-  // Also find arrow function assignments
-  const arrowRegex =
-    /(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?(?:\([^)]*\)|[\w]+)\s*=>/g;
-  while ((match = arrowRegex.exec(cleaned)) !== null) {
-    const name = match[1]!;
-    const line = cleaned.substring(0, match.index).split("\n").length;
-    funcDecls.set(name, line);
-    varDecls.delete(name); // Move from vars to funcs
+  const root: Scope = { bindings: new Map(), functionScope: true };
+  const declarations: Binding[] = [];
+  const names = new Set<Identifier>();
+  const references: { scope: Scope; name: string }[] = [];
+  function declare(
+    scope: Scope,
+    id: Identifier,
+    callable: boolean,
+    exported = false
+  ): void {
+    names.add(id);
+    const binding = {
+      name: id.name,
+      line: id.loc?.start.line ?? 1,
+      used: exported,
+      callable,
+    };
+    scope.bindings.set(id.name, binding);
+    declarations.push(binding);
   }
-
-  // Count usage (references beyond declaration)
-  const unusedVariables: string[] = [];
-  const unusedFunctions: string[] = [];
-
-  // Skip common exports and special names
-  const skipNames = new Set([
-    "module",
-    "exports",
-    "require",
-    "console",
-    "process",
-    "window",
-    "document",
-    "global",
-  ]);
-
-  for (const [name, line] of varDecls) {
-    if (skipNames.has(name)) continue;
-    // Count occurrences
-    const regex = new RegExp(`\\b${name}\\b`, "g");
-    const matches = cleaned.match(regex);
-    const count = matches ? matches.length : 0;
-    // If only appears once (the declaration), it's unused
-    if (count <= 1) {
-      unusedVariables.push(`${name} (line ${line})`);
+  walkJavaScript(program, root, (node, parent, scope) => {
+    const exported =
+      parent?.type === "ExportNamedDeclaration" ||
+      parent?.type === "ExportDefaultDeclaration";
+    if (
+      node.type === "FunctionDeclaration" ||
+      node.type === "FunctionExpression" ||
+      node.type === "ArrowFunctionExpression"
+    ) {
+      if (node.type === "FunctionDeclaration" && node.id)
+        declare(scope, node.id, true, exported);
+      const inner: Scope = {
+        bindings: new Map(),
+        parent: scope,
+        functionScope: true,
+      };
+      if (node.type === "FunctionExpression" && node.id)
+        inner.bindings.set(node.id.name, null);
+      for (const param of node.params) {
+        const target =
+          param.type === "AssignmentPattern"
+            ? param.left
+            : param.type === "RestElement"
+              ? param.argument
+              : param;
+        if (target.type === "Identifier") inner.bindings.set(target.name, null);
+      }
+      return inner;
     }
-  }
-
-  for (const [name, line] of funcDecls) {
-    if (skipNames.has(name)) continue;
-    const regex = new RegExp(`\\b${name}\\b`, "g");
-    const matches = cleaned.match(regex);
-    const count = matches ? matches.length : 0;
-    if (count <= 1) {
-      unusedFunctions.push(`${name} (line ${line})`);
+    if (
+      node.type === "BlockStatement" ||
+      node.type === "ForStatement" ||
+      node.type === "ForOfStatement" ||
+      node.type === "ForInStatement" ||
+      node.type === "CatchClause"
+    ) {
+      const inner: Scope = {
+        bindings: new Map(),
+        parent: scope,
+        functionScope: false,
+      };
+      if (node.type === "CatchClause" && node.param?.type === "Identifier")
+        inner.bindings.set(node.param.name, null);
+      return inner;
     }
+    if (node.type === "VariableDeclaration") {
+      let owner = scope;
+      if (node.kind === "var")
+        while (!owner.functionScope && owner.parent) owner = owner.parent;
+      for (const d of node.declarations) {
+        if (d.id.type === "Identifier")
+          declare(
+            owner,
+            d.id,
+            d.init?.type === "ArrowFunctionExpression" ||
+              d.init?.type === "FunctionExpression",
+            exported
+          );
+      }
+    }
+    if (node.type === "Identifier" && parent && !names.has(node)) {
+      if (
+        ("id" in parent && parent.id === node) ||
+        (parent.type === "MemberExpression" &&
+          !parent.computed &&
+          parent.property === node) ||
+        (parent.type === "Property" &&
+          !parent.computed &&
+          !parent.shorthand &&
+          parent.key === node) ||
+        (parent.type === "MethodDefinition" &&
+          !parent.computed &&
+          parent.key === node) ||
+        (parent.type === "ExportSpecifier" &&
+          parent.exported === node &&
+          parent.local !== node)
+      )
+        return scope;
+      references.push({ scope, name: node.name });
+    }
+    return scope;
+  });
+  // Resolve after collecting all bindings so forward references count too.
+  for (const { scope, name } of references) {
+    let owner: Scope | undefined = scope;
+    while (owner && !owner.bindings.has(name)) owner = owner.parent;
+    const match = owner?.bindings.get(name);
+    if (match) match.used = true;
   }
-
+  function unused(callable: boolean): string[] {
+    return declarations
+      .filter((d) => !d.used && d.callable === callable)
+      .map((d) => d.name + " (line " + d.line + ")");
+  }
+  const unusedVariables = unused(false);
+  const unusedFunctions = unused(true);
   const report: string[] = [];
   report.push("Dead Code Analysis (Simple Static Check)");
   report.push("=========================================");

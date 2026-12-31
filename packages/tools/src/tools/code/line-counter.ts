@@ -21,52 +21,30 @@ function execute(input: Input): Output {
   const raw = input.input;
   if (!raw.trim()) throw new Error("Input cannot be empty");
 
-  const lines = raw.split("\n");
+  const lines = raw.split(/\r\n?|\n/);
+  if (lines.at(-1) === "") lines.pop();
   let codeLines = 0;
   let commentLines = 0;
   let blankLines = 0;
   let inBlockComment = false;
 
   for (const line of lines) {
-    const trimmed = line.trim();
-
+    let trimmed = line.trim();
     if (!trimmed) {
       blankLines++;
       continue;
     }
-
-    if (inBlockComment) {
-      commentLines++;
-      if (trimmed.includes("*/")) {
-        inBlockComment = false;
+    while (inBlockComment || trimmed.startsWith("/*")) {
+      const end = trimmed.indexOf("*/", inBlockComment ? 0 : 2);
+      inBlockComment = end < 0;
+      if (inBlockComment) {
+        trimmed = "";
+        break;
       }
-      continue;
+      trimmed = trimmed.slice(end + 2).trimStart();
     }
-
-    if (trimmed.startsWith("/*")) {
-      commentLines++;
-      if (!trimmed.includes("*/")) {
-        inBlockComment = true;
-      }
-      continue;
-    }
-
-    if (
-      trimmed.startsWith("//") ||
-      trimmed.startsWith("#") ||
-      trimmed.startsWith("--")
-    ) {
-      commentLines++;
-      continue;
-    }
-
-    // Line with inline comment
-    if (trimmed.includes("//") || trimmed.includes("/*")) {
-      codeLines++; // Count as code since it has code too
-      continue;
-    }
-
-    codeLines++;
+    if (!trimmed || /^(?:\/\/|#|--)/.test(trimmed)) commentLines++;
+    else codeLines++;
   }
 
   const totalLines = lines.length;

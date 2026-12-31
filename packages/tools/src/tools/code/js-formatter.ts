@@ -1,3 +1,4 @@
+import { formatJavaScript } from "./javascript-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -18,47 +19,15 @@ const optionsSchema = z.object({
     .max(8)
     .default(2)
     .describe("Spaces per indent level"),
-  semicolons: z.boolean().default(true).describe("Ensure semicolons"),
+  semicolons: z
+    .boolean()
+    .default(true)
+    .describe("Insert missing semicolons at implicit statement endings"),
 });
 
 type Input = z.infer<typeof inputSchema>;
 type Output = z.infer<typeof outputSchema>;
 type Options = z.infer<typeof optionsSchema>;
-
-function formatCLikeCode(code: string, indentSize: number): string {
-  const indentStr = " ".repeat(indentSize);
-  const lines: string[] = [];
-  let level = 0;
-
-  // Normalize whitespace
-  let normalized = code.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-
-  // Add newlines after braces and semicolons
-  normalized = normalized.replace(/\{/g, " {\n");
-  normalized = normalized.replace(/\}/g, "\n}\n");
-  normalized = normalized.replace(/;(?!\s*\/\/)/g, ";\n");
-
-  const rawLines = normalized.split("\n");
-
-  for (const rawLine of rawLines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) continue;
-
-    // Decrease indent for closing braces
-    if (trimmed.startsWith("}") || trimmed.startsWith("]")) {
-      level = Math.max(0, level - 1);
-    }
-
-    lines.push(indentStr.repeat(level) + trimmed);
-
-    // Increase indent after opening braces
-    if (trimmed.endsWith("{") || trimmed.endsWith("[")) {
-      level++;
-    }
-  }
-
-  return lines.join("\n");
-}
 
 function execute(input: Input, options?: Options): Output {
   const raw = input.input;
@@ -67,7 +36,7 @@ function execute(input: Input, options?: Options): Output {
   }
 
   const indentSize = options?.indent ?? 2;
-  const output = formatCLikeCode(raw, indentSize);
+  const output = formatJavaScript(raw, indentSize, options?.semicolons ?? true);
 
   return { output };
 }

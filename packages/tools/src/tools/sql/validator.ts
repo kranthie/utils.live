@@ -1,3 +1,4 @@
+import { scanSql, maskSql } from "./sql-tokens";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -60,7 +61,7 @@ function getLineCol(
   sql: string,
   pos: number
 ): { line: number; column: number } {
-  const lines = sql.substring(0, pos).split("\n");
+  const lines = sql.substring(0, pos).split(/\r\n?|\n/);
   return {
     line: lines.length,
     column: (lines[lines.length - 1]?.length ?? 0) + 1,
@@ -71,14 +72,14 @@ function getLineCol(
  * Validates SQL syntax.
  */
 function execute(input: Input, options?: Options): Output {
-  const sql = input.input.trim();
+  const sql = input.input;
   const dialect = options?.dialect ?? "standard";
 
   const errors: ValidationError[] = [];
   const warnings: ValidationWarning[] = [];
   const statementTypes: string[] = [];
 
-  if (!sql) {
+  if (!sql.trim()) {
     return {
       valid: false,
       errors: [{ message: "SQL input is empty" }],
@@ -88,28 +89,33 @@ function execute(input: Input, options?: Options): Output {
     };
   }
 
-  // Split into statements
-  const statements = splitStatements(sql);
-  let statementCount = 0;
-
-  for (const stmt of statements) {
-    const trimmed = stmt.text.trim();
-    if (!trimmed) continue;
-
-    statementCount++;
-    const stmtErrors = validateStatement(trimmed, sql, stmt.offset, dialect);
-    errors.push(...stmtErrors.errors);
-    warnings.push(...stmtErrors.warnings);
-    if (stmtErrors.type) {
-      statementTypes.push(stmtErrors.type);
-    }
+  const tokens = scanSql(sql);
+  for (const t of tokens) {
+    if (t.unclosed)
+      errors.push({
+        message:
+          t.kind === "block"
+            ? "Unclosed multi-line comment"
+            : "Unclosed string literal or quoted identifier",
+        position: t.offset,
+        ...getLineCol(sql, t.offset),
+      });
   }
-
-  // Global checks
-  const globalErrors = validateGlobal(sql);
-  errors.push(...globalErrors.errors);
-  warnings.push(...globalErrors.warnings);
-
+  let statementCount = 0;
+  let start = 0;
+  for (const masked of maskSql(tokens).split(";")) {
+    const offset = start + masked.length - masked.trimStart().length;
+    start += masked.length + 1;
+    const trimmed = masked.trim();
+    if (!trimmed) continue;
+    statementCount++;
+    const result = validateStatement(trimmed, sql, offset, dialect);
+    errors.push(...result.errors);
+    warnings.push(...result.warnings);
+    if (result.type) statementTypes.push(result.type);
+  }
+  if (!statementCount && !errors.length)
+    errors.push({ message: "No SQL statements found." });
   return {
     valid: errors.length === 0,
     errors,
@@ -117,83 +123,6 @@ function execute(input: Input, options?: Options): Output {
     statementCount,
     statementTypes,
   };
-}
-
-interface StatementPart {
-  text: string;
-  offset: number;
-}
-
-/**
- * Splits SQL into individual statements, respecting strings.
- */
-function splitStatements(sql: string): StatementPart[] {
-  const parts: StatementPart[] = [];
-  let current = "";
-  let offset = 0;
-  let i = 0;
-
-  while (i < sql.length) {
-    // Handle string literals
-    if (sql[i] === "'") {
-      current += "'";
-      i++;
-      while (i < sql.length) {
-        if (sql[i] === "'" && sql[i + 1] === "'") {
-          current += "''";
-          i += 2;
-        } else if (sql[i] === "'") {
-          current += "'";
-          i++;
-          break;
-        } else {
-          current += sql[i];
-          i++;
-        }
-      }
-      continue;
-    }
-
-    // Handle comments
-    if (sql[i] === "-" && sql[i + 1] === "-") {
-      while (i < sql.length && sql[i] !== "\n") {
-        current += sql[i];
-        i++;
-      }
-      continue;
-    }
-
-    if (sql[i] === "/" && sql[i + 1] === "*") {
-      current += "/*";
-      i += 2;
-      while (i < sql.length && !(sql[i] === "*" && sql[i + 1] === "/")) {
-        current += sql[i];
-        i++;
-      }
-      if (i < sql.length) {
-        current += "*/";
-        i += 2;
-      }
-      continue;
-    }
-
-    if (sql[i] === ";") {
-      parts.push({ text: current, offset });
-      current = "";
-      offset = i + 1;
-      i++;
-      continue;
-    }
-
-    current += sql[i];
-    i++;
-  }
-
-  if (current.trim()) {
-    parts.push({ text: current, offset });
-  }
-
-  return parts;
 }
 
 /**
@@ -244,63 +173,37 @@ function validateStatement(
     });
   }
 
-  // Check balanced parentheses
-  let parenDepth = 0;
-  let inString = false;
-  let stringChar = "";
+  // Strings and comments are already masked. Ignore nested WHERE clauses
+  // when checking whether an UPDATE or DELETE filters its target rows.
+  const openings: number[] = [];
+  const top: string[] = [];
   for (let i = 0; i < stmt.length; i++) {
     const ch = stmt[i]!;
-
-    if (inString) {
-      if (ch === stringChar) {
-        if (stmt[i + 1] === stringChar) {
-          i++; // skip escaped quote
-        } else {
-          inString = false;
-        }
-      }
-      continue;
-    }
-
-    if (ch === "'" || ch === '"') {
-      inString = true;
-      stringChar = ch;
-      continue;
-    }
-
-    if (ch === "(") parenDepth++;
-    if (ch === ")") parenDepth--;
-
-    if (parenDepth < 0) {
-      const { line, column } = getLineCol(fullSql, offset + i);
+    if (ch === "(") openings.push(i);
+    if (ch === ")" && openings.pop() === undefined) {
+      const position = offset + i;
       errors.push({
         message: "Unexpected closing parenthesis",
-        position: offset + i,
-        line,
-        column,
+        position,
+        ...getLineCol(fullSql, position),
       });
       break;
     }
+    if (!openings.length) top.push(ch);
   }
-
-  if (parenDepth > 0) {
+  if (openings.length) {
+    const position = offset + openings[0]!;
     errors.push({
-      message: `Unmatched opening parenthesis (${parenDepth} unclosed)`,
-      position: offset,
+      message:
+        "Unmatched opening parenthesis (" + openings.length + " unclosed)",
+      position,
+      ...getLineCol(fullSql, position),
     });
   }
-
-  // Check unclosed string literals
-  if (inString) {
-    errors.push({
-      message: `Unclosed string literal (${stringChar})`,
-      position: offset,
-    });
-  }
-
+  const topLevel = top.join("");
   // Statement-specific validation
   if (type === "SELECT") {
-    if (!upper.includes("FROM") && !upper.includes("(")) {
+    if (!/\bFROM\b/i.test(topLevel) && !upper.includes("(")) {
       // SELECT without FROM is valid (e.g., SELECT 1), but warn
       if (/SELECT\s+\*/.test(upper)) {
         warnings.push({
@@ -313,8 +216,8 @@ function validateStatement(
 
   if (type === "INSERT") {
     if (
-      !upper.includes("VALUES") &&
-      !upper.includes("SELECT") &&
+      !/\bVALUES\b/i.test(topLevel) &&
+      !/\bSELECT\b/i.test(topLevel) &&
       !upper.includes("DEFAULT VALUES")
     ) {
       errors.push({
@@ -325,13 +228,13 @@ function validateStatement(
   }
 
   if (type === "UPDATE") {
-    if (!upper.includes("SET")) {
+    if (!/\bSET\b/i.test(topLevel)) {
       errors.push({
         message: "UPDATE statement missing SET clause",
         position: offset,
       });
     }
-    if (!upper.includes("WHERE")) {
+    if (!/\bWHERE\b/i.test(topLevel)) {
       warnings.push({
         message: "UPDATE without WHERE clause will affect all rows",
         position: offset,
@@ -340,7 +243,7 @@ function validateStatement(
   }
 
   if (type === "DELETE") {
-    if (!upper.includes("FROM")) {
+    if (!/\bFROM\b/i.test(topLevel)) {
       if (dialect !== "mysql") {
         errors.push({
           message: "DELETE statement missing FROM clause",
@@ -348,7 +251,7 @@ function validateStatement(
         });
       }
     }
-    if (!upper.includes("WHERE")) {
+    if (!/\bWHERE\b/i.test(topLevel)) {
       warnings.push({
         message: "DELETE without WHERE clause will remove all rows",
         position: offset,
@@ -357,46 +260,6 @@ function validateStatement(
   }
 
   return { errors, warnings, type };
-}
-
-/**
- * Global SQL validation checks.
- */
-function validateGlobal(sql: string): {
-  errors: ValidationError[];
-  warnings: ValidationWarning[];
-} {
-  const errors: ValidationError[] = [];
-  const warnings: ValidationWarning[] = [];
-
-  // Check for unclosed multi-line comments
-  let commentDepth = 0;
-  for (let i = 0; i < sql.length; i++) {
-    if (sql[i] === "'" || sql[i] === '"') {
-      const q = sql[i];
-      i++;
-      while (i < sql.length && sql[i] !== q) {
-        if (sql[i] === q && sql[i + 1] === q) i++;
-        i++;
-      }
-      continue;
-    }
-    if (sql[i] === "/" && sql[i + 1] === "*") {
-      commentDepth++;
-      i++;
-    } else if (sql[i] === "*" && sql[i + 1] === "/") {
-      commentDepth--;
-      i++;
-    }
-  }
-
-  if (commentDepth > 0) {
-    errors.push({
-      message: "Unclosed multi-line comment",
-    });
-  }
-
-  return { errors, warnings };
 }
 
 /**
@@ -420,7 +283,7 @@ export const sqlValidator = defineTool({
         input:
           "SELECT name FROM users WHERE active = true; DELETE FROM orders;",
         output:
-          '{\n  "valid": true,\n  "errors": [],\n  "warnings": [\n    {\n      "message": "DELETE without WHERE clause will remove all rows",\n      "position": 43\n    }\n  ],\n  "statementCount": 2,\n  "statementTypes": [\n    "SELECT",\n    "DELETE"\n  ]\n}',
+          '{\n  "valid": true,\n  "errors": [],\n  "warnings": [\n    {\n      "message": "DELETE without WHERE clause will remove all rows",\n      "position": 44\n    }\n  ],\n  "statementCount": 2,\n  "statementTypes": [\n    "SELECT",\n    "DELETE"\n  ]\n}',
       },
     ],
   },

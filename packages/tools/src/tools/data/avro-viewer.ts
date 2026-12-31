@@ -1,3 +1,4 @@
+import { decodeVarint } from "./wire-varint";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -55,28 +56,7 @@ function decodeAvroVarint(
   buffer: Uint8Array,
   offset: number
 ): { value: bigint; bytesRead: number } {
-  let result = BigInt(0);
-  let shift = BigInt(0);
-  let bytesRead = 0;
-
-  while (offset + bytesRead < buffer.length) {
-    const byte = buffer[offset + bytesRead];
-    if (byte === undefined) {
-      throw new Error("Unexpected end of buffer");
-    }
-    bytesRead++;
-
-    result |= BigInt(byte & 0x7f) << shift;
-    shift += BigInt(7);
-
-    if ((byte & 0x80) === 0) {
-      break;
-    }
-
-    if (bytesRead > 10) {
-      throw new Error("Varint too long");
-    }
-  }
+  const { value: result, bytesRead } = decodeVarint(buffer, offset);
 
   // Zigzag decode
   const zigzag = (result >> BigInt(1)) ^ -(result & BigInt(1));
@@ -103,7 +83,7 @@ function decodeAvroString(
   }
 
   const strBytes = buffer.slice(strOffset, strOffset + length);
-  const value = new TextDecoder().decode(strBytes);
+  const value = new TextDecoder("utf-8", { fatal: true }).decode(strBytes);
 
   return { value, bytesRead: lengthResult.bytesRead + length };
 }
@@ -138,7 +118,7 @@ function decodeAvroMapOfStrings(
   buffer: Uint8Array,
   offset: number
 ): { value: Record<string, string>; bytesRead: number } {
-  const result: Record<string, string> = {};
+  const result = Object.create(null) as Record<string, string>;
   let currentOffset = offset;
   let totalBytesRead = 0;
 
@@ -177,7 +157,9 @@ function decodeAvroMapOfStrings(
 
       // Try to decode the value as UTF-8 string
       try {
-        result[keyResult.value] = new TextDecoder().decode(valueResult.value);
+        result[keyResult.value] = new TextDecoder("utf-8", {
+          fatal: true,
+        }).decode(valueResult.value);
       } catch {
         result[keyResult.value] = `<${valueResult.value.length} bytes>`;
       }
@@ -295,12 +277,17 @@ function execute(input: Input): Output {
     dataPreview: string;
   }> = [];
 
+  let issue = "";
+  let blockStart = offset;
   try {
     while (offset < buffer.length) {
+      blockStart = offset;
       // Read object count in this block
       const countResult = decodeAvroVarint(buffer, offset);
       offset += countResult.bytesRead;
       const objectCount = Number(countResult.value);
+      if (!Number.isSafeInteger(objectCount) || objectCount < 0)
+        throw new Error("Invalid object count");
 
       // Read compressed block size
       const sizeResult = decodeAvroVarint(buffer, offset);
@@ -308,12 +295,21 @@ function execute(input: Input): Output {
       const compressedSize = Number(sizeResult.value);
 
       if (compressedSize < 0 || offset + compressedSize > buffer.length) {
-        break; // Invalid or truncated data
+        throw new Error("Invalid or truncated block payload");
       }
 
       // Get data preview (first 64 bytes max)
       const previewSize = Math.min(compressedSize, 64);
       const dataPreview = toHex(buffer.slice(offset, offset + previewSize));
+
+      if (offset + compressedSize + 16 > buffer.length)
+        throw new Error("Missing or incomplete sync marker");
+      if (
+        !syncMarker.every(
+          (byte, i) => buffer[offset + compressedSize + i] === byte
+        )
+      )
+        throw new Error("Sync marker mismatch");
 
       blocks.push({
         objectCount,
@@ -322,26 +318,15 @@ function execute(input: Input): Output {
           previewSize < compressedSize ? dataPreview + " ..." : dataPreview,
       });
 
-      offset += compressedSize;
-
-      // Skip sync marker between blocks
-      if (offset + 16 <= buffer.length) {
-        // Verify sync marker matches
-        let syncMatches = true;
-        for (let i = 0; i < 16 && syncMatches; i++) {
-          if (buffer[offset + i] !== syncMarker[i]) {
-            syncMatches = false;
-          }
-        }
-        if (syncMatches) {
-          offset += 16;
-        } else {
-          break; // End of blocks or corrupted data
-        }
-      }
+      offset += compressedSize + 16;
     }
-  } catch {
-    // Failed to parse blocks - continue with what we have
+  } catch (err) {
+    issue =
+      " Incomplete data at byte " +
+      blockStart +
+      ". " +
+      (err instanceof Error ? err.message : "Could not inspect block") +
+      ". Only complete blocks are counted.";
   }
 
   const header = {
@@ -353,12 +338,19 @@ function execute(input: Input): Output {
   const schemaType =
     typeof schema === "object" && schema !== null && "type" in schema
       ? String((schema as Record<string, unknown>).type)
-      : "unknown";
+      : typeof schema === "string"
+        ? schema
+        : Array.isArray(schema)
+          ? "union"
+          : "unknown";
 
   const codec = metadata["avro.codec"] || "null";
-  const totalObjects = blocks.reduce((sum, b) => sum + b.objectCount, 0);
+  const totalObjects = blocks.reduce(
+    (sum, b) => sum + BigInt(b.objectCount),
+    0n
+  );
 
-  const summary = `Avro Object Container File: ${blocks.length} block(s), ${totalObjects} object(s), schema type: ${schemaType}, codec: ${codec}`;
+  const summary = `Avro Object Container File: ${blocks.length} block(s), ${totalObjects} object(s), schema type: ${schemaType}, codec: ${codec}${issue}`;
 
   return {
     hex,

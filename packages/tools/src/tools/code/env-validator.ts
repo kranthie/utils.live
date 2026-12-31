@@ -1,3 +1,4 @@
+import { readEnv } from "./dotenv-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -16,39 +17,18 @@ function execute(
   const text = input.input.trim();
   if (!text) throw new Error("Input cannot be empty");
 
-  const lines = text.split("\n");
-  const errors: string[] = [];
+  const { entries, errors } = readEnv(input.input);
   const warnings: string[] = [];
   const keys = new Set<string>();
   const duplicates: string[] = [];
-  let varCount = 0;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!.trim();
-    const lineNum = i + 1;
-
-    if (!line || line.startsWith("#")) continue;
-
-    // Check for = sign
-    const eqIndex = line.indexOf("=");
-    if (eqIndex === -1) {
-      errors.push(`Line ${lineNum}: Missing '=' sign: "${line}"`);
-      continue;
-    }
-
-    if (eqIndex === 0) {
-      errors.push(`Line ${lineNum}: Empty key name`);
-      continue;
-    }
-
-    const key = line.substring(0, eqIndex).trim();
-    const value = line.substring(eqIndex + 1).trim();
-
+  const varCount = entries.length;
+  for (const { key, value, quoted, line: lineNum } of entries) {
     // Validate key format
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
       errors.push(
         `Line ${lineNum}: Invalid key name "${key}" - use only letters, numbers, and underscores`
       );
+      continue;
     }
 
     // Check for duplicates
@@ -58,27 +38,15 @@ function execute(
     keys.add(key);
 
     // Check for common issues
-    if (value === "" && !line.endsWith("=")) {
+    if (value === "") {
       warnings.push(`Line ${lineNum}: Empty value for "${key}"`);
     }
 
     // Check for unquoted values with spaces
-    if (
-      value.includes(" ") &&
-      !value.startsWith('"') &&
-      !value.startsWith("'")
-    ) {
+    if (/\s/.test(value) && !quoted) {
       warnings.push(
         `Line ${lineNum}: Value for "${key}" contains spaces but is not quoted`
       );
-    }
-
-    // Check for mismatched quotes
-    if (
-      (value.startsWith('"') && !value.endsWith('"')) ||
-      (value.startsWith("'") && !value.endsWith("'"))
-    ) {
-      errors.push(`Line ${lineNum}: Mismatched quotes for "${key}"`);
     }
 
     // Check for common security issues
@@ -108,8 +76,6 @@ function execute(
         `Line ${lineNum}: "${key}" contains 'localhost' - ensure this is intentional`
       );
     }
-
-    varCount++;
   }
 
   const resultLines: string[] = [];
@@ -162,7 +128,7 @@ export const envValidator = defineTool({
           "Check for common issues like missing values and duplicates",
         input: "API_KEY=abc\nAPI_KEY=xyz\nDB_URL=\nINVALID KEY=value",
         output:
-          '# .env Validation Report\n\nVariables found: 4\nErrors: 1\nWarnings: 4\n\n## Errors\n  - Line 4: Invalid key name "INVALID KEY" - use only letters, numbers, and underscores\n\n## Duplicate Keys\n  - Line 2: Duplicate key "API_KEY"\n\n## Warnings\n  - Line 1: "API_KEY" appears to be a secret but has a short value\n  - Line 2: "API_KEY" appears to be a secret but has a short value\n  - Line 4: "INVALID KEY" appears to be a secret but has a short value\n',
+          '# .env Validation Report\n\nVariables found: 4\nErrors: 1\nWarnings: 4\n\n## Errors\n  - Line 4: Invalid key name "INVALID KEY" - use only letters, numbers, and underscores\n\n## Duplicate Keys\n  - Line 2: Duplicate key "API_KEY"\n\n## Warnings\n  - Line 1: "API_KEY" appears to be a secret but has a short value\n  - Line 2: "API_KEY" appears to be a secret but has a short value\n  - Line 3: Empty value for "DB_URL"\n',
       },
     ],
   },

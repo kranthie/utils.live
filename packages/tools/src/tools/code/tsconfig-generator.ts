@@ -39,7 +39,7 @@ function execute(
 
   opts.target = input.target;
   opts.module = input.module;
-  opts.lib = ["ES2022", "DOM", "DOM.Iterable"];
+  opts.lib = [input.target, "DOM", "DOM.Iterable"];
   if (input.module === "NodeNext" || input.module === "ESNext")
     opts.moduleResolution =
       input.module === "NodeNext" ? "NodeNext" : "bundler";
@@ -61,17 +61,27 @@ function execute(
     opts.declarationMap = true;
   }
   if (input.sourceMap) opts.sourceMap = true;
-  opts.outDir = `./${input.outDir}`;
-  opts.rootDir = `./${input.rootDir}`;
+  const directory = (path: string): string =>
+    path.trim().replaceAll("\\", "/").replace(/^\.\//, "").replace(/\/+$/, "");
+  const relative = (path: string): string =>
+    /^(?:\.{1,2}(?:\/|$)|\/|[a-z]:\/)/i.test(path) ? path : "./" + path;
+  const source = directory(input.rootDir);
+  const build = directory(input.outDir);
+  if (!source || !build || source === build || build === ".")
+    throw new Error("Choose distinct source and output directories.");
+  opts.outDir = relative(build);
+  opts.rootDir = relative(source);
 
   if (input.jsx !== "none") opts.jsx = input.jsx;
 
   if (input.paths) {
     opts.baseUrl = ".";
-    opts.paths = { "@/*": [`./${input.rootDir}/*`] };
+    opts.paths = { "@/*": [relative(source) + "/*"] };
   }
 
   if (input.framework === "nextjs") {
+    delete opts.rootDir;
+    opts.noEmit = true;
     opts.jsx = "preserve";
     opts.incremental = true;
     opts.plugins = [{ name: "next" }];
@@ -81,26 +91,25 @@ function execute(
       "**/*.tsx",
       ".next/types/**/*.ts",
     ];
-    config.exclude = ["node_modules"];
+    config.exclude = ["node_modules", build];
   } else if (input.framework === "react") {
-    opts.jsx = "react-jsx";
-    config.include = ["src"];
-    config.exclude = ["node_modules", "dist"];
+    if (input.jsx === "none") opts.jsx = "react-jsx";
+    config.include = [source];
+    config.exclude = ["node_modules", build];
   } else if (input.framework === "node") {
     opts.module = "NodeNext";
     opts.moduleResolution = "NodeNext";
-    delete opts.lib;
-    opts.lib = ["ES2022"];
-    config.include = ["src"];
-    config.exclude = ["node_modules", "dist"];
+    opts.lib = [input.target];
+    config.include = [source];
+    config.exclude = ["node_modules", build];
   } else if (input.framework === "library") {
     opts.declaration = true;
     opts.declarationMap = true;
-    config.include = ["src"];
-    config.exclude = ["node_modules", "dist", "**/*.test.ts"];
+    config.include = [source];
+    config.exclude = ["node_modules", build, "**/*.test.ts"];
   } else {
-    config.include = ["src"];
-    config.exclude = ["node_modules", "dist"];
+    config.include = [source];
+    config.exclude = ["node_modules", build];
   }
 
   return { output: JSON.stringify(config, null, 2) };
@@ -133,7 +142,7 @@ export const tsconfigGenerator = defineTool({
           paths: true,
         },
         output:
-          '{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "ESNext",\n    "lib": [\n      "ES2022",\n      "DOM",\n      "DOM.Iterable"\n    ],\n    "moduleResolution": "bundler",\n    "esModuleInterop": true,\n    "forceConsistentCasingInFileNames": true,\n    "resolveJsonModule": true,\n    "isolatedModules": true,\n    "skipLibCheck": true,\n    "strict": true,\n    "noUncheckedIndexedAccess": true,\n    "noImplicitOverride": true,\n    "sourceMap": true,\n    "outDir": "./dist",\n    "rootDir": "./src",\n    "baseUrl": ".",\n    "paths": {\n      "@/*": [\n        "./src/*"\n      ]\n    },\n    "jsx": "preserve",\n    "incremental": true,\n    "plugins": [\n      {\n        "name": "next"\n      }\n    ]\n  },\n  "include": [\n    "next-env.d.ts",\n    "**/*.ts",\n    "**/*.tsx",\n    ".next/types/**/*.ts"\n  ],\n  "exclude": [\n    "node_modules"\n  ]\n}',
+          '{\n  "compilerOptions": {\n    "target": "ES2022",\n    "module": "ESNext",\n    "lib": [\n      "ES2022",\n      "DOM",\n      "DOM.Iterable"\n    ],\n    "moduleResolution": "bundler",\n    "esModuleInterop": true,\n    "forceConsistentCasingInFileNames": true,\n    "resolveJsonModule": true,\n    "isolatedModules": true,\n    "skipLibCheck": true,\n    "strict": true,\n    "noUncheckedIndexedAccess": true,\n    "noImplicitOverride": true,\n    "sourceMap": true,\n    "outDir": "./dist",\n    "baseUrl": ".",\n    "paths": {\n      "@/*": [\n        "./src/*"\n      ]\n    },\n    "noEmit": true,\n    "jsx": "preserve",\n    "incremental": true,\n    "plugins": [\n      {\n        "name": "next"\n      }\n    ]\n  },\n  "include": [\n    "next-env.d.ts",\n    "**/*.ts",\n    "**/*.tsx",\n    ".next/types/**/*.ts"\n  ],\n  "exclude": [\n    "node_modules",\n    "dist"\n  ]\n}',
       },
     ],
     ui: { outputLanguage: "json" },

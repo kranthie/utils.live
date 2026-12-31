@@ -1,3 +1,4 @@
+import { readEnv } from "./dotenv-source";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -6,57 +7,46 @@ const inputSchema = z.object({
   input: z.string().describe(".env file content to parse"),
 });
 
+const optionsSchema = z.object({
+  maskValues: z
+    .boolean()
+    .default(false)
+    .describe("Hide nonempty values in the JSON result"),
+});
+
 const outputSchema = z.object({
   output: z.string().describe("Parsed environment variables in JSON format"),
 });
 
 function execute(
-  input: z.infer<typeof inputSchema>
+  input: z.infer<typeof inputSchema>,
+  options?: z.infer<typeof optionsSchema>
 ): z.infer<typeof outputSchema> {
   const text = input.input.trim();
   if (!text) throw new Error("Input cannot be empty");
 
-  const vars: Record<string, string> = {};
-  const comments: string[] = [];
-  const lines = text.split("\n");
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) {
-      if (trimmed.startsWith("#")) comments.push(trimmed);
-      continue;
-    }
-
-    const eqIndex = trimmed.indexOf("=");
-    if (eqIndex <= 0) continue;
-
-    const key = trimmed.substring(0, eqIndex).trim();
-    let value = trimmed.substring(eqIndex + 1).trim();
-
-    // Remove surrounding quotes
-    const wasQuoted =
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"));
-    if (wasQuoted) {
-      value = value.slice(1, -1);
-    }
-
-    // Remove inline comments — only for unquoted values
-    if (!wasQuoted) {
-      const commentIdx = value.indexOf(" #");
-      if (commentIdx > 0) {
-        value = value.substring(0, commentIdx).trim();
-      }
-    }
-
-    vars[key] = value;
+  const { entries, comments, errors } = readEnv(input.input);
+  const vars = Object.create(null) as Record<string, string>;
+  const warnings = [...errors];
+  for (const entry of entries) {
+    if (Object.hasOwn(vars, entry.key))
+      warnings.push(
+        "Line " +
+          entry.line +
+          ": Duplicate key " +
+          entry.key +
+          ". The last value wins."
+      );
+    vars[entry.key] =
+      options?.maskValues && entry.value ? "[hidden]" : entry.value;
   }
 
   const result = {
     variables: vars,
     count: Object.keys(vars).length,
-    comments: comments.length,
+    comments,
     keys: Object.keys(vars),
+    ...(warnings.length ? { warnings } : {}),
   };
 
   return { output: JSON.stringify(result, null, 2) };
@@ -85,5 +75,6 @@ export const envParser = defineTool({
   },
   inputSchema,
   outputSchema,
+  optionsSchema,
   execute,
 });

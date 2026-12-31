@@ -10,9 +10,10 @@ const outputSchema = z.object({ output: z.string().describe("Lint results") });
 function execute(
   input: z.infer<typeof inputSchema>
 ): z.infer<typeof outputSchema> {
-  const text = input.input.trim();
-  if (!text) throw new Error("Input cannot be empty");
-  const lines = text.split("\n");
+  const text = input.input;
+  if (!text.trim()) throw new Error("Input cannot be empty");
+  const lines = text.split(/\r\n?|\n/);
+  const aliases = new Set<string>();
   const issues: Array<{
     line: number;
     severity: string;
@@ -25,16 +26,37 @@ function execute(
   let runCount = 0;
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!.trim();
+    let line = lines[i]!.trim();
     if (!line || line.startsWith("#")) continue;
     const lineNum = i + 1;
+    while (line.endsWith("\\") && i + 1 < lines.length) {
+      const next = lines[++i]!.trim();
+      if (!next || next.startsWith("#")) continue;
+      line = line.slice(0, -1).trimEnd() + " " + next;
+    }
     const instruction = line.split(/\s/)[0]!.toUpperCase();
 
     if (instruction === "FROM") {
       hasFrom = true;
+      const match = line.match(
+        /^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?$/i
+      );
+      const image = match?.[1] ?? "";
+      const base = image.split("/").at(-1)!;
+      if (!match)
+        issues.push({
+          line: lineNum,
+          severity: "error",
+          message: "Supply a base image and optional stage alias after FROM.",
+          rule: "FROM",
+        });
       if (
-        line.includes(":latest") ||
-        (line.includes(":") === false && !line.includes(" AS "))
+        image &&
+        image !== "scratch" &&
+        !image.includes("@") &&
+        !image.includes("$") &&
+        !aliases.has(image.toLowerCase()) &&
+        (!base.includes(":") || base.endsWith(":latest"))
       ) {
         issues.push({
           line: lineNum,
@@ -43,6 +65,7 @@ function execute(
           rule: "DL3007",
         });
       }
+      if (match?.[2]) aliases.add(match[2].toLowerCase());
     }
 
     if (!hasFrom && instruction !== "ARG" && instruction !== "FROM") {
@@ -120,7 +143,7 @@ function execute(
       // OK
     }
 
-    if (instruction === "WORKDIR" && !line.match(/WORKDIR\s+\//)) {
+    if (instruction === "WORKDIR" && !line.match(/WORKDIR\s+\//i)) {
       issues.push({
         line: lineNum,
         severity: "warning",
@@ -153,6 +176,13 @@ function execute(
     lastInstruction = instruction;
   }
 
+  if (!hasFrom && !issues.some((issue) => issue.rule === "DL3000"))
+    issues.push({
+      line: 0,
+      severity: "error",
+      message: "Add a FROM instruction after any build arguments.",
+      rule: "DL3000",
+    });
   if (runCount > 10) {
     issues.push({
       line: 0,

@@ -8,6 +8,13 @@ const inputSchema = z.object({
   input2: z.string().describe("Modified file content"),
 });
 const optionsSchema = z.object({
+  context: z
+    .number()
+    .int()
+    .min(0)
+    .max(20)
+    .default(3)
+    .describe("Unchanged lines around each change"),
   filename: z
     .string()
     .min(1)
@@ -50,7 +57,8 @@ function lines(source: string): string[] {
 function unifiedPatch(
   path: string,
   original: string,
-  modified: string
+  modified: string,
+  context: number
 ): string {
   if (original === modified) return "";
   const limits = {
@@ -64,7 +72,6 @@ function unifiedPatch(
       "Too many changes to build a patch. Compare smaller sections."
     );
 
-  const context = 3;
   const rows: { old: number; next: number; body: string }[] = [];
   const hunks: { start: number; end: number }[] = [];
   let old = 0;
@@ -116,7 +123,11 @@ function execute(
 ): z.infer<typeof outputSchema> {
   const { input1: original, input2: modified } = input;
   const path = options?.filename ?? "file.txt";
-  return { original, modified, patch: unifiedPatch(path, original, modified) };
+  return {
+    original,
+    modified,
+    patch: unifiedPatch(path, original, modified, options?.context ?? 3),
+  };
 }
 
 const example = {
@@ -149,7 +160,7 @@ export const gitDiffViewer = defineTool({
           "View a side-by-side diff showing port and debug flag changes in a config file",
         input: example,
         options: { filename: "config.js" },
-        output: execute(example, { filename: "config.js" }).patch,
+        output: execute(example, { filename: "config.js", context: 3 }).patch,
       },
     ],
     ui: { outputRenderer: "diff", outputLanguage: "diff" },

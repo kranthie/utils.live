@@ -3,6 +3,10 @@ import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
 const inputSchema = z.object({
+  keysOnly: z
+    .boolean()
+    .default(false)
+    .describe("Leave all values blank for a shared .env.example"),
   framework: z
     .enum([
       "nextjs",
@@ -44,41 +48,85 @@ function execute(
     "# ============================================",
     "",
     "# Application",
-    "NODE_ENV=development",
-    "APP_NAME=my-app",
-    "APP_PORT=3000",
-    "APP_URL=http://localhost:3000",
-    "APP_SECRET=change-me-to-a-random-secret",
-    "",
   ];
-
-  if (input.framework === "nextjs" || input.framework === "react") {
-    lines.push("# Next.js / React");
-    lines.push("NEXT_PUBLIC_API_URL=http://localhost:3000/api");
-    lines.push("NEXT_PUBLIC_APP_NAME=my-app");
-    lines.push("");
-  }
+  const applications = {
+    nextjs: [
+      "NODE_ENV=development",
+      "APP_NAME=my-app",
+      "APP_PORT=3000",
+      "APP_URL=http://localhost:3000",
+      "APP_SECRET=",
+      "",
+      "# Next.js client variables",
+      "NEXT_PUBLIC_API_URL=http://localhost:3000/api",
+      "NEXT_PUBLIC_APP_NAME=my-app",
+    ],
+    react: [
+      "# React with Vite. Keep only public settings in the client.",
+      "VITE_API_URL=http://localhost:3000/api",
+      "VITE_APP_NAME=my-app",
+    ],
+    node: [
+      "NODE_ENV=development",
+      "PORT=3000",
+      "APP_NAME=my-app",
+      "APP_SECRET=",
+    ],
+    django: [
+      "DJANGO_SETTINGS_MODULE=myapp.settings",
+      "DJANGO_SECRET_KEY=",
+      "DJANGO_DEBUG=False",
+      "DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1",
+    ],
+    rails: ["RAILS_ENV=development", "PORT=3000", "SECRET_KEY_BASE="],
+    laravel: [
+      "APP_ENV=local",
+      "APP_NAME=my-app",
+      "APP_DEBUG=false",
+      "APP_URL=http://localhost:8000",
+      "APP_KEY=",
+    ],
+    spring: [
+      "SPRING_PROFILES_ACTIVE=dev",
+      "SPRING_APPLICATION_NAME=my-app",
+      "SERVER_PORT=8080",
+    ],
+    generic: [
+      "NODE_ENV=development",
+      "APP_NAME=my-app",
+      "APP_PORT=3000",
+      "APP_URL=http://localhost:3000",
+      "APP_SECRET=",
+    ],
+  };
+  lines.push(...applications[input.framework], "");
+  if (
+    input.framework === "react" &&
+    (input.database !== "none" || input.auth || input.storage || input.email)
+  )
+    lines.push(
+      "# Keep the following settings in a separate server environment.",
+      ""
+    );
 
   if (input.database !== "none") {
     lines.push("# Database");
     switch (input.database) {
       case "postgresql":
-        lines.push(
-          "DATABASE_URL=postgresql://user:password@localhost:5432/mydb"
-        );
+        lines.push("DATABASE_URL=postgresql://user@localhost:5432/mydb");
         lines.push("DB_HOST=localhost");
         lines.push("DB_PORT=5432");
         lines.push("DB_NAME=mydb");
         lines.push("DB_USER=user");
-        lines.push("DB_PASSWORD=password");
+        lines.push("DB_PASSWORD=");
         break;
       case "mysql":
-        lines.push("DATABASE_URL=mysql://user:password@localhost:3306/mydb");
+        lines.push("DATABASE_URL=mysql://user@localhost:3306/mydb");
         lines.push("DB_HOST=localhost");
         lines.push("DB_PORT=3306");
         lines.push("DB_NAME=mydb");
         lines.push("DB_USER=user");
-        lines.push("DB_PASSWORD=password");
+        lines.push("DB_PASSWORD=");
         break;
       case "mongodb":
         lines.push("MONGODB_URI=mongodb://localhost:27017/mydb");
@@ -99,15 +147,15 @@ function execute(
 
   if (input.auth) {
     lines.push("# Authentication");
-    lines.push("JWT_SECRET=your-jwt-secret-here");
+    lines.push("JWT_SECRET=");
     lines.push("JWT_EXPIRES_IN=7d");
     lines.push("# OAuth Providers");
     lines.push("GOOGLE_CLIENT_ID=");
     lines.push("GOOGLE_CLIENT_SECRET=");
     lines.push("GITHUB_CLIENT_ID=");
     lines.push("GITHUB_CLIENT_SECRET=");
-    lines.push("NEXTAUTH_URL=http://localhost:3000");
-    lines.push("NEXTAUTH_SECRET=your-nextauth-secret");
+    if (input.framework === "nextjs" || input.framework === "generic")
+      lines.push("NEXTAUTH_URL=http://localhost:3000", "NEXTAUTH_SECRET=");
     lines.push("");
   }
 
@@ -140,7 +188,10 @@ function execute(
     lines.push("");
   }
 
-  return { output: lines.join("\n").trimEnd() };
+  const template = input.keysOnly
+    ? lines.map((line) => line.replace(/^([A-Z_0-9]+=).*/, "$1"))
+    : lines;
+  return { output: template.join("\n").trimEnd() };
 }
 
 export const envGenerator = defineTool({
@@ -174,7 +225,7 @@ export const envGenerator = defineTool({
           logging: false,
         },
         output:
-          "# ============================================\n# Environment Configuration\n# Framework: nextjs\n# Generated template - fill in your values\n# ============================================\n\n# Application\nNODE_ENV=development\nAPP_NAME=my-app\nAPP_PORT=3000\nAPP_URL=http://localhost:3000\nAPP_SECRET=change-me-to-a-random-secret\n\n# Next.js / React\nNEXT_PUBLIC_API_URL=http://localhost:3000/api\nNEXT_PUBLIC_APP_NAME=my-app\n\n# Database\nDATABASE_URL=postgresql://user:password@localhost:5432/mydb\nDB_HOST=localhost\nDB_PORT=5432\nDB_NAME=mydb\nDB_USER=user\nDB_PASSWORD=password\n\n# Authentication\nJWT_SECRET=your-jwt-secret-here\nJWT_EXPIRES_IN=7d\n# OAuth Providers\nGOOGLE_CLIENT_ID=\nGOOGLE_CLIENT_SECRET=\nGITHUB_CLIENT_ID=\nGITHUB_CLIENT_SECRET=\nNEXTAUTH_URL=http://localhost:3000\nNEXTAUTH_SECRET=your-nextauth-secret",
+          "# ============================================\n# Environment Configuration\n# Framework: nextjs\n# Generated template - fill in your values\n# ============================================\n\n# Application\nNODE_ENV=development\nAPP_NAME=my-app\nAPP_PORT=3000\nAPP_URL=http://localhost:3000\nAPP_SECRET=\n\n# Next.js client variables\nNEXT_PUBLIC_API_URL=http://localhost:3000/api\nNEXT_PUBLIC_APP_NAME=my-app\n\n# Database\nDATABASE_URL=postgresql://user@localhost:5432/mydb\nDB_HOST=localhost\nDB_PORT=5432\nDB_NAME=mydb\nDB_USER=user\nDB_PASSWORD=\n\n# Authentication\nJWT_SECRET=\nJWT_EXPIRES_IN=7d\n# OAuth Providers\nGOOGLE_CLIENT_ID=\nGOOGLE_CLIENT_SECRET=\nGITHUB_CLIENT_ID=\nGITHUB_CLIENT_SECRET=\nNEXTAUTH_URL=http://localhost:3000\nNEXTAUTH_SECRET=",
       },
     ],
   },

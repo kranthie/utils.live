@@ -46,7 +46,7 @@ export const pythonFormatter = defineTool({
         input:
           "def greet(name):\n  if name:\n    print(f'Hello {name}')\n  else:\n    print('Hello World')",
         output:
-          "def greet(name):\n    if name:\n    print(f'Hello {name}')\n    else:\n    print('Hello World')",
+          "def greet(name):\n    if name:\n        print(f'Hello {name}')\n    else:\n        print('Hello World')",
       },
     ],
     ui: { inputLanguage: "python", outputLanguage: "python" },

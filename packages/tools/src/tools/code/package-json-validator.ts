@@ -1,3 +1,4 @@
+import { parseVersion } from "./semantic-version";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -22,6 +23,8 @@ function execute(
     throw new Error(`Invalid JSON: ${(e as Error).message}`);
   }
 
+  if (!pkg || typeof pkg !== "object" || Array.isArray(pkg))
+    throw new Error("Expected a package.json object.");
   const errors: string[] = [];
   const warnings: string[] = [];
   const info: string[] = [];
@@ -35,10 +38,10 @@ function execute(
   }
 
   if (!pkg.version) errors.push("Missing required field 'version'");
-  else if (!/^\d+\.\d+\.\d+/.test(pkg.version as string))
+  else if (typeof pkg.version !== "string" || !parseVersion(pkg.version))
     errors.push("'version' must follow semver (x.y.z)");
 
-  if (pkg.main && typeof pkg.main !== "string")
+  if (pkg.main !== undefined && typeof pkg.main !== "string")
     errors.push("'main' must be a string");
   if (pkg.description && typeof pkg.description !== "string")
     warnings.push("'description' should be a string");
@@ -47,6 +50,24 @@ function execute(
   if (!pkg.repository) warnings.push("Missing 'repository' field");
   if (!pkg.keywords) warnings.push("Missing 'keywords' field");
 
+  for (const field of [
+    "scripts",
+    "dependencies",
+    "devDependencies",
+    "peerDependencies",
+    "optionalDependencies",
+  ]) {
+    const value = pkg[field];
+    if (value === undefined) continue;
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      errors.push("'" + field + "' must be an object of string values");
+      continue;
+    }
+    for (const [name, entry] of Object.entries(value)) {
+      if (typeof entry !== "string")
+        errors.push("'" + field + "." + name + "' must be a string");
+    }
+  }
   if (pkg.scripts && typeof pkg.scripts === "object") {
     info.push(`Scripts: ${Object.keys(pkg.scripts).join(", ")}`);
   }

@@ -28,7 +28,7 @@ const outputSchema = z.object({
 
 // Preserve string values even when a field looks like a number, contains
 // punctuation, or would otherwise span multiple lines in the target.
-function envField(value: string): string {
+export function envField(value: string): string {
   if (!/[\s#'"\\]/.test(value)) return value;
   if (value.includes('"') && !/['\r\n]/.test(value)) return "'" + value + "'";
   return JSON.stringify(value);
@@ -53,29 +53,33 @@ function execute(
   const targetFormat = options?.targetFormat ?? "env";
 
   // Parse the URL
-  const match = text.match(
-    /^(\w+(?:\+\w+)?):\/\/(?:([^:@]+)(?::([^@]*))?@)?([^/:?]+)(?::(\d+))?\/?([^?]*)?(?:\?(.*))?$/
-  );
-  if (!match)
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text))
+    throw new Error("Expected a database URL including its scheme and host.");
+  let uri: URL;
+  try {
+    uri = new URL(text);
+  } catch {
     throw new Error(
-      "Invalid database URL format. Expected: scheme://user:pass@host:port/database"
+      "Invalid database URL. Check the host, port and encoded credentials."
     );
-
-  const scheme = match[1]!.split("+")[0]!;
-  const username = match[2] ? decodeURIComponent(match[2]) : "";
-  const password = match[3] ? decodeURIComponent(match[3]) : "";
-  const host = match[4]!;
-  const port = match[5] ? parseInt(match[5], 10) : getDefaultPort(scheme);
-  const database = match[6] ? decodeURIComponent(match[6]) : "";
-  const params: Record<string, string> = {};
-  if (match[7])
-    match[7].split("&").forEach((p) => {
-      const [k, v] = p.split("=");
-      if (k) params[k] = v ?? "";
-    });
-
-  const ssl = params.sslmode === "require" || params.ssl === "true";
-
+  }
+  const scheme = uri.protocol.slice(0, -1).split("+")[0]!;
+  if (!uri.hostname && scheme !== "sqlite")
+    throw new Error("A database host is required.");
+  const host = uri.hostname.replace(/^\[|\]$/g, "");
+  const username = decodeURIComponent(uri.username);
+  const password = decodeURIComponent(uri.password);
+  const port = uri.port ? Number(uri.port) : getDefaultPort(scheme);
+  const database = decodeURIComponent(uri.pathname.replace(/^\//, ""));
+  const params = uri.searchParams;
+  const ssl =
+    scheme === "rediss" ||
+    ["require", "verify-ca", "verify-full"].includes(
+      params.get("sslmode") ?? ""
+    ) ||
+    ["ssl", "tls", "encrypt"].some((key) =>
+      /^(?:true|1)$/i.test(params.get(key) ?? "")
+    );
   switch (targetFormat) {
     case "env":
       return {
@@ -168,7 +172,7 @@ function execute(
     case "spring":
       return {
         output: [
-          `spring.datasource.url=jdbc:${mapToJdbcScheme(scheme)}://${host}:${port}/${database}`,
+          `spring.datasource.url=jdbc:${mapToJdbcScheme(scheme)}://${uri.hostname}:${port}/${encodeURIComponent(database)}${uri.search}`,
           `spring.datasource.username=${property(username)}`,
           `spring.datasource.password=${property(password)}`,
           `spring.datasource.driver-class-name=${mapToJdbcDriver(scheme)}`,
@@ -186,6 +190,7 @@ function getDefaultPort(s: string): number {
     mysql: 3306,
     mongodb: 27017,
     redis: 6379,
+    rediss: 6379,
     mssql: 1433,
   };
   return m[s] ?? 0;

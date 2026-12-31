@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatJsonSource } from "../json/format-source";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
 
@@ -56,7 +57,7 @@ function execute(input: Input): Output {
     );
   }
 
-  return { output: JSON.stringify(schema, null, 2) };
+  return { output: formatJsonSource(input.input, 2) };
 }
 
 export const avroSchemaFormatter = defineTool({

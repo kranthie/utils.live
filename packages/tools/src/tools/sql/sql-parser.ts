@@ -1,3 +1,8 @@
+import {
+  sqlStatement,
+  inspectSelect,
+  splitExpressions,
+} from "./select-clauses";
 import { z } from "zod";
 import { defineTool } from "../../core/define-tool";
 import { ToolTier } from "../../types";
@@ -14,67 +19,16 @@ function execute(
 ): z.infer<typeof outputSchema> {
   const text = input.input.trim();
   if (!text) throw new Error("Input cannot be empty");
-  const clean = text
-    .replace(/--.*$/gm, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const clean = sqlStatement(text);
   const upper = clean.toUpperCase();
 
   const result: Record<string, unknown> = {};
 
   if (upper.startsWith("SELECT")) {
-    result.type = "SELECT";
-    // Extract columns
-    const fromIdx = upper.indexOf(" FROM ");
-    if (fromIdx > 0) {
-      const cols = clean.substring(7, fromIdx).trim();
-      result.columns = cols.split(",").map((c) => c.trim());
-    }
-    // Extract table
-    const fromMatch = clean.match(/FROM\s+(\S+)/i);
-    if (fromMatch) result.table = fromMatch[1]!;
-    // Extract joins
-    const joins = [
-      ...clean.matchAll(
-        /(\w+\s+)?JOIN\s+(\S+)\s+ON\s+([^WHERE|GROUP|ORDER|LIMIT]+)/gi
-      ),
-    ];
-    if (joins.length > 0)
-      result.joins = joins.map((j) => ({
-        type: (j[1] ?? "INNER").trim(),
-        table: j[2]!,
-        condition: j[3]!.trim(),
-      }));
-    // Extract WHERE
-    const whereMatch = clean.match(
-      /WHERE\s+(.*?)(?:GROUP BY|ORDER BY|LIMIT|HAVING|$)/is
-    );
-    if (whereMatch) result.where = whereMatch[1]!.trim();
-    // Group By
-    const groupMatch = clean.match(
-      /GROUP BY\s+(.*?)(?:ORDER BY|LIMIT|HAVING|$)/is
-    );
-    if (groupMatch)
-      result.groupBy = groupMatch[1]!
-        .trim()
-        .split(",")
-        .map((g) => g.trim());
-    // Order By
-    const orderMatch = clean.match(/ORDER BY\s+(.*?)(?:LIMIT|$)/is);
-    if (orderMatch)
-      result.orderBy = orderMatch[1]!
-        .trim()
-        .split(",")
-        .map((o) => o.trim());
-    // Limit
-    const limitMatch = clean.match(/LIMIT\s+(\d+)/i);
-    if (limitMatch) result.limit = parseInt(limitMatch[1]!, 10);
-    const offsetMatch = clean.match(/OFFSET\s+(\d+)/i);
-    if (offsetMatch) result.offset = parseInt(offsetMatch[1]!, 10);
+    return { output: JSON.stringify(inspectSelect(clean), null, 2) };
   } else if (upper.startsWith("INSERT")) {
     result.type = "INSERT";
-    const tableMatch = clean.match(/INSERT\s+INTO\s+(\S+)/i);
+    const tableMatch = clean.match(/INSERT\s+INTO\s+([^\s(]+)/i);
     if (tableMatch) result.table = tableMatch[1]!;
     const colsMatch = clean.match(/\(([^)]+)\)\s*VALUES/i);
     if (colsMatch)
@@ -84,11 +38,7 @@ function execute(
     const tableMatch = clean.match(/UPDATE\s+(\S+)/i);
     if (tableMatch) result.table = tableMatch[1]!;
     const setMatch = clean.match(/SET\s+(.*?)(?:WHERE|$)/is);
-    if (setMatch)
-      result.set = setMatch[1]!
-        .trim()
-        .split(",")
-        .map((s) => s.trim());
+    if (setMatch) result.set = splitExpressions(setMatch[1]!);
     const whereMatch = clean.match(/WHERE\s+(.*)/is);
     if (whereMatch) result.where = whereMatch[1]!.trim();
   } else if (upper.startsWith("DELETE")) {
@@ -100,7 +50,7 @@ function execute(
   } else if (upper.startsWith("CREATE TABLE")) {
     result.type = "CREATE TABLE";
     const tableMatch = clean.match(
-      /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(\S+)/i
+      /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([^\s(]+)/i
     );
     if (tableMatch) result.table = tableMatch[1]!;
   } else {

@@ -20,6 +20,7 @@ export default defineConfig({
     "quick-help",
     "value-list",
     "arithmetic",
+    "record-workflows",
     "css-designer",
     "feed-workspace",
     "field-reference",
