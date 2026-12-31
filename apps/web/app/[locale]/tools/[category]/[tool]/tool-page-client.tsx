@@ -1,5 +1,6 @@
 "use client";
 
+import { QuickHelp } from "@/components/tools/quick-help";
 import { liveArtwork } from "@/lib/tools/artwork";
 import type { ToolNote } from "@/lib/tools/tool-notes";
 
@@ -108,6 +109,9 @@ const RegexControls = dynamic(() =>
 );
 
 interface ToolPageClientProps {
+  navigation: React.ReactNode;
+  heading: React.ReactNode;
+  hasGuides: boolean;
   notes?: ToolNote[];
   primeSample?: PrimeSample;
   tool: ToolMeta;
@@ -125,6 +129,9 @@ export function ToolPageClient(props: ToolPageClientProps): React.ReactElement {
 }
 
 function ToolPageBody({
+  navigation,
+  heading,
+  hasGuides,
   tool,
   notes,
   ui: defaults,
@@ -164,6 +171,7 @@ function ToolPageBody({
     liveArtwork(tool.id);
   const docs = useTranslations("tools.documentation");
   const confirmReplace = useRef<HTMLDialogElement>(null);
+  const [selectedExample, selectExample] = useState("0");
   const pendingLoad = useRef<{ example: Example; jump: boolean } | null>(null);
   const protectInput = useRef(false);
   const generatorEdited = useRef(false);
@@ -276,6 +284,8 @@ function ToolPageBody({
       // Change modes only after any replacement has been confirmed.
       setMode(primary);
       handleLoadExample(example);
+      const index = examples.indexOf(example);
+      if (index >= 0) selectExample(String(index));
       generatorEdited.current = false;
       optionsEdited.current = false;
       if (jump) {
@@ -284,7 +294,7 @@ function ToolPageBody({
         section?.scrollIntoView({ block: "start" });
       }
     },
-    [handleLoadExample, primary]
+    [examples, handleLoadExample, primary]
   );
   const requestExample = useCallback(
     (example: Example, jump = true): void => {
@@ -570,7 +580,7 @@ function ToolPageBody({
     [relatedTools]
   );
 
-  return (
+  const workspace = (
     <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
       <WorkspaceModes
         toolId={tool.id}
@@ -588,6 +598,7 @@ function ToolPageBody({
               </label>
               <Input
                 id="json-path-query"
+                disabled={!ready}
                 value={typeof options.query === "string" ? options.query : "$"}
                 autoComplete="off"
                 spellCheck={false}
@@ -998,6 +1009,8 @@ function ToolPageBody({
         category={tool.category}
         examples={examples}
         onLoadExample={requestExample}
+        selectedExample={selectedExample}
+        onSelectExample={selectExample}
         inputLanguage={ui.inputLanguage}
         outputLanguage={ui.outputLanguage}
         acceptedFileTypes={
@@ -1016,5 +1029,23 @@ function ToolPageBody({
         <RelatedTools currentToolId={tool.id} tools={mappedRelatedTools} />
       )}
     </div>
+  );
+
+  return (
+    <>
+      <div className="flex min-w-0 items-center justify-between gap-2 max-sm:-mt-2 max-sm:-mb-3.5 md:gap-5">
+        {navigation}
+        <QuickHelp
+          name={tool.name}
+          notes={notes}
+          examples={examples}
+          hasGuides={hasGuides}
+          onLoad={requestExample}
+          onView={selectExample}
+        />
+      </div>
+      {heading}
+      {workspace}
+    </>
   );
 }

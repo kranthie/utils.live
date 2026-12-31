@@ -6,7 +6,7 @@ import { ExampleGraphic } from "./example-graphic";
 import type { ToolExample } from "@utils-live/tools";
 import { memo, useEffect, useMemo, useState } from "react";
 import { ExampleLink } from "./example-link";
-import { sectionId } from "@/lib/section-id";
+import { exampleAnchors } from "@/lib/tools/example-fixture";
 import {
   ArrowUp,
   BookOpen,
@@ -44,6 +44,8 @@ interface ToolDocumentationProps {
   description: string;
   examples?: Example[];
   onLoadExample?: (example: Example) => void;
+  selectedExample?: string;
+  onSelectExample?: (index: string) => void;
   inputLanguage?: string;
   outputLanguage?: string;
   acceptedFileTypes?: string[];
@@ -74,6 +76,8 @@ export const ToolDocumentation = memo(function ToolDocumentation({
   description,
   examples = [],
   onLoadExample,
+  selectedExample,
+  onSelectExample,
   inputLanguage,
   outputLanguage,
   acceptedFileTypes,
@@ -85,13 +89,10 @@ export const ToolDocumentation = memo(function ToolDocumentation({
   const t = useTranslations("tools.documentation");
   const ref = useTranslations("tools.reference");
   const ready = useHydrated();
-  const [active, select] = useState("0");
-  const anchors = useMemo(() => {
-    const names = new Set<string>();
-    return examples.map(
-      (example) => "example-" + sectionId(example.title, names)
-    );
-  }, [examples]);
+  const [localExample, setLocalExample] = useState("0");
+  const active = selectedExample ?? localExample;
+  const select = onSelectExample ?? setLocalExample;
+  const anchors = useMemo(() => exampleAnchors(examples), [examples]);
 
   useEffect(() => {
     // A fragment can reveal a published example. Running it is always explicit.
@@ -104,7 +105,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
     window.addEventListener("hashchange", openLinkedExample);
     openLinkedExample();
     return () => window.removeEventListener("hashchange", openLinkedExample);
-  }, [anchors]);
+  }, [anchors, select]);
   return (
     <div className="mt-4 grid min-w-0 gap-8 md:mt-7 md:gap-10">
       {examples.length > 0 && (
@@ -212,7 +213,7 @@ export const ToolDocumentation = memo(function ToolDocumentation({
                       <ExampleLink
                         toolId={toolId}
                         anchor={anchors[i]!}
-                        title={example.title}
+                        example={example}
                         ready={ready}
                       />
                     </div>

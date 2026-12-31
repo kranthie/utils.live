@@ -649,6 +649,10 @@
       "title": "Verwandte Tools"
     },
     "documentation": {
+      "quickHelp": "Kurzhilfe",
+      "viewExample": "Beispiel ansehen",
+      "saveFixture": "JSON-Beispiel speichern",
+      "fixtureHint": "Dieses öffentliche Beispiel mit Eingabe, Optionen und ggf. dem genauen erwarteten Ergebnis herunterladen.",
       "copyLink": "Link kopieren",
       "linkLabel": "Link zu {title} kopieren",
       "manualLink": "Diesen Beispiellink manuell kopieren",

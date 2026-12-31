@@ -649,6 +649,10 @@
       "title": "相關工具"
     },
     "documentation": {
+      "quickHelp": "快速說明",
+      "viewExample": "查看範例",
+      "saveFixture": "儲存 JSON 範例",
+      "fixtureHint": "下載此公開範例的輸入和選項。如果預期輸出固定，也會一併儲存。",
       "copyLink": "複製連結",
       "linkLabel": "複製「{title}」的連結",
       "manualLink": "手動複製此範例的連結",

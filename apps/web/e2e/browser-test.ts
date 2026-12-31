@@ -1,4 +1,4 @@
-import { test as base, type Page } from "@playwright/test";
+import { test as base, type Page, type BrowserContext } from "@playwright/test";
 
 export { expect, type Locator, type Page } from "@playwright/test";
 
@@ -66,8 +66,27 @@ function isolateReports(observeCounters: boolean): void {
   };
 }
 
+// Report only a coarse response type. Never log user input, URLs or
+// request headers. A challenge must not hide a failed browser assertion.
+function reportChallenge(context: BrowserContext): void {
+  if (!process.env.PLAYWRIGHT_BASE_URL) return;
+  const target = new URL(process.env.PLAYWRIGHT_BASE_URL).origin;
+  let reported = false;
+  context.on("response", (response) => {
+    if (reported || new URL(response.url()).origin !== target) return;
+    if (response.headers()["cf-mitigated"] !== "challenge") return;
+    reported = true;
+    console.warn(
+      "::warning::Cloudflare challenged a " +
+        response.request().resourceType() +
+        " request in this deployment check. Verify the release and inspect Security Events."
+    );
+  });
+}
+
 export const test = base.extend({
   context: async ({ context }, provide) => {
+    reportChallenge(context);
     await context.addInitScript(isolateReports, false);
     await provide(context);
   },
@@ -77,6 +96,7 @@ export const test = base.extend({
 // run first. Catch every remaining counter request before it reaches the site.
 export const observeEvents = base.extend({
   context: async ({ context }, provide) => {
+    reportChallenge(context);
     await context.addInitScript(isolateReports, true);
     await context.route(
       (url) => url.pathname === "/api/analytics",

@@ -205,3 +205,19 @@
     box-shadow: 0 2px 9px hsl(var(--primary) / 0.075);
   }
 }
+
+@layer components {
+  .quick-help-trigger {
+    @apply text-primary hover:bg-accent inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold;
+  }
+  .quick-help {
+    @apply bg-popover text-popover-foreground fixed inset-0 z-[110] m-auto max-h-[min(42rem,90dvh)] w-[min(28rem,calc(100%_-_1.5rem))] overflow-y-auto overscroll-contain rounded-2xl border p-0 shadow-xl;
+    scroll-padding-block-start: 5rem;
+  }
+  .quick-help::backdrop {
+    background-color: rgb(4 17 16 / 50%);
+  }
+  html:has(.quick-help[open]) {
+    overflow: hidden;
+  }
+}

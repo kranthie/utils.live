@@ -41,7 +41,7 @@ interface ToolPageProps {
 
 /**
  * Generate static params for all tools.
- * This pre-renders all 1400+ tool pages at build time.
+ * Each registered tool has one statically exported page per active locale.
  */
 export function generateStaticParams(): Array<{
   category: string;
@@ -184,35 +184,14 @@ export default async function ToolPage({
   const workspace = (
     <ToolPageClient
       key={meta.id}
-      tool={meta}
-      notes={toolNotes(locale, meta.id)?.sections}
-      ui={ui}
-      inputSchema={inputSchema}
-      optionsSchema={optionsSchema}
-      outputSchema={outputSchema}
-      relatedTools={relatedTools}
-      examples={examples}
-      primeSample={
-        meta.id === "math/prime-factorization"
-          ? await getPrimeSample()
-          : undefined
-      }
-    />
-  );
-
-  return (
-    <>
-      <JsonLd data={jsonLd} />
-
-      <div className="mx-auto flex w-full min-w-0 flex-col gap-4 sm:gap-5">
-        {/* Breadcrumb navigation */}
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      navigation={
+        <>
           <Breadcrumb
             locale={locale}
             items={breadcrumbs}
-            className="text-[13px] font-medium [&_li:last-child]:sr-only"
+            className="min-w-0 text-[13px] font-medium max-[400px]:[&_li:first-child_a_span]:sr-only [&_li:last-child]:sr-only"
           />
-          <div className="text-muted-foreground hidden items-center gap-5 text-[13px] font-medium md:flex">
+          <div className="text-muted-foreground ml-auto hidden items-center gap-4 text-[13px] font-medium md:flex">
             {examples.length > 0 && (
               <a
                 href="#examples"
@@ -238,8 +217,9 @@ export default async function ToolPage({
               </a>
             )}
           </div>
-        </div>
-
+        </>
+      }
+      heading={
         <div
           id="workspace"
           tabIndex={-1}
@@ -267,7 +247,29 @@ export default async function ToolPage({
             {intro}
           </p>
         </div>
+      }
+      hasGuides={guides.length > 0}
+      tool={meta}
+      notes={toolNotes(locale, meta.id)?.sections}
+      ui={ui}
+      inputSchema={inputSchema}
+      optionsSchema={optionsSchema}
+      outputSchema={outputSchema}
+      relatedTools={relatedTools}
+      examples={examples}
+      primeSample={
+        meta.id === "math/prime-factorization"
+          ? await getPrimeSample()
+          : undefined
+      }
+    />
+  );
 
+  return (
+    <>
+      <JsonLd data={jsonLd} />
+
+      <div className="mx-auto flex w-full min-w-0 flex-col gap-4 sm:gap-5">
         {/* Tool interface (client component) */}
         {Object.keys(groups).length ? (
           <WorkspaceMessages groups={groups}>{workspace}</WorkspaceMessages>

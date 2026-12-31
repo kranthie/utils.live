@@ -127,11 +127,13 @@ Every pull request builds the static export. Run `python3 apps/web/scripts/check
 
 The tools test suite executes each published example with its own options and validates the output schema. The [published results test](apps/web/__tests__/lib/published-results.test.ts) compares deterministic text with the workspace output, including whitespace, and verifies that excerpts are real prefixes. Browser tests cover images, charts, clipboard actions and downloads. Use synthetic examples that work offline and follow the [example guidelines](docs/design-system.md#examples-documentation-and-guides).
 
-On pushes to `main`, CI waits for Cloudflare Pages to report success for that commit. It checks the build identifier at `/release.json` and runs the homepage, mobile CSV download, JSON comparison and page link tests on production. A failure marks the build red and requires investigation. No rollback is performed automatically.
+On pushes to `main`, CI waits for Cloudflare Pages to report success for that commit. It checks the build identifier at `/release.json` and runs the homepage, mobile CSV download, JSON comparison, Quick help and page link tests on production. The Cloudflare verification job runs independently of the static build. Both must pass. No rollback is performed automatically.
 
 Include `[check-preview]` in a same-repository PR description before pushing to run the same browser checks against that commit's Cloudflare preview. The homepage must open the expected tool even if the public search catalog returns HTTP 403. In that case, CI warns and verifies the fallback using the bundled English tool names and descriptions.
 
 ### Separating release checks from traffic
+
+If Cloudflare challenges a browser request, CI adds a warning without recording the request URL or headers. Test assertions still run. Check the matching time in Security Events and repeat the deployed tests on the exact release. After confirming the cause, rerun the failed job in GitHub Actions. A successful static export alone does not verify production.
 
 Run deployed browser checks with the shared [Playwright fixtures](apps/web/e2e/browser-test.ts). They suppress Cloudflare browser reports on both beacon endpoints and keep tool and palette events local. For separate HTTP probes, include `UtilsLiveCheck/1.0` in the User-Agent. This label contains no run ID. The counter handlers also ignore tagged requests and recognizable headless test agents. Only a 204 response counts as a completed search.
 
